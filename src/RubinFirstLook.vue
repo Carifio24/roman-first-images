@@ -647,7 +647,7 @@ withDefaults(defineProps<RubinFirstLookProps>(), {
   wwtNamespace: "rubin-first-look",
 });
 
-const breakpoints = [
+const breakpoints: [number, number, string][] = [
   [15, 3.5, "~ Rubin Field of View (3.5 degrees)"],
   [4, 3.5, "Rubin Field of View (3.5 degrees)"],
   [1, 0.5, "Full Moon (0.5 degrees)"],
@@ -933,8 +933,11 @@ function updateCircle(place: Place | null) {
   }
 
   circle.set_opacity(showCircle.value ? 1 : 0);
+  if (place === null) {
+    return;
+  }
   circle.setCenter(place.get_RA() * 15, place.get_dec());
-  circle.set_radius(place?.angularSize);
+  circle.set_radius(place.angularSize);
 }
 
 import { copyPlace } from "./wwt-hacks";

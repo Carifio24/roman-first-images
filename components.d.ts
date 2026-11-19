@@ -11,16 +11,12 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    ClosableDialog: typeof import('./src/components/ClosableDialog.vue')['default']
-    ImageCrossfadeSlider: typeof import('./src/components/ImageCrossfadeSlider.vue')['default']
-    Loader: typeof import('./src/components/Loader.vue')['default']
+    CDSPrivacyPolicy: typeof import('./src/components/CDSPrivacyPolicy.vue')['default']
+    ExpansionWrapper: typeof import('./src/components/ExpansionWrapper.vue')['default']
+    FolderView: typeof import('./src/components/FolderView.vue')['default']
+    Infobox: typeof import('./src/components/Infobox.vue')['default']
+    Scalebar: typeof import('./src/components/Scalebar.vue')['default']
     SplashScreen: typeof import('./src/components/SplashScreen.vue')['default']
-    TabbedSheet: typeof import('./src/components/TabbedSheet.vue')['default']
-    TabPage: typeof import('./src/components/TabPage.vue')['default']
-    UserGuide: typeof import('./src/components/UserGuide.vue')['default']
-    VideoWrapper: typeof import('./src/components/VideoWrapper.vue')['default']
-    WebglTest: typeof import('@/components/WebGlTest.vue')['default']
-    WebGlTest: typeof import('./src/components/WebGlTest.vue')['default']
-    WwtLoader: typeof import('@/components/Loader.vue')['default']
+    WWTTrackedContent: typeof import('./src/components/WWTTrackedContent.vue')['default']
   }
 }

@@ -105,7 +105,7 @@ const cssVars = computed(() => {
 
 const emits = defineEmits(['close']);
 
-const showSplashScreen = defineModel({ default: true });
+const showSplashScreen = defineModel<boolean>({ default: true });
 const splash = new URLSearchParams(window.location.search).get("splash")?.toLowerCase() !== "false";
 if (!splash) {
   showSplashScreen.value = false;

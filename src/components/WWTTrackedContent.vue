@@ -200,8 +200,14 @@ const slots = defineSlots<{
   default: { 
     on: {
       click: (event: MouseEvent) => void,
+      onDoubleClick: (event: MouseEvent) => void,
       'keydown.enter': (event: KeyboardEvent) => void
     },
+    ra: number;
+    dec: number;
+    _name: string;
+    offsetDec: Degree;
+    offsetRa: Degree;
   };
 }>();
 
