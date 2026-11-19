@@ -250,20 +250,7 @@
         >
           <credit-logos
             :default-logos="['cosmicds', 'wwt']"
-            :extra-logos="[
-              {
-                alt: 'INTUITIVE Planetarium at the U.S. Space & Rocket Center',
-                src: './SpaceRocketCenterIntuitivePlanetarium-Logo-small.png',
-                href: 'https://www.rocketcenter.com/INTUITIVEPlanetarium',
-                name: 'INTUITIVE',
-              },
-              {
-                alt: 'Vera C. Rubin Observatory',
-                src: './rubin_white_2.png',
-                href: 'https://rubinobservatory.org/',
-                name: 'RubinObservatory',
-              },
-            ]"
+            :extra-logos="extraLogos"
           />
         </div>
         <infobox
@@ -777,6 +764,21 @@ const theme = useTheme();
 withDefaults(defineProps<RubinFirstLookProps>(), {
   wwtNamespace: "rubin-first-look",
 });
+
+const extraLogos = [
+  {
+    alt: "INTUITIVE Planetarium at the U.S. Space & Rocket Center",
+    src: "./SpaceRocketCenterIntuitivePlanetarium-Logo-small.png",
+    href: "https://www.rocketcenter.com/INTUITIVEPlanetarium",
+    name: "INTUITIVE",
+  },
+  {
+    alt: "Vera C. Rubin Observatory",
+    src: "./rubin_white_2.png",
+    href: "https://rubinobservatory.org/",
+    name: "RubinObservatory",
+  },
+];
 
 const breakpoints: [number, number, string][] = [
   [15, 3.5, "~ Rubin Field of View (3.5 degrees)"],
