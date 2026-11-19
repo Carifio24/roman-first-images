@@ -95,7 +95,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cosmicds/rubin-first-look@workspace:."
   dependencies:
-    "@cosmicds/vue-toolkit": "npm:^0.8.0"
+    "@cosmicds/vue-toolkit": "npm:^0.9.2"
     "@eslint/js": "npm:^10.0.1"
     "@fortawesome/fontawesome-svg-core": "npm:^7.3.1"
     "@fortawesome/free-solid-svg-icons": "npm:^7.3.1"
@@ -131,9 +131,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cosmicds/vue-toolkit@npm:^0.8.0":
-  version: 0.8.1
-  resolution: "@cosmicds/vue-toolkit@npm:0.8.1"
+"@cosmicds/vue-toolkit@npm:^0.9.2":
+  version: 0.9.2
+  resolution: "@cosmicds/vue-toolkit@npm:0.9.2"
   dependencies:
     "@capacitor/core": "npm:^5.7.4"
     "@capacitor/geolocation": "npm:^5.0.7"
@@ -156,7 +156,7 @@ __metadata:
     "@floating-ui/dom": "*"
     shepherd.js: "*"
     vue-shepherd: "*"
-  checksum: 10/a19d221ea7380f169043dce7a1765c3acd8db82c85ace5ad235c217a3d61f7eaf2716649c05bb8bc263c85110a5d237f8841964b1f3bf6dfd7205b7e36d8a93f
+  checksum: 10/ad669f035044c84f85ad1669f61b79731f4e61131e3d9f6568a1dffbaf1c6c848e9e5b33b21f8b0b0ab3969e0052272e16fbf843c5ad633de40ee0767e518276
   languageName: node
   linkType: hard
 
