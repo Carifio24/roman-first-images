@@ -22,7 +22,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 
 import {
   faBookOpen,
-    faChevronDown,
+  faChevronDown,
   faChevronUp,
   faCompress,
   faExpand,
@@ -54,6 +54,7 @@ library.add(faSignsPost);
 library.add(faHouse);
 library.add(faXmark);
 library.add(faImage);
+library.add(faBookOpen);
 
 import hide from "./directives/hide";
 import focusToggle from "./directives/focusToggle";

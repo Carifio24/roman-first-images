@@ -613,6 +613,7 @@ import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import { API_BASE_URL, BackgroundImageset, skyBackgroundImagesets, supportsTouchscreen, blurActiveElement, useWWTKeyboardControls, type UserExperienceRating } from "@cosmicds/vue-toolkit";
 import { v4 } from "uuid";
+import { useGtagConsent } from "./privacy/useGtagConsent";
 import { RUBIN_COLORS } from "./plugins/vuetify";
 import { useDisplay, useTheme } from "vuetify";
 import { type ItemSelectionType } from "./types";
@@ -670,6 +671,10 @@ const currentComments = ref<string | null>(null);
 const showRating = ref(false);
 const showPrivacyPolicy = ref(false);
 const ratingOptedOut = ref(false);
+
+// opt-out by default (US-style); index.html's region-scoped defaults keep EU visitors opted out.
+// this is also what loads gtag.js (index.html only sets up the consent defaults)
+useGtagConsent(true);
 const UUID_KEY = "cds-rubin-first-look-uuid";
 const RATING_OPT_OUT_KEY = "cds-rubin-first-look-rating-optout";
 const STORY_RATING_URL = `${API_BASE_URL}/rubin-first-look/user-experience`;
@@ -844,7 +849,7 @@ async function _ratingDisplaySetup() {
   const existingDataResponse = await fetch(`${STORY_RATING_URL}/${uuid}`, {
     method: "GET",
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    headers: { "Authorization": process.env.VUE_APP_CDS_API_KEY ?? "" }
+    headers: { "Authorization": import.meta.env.VITE_CDS_API_KEY ?? "" }
   });
 
   const existingDataContent = await existingDataResponse.json();
@@ -876,7 +881,7 @@ function updateUserExperienceInfo(rating: UserExperienceRating | null, comments:
     method: "PUT",
     headers: {
       // eslint-disable-next-line @typescript-eslint/naming-convention
-      "Authorization": process.env.VUE_APP_CDS_API_KEY ?? "",
+      "Authorization": import.meta.env.VITE_CDS_API_KEY ?? "",
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),

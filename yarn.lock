@@ -91,6 +91,46 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cosmicds/rubin-first-look@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "@cosmicds/rubin-first-look@workspace:."
+  dependencies:
+    "@cosmicds/vue-toolkit": "npm:^0.8.0"
+    "@eslint/js": "npm:^10.0.1"
+    "@fortawesome/fontawesome-svg-core": "npm:^7.3.1"
+    "@fortawesome/free-solid-svg-icons": "npm:^7.3.1"
+    "@fortawesome/vue-fontawesome": "npm:^3.3.3"
+    "@mdi/font": "npm:^7.4.47"
+    "@types/node": "npm:^25.9.8"
+    "@vitejs/plugin-vue": "npm:^6.0.9"
+    "@vueuse/core": "npm:^13.1.0"
+    "@wwtelescope/engine": "npm:^7.41.0"
+    "@wwtelescope/engine-pinia": "npm:^0.17.0"
+    eslint: "npm:^10.11.0"
+    eslint-plugin-vue: "npm:^10.11.1"
+    eslint-plugin-vuejs-accessibility: "npm:^2.6.0"
+    eslint-plugin-vuetify: "npm:^2.7.3"
+    focus-trap: "npm:^7.8.0"
+    focus-trap-vue: "npm:^4.1.0"
+    globals: "npm:latest"
+    less: "npm:^4.9.1"
+    less-loader: "npm:^12.3.3"
+    npm-run-all2: "npm:^8.0.4"
+    prettier: "npm:^3.9.9"
+    rimraf: "npm:^6.1.3"
+    typescript: "npm:^6.0.3"
+    typescript-eslint: "npm:^8.70.1"
+    unplugin-vue-components: "npm:^32.1.0"
+    vite: "npm:^8.3.1"
+    vite-plugin-checker: "npm:^0.14.5"
+    vite-plugin-vuetify: "npm:^2.1.3"
+    vue: "npm:^3.5.43"
+    vue-eslint-parser: "npm:^10.4.1"
+    vue-tsc: "npm:^3.3.11"
+    vuetify: "npm:^3.13.5"
+  languageName: unknown
+  linkType: soft
+
 "@cosmicds/vue-toolkit@npm:^0.8.0":
   version: 0.8.1
   resolution: "@cosmicds/vue-toolkit@npm:0.8.1"
@@ -2477,46 +2517,6 @@ __metadata:
   checksum: 10/dabf82dbd79a45b393e275dce0d0633c5e15b3ed75762ae7ae72bd1a8f782cc379c9b204a5268aa241db9dfe585e79500f54129f9da4db1e12964a186868d7de
   languageName: node
   linkType: hard
-
-"root-workspace-0b6124@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "root-workspace-0b6124@workspace:."
-  dependencies:
-    "@cosmicds/vue-toolkit": "npm:^0.8.0"
-    "@eslint/js": "npm:^10.0.1"
-    "@fortawesome/fontawesome-svg-core": "npm:^7.3.1"
-    "@fortawesome/free-solid-svg-icons": "npm:^7.3.1"
-    "@fortawesome/vue-fontawesome": "npm:^3.3.3"
-    "@mdi/font": "npm:^7.4.47"
-    "@types/node": "npm:^25.9.8"
-    "@vitejs/plugin-vue": "npm:^6.0.9"
-    "@vueuse/core": "npm:^13.1.0"
-    "@wwtelescope/engine": "npm:^7.41.0"
-    "@wwtelescope/engine-pinia": "npm:^0.17.0"
-    eslint: "npm:^10.11.0"
-    eslint-plugin-vue: "npm:^10.11.1"
-    eslint-plugin-vuejs-accessibility: "npm:^2.6.0"
-    eslint-plugin-vuetify: "npm:^2.7.3"
-    focus-trap: "npm:^7.8.0"
-    focus-trap-vue: "npm:^4.1.0"
-    globals: "npm:latest"
-    less: "npm:^4.9.1"
-    less-loader: "npm:^12.3.3"
-    npm-run-all2: "npm:^8.0.4"
-    prettier: "npm:^3.9.9"
-    rimraf: "npm:^6.1.3"
-    typescript: "npm:^6.0.3"
-    typescript-eslint: "npm:^8.70.1"
-    unplugin-vue-components: "npm:^32.1.0"
-    vite: "npm:^8.3.1"
-    vite-plugin-checker: "npm:^0.14.5"
-    vite-plugin-vuetify: "npm:^2.1.3"
-    vue: "npm:^3.5.43"
-    vue-eslint-parser: "npm:^10.4.1"
-    vue-tsc: "npm:^3.3.11"
-    vuetify: "npm:^3.13.5"
-  languageName: unknown
-  linkType: soft
 
 "safer-buffer@npm:>= 2.1.2 < 3, safer-buffer@npm:>= 2.1.2 < 3.0.0":
   version: 2.1.2
