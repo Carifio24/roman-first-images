@@ -46,7 +46,7 @@
 <script lang="ts">
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { defineComponent } from 'vue';
-import { RUBIN_COLORS } from "../../plugins/vuetify";
+import { RUBIN_COLORS } from "./../plugins/vuetify";
 
 export default defineComponent({
   props: {

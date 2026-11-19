@@ -613,7 +613,7 @@ import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import { API_BASE_URL, BackgroundImageset, skyBackgroundImagesets, supportsTouchscreen, blurActiveElement, useWWTKeyboardControls, type UserExperienceRating } from "@cosmicds/vue-toolkit";
 import { v4 } from "uuid";
-import { RUBIN_COLORS } from "../plugins/vuetify";
+import { RUBIN_COLORS } from "./plugins/vuetify";
 import { useDisplay, useTheme } from "vuetify";
 import { type ItemSelectionType } from "./types";
 
@@ -638,7 +638,7 @@ useWWTKeyboardControls(store);
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
 
-const touchscreen = supportsTouchscreen();
+const touchscreen = ref(supportsTouchscreen());
 // TODO: Determine this in a better way
 const display = useDisplay();
 const theme = useTheme();

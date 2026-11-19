@@ -1,4 +1,4 @@
-import Vue, { createApp, type Plugin } from "vue";
+import { createApp, type Plugin } from "vue";
 
 import { FundingAcknowledgement, IconButton, CreditLogos, UserExperience } from "@cosmicds/vue-toolkit";
 import RubinFirstLook from "./RubinFirstLook.vue";
@@ -9,16 +9,20 @@ import Infobox from "./components/Infobox.vue";
 import Scalebar from "./components/Scalebar.vue";
 import SplashScreen from "./components/SplashScreen.vue";
 import WWTTrackedContent from "./components/WWTTrackedContent.vue";
-import vuetify from "../plugins/vuetify";
 
+import vuetify from "./plugins/vuetify";
 
+/* import the toolkit css first so that it can be easily overridden */
+import "@cosmicds/vue-toolkit/dist/vue-toolkit.css";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 import { WWTComponent, wwtPinia } from "@wwtelescope/engine-pinia";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
+
 import {
-  faChevronDown,
+  faBookOpen,
+    faChevronDown,
   faChevronUp,
   faCompress,
   faExpand,
@@ -26,6 +30,13 @@ import {
   faSliders,
   faTimes,
   faVideo,
+  faQuestion,
+  faShareNodes,
+  faLightbulb,
+  faSignsPost,
+  faHouse,
+  faXmark,
+  faImage,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(faChevronDown);
@@ -36,37 +47,28 @@ library.add(faInfo);
 library.add(faSliders);
 library.add(faTimes);
 library.add(faVideo);
+library.add(faQuestion);
+library.add(faShareNodes);
+library.add(faLightbulb);
+library.add(faSignsPost);
+library.add(faHouse);
+library.add(faXmark);
+library.add(faImage);
 
-/** v-hide directive taken from https://www.ryansouthgate.com/2020/01/30/vue-js-v-hide-element-whilst-keeping-occupied-space/ */
-// Extract the function out, up here, so I'm not writing it twice
-const update = (el: HTMLElement, binding: Vue.DirectiveBinding) => el.style.visibility = (binding.value) ? "hidden" : "";
+import hide from "./directives/hide";
+import focusToggle from "./directives/focusToggle";
+import focusGrab from "./directives/focusGrab";
 
 createApp(RubinFirstLook, {
-  wwtNamespace: "rubin-first-look"
+  wwtNamespace: "rubin-first-look",
 })
  
   // Plugins
   .use(wwtPinia as unknown as Plugin<[]>)
   .use(vuetify)
 
-  // Directives
-  .directive(
-    /**
-    * Hides an HTML element, keeping the space it would have used if it were visible (css: Visibility)
-    */
-    "hide", {
-      // Run on initialisation (first render) of the directive on the element
-      beforeMount(el, binding, _vnode, _prevVnode) {
-        update(el, binding);
-      },
-      // Run on subsequent updates to the value supplied to the directive
-      updated(el, binding, _vnode, _prevVnode) {
-        update(el, binding);
-      }
-    })
-
-  // Components
   .component("WorldWideTelescope", WWTComponent)
+  .component("font-awesome-icon", FontAwesomeIcon)
   .component('font-awesome-icon', FontAwesomeIcon)
   .component('icon-button', IconButton)
   .component('funding-acknowledgement', FundingAcknowledgement)
@@ -80,5 +82,22 @@ createApp(RubinFirstLook, {
   .component('scalebar', Scalebar)
   .component('user-experience', UserExperience)
 
+  // Directives
+  .directive( "hide", hide)
+  .directive("focus-toggle", focusToggle)
+  .directive("focus-grab", focusGrab)
+
   // Mount
-  .mount("#app");
+  .mount("#app-mount");
+
+  
+  
+
+// https://david-gilbertson.medium.com/removing-that-ugly-focus-ring-and-keeping-it-too-6c8727fefcd2
+// apparently quite the old problem.
+window.addEventListener('keydown', e => { // text inputs always match :focus-visible, so track tab navigation ourselves
+  if (e.key === 'Tab') document.documentElement.dataset.focusSource = 'keyboard';
+}, true);
+window.addEventListener('pointerdown', () => {
+  document.documentElement.dataset.focusSource = 'pointer';
+}, true);
