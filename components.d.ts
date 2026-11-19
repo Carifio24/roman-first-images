@@ -11,7 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    CDSPrivacyPolicy: typeof import('./src/components/CDSPrivacyPolicy.vue')['default']
+    AttentionHook: typeof import('./src/components/AttentionHook.vue')['default']
     ExpansionWrapper: typeof import('./src/components/ExpansionWrapper.vue')['default']
     FolderView: typeof import('./src/components/FolderView.vue')['default']
     Infobox: typeof import('./src/components/Infobox.vue')['default']

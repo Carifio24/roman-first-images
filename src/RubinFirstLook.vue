@@ -50,6 +50,7 @@
       </wwt-tracked-content>
 
       <splash-screen
+        v-model="showSplashScreen"
         title="Rubin First Look"
         :css-vars="cssVars"
         @close="closeSplashScreen"
@@ -654,60 +655,47 @@
         </v-card>
       </v-dialog>
 
-      <v-container>
-        <v-expand-transition>
-          <user-experience
-            v-if="showRating"
-            :question="question"
-            icon-size="3x"
-            @dismiss="
-              (_rating: UserExperienceRating | null, _comments: string | null) => {
-                showRating = false;
-              }
-            "
-            @rating="
-              (rating: UserExperienceRating | null) => {
-                currentRating = rating;
-                updateUserExperienceInfo(currentRating, currentComments);
-              }
-            "
-            @finish="
-              (rating: UserExperienceRating | null, comments: string | null) => {
-                currentRating = rating;
-                currentComments = comments;
-                updateUserExperienceInfo(currentRating, currentComments);
-                showRating = false;
-              }
-            "
-          >
-            <template #footer>
-              <div id="user-experience-footer">
-                <v-btn
-                  class="rating-opt-put"
-                  color="#BDBDBD"
-                  size="small"
-                  variant="text"
-                  @click="onOptOutClicked"
-                >
-                  Don't show again
-                </v-btn>
-                <v-btn
-                  class="privacy-button"
-                  color="#BDBDBD"
-                  size="small"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  @click="showPrivacyPolicy = true"
-                  @keyup.enter="showPrivacyPolicy = true"
-                >
-                  What is this?
-                </v-btn>
-              </div>
-            </template>
-          </user-experience>
-        </v-expand-transition>
-        <cds-privacy-policy v-model="showPrivacyPolicy" />
-      </v-container>
+      <!-- privacy setup -->
+      <v-dialog
+        id="cds-privacy-policy"
+        v-model="showPrivacyPolicyInfo"
+        class="cds-privacy-policy__dialog"
+        :scrim="false"
+        max-width="400px"
+        :capture-focus="false"
+      >
+        <CDSPrivacyPolicy
+          v-model="showPrivacyPolicyInfo"
+          v-model:response-opt-out="responseOptOut"
+          v-model:gtag-consent="gtagConsent"
+          v-focus-toggle="showDataCollectionOptOut"
+          tabindex="-1"
+        />
+      </v-dialog>
+
+      <!-- rating prompt, shown once a while after load (see useUserExperienceRating) -->
+      <UserExperienceDialog
+        :show-rating="showRatingDialog"
+        :question="question"
+        @dismiss="dismissRating"
+        @rating="(rating) => updateUserExperienceInfo(rating, null)"
+        @finish="
+          (rating, comment) => {
+            updateUserExperienceInfo(rating, comment);
+            showRating = false;
+          }
+        "
+        @opt-out="optOutRating"
+        @what-is-this="showPrivacyPolicyInfo = true"
+      />
+
+      <v-slide-x-transition>
+        <DataCollectionOptOutFooter
+          v-model:show="showDataCollectionOptOut"
+          v-model:show-privacy-policy="showPrivacyPolicyInfo"
+          v-model:response-opt-out="responseOptOut"
+        />
+      </v-slide-x-transition>
     </div>
   </v-app>
 </template>
@@ -721,16 +709,19 @@ import { Circle, Folder, Imageset, Place, WWTControl } from "@wwtelescope/engine
 import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
-  API_BASE_URL,
   BackgroundImageset,
   skyBackgroundImagesets,
   supportsTouchscreen,
   blurActiveElement,
   useWWTKeyboardControls,
-  type UserExperienceRating,
+  createTrackingTimer,
+  useUserExperienceRating,
+  CDSPrivacyPolicy,
+  DataCollectionOptOutFooter,
 } from "@cosmicds/vue-toolkit";
-import { v4 } from "uuid";
+import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
+import { usePrivacy } from "./privacy/usePrivacy";
 import { RUBIN_COLORS } from "./plugins/vuetify";
 import { useDisplay, useTheme } from "vuetify";
 import { type ItemSelectionType } from "./types";
@@ -765,6 +756,85 @@ withDefaults(defineProps<RubinFirstLookProps>(), {
   wwtNamespace: "rubin-first-look",
 });
 
+
+// If we have any A/B testing flags, put them up here so they can be added to the tracking data.
+
+const showSplashScreen = ref(searchParams.get("splash")?.toLowerCase() !== "false");
+
+// privacy & user experience //
+const STORY_NAME = "rubin-first-look" as const;
+const CDS_API_KEY = import.meta.env.VITE_CDS_API_KEY ?? "";
+const gtagConsent = useGtagConsent(true);
+
+/** app tracking setup */
+const appTime = createTrackingTimer({ active: ref(true) });
+function resetTrackingData() {
+  appTime.reset();
+}
+function getTrackingData() {
+  return {
+    app_time_ms: appTime.getTotalTime(),
+  };
+}
+
+const {
+  createUserEntry,
+  responseOptOut,
+  userID,
+  showDataCollectionOptOut,
+  showPrivacyPolicyInfo,
+  conditionalShowPrivacyDialog,
+} = usePrivacy({
+  apiKey: CDS_API_KEY,
+  optOutKey: `${STORY_NAME}:optOut`,
+  userIDKey: `${STORY_NAME}:userID`,
+  storyPath: `/${STORY_NAME}`,
+  resetData: resetTrackingData,
+  getData: getTrackingData,
+});
+
+watch(responseOptOut, (newVal) => {
+  if (newVal === false) {
+    gtagConsent.value = true;
+  } else if (newVal === true) {
+    gtagConsent.value = false;
+  }
+  if (newVal !== null) { // answered: the footer's Allow / Opt Out don't close it themselves
+    showDataCollectionOptOut.value = false;
+  }
+});
+
+watch(showDataCollectionOptOut, (isOpen, wasOpen) => {
+  // if we close it without answering, set responseOptOut to false (this is an opt out not an opt in)
+  if (wasOpen && !isOpen && responseOptOut.value === null) {
+    responseOptOut.value = false;
+  }
+});
+
+const {
+  showRating,
+  question,
+  dismiss: dismissRating,
+  optOut: optOutRating,
+  updateUserExperienceInfo,
+  initializePrompt,
+} = useUserExperienceRating({
+  storyPrefix: STORY_NAME,
+  uuid: userID,
+  apiKey: CDS_API_KEY,
+  responseOptOut,
+  timeout: 45_000,
+  questions: ["How do you like this app?"],
+  mixin: true,
+});
+
+// rating's timeout runs independently of the splash/privacy dialogs, so gate its visibility on both being done first
+const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value);
+
+
+/**** END OF FRONTMATTER ****/
+/*** BEGIN STORY RELATED CODE HERE ***/
+
 const extraLogos = [
   {
     alt: "INTUITIVE Planetarium at the U.S. Space & Rocket Center",
@@ -794,26 +864,6 @@ const breakpoints: [number, number, string][] = [
 const smallSize = computed(() => {
   return display.smAndDown.value && display.height.value > 1.2 * display.width.value;
 });
-
-const question = Math.random() > 0.5 ? "Does this spark your curiosity?" : "Are you learning something new?";
-const currentRating = ref<UserExperienceRating | null>(null);
-const currentComments = ref<string | null>(null);
-const showRating = ref(false);
-const showPrivacyPolicy = ref(false);
-const ratingOptedOut = ref(false);
-
-// opt-out by default (US-style); index.html's region-scoped defaults keep EU visitors opted out.
-// this is also what loads gtag.js (index.html only sets up the consent defaults)
-useGtagConsent(true);
-const UUID_KEY = "cds-rubin-first-look-uuid";
-const RATING_OPT_OUT_KEY = "cds-rubin-first-look-rating-optout";
-const STORY_RATING_URL = `${API_BASE_URL}/rubin-first-look/user-experience`;
-const maybeUUID = window.localStorage.getItem(UUID_KEY);
-const existingUser = maybeUUID !== null;
-const uuid = maybeUUID ?? v4();
-if (!existingUser) {
-  window.localStorage.setItem(UUID_KEY, uuid);
-}
 
 const backgroundImagesets = reactive<BackgroundImageset[]>([]);
 const sheet = ref<SheetType | null>(null);
@@ -912,10 +962,6 @@ watch(
   { immediate: true },
 );
 
-// onBeforeMount(() => {
-//   ratingOptedOut.value = window.localStorage.getItem(RATING_OPT_OUT_KEY)?.toLowerCase() === "true";
-// });
-
 onMounted(() => {
   store.waitForReady().then(async () => {
     // window.addEventListener('contextmenu', function(event) {
@@ -977,61 +1023,12 @@ onMounted(() => {
       });
 
     updateClosestPlace();
-
-    // ratingDisplaySetup();
+  }).then(() => {
+    // only create users if the app successfully loads
+    createUserEntry();
+    initializePrompt();
   });
 });
-
-async function _ratingDisplaySetup() {
-  if (ratingOptedOut.value) {
-    return;
-  }
-
-  const existingDataResponse = await fetch(`${STORY_RATING_URL}/${uuid}`, {
-    method: "GET",
-
-    headers: { Authorization: import.meta.env.VITE_CDS_API_KEY ?? "" },
-  });
-
-  const existingDataContent = await existingDataResponse.json();
-  const alreadyAnswered = existingDataResponse.status === 200 && existingDataContent.ratings?.length > 0;
-
-  if (alreadyAnswered) {
-    return;
-  }
-
-  setTimeout(() => {
-    showRating.value = true;
-  }, 40_000);
-}
-
-function updateUserExperienceInfo(rating: UserExperienceRating | null, comments: string | null) {
-  const body: Record<string, unknown> = {
-    uuid,
-    question,
-
-    story_name: "rubin-first-look",
-  };
-  if (rating) {
-    body.rating = rating;
-  }
-  if (comments) {
-    body.comments = comments;
-  }
-  fetch(STORY_RATING_URL, {
-    method: "PUT",
-    headers: {
-      Authorization: import.meta.env.VITE_CDS_API_KEY ?? "",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-}
-
-function onOptOutClicked() {
-  showRating.value = false;
-  ratingOptedOut.value = true;
-}
 
 function findClosest(places: Place[]): Place | null {
   let closest = currentPlace.value;
@@ -1238,7 +1235,9 @@ const showVideoSheet = computed({
   when the splash screen is closed
 */
 function closeSplashScreen() {
-  // showSplashScreen.value = false;
+  showSplashScreen.value = false;
+  // has the user responded to the opt out? if not, show the privacy dialog
+  conditionalShowPrivacyDialog();
 }
 
 function selectSheet(sheetType: SheetType | null) {
@@ -1292,10 +1291,6 @@ watch(mode, (newMode: Mode) => {
   opacity.value = 100;
 });
 watch(opacity, store.setForegroundOpacity);
-
-watch(ratingOptedOut, (optOut: boolean) => {
-  window.localStorage.setItem(RATING_OPT_OUT_KEY, optOut.toString());
-});
 </script>
 
 <style lang="less">
