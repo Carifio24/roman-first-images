@@ -16,4 +16,3 @@ export type ItemSelectionType = "click" | "dblclick" | "keyup" | "folder";
 export type Prettify<T> = {
   [K in keyof T]: T[K];
 } & {};
-

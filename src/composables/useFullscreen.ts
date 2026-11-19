@@ -2,9 +2,9 @@ import { ref, onMounted, onUnmounted, watch, Ref } from "vue";
 import screenfull from "screenfull";
 
 /**
-  * A composable that encapsulates fullscreen behavior.
-  * @returns A reactive variable indicating whether or not fullscreen mode is active
-  */ 
+ * A composable that encapsulates fullscreen behavior.
+ * @returns A reactive variable indicating whether or not fullscreen mode is active
+ */
 export function useFullscreen(): Ref<boolean> {
   const fullscreenModeActive = ref(false);
   function update(_event: Event) {

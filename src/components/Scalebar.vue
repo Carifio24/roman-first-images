@@ -48,7 +48,7 @@ const props = withDefaults(defineProps<ScalebarProps>(), {
   backgroundColor: "rgba(33, 33, 33, 0.7)",
 });
 
-const show = computed(() => props.visible && ((props.maxDeg == null) || zoomDeg.value < props.maxDeg));
+const show = computed(() => props.visible && (props.maxDeg == null || zoomDeg.value < props.maxDeg));
 
 let sortedBreakpoints: Breakpoints;
 updateBreakpoints(props.breakpoints);
@@ -62,7 +62,7 @@ function update() {
   if (!show.value) {
     return;
   }
-  const breakpoint = sortedBreakpoints.find(bkpt => zoomDeg.value / 6 > bkpt[0]);
+  const breakpoint = sortedBreakpoints.find((bkpt) => zoomDeg.value / 6 > bkpt[0]);
   if (!breakpoint) {
     return;
   }
@@ -83,7 +83,7 @@ function update() {
 
   const end = canvas.width - 5;
   context.clearRect(0, 0, canvas.width, canvas.height);
-  
+
   const textElement = root.value?.querySelector("p");
   const width = Math.max(screenDistance, textElement?.clientWidth || 200) + 20;
   contentWidth.value = width;
@@ -119,7 +119,7 @@ function getCanvas(): HTMLCanvasElement | null {
   return canvas;
 }
 
-function getContext(): CanvasRenderingContext2D  | null {
+function getContext(): CanvasRenderingContext2D | null {
   return context ?? getCanvas()?.getContext("2d") ?? null;
 }
 
@@ -144,9 +144,12 @@ onMounted(() => {
   context = getContext();
 });
 
-watch(() => [raRad.value, decRad.value, zoomDeg.value, rollRad.value], (_position) => {
-  update();
-});
+watch(
+  () => [raRad.value, decRad.value, zoomDeg.value, rollRad.value],
+  (_position) => {
+    update();
+  },
+);
 
 watch(show, (value: boolean) => {
   if (value) {
@@ -155,7 +158,10 @@ watch(show, (value: boolean) => {
 });
 
 watch(() => props.breakpoints, updateBreakpoints);
-watch(() => [props.color, props.backgroundColor], (_values) => update());
+watch(
+  () => [props.color, props.backgroundColor],
+  (_values) => update(),
+);
 </script>
 
 <style scoped lang="less">
@@ -189,6 +195,5 @@ watch(() => [props.color, props.backgroundColor], (_values) => update());
     z-index: 0;
     border-radius: 11px;
   }
-
 }
 </style>

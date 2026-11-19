@@ -1,94 +1,125 @@
 <template>
   <v-overlay
+    id="splash-overlay"
     :model-value="showSplashScreen"
     absolute
     opacity="0.6"
     :style="cssVars"
-    id="splash-overlay"
   >
     <focus-trap>
-    <div
-      id="splash-screen"
-      v-click-outside="closeSplashScreen"
-      :style="cssVars"
-    >
       <div
-        id="first-splash-row"
+        id="splash-screen"
+        v-click-outside="closeSplashScreen"
+        :style="cssVars"
       >
-        <font-awesome-icon
-          id="close-splash-button"
-          @click="closeSplashScreen"
-          @keyup.enter="closeSplashScreen"
-          icon="xmark"
-          tabindex="0"
+        <div id="first-splash-row">
+          <font-awesome-icon
+            id="close-splash-button"
+            icon="xmark"
+            tabindex="0"
+            @click="closeSplashScreen"
+            @keyup.enter="closeSplashScreen"
           />
-        <div id="splash-screen-text" class="mb-2">
-          <p>See the</p>
-          <p class="highlight"><a href="http://rubinobservatory.org/" target="_blank" rel="noopener noreferrer">{{ title }}</a></p>
-          Images!
+          <div
+            id="splash-screen-text"
+            class="mb-2"
+          >
+            <p>See the</p>
+            <p class="highlight">
+              <a
+                href="http://rubinobservatory.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ title }}</a>
+            </p>
+            Images!
+          </div>
         </div>
-      </div>
 
-      <div>
-        <v-btn
-          class="splash-get-started"
-          @click="closeSplashScreen"
-          @keyup.enter="closeSplashScreen"
-          color="secondary"
-          :density="$vuetify.display.xs ? 'compact' : 'default'"
-          :size="$vuetify.display.width < 250 ? 'large' : 'x-large'"
-          variant="elevated"
-          rounded="lg"
-        >
-          Get Started
-        </v-btn>
-      </div>
-    
-      <div id="splash-screen-acknowledgements">
-        <div id="splash-screen-logos">
-          <credit-logos
-            id="splash-screen-credit-logos"
-            logo-size="5vmin"
-            :default-logos="['cosmicds', 'wwt']"
-            :extra-logos = "[
-              {
-                alt: 'INTUITIVE Planetarium at the U.S. Space & Rocket Center',
-                src: './SpaceRocketCenterIntuitivePlanetarium-Logo-small.png',
-                href: 'https://www.rocketcenter.com/INTUITIVEPlanetarium',
-                name: 'INTUITIVE'
-              },
-            ]"
-          />
-          <a href="https://rubinobservatory.org/" target="_blank" rel="noopener noreferrer">
-            <img
-              id="rubin-large-logo" 
-              alt="Rubin Observatory Logo"
-              src="@/assets/RubinLogo250.png"
+        <div>
+          <v-btn
+            class="splash-get-started"
+            color="secondary"
+            :density="$vuetify.display.xs ? 'compact' : 'default'"
+            :size="$vuetify.display.width < 250 ? 'large' : 'x-large'"
+            variant="elevated"
+            rounded="lg"
+            @click="closeSplashScreen"
+            @keyup.enter="closeSplashScreen"
+          >
+            Get Started
+          </v-btn>
+        </div>
+
+        <div id="splash-screen-acknowledgements">
+          <div id="splash-screen-logos">
+            <credit-logos
+              id="splash-screen-credit-logos"
+              logo-size="5vmin"
+              :default-logos="['cosmicds', 'wwt']"
+              :extra-logos="[
+                {
+                  alt: 'INTUITIVE Planetarium at the U.S. Space & Rocket Center',
+                  src: './SpaceRocketCenterIntuitivePlanetarium-Logo-small.png',
+                  href: 'https://www.rocketcenter.com/INTUITIVEPlanetarium',
+                  name: 'INTUITIVE',
+                },
+              ]"
             />
-          </a>
-        </div>
+            <a
+              href="https://rubinobservatory.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                id="rubin-large-logo"
+                alt="Rubin Observatory Logo"
+                src="@/assets/RubinLogo250.png"
+              />
+            </a>
+          </div>
 
-        <span>
-        Brought to you by 
-        <a href="https://www.rocketcenter.com/INTUITIVEPlanetarium" target="_blank" rel="noopener noreferrer"><em>INTUITIVE</em>&reg; Planetarium at the U.S. Space & Rocket Center</a>, <a href="https://www.cosmicds.cfa.harvard.edu/" target="_blank" rel="noopener noreferrer">Cosmic Data Stories</a> and <a href="https://www.worldwidetelescope.org/home/" target="_blank" rel="noopener noreferrer">WorldWide Telescope</a> using the "first look" images from  <a href="https://rubinobservatory.org/" target="_blank" rel="noopener noreferrer">Rubin Observatory</a>.
-        </span>
+          <span>
+            Brought to you by
+            <a
+              href="https://www.rocketcenter.com/INTUITIVEPlanetarium"
+              target="_blank"
+              rel="noopener noreferrer"
+            ><em>INTUITIVE</em>&reg; Planetarium at the U.S. Space & Rocket Center</a>,
+            <a
+              href="https://www.cosmicds.cfa.harvard.edu/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Cosmic Data Stories</a>
+            and
+            <a
+              href="https://www.worldwidetelescope.org/home/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >WorldWide Telescope</a>
+            using the "first look" images from
+            <a
+              href="https://rubinobservatory.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Rubin Observatory</a>.
+          </span>
+        </div>
       </div>
-    </div>
     </focus-trap>
   </v-overlay>
 </template>
 
-
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 import { FocusTrap } from "focus-trap-vue";
 
 export interface Props {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   cssVars?: any;
   title: string;
-  color?: string,
-  highlightColor?: string
+  color?: string;
+  highlightColor?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -98,12 +129,12 @@ const props = withDefaults(defineProps<Props>(), {
 const cssVars = computed(() => {
   return {
     ...props.cssVars,
-    ...{'--accent-color': props.color == null ? props.cssVars['--accent-color'] : props.color},
-    ...{'--accent-color2': props.highlightColor == null ? props.cssVars['--accent-color2'] : props.highlightColor}
+    ...{ "--accent-color": props.color == null ? props.cssVars["--accent-color"] : props.color },
+    ...{ "--accent-color2": props.highlightColor == null ? props.cssVars["--accent-color2"] : props.highlightColor },
   };
 });
 
-const emits = defineEmits(['close']);
+const emits = defineEmits(["close"]);
 
 const showSplashScreen = defineModel<boolean>({ default: true });
 const splash = new URLSearchParams(window.location.search).get("splash")?.toLowerCase() !== "false";
@@ -111,23 +142,20 @@ if (!splash) {
   showSplashScreen.value = false;
 }
 
-
 function closeSplashScreen() {
   showSplashScreen.value = false;
-  emits('close');
+  emits("close");
 }
-
-
 </script>
 
-
 <style lang="less">
-
 #splash-overlay {
   align-items: center;
   justify-content: center;
   font-size: min(8vw, 5vh);
-  transition: width 0.5s, height 0.5s;
+  transition:
+    width 0.5s,
+    height 0.5s;
 }
 
 #splash-screen {
@@ -153,7 +181,7 @@ function closeSplashScreen() {
   border-radius: 30px;
   border: min(1.2vw, 0.9vh) solid var(--accent-color);
   overflow: auto;
-  font-family: 'Source Sans 3', 'Roboto', sans-serif;
+  font-family: "Source Sans 3", "Roboto", sans-serif;
 
   div {
     margin-inline: auto;
@@ -165,19 +193,18 @@ function closeSplashScreen() {
   }
   // make a paragraph inside the div centered horizontally and vertically
   p {
-    font-family: 'Source Sans 3', 'Roboto', sans-serif;
+    font-family: "Source Sans 3", "Roboto", sans-serif;
     font-weight: regular;
     vertical-align: middle;
     color: var(--rubin-gray-1);
   }
-    
+
   p.highlight {
     color: var(--rubin-turquoise);
     text-transform: uppercase;
     font-weight: bold;
   }
 
-  
   p.small {
     font-size: var(--default-font-size);
     font-weight: bold;
@@ -207,7 +234,6 @@ function closeSplashScreen() {
     display: flex;
     flex-direction: column;
     line-height: 130%;
-    
   }
 
   .splash-get-started {
@@ -222,12 +248,12 @@ function closeSplashScreen() {
     line-height: 140%;
     width: 75%;
 
-    .v-col{
+    .v-col {
       padding: 0;
     }
-    
+
     .svg-inline--fa {
-      color:var(--accent-color);
+      color: var(--accent-color);
       margin: 0 10px;
     }
   }
@@ -237,7 +263,7 @@ function closeSplashScreen() {
     margin: clamp(0.5rem, 3vh, 3rem) auto;
     font-size: calc(var(--default-font-size));
     line-height: calc(var(--default-line-height));
-    width: 80%; 
+    width: 80%;
 
     @media only screen and (max-width: 600px) {
       width: 80%;
@@ -246,9 +272,9 @@ function closeSplashScreen() {
 
   #splash-screen-credit-logos {
     img {
-    height: 65px;
-    vertical-align: middle;
-    margin-inline: 0.5em;
+      height: 65px;
+      vertical-align: middle;
+      margin-inline: 0.5em;
     }
 
     @media only screen and (max-width: 600px) {
@@ -273,20 +299,19 @@ function closeSplashScreen() {
     // align-items: center;
     // gap: calc(0.5 * var(--default-line-height));
     overflow: hidden;
-    
-  #splash-screen-text {
-    line-height: 75%;
+
+    #splash-screen-text {
+      line-height: 75%;
+    }
+
+    .splash-get-started {
+      margin-bottom: 0;
+    }
+
+    #splash-screen-acknowledgements {
+      font-size: calc(1.5 * var(--default-font-size));
+    }
   }
-  
-  .splash-get-started {
-    margin-bottom: 0;
-  }
-  
-  #splash-screen-acknowledgements {
-    font-size: calc(1.5 * var(--default-font-size));
-  }
-}
-  
 }
 
 @media (max-height: 310px) {
@@ -294,7 +319,7 @@ function closeSplashScreen() {
     width: 50vw;
     padding-block: 10px;
   }
-  #splash-screen-acknowledgements  {
+  #splash-screen-acknowledgements {
     display: none;
   }
 }
@@ -308,5 +333,4 @@ function closeSplashScreen() {
     height: 200px;
   }
 }
-
 </style>

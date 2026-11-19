@@ -1,55 +1,54 @@
 <template>
   <nav
-    class="fv-root"
     v-if="items !== null"
+    class="fv-root"
     :style="cssVars"
-    aria-role="navigation"
     aria-label="Available Locations"
   >
-    <div
-      class="fv-header-container"
-    >
+    <div class="fv-header-container">
       <slot
         name="header"
         :expanded="expanded"
         :toggle-expanded="toggleExpanded"
+        :content-id="contentId"
       ></slot>
     </div>
     <div
       v-show="expanded"
+      :id="contentId"
       class="fv-content"
     >
       <div
-        :class="['item', lastSelectedItem === item ? 'selected' : '']"
         v-for="item of items"
         :key="item.get_name()"
+        :class="['item', lastSelectedItem === item ? 'selected' : '']"
         :title="item.get_name()"
-        @click="() => selectItem(item, 'click')"
-        @dblclick="() => selectItem(item, 'dblclick')"
-        @keydown.enter="() => selectItem(item, 'keyup')"
         tabindex="0"
         role="button"
         :aria-label="item.get_name()"
         :aria-selected="lastSelectedItem === item"
+        @click="() => selectItem(item, 'click')"
+        @dblclick="() => selectItem(item, 'dblclick')"
+        @keydown.enter="() => selectItem(item, 'keyup')"
       >
-        <img :src="item.get_thumbnailUrl()" :alt="item.get_name()" />
-        <div
-          class="item-name"
-        >{{item.get_name()}}</div>
+        <img
+          :src="item.get_thumbnailUrl()"
+          :alt="item.get_name()"
+        />
+        <div class="item-name">{{ item.get_name() }}</div>
       </div>
     </div>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch, type Ref } from "vue";
+import { computed, onMounted, ref, useId, watch, type Ref } from "vue";
 import { Folder, FolderUp, Place } from "@wwtelescope/engine";
 import { Thumbnail } from "@wwtelescope/engine-types";
 import { FolderViewProps, ItemSelectionType } from "../types";
 
 const items: Ref<Thumbnail[] | null> = ref<Thumbnail[]>([]);
 const lastSelectedItem: Ref<Thumbnail | null> = ref(null);
-
 
 const props = withDefaults(defineProps<FolderViewProps>(), {
   gap: "5px",
@@ -60,19 +59,18 @@ const props = withDefaults(defineProps<FolderViewProps>(), {
   startExpanded: true,
 });
 
-const emit = defineEmits<{
-  (event: "select", data: { item: Thumbnail, type: ItemSelectionType }): void;
-}>();
+const emit = defineEmits<(event: "select", data: { item: Thumbnail; type: ItemSelectionType }) => void>();
 
 const expanded = ref(props.startExpanded);
+const contentId = useId();
 function toggleExpanded() {
   expanded.value = !expanded.value;
 }
 
 function updateFolder(folder: Folder) {
-  const folderItems = folder.get_children()?.filter(item => item instanceof Place) ?? [];
+  const folderItems = folder.get_children()?.filter((item) => item instanceof Place) ?? [];
   items.value = folderItems;
-  const firstItem = items.value.find((item) => (!(item instanceof Folder) || (item instanceof FolderUp)));
+  const firstItem = items.value.find((item) => !(item instanceof Folder) || item instanceof FolderUp);
   if (firstItem) {
     selectItem(firstItem, "folder");
   }
@@ -106,15 +104,15 @@ const cssVars = computed(() => ({
 <style scoped lang="less">
 .fv-root {
   width: auto;
-	height: 100%;
+  height: 100%;
   overflow-x: auto;
   overflow-y: auto;
   background: var(--background-color);
 
-	&::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     padding: 1px;
     height: 3px;
-		width: 10px;
+    width: 10px;
   }
 
   &::-webkit-scrollbar-track {
@@ -124,7 +122,7 @@ const cssVars = computed(() => ({
   &::-webkit-scrollbar-thumb {
     background: #1671e0;
     border-radius: 10px;
-  }	
+  }
 
   //width: 100%;
   //justify-content: space-around;
@@ -170,10 +168,10 @@ const cssVars = computed(() => ({
     object-fit: cover;
     border-radius: 2px;
   }
-	
-	&:hover {
-		border: 2px solid var(--highlight-color);
-		transition: all 200ms ease-out;
+
+  &:hover {
+    border: 2px solid var(--highlight-color);
+    transition: all 200ms ease-out;
   }
 
   &.selected {

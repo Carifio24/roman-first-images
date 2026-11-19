@@ -63,41 +63,46 @@ import focusGrab from "./directives/focusGrab";
 createApp(RubinFirstLook, {
   wwtNamespace: "rubin-first-look",
 })
- 
   // Plugins
   .use(wwtPinia as unknown as Plugin<[]>)
   .use(vuetify)
 
   .component("WorldWideTelescope", WWTComponent)
   .component("font-awesome-icon", FontAwesomeIcon)
-  .component('icon-button', IconButton)
-  .component('funding-acknowledgement', FundingAcknowledgement)
-  .component('credit-logos', CreditLogos)
-  .component('splash-screen', SplashScreen)
-  .component('cds-privacy-policy', CDSPrivacyPolicy)
-  .component('folder-view', FolderView)
-  .component('expansion-wrapper', ExpansionWrapper)
-  .component('infobox', Infobox)
-  .component('wwt-tracked-content', WWTTrackedContent)
-  .component('scalebar', Scalebar)
-  .component('user-experience', UserExperience)
+  .component("icon-button", IconButton)
+  .component("funding-acknowledgement", FundingAcknowledgement)
+  .component("credit-logos", CreditLogos)
+  .component("splash-screen", SplashScreen)
+  .component("cds-privacy-policy", CDSPrivacyPolicy)
+  .component("folder-view", FolderView)
+  .component("expansion-wrapper", ExpansionWrapper)
+  .component("infobox", Infobox)
+  .component("wwt-tracked-content", WWTTrackedContent)
+  .component("scalebar", Scalebar)
+  .component("user-experience", UserExperience)
 
   // Directives
-  .directive( "hide", hide)
+  .directive("hide", hide)
   .directive("focus-toggle", focusToggle)
   .directive("focus-grab", focusGrab)
 
   // Mount
   .mount("#app-mount");
 
-  
-  
-
 // https://david-gilbertson.medium.com/removing-that-ugly-focus-ring-and-keeping-it-too-6c8727fefcd2
 // apparently quite the old problem.
-window.addEventListener('keydown', e => { // text inputs always match :focus-visible, so track tab navigation ourselves
-  if (e.key === 'Tab') document.documentElement.dataset.focusSource = 'keyboard';
-}, true);
-window.addEventListener('pointerdown', () => {
-  document.documentElement.dataset.focusSource = 'pointer';
-}, true);
+window.addEventListener(
+  "keydown",
+  (e) => {
+    // text inputs always match :focus-visible, so track tab navigation ourselves
+    if (e.key === "Tab") document.documentElement.dataset.focusSource = "keyboard";
+  },
+  true,
+);
+window.addEventListener(
+  "pointerdown",
+  () => {
+    document.documentElement.dataset.focusSource = "pointer";
+  },
+  true,
+);

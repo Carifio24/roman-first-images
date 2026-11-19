@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 interface Props {
   title?: string;
   content?: string;
@@ -9,13 +8,15 @@ interface Props {
 withDefaults(defineProps<Props>(), {
   normallyOpen: false,
 });
-
 </script>
 
 <template>
-  <details class="expansion-panel" :open="normallyOpen">
+  <details
+    class="expansion-panel"
+    :open="normallyOpen"
+  >
     <summary>
-      <slot name="title" ><strong>{{ title }}</strong></slot>
+      <slot name="title"><strong>{{ title }}</strong></slot>
     </summary>
     <article>
       <slot name="content">
@@ -23,7 +24,7 @@ withDefaults(defineProps<Props>(), {
       </slot>
     </article>
     <div class="footer">
-    <slot name="actions"></slot>
+      <slot name="actions"></slot>
     </div>
   </details>
 </template>
@@ -31,11 +32,11 @@ withDefaults(defineProps<Props>(), {
 <style lang="less">
 details.expansion-panel {
   background: #00000080;
-  background: rgba(var(--v-theme-surface-variant), .7);
+  background: rgba(var(--v-theme-surface-variant), 0.7);
   color: inherit;
   font: inherit;
   cursor: pointer;
-  border: 1px solid rgba(255,255,255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   padding: 10px 15px;
   border-radius: 5px;
   backdrop-filter: blur(5px);

@@ -19,18 +19,17 @@
         <article
           class="infobox-mobile infobox-content"
           v-html="place?.htmlDescription"
-        >
-        </article>
+        ></article>
       </template>
     </v-overlay>
     <expansion-wrapper
-      class="infobox-content"
       v-else-if="place != null"
+      class="infobox-content"
       :normally-open="false"
       :title="place.get_name()"
     >
       <template #content>
-        <div v-html="place.htmlDescription"></div> 
+        <div v-html="place.htmlDescription"></div>
       </template>
     </expansion-wrapper>
   </div>
@@ -55,18 +54,20 @@ withDefaults(defineProps<Props>(), {
 .infobox-overlay {
   align-items: center;
   justify-content: center;
-  transition: width 0.5s, height 0.5s;
+  transition:
+    width 0.5s,
+    height 0.5s;
 }
 
 .infobox-activator {
   pointer-events: auto;
   user-select: none;
-  text-wrap: nowrap;;
+  text-wrap: nowrap;
 }
 
 .infobox-mobile {
   background: #00000080;
-  background: rgba(var(--v-theme-surface-variant), .9);
+  background: rgba(var(--v-theme-surface-variant), 0.9);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 5px;
   padding: 5px;

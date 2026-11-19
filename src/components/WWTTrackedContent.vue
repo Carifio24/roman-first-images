@@ -1,11 +1,11 @@
 <script setup lang="ts">
-//  eslint-disable @typescript-eslint/no-unused-vars 
-import { onMounted, ref, watch } from 'vue';
-import { useTrackedElements, UseTrackedElementsReturn, TrackedHTMLElement } from '@/composables/useTrackedElements';
+//  eslint-disable @typescript-eslint/no-unused-vars
+import { onMounted, ref, watch } from "vue";
+import { useTrackedElements, UseTrackedElementsReturn, TrackedHTMLElement } from "@/composables/useTrackedElements";
 
-import { Place } from '@wwtelescope/engine';
-import { engineStore } from '@wwtelescope/engine-pinia';
-import { computed } from 'vue';
+import { Place } from "@wwtelescope/engine";
+import { engineStore } from "@wwtelescope/engine-pinia";
+import { computed } from "vue";
 interface WWTEngineStore extends ReturnType<typeof engineStore> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   $wwt?: any;
@@ -21,7 +21,7 @@ interface WWTTrackedContentProps {
   containerID?: string;
   ra?: Degree;
   dec?: Degree;
-  name?: string
+  name?: string;
   place?: Place; // Optional place object, if needed
   offsetRa?: Degree;
   offsetDec?: Degree;
@@ -39,7 +39,7 @@ interface WWTTrackedContentProps {
 
 const props = withDefaults(defineProps<WWTTrackedContentProps>(), {
   visible: true,
-  containerID: '',
+  containerID: "",
   centerOnClick: false,
   zoomDeg: null, // use current zoom level if not provided
   clickInstant: false,
@@ -47,7 +47,7 @@ const props = withDefaults(defineProps<WWTTrackedContentProps>(), {
   place: undefined,
   goToPlace: false,
   debug: false,
-  name: 'default name',
+  name: "default name",
 });
 
 const ra = ref<number>(props.ra as unknown as number);
@@ -59,22 +59,21 @@ const zoomDeg = computed(() => {
 
 if (props.place) {
   const iset = props.place.get_backgroundImageset() ?? props.place.get_studyImageset();
-  
+
   if (iset === null) {
     console.warn(`Place ${props.place.get_name()} does not have a background or study imageset.`);
   } else {
-    ra.value = (props.place.get_RA() as HourAngle) * 15 as Degree;
+    ra.value = ((props.place.get_RA() as HourAngle) * 15) as Degree;
     dec.value = props.place.get_dec();
     name.value = props.name ?? iset.get_name();
   }
 }
 
-
 const ready = ref(false);
 const parent = ref<HTMLElement | null>(null);
 const trackedElement = ref<TrackedHTMLElement | null>(null);
 
-function goTo(instant=false) {
+function goTo(instant = false) {
   if (ready.value && trackedElement.value !== null) {
     console.log("Current zoomDeg", zoomDeg.value);
     console.log("Current wwt zoomDeg", props.store.zoomDeg);
@@ -85,16 +84,14 @@ function goTo(instant=false) {
         noZoom: false,
         trackObject: true,
       });
-      
     } else if (ra.value && dec.value) {
       props.store.gotoRADecZoom({
-        raRad: ra.value * (D2R), 
-        decRad: dec.value * (D2R), 
+        raRad: ra.value * D2R,
+        decRad: dec.value * D2R,
         zoomDeg: zoomDeg.value,
         instant: false,
       });
     }
-    
   }
 }
 
@@ -113,24 +110,24 @@ function onDoubleClick() {
 const ute = ref<UseTrackedElementsReturn | null>(null);
 
 const _rot = computed(() => {
-  return {'sin': Math.sin(props.store.rollRad), 'cos': Math.cos(props.store.rollRad)};
+  return { sin: Math.sin(props.store.rollRad), cos: Math.cos(props.store.rollRad) };
 });
 
 if (props.offsetX !== undefined && props.offsetY !== undefined) {
-  console.error('While supported, I am not sure the he simple 2D rotation transforms for offsetX and offsetY are correct.');
+  console.error(
+    "While supported, I am not sure the he simple 2D rotation transforms for offsetX and offsetY are correct.",
+  );
 }
-
 
 // This will get
 const offsetRA = ref<Degree>(props.offsetRa ?? 0);
 const offsetDec = ref<Degree>(props.offsetDec ?? 0);
 
-if (props.offsetX !== undefined && props.offsetY !== undefined ) {
+if (props.offsetX !== undefined && props.offsetY !== undefined) {
   // throw and error and return if offsetX and offsetY are provided
-  console.error('offsetX and offsetY ARE not setup. Rotate the coordinates before passing them to the component.');
-  throw new Error('offsetX and offsetY are not supported yet. Please use offsetRa and offsetDec instead.');
+  console.error("offsetX and offsetY ARE not setup. Rotate the coordinates before passing them to the component.");
+  throw new Error("offsetX and offsetY are not supported yet. Please use offsetRa and offsetDec instead.");
 }
-
 
 // If we want it maintain the same orientation relative to the Screen we need to use this
 // const offsetRA = computed(() => {
@@ -148,24 +145,24 @@ if (props.offsetX !== undefined && props.offsetY !== undefined ) {
 // });
 
 onMounted(() => {
-  props.store.waitForReady().then(() => {
-
-    
-    ute.value = useTrackedElements(props.containerID, props.store) as unknown as typeof ute.value;
-    if (!ute.value) {
-      console.error('useTrackedElements returned null');
-      return;
-    }
-    trackedElement.value = ute.value.placeElement(
-      parent.value as HTMLElement | null,
-      {
-        ra: ra.value + offsetRA.value,
-        dec: dec.value + offsetDec.value
-      },
-      name.value
-    );
-    updateVisibility(props.visible);
-  })
+  props.store
+    .waitForReady()
+    .then(() => {
+      ute.value = useTrackedElements(props.containerID, props.store) as unknown as typeof ute.value;
+      if (!ute.value) {
+        console.error("useTrackedElements returned null");
+        return;
+      }
+      trackedElement.value = ute.value.placeElement(
+        parent.value as HTMLElement | null,
+        {
+          ra: ra.value + offsetRA.value,
+          dec: dec.value + offsetDec.value,
+        },
+        name.value,
+      );
+      updateVisibility(props.visible);
+    })
     .then(() => {
       ready.value = true;
     })
@@ -183,26 +180,29 @@ function updateVisibility(visible: boolean) {
 
 watch(() => props.visible, updateVisibility);
 
-watch(() => [props.ra, props.dec, offsetRA.value, offsetDec.value], ([newRa, newDec, newOffsetRA, newOffsetDec]) => {
-  if (!trackedElement.value) return;
-  trackedElement.value.move({
-    ra: (newRa ?? ra.value) + (newOffsetRA ?? offsetRA.value),
-    dec: (newDec ?? dec.value) + (newOffsetDec ?? offsetDec.value)
-  });
-  if (ready.value && ute.value) {
-    ute.value.updateElements();
-  }
-}, { immediate: true });
-
+watch(
+  () => [props.ra, props.dec, offsetRA.value, offsetDec.value],
+  ([newRa, newDec, newOffsetRA, newOffsetDec]) => {
+    if (!trackedElement.value) return;
+    trackedElement.value.move({
+      ra: (newRa ?? ra.value) + (newOffsetRA ?? offsetRA.value),
+      dec: (newDec ?? dec.value) + (newOffsetDec ?? offsetDec.value),
+    });
+    if (ready.value && ute.value) {
+      ute.value.updateElements();
+    }
+  },
+  { immediate: true },
+);
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const slots = defineSlots<{
-  default: { 
+  default: {
     on: {
-      click: (event: MouseEvent) => void,
-      onDoubleClick: (event: MouseEvent) => void,
-      'keydown.enter': (event: KeyboardEvent) => void
-    },
+      click: (event: MouseEvent) => void;
+      onDoubleClick: (event: MouseEvent) => void;
+      "keydown.enter": (event: KeyboardEvent) => void;
+    };
     ra: number;
     dec: number;
     _name: string;
@@ -210,35 +210,33 @@ const slots = defineSlots<{
     offsetRa: Degree;
   };
 }>();
-
-
 </script>
 
 <template>
-  <div 
-    class="wwt-tracked-content" 
-    ref="parent" 
-    tabindex="0" 
-
-    >
-    <slot 
-      :on="{'click': onClick, 'onDoubleClick': onDoubleClick, 'keydown.enter': onClick}" 
-      :ra="ra" 
-      :dec="dec" 
+  <div
+    ref="parent"
+    class="wwt-tracked-content"
+    tabindex="0"
+  >
+    <slot
+      :on="{ click: onClick, onDoubleClick: onDoubleClick, 'keydown.enter': onClick }"
+      :ra="ra"
+      :dec="dec"
       :_name="name"
-      :offsetDec="offsetDec" 
-      :offsetRa="offsetRA"
-      >
-      <div 
-        :class="['default-wwt-tracked-content-content', { debug: debug }]" 
-        @click="onClick" 
-        @dblclick="onDoubleClick" 
+      :offset-dec="offsetDec"
+      :offset-ra="offsetRA"
+    >
+      <div
+        :class="['default-wwt-tracked-content-content', { debug: debug }]"
+        @click="onClick"
+        @dblclick="onDoubleClick"
         @keydown.enter="onClick"
-      >
-      </div>
+      ></div>
     </slot>
-    <div v-if="debug" class="tracking-debug-circle tracked-element" ></div>
-      
+    <div
+      v-if="debug"
+      class="tracking-debug-circle tracked-element"
+    ></div>
   </div>
 </template>
 
@@ -271,5 +269,4 @@ const slots = defineSlots<{
   border: 2px solid red;
   transform: translate(-50%, -50%);
 }
-
 </style>

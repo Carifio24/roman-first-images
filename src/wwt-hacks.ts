@@ -1,4 +1,3 @@
-
 import { Place, CameraParameters } from "@wwtelescope/engine";
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
 
@@ -9,7 +8,7 @@ interface Place2 extends Place {
     classification: Classification,
     constellation: string,
     type: ImageSetType,
-    target: SolarSystemObjects
+    target: SolarSystemObjects,
   ): Place;
 }
 
@@ -21,7 +20,7 @@ export function copyPlace(originalPlace: Place): Place {
     originalPlace.get_classification(),
     originalPlace.get_constellation(),
     originalPlace.get_type(), // Ensure get_type is called correctly
-    originalPlace.get_target() // Ensure get_target is called correctly
+    originalPlace.get_target(), // Ensure get_target is called correctly
   );
 
   // Copy additional properties
