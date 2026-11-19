@@ -131,7 +131,7 @@
           <icon-button
             id="info-icon"
             v-model="showTextSheet"
-            fa-icon="info"
+            icon="info"
             :color="buttonColor"
             tooltip-text="Show information"
             tooltip-location="start"
@@ -141,7 +141,7 @@
         <div v-if="!(hideUI || kiosk)">
           <icon-button
             v-model="showVideoSheet"
-            fa-icon="video"
+            icon="video"
             :color="buttonColor"
             tooltip-text="Watch video"
             tooltip-location="start"
@@ -152,7 +152,7 @@
           v-if="!(kiosk && fullscreen)"
           id="fullscreen-icon"
           @activate="fullscreen = !fullscreen"
-          :fa-icon="fullscreen ? 'compress' : 'expand'"
+          :icon="fullscreen ? 'compress' : 'expand'"
           :color="buttonColor"
           :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
           tooltip-location="start"
@@ -165,7 +165,7 @@
           <div id="options-top-row">
             <icon-button
               id="options-toggle"
-              :fa-icon="showOptions ? 'chevron-up' : 'sliders'"
+              :icon="showOptions ? 'chevron-up' : 'sliders'"
               :color="buttonColor"
               @activate="showOptions = !showOptions"
               tabindex="0"

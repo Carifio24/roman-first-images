@@ -69,7 +69,6 @@ createApp(RubinFirstLook, {
 
   .component("WorldWideTelescope", WWTComponent)
   .component("font-awesome-icon", FontAwesomeIcon)
-  .component('font-awesome-icon', FontAwesomeIcon)
   .component('icon-button', IconButton)
   .component('funding-acknowledgement', FundingAcknowledgement)
   .component('credit-logos', CreditLogos)
