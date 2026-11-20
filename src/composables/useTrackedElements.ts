@@ -1,6 +1,7 @@
 import { ref, watch, onUnmounted, onMounted, type Ref, computed, toValue, toRef } from "vue";
 import { WWTControl } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
+import { ImageSetType } from "@wwtelescope/engine-types";
 interface WWTEngineStore extends ReturnType<typeof engineStore> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   $wwt?: any;
@@ -11,19 +12,9 @@ export interface ScreenLoc {
   y: number;
 }
 
-interface BoundingClientRect {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
-
-export function checkPointContainedByDiv(
-  point: { x: number; y: number },
-  divRect: BoundingClientRect | null = null,
-): boolean {
+export function checkPointContainedByDiv(point: { x: number; y: number }, divRect: DOMRect | null = null): boolean {
   if (divRect) {
-    return point.x >= divRect.left && point.x <= divRect.right && point.y >= divRect.top && point.y <= divRect.bottom;
+    return point.x >= 0 && point.x <= divRect.width && point.y >= 0 && point.y <= divRect.height;
   }
   return point.x >= 0 && point.x <= window.innerWidth && point.y >= 0 && point.y <= window.innerHeight;
 }
@@ -166,7 +157,7 @@ export function useTrackedPosition(_ra: Ref<Degree> | Degree, _dec: Ref<Degree> 
  * Sets up and manages tracked HTML elements that move with the WWT frame.
  */
 let instance: UseTrackedElementsReturn | null = null;
-export function useTrackedElements(parentID: string | null, store: WWTEngineStore): UseTrackedElementsReturn {
+export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsReturn {
   if (instance) {
     return instance as UseTrackedElementsReturn;
   }
@@ -190,15 +181,7 @@ export function useTrackedElements(parentID: string | null, store: WWTEngineStor
   });
 
   function initializeParentElement() {
-    if (parentID !== null && parentID !== "") {
-      const element = document.getElementById(parentID);
-      if (element) {
-        parentElement.value = element as HTMLElement;
-        return;
-      }
-    }
-    console.error(`Element with ID '${parentID}' does not exist.`);
-    parentElement.value = store.$wwt.inst.ctl.canvas.parentElement as HTMLElement;
+    parentElement.value = (WWTControl.singleton as unknown as { canvas: HTMLCanvasElement }).canvas;
   }
 
   function getMarkerLayer(): HTMLElement | null {
@@ -241,6 +224,8 @@ export function useTrackedElements(parentID: string | null, store: WWTEngineStor
     el.classList.add("tracked-element");
     el.trackedData = pt as TrackedElementData;
     el.dataset.name = name;
+    el.dataset.originalRa = pt.ra.toString();
+    el.dataset.originalDe = pt.dec.toString();
 
     addTrackedElement(el);
 
@@ -307,6 +292,7 @@ export function useTrackedElements(parentID: string | null, store: WWTEngineStor
       console.warn("WWT Engine is not ready or parent element is not set.");
       return;
     }
+    if (store.backgroundImageset?.get_dataSetType() !== ImageSetType.sky) return;
 
     trackedElements.value.forEach((el) => {
       const [screenPos, onscreen] = getScreenPositionAndVisibility(el as TrackedHTMLElement);
@@ -370,6 +356,7 @@ export function useTrackedElements(parentID: string | null, store: WWTEngineStor
   });
 
   watch(ready, updateElements);
+  watch(() => store.backgroundImageset, updateElements);
   watch(() => [store.raRad, store.decRad, store.zoomDeg, store.rollRad], updateElements);
   watch(parentElementRect, updateElements);
   watch(updateOffScreenElements, updateElements);
@@ -399,6 +386,7 @@ export function useTrackedElements(parentID: string | null, store: WWTEngineStor
     resizeObserver.value?.disconnect();
     trackedElements.value.forEach((el) => el.remove());
     observer.disconnect();
+    instance = null;
   });
 
   instance = {

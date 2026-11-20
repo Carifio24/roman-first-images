@@ -10,43 +10,33 @@
       <wwt-tracked-content
         v-for="(place, index) in lowerLevelPlaces"
         :key="index"
-        v-slot="props"
         :place="place"
         :name="place.get_name()"
         :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
         :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
-        :store="store"
         :visible="showLabels && !atTopLevel"
         @click="handleSelection(place, 'click')"
         @dblclick="handleSelection(place, 'dblclick')"
       >
-        <div
-          :class="['tracked-places', { star: place.angularSize < 0.02 }]"
-          v-on="props.on"
-        >
+        <span :class="['tracked-places', { star: place.angularSize < 0.02 }]">
           {{ place.get_name() }}
-        </div>
+        </span>
       </wwt-tracked-content>
 
       <wwt-tracked-content
         v-for="(place, index) in topLevelPlaces"
         :key="index"
-        v-slot="props"
         :place="place"
         :name="place.get_name()"
         :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
         :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
-        :store="store"
         :visible="showLabels && atTopLevel"
         @click="handleSelection(place, 'click')"
         @dblclick="handleSelection(place, 'dblclick')"
       >
-        <div
-          class="tracked-places top-level-place"
-          v-on="props.on"
-        >
+        <span class="tracked-places top-level-place">
           {{ place.get_name() }}
-        </div>
+        </span>
       </wwt-tracked-content>
 
       <splash-screen
@@ -609,7 +599,7 @@ const showPlaceHighlights = computed(
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
 import { useTrackedElements } from "./composables/useTrackedElements";
-const _ute = useTrackedElements("", store);
+const _ute = useTrackedElements(store);
 
 // Offsets are in RA/Dec
 // If you pass them to :offset-x, or :offset-y instead
@@ -1167,10 +1157,16 @@ body {
 :focus-visible,
 button:focus-visible,
 .focus-visible,
+.wwt-tracked-content:focus-visible .tracked-places,
 .v-selection-control--focus-visible .v-selection-control__input {
   outline: 9px double white !important;
   box-shadow: 0 0 0 6px black !important;
   border-radius: 0.125rem;
+}
+
+.wwt-tracked-content:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .video-wrapper {
