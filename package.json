@@ -1,6 +1,6 @@
 {
   "name": "@cosmicds/roman-first-look",
-  "draft": false,
+  "draft": true,
   "version": "0.0.0",
   "type": "module",
   "dependencies": {
