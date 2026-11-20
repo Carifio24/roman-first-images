@@ -13,24 +13,27 @@ import { en } from "vuetify/locale";
 import "vuetify/styles";
 import "@mdi/font/css/materialdesignicons.css";
 
-// Rubin Specific Colors
-export const RUBIN_COLORS = {
-  "rubin-turquoise": "#00BABC", // on light and dark backgrounds
-  "rubin-teal": "#058B8C", // on light and dark backgrounds
-  "rubin-charcoal": "#313333", // on light backgrounds
-  "rubin-off-white": "#F5F5F5", // on dark backgrounds
-  "rubin-purple": "#583671",
-  "rubin-highlight-gold": "#C4A447",
-  "rubin-gray-1": "#DcE0E3",
-  "rubin-gray-2": "#6a6E6E",
-  "rubin-deep-charcoal": "#1F2121",
-  "rubin-teal-1": "#D9F7F6",
-  "rubin-teal-2": "#B1F2EF",
-  "rubin-teal-3": "#009FA1",
-  "rubin-teal-4": "#12726D",
-  "rubin-teal-5": "#0C4A47",
-  "rubin-teal-6": "#062E2C",
-  "rubin-teal-7": "#021A18",
+// theme Specific Colors
+export const THEME_COLORS = {
+  "color-purple": "#583671",
+  "color-highlight": "#C4A447",
+  
+  "color-off-white": "#F5F5F5", 
+  "color-tone-gray-1": "#DcE0E3",
+  "color-tone-gray-2": "#6a6E6E",
+  "color-tone-gray-3": "#313333", 
+  "color-tone-gray-4": "#1F2121",
+  
+  "color-tone-light": "#00BABC", 
+  "color-tone": "#058B8C", 
+  
+  "color-tone-1": "#D9F7F6",
+  "color-tone-2": "#B1F2EF",
+  "color-tone-3": "#009FA1",
+  "color-tone-4": "#12726D",
+  "color-tone-5": "#0C4A47",
+  "color-tone-6": "#062E2C",
+  "color-tone-7": "#021A18",
 } as const;
 
 export default createVuetify({
@@ -48,81 +51,30 @@ export default createVuetify({
     messages: { en },
   },
   theme: {
-    // See https://rubin.canto.com/g/RubinVisualIdentity/index?viewIndex=0
-
-    defaultTheme: "rubinA",
+    defaultTheme: "custom",
     themes: {
-      rubinA: {
+      custom: {
         dark: true,
         colors: {
-          // Core brand colors
-          // Lighter button color
-          primaryVariant: RUBIN_COLORS["rubin-turquoise"],
-          // Darker accent color
-          primary: RUBIN_COLORS["rubin-teal"],
+          
+          primary: THEME_COLORS["color-tone"],
+          secondary: THEME_COLORS["color-tone-light"],
 
-          // Surface and backgrounds
           // Main "v-application" background color
-          background: RUBIN_COLORS["rubin-deep-charcoal"],
-          // Info Drawer background color (set by Vuetify default)
-          surface: RUBIN_COLORS["rubin-deep-charcoal"],
+          background: THEME_COLORS["color-tone-gray-4"],
+          surface: THEME_COLORS["color-tone-gray-4"],
 
-          // Thumbnail background color
-          info: RUBIN_COLORS["rubin-charcoal"],
-
-          // Thumbnail highlight color
-          accent: RUBIN_COLORS["rubin-highlight-gold"],
-
-          // "On-color" colors. These are only used by default on Vuetify components.
-          // when you have set the color using color="blah", then the text color
-          // will be "on-blah".
-          "on-surface": RUBIN_COLORS["rubin-off-white"],
-          "on-background": RUBIN_COLORS["rubin-off-white"],
-          "on-primary": RUBIN_COLORS["rubin-off-white"],
-
-          // Custom properties
-          // Infobox background color
-          "surface-variant": RUBIN_COLORS["rubin-deep-charcoal"],
-          "on-surface-variant": RUBIN_COLORS["rubin-off-white"],
-
-          ...RUBIN_COLORS,
-        },
-      },
-      // TODO: This is the same as B right now
-      rubinB: {
-        dark: true,
-        colors: {
-          // Core brand colors
-          // Button color
-          primaryVariant: RUBIN_COLORS["rubin-turquoise"],
-          // Accent color
-          primary: RUBIN_COLORS["rubin-charcoal"],
-
-          // Surface and backgrounds
-          // Main "v-application" background color
-          background: RUBIN_COLORS["rubin-deep-charcoal"],
-          // Info Drawer background color (set by Vuetify default)
-          surface: RUBIN_COLORS["rubin-deep-charcoal"],
-
-          // Thumbnail background color
-          info: RUBIN_COLORS["rubin-teal"],
-
-          // Thumbnail highlight color
-          accent: RUBIN_COLORS["rubin-highlight-gold"],
-
-          // "On-color" colors. These are only used by default on Vuetify components.
-          // when you have set the color using color="blah", then the text color
-          // will be "on-blah".
-          "on-surface": RUBIN_COLORS["rubin-off-white"],
-          "on-background": RUBIN_COLORS["rubin-off-white"],
-          "on-primary": RUBIN_COLORS["rubin-off-white"],
-
-          // Custom properties
-          // Infobox background color
-          "surface-variant": RUBIN_COLORS["rubin-deep-charcoal"],
-          "on-surface-variant": RUBIN_COLORS["rubin-off-white"],
-
-          ...RUBIN_COLORS,
+          "on-surface": THEME_COLORS["color-off-white"],
+          "on-background": THEME_COLORS["color-off-white"],
+          "on-primary": THEME_COLORS["color-off-white"],
+        
+        
+          "surface-light": THEME_COLORS["color-tone-gray-3"],
+          "surface-variant": THEME_COLORS["color-tone-gray-4"],
+          "on-surface-variant": THEME_COLORS["color-off-white"],
+          
+          highlight: THEME_COLORS["color-highlight"],
+          ...THEME_COLORS,
         },
       },
     },

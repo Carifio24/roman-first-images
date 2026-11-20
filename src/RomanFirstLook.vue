@@ -51,7 +51,7 @@
 
       <splash-screen
         v-model="showSplashScreen"
-        title="Rubin First Look"
+        title="Roman First Look"
         :css-vars="cssVars"
         @close="closeSplashScreen"
       ></splash-screen>
@@ -140,7 +140,7 @@
                 id="info-icon"
                 v-model="showTextSheet"
                 icon="info"
-                :color="buttonColor"
+                :color="accentColor2"
                 tooltip-text="Show information"
                 tooltip-location="start"
               >
@@ -150,7 +150,7 @@
               <icon-button
                 v-model="showVideoSheet"
                 icon="video"
-                :color="buttonColor"
+                :color="accentColor2"
                 tooltip-text="Watch video"
                 tooltip-location="start"
               >
@@ -160,7 +160,7 @@
               v-if="!(kiosk && fullscreen)"
               id="fullscreen-icon"
               :icon="fullscreen ? 'compress' : 'expand'"
-              :color="buttonColor"
+              :color="accentColor2"
               :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
               tooltip-location="start"
               @activate="fullscreen = !fullscreen"
@@ -174,7 +174,7 @@
                 <icon-button
                   id="options-toggle"
                   :icon="showOptions ? 'chevron-up' : 'sliders'"
-                  :color="buttonColor"
+                  :color="accentColor2"
                   tabindex="0"
                   :border="false"
                   background-color="transparent"
@@ -188,21 +188,21 @@
                 <v-checkbox
                   v-model="showLabels"
                   label="Object Labels"
-                  :color="buttonColor"
+                  :color="accentColor2"
                   hide-details
                   density="compact"
                 ></v-checkbox>
                 <v-checkbox
                   v-model="showCircle"
                   label="Region Circle"
-                  :color="buttonColor"
+                  :color="accentColor2"
                   hide-details
                   density="compact"
                 ></v-checkbox>
                 <v-checkbox
                   v-model="showScalebar"
                   label="Scale Bar"
-                  :color="buttonColor"
+                  :color="accentColor2"
                   hide-details
                   density="compact"
                 ></v-checkbox>
@@ -210,7 +210,7 @@
                   v-if="!smallSize"
                   v-model="showSlider"
                   label="Opacity Slider"
-                  :color="buttonColor"
+                  :color="accentColor2"
                   hide-details
                   density="compact"
                 ></v-checkbox>
@@ -218,7 +218,7 @@
                   v-if="false"
                   v-model="showConstellations"
                   label="Constellations"
-                  :color="buttonColor"
+                  :color="accentColor2"
                   hide-details
                   density="compact"
                 ></v-checkbox>
@@ -261,7 +261,7 @@
           :small="smallSize"
         >
         </infobox>
-        <div class="perma-credit">Image Credit: RubinObs/NOIRLab/SLAC/NSF/DOE/AURA</div>
+        <div class="perma-credit">Image Credit: Roman Space Telescope/NASA</div>
       </div>
 
       <div
@@ -326,7 +326,6 @@
       <!-- This dialog contains the informational content that is displayed when the book icon is clicked -->
 
       <v-dialog
-        id="text-info-sheet"
         v-model="showTextSheet"
         :style="cssVars"
         :class="['info-sheet', `info-sheet-${infoSheetLocation}`]"
@@ -337,322 +336,24 @@
         location="end"
         :transition="infoSheetTransition"
       >
-        <v-card height="100%">
-          <v-tabs
-            id="tabs"
-            v-model="tab"
-            height="32px"
-            color="rubin-turquoise"
-            slider-color="rubin-teal"
-            dense
-          >
-            <v-tab
-              class="info-tabs"
-              tabindex="0"
-            ><h3>Rubin's Science</h3></v-tab>
-            <v-tab
-              class="info-tabs"
-              tabindex="0"
-            ><h3>User Guide</h3></v-tab>
-          </v-tabs>
-          <font-awesome-icon
-            id="close-text-icon"
-            class="control-icon"
-            icon="times"
-            size="lg"
-            tabindex="0"
-            @click="showTextSheet = false"
-            @keyup.enter="showTextSheet = false"
-          ></font-awesome-icon>
-          <v-window
-            id="tab-items"
-            v-model="tab"
-            class="pb-2 no-bottom-border-radius"
-          >
-            <v-window-item>
-              <v-card class="no-bottom-border-radius scrollable">
-                <v-card-text class="info-text no-bottom-border-radius">
-                  <v-container
-                    v-if="imagesLoaded.some((loaded) => loaded)"
-                    class="pa-0"
-                  >
-                    <p>
-                      This text is excerpted from the
-                      <a
-                        href="https://noirlab.edu/public/news/noirlab2521/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >Rubin First Look Press Release</a>. See the full release for more information.
-                    </p>
-                    <h4 class="user-guide-header">About Rubin Observatory</h4>
-                    <div class="background-header-image"></div>
-                    <p>
-                      The NSF–DOE Vera C. Rubin Observatory, a major new scientific facility jointly funded by the U.S.
-                      National Science Foundation and the U.S. Department of Energy's Office of Science, released its
-                      first imagery on June 23, 2025 at an event in Washington, D.C. The imagery shows cosmic phenomena
-                      captured at an unprecedented scale. In just over 10 hours of test observations, NSF–DOE Rubin
-                      Observatory has already captured millions of galaxies and Milky Way stars and thousands of
-                      asteroids. The imagery is a small preview of Rubin Observatory's upcoming 10-year scientific
-                      mission to explore and understand some of the Universe's biggest mysteries.
-                    </p>
-                    <p>
-                      The result of more than two decades of work, Rubin Observatory is perched at the summit of Cerro
-                      Pachón in Chile, where dry air and dark skies provide one of the world's best observing locations.
-                      Rubin's innovative 8.4-meter telescope has the largest digital camera ever built, which feeds a
-                      powerful data processing system. Later in 2025, Rubin will begin its primary mission, the Legacy
-                      Survey of Space and Time, in which it will ceaselessly scan the sky nightly for 10 years to
-                      precisely capture every visible change.
-                    </p>
-                    <p>
-                      The result will be an ultrawide, ultra-high-definition time-lapse record of the Universe. It will
-                      bring the sky to life with a treasure trove of billions of scientific discoveries. The images will
-                      reveal asteroids and comets, pulsating stars, supernova explosions, far-off galaxies and perhaps
-                      cosmic phenomena that no one has seen before.
-                    </p>
-                    <h4 class="user-guide-header">Who was Vera Rubin?</h4>
-                    <p class="pb-5">
-                      Rubin Observatory is named in honor of trailblazing U.S. astronomer Vera C. Rubin, who found
-                      conclusive evidence of vast quantities of invisible material known as dark matter. Understanding
-                      the nature of dark matter, dark energy and other large-scale cosmic mysteries is a central focus
-                      of Rubin Observatory's mission. Dark energy is what scientists call the mysterious and colossally
-                      powerful force that appears to be causing galaxies in the Universe to move away from each other at
-                      an accelerating rate. Although dark matter and dark energy collectively comprise 95% of the
-                      Universe, their properties remain unknown.
-                    </p>
-                    <div class="background-rubin-image"></div>
-                    <p>
-                      <cite>
-                        Observatory Image Credit: RubinObs/NOIRLab/SLAC/NSF/DOE/AURA/B. Quint
-                        <a
-                          href="https://noirlab.edu/public/images/iotw2229a/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >Link to original</a> </cite><br />
-                      <cite>
-                        Vera Rubin Image Credit: Carnegie Institution for Science/NOIRLab.
-                        <a
-                          href="https://noirlab.edu/public/images/VeraRubin-6-enlarged-CC/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >Link to original</a>
-                      </cite>
-                    </p>
-                    <v-spacer class="end-spacer"></v-spacer>
-                  </v-container>
-                  <v-container
-                    v-else
-                    class="pa-0"
-                  >
-                    <p>Come back June 23rd, 11:20am EDT to learn more!</p>
-                  </v-container>
-                  <!-- <a href="https://rubin.canto.com/g/RubinVisualIdentity/index?viewIndex=0" target="_blank" rel="noopener noreferrer">Rubin Visual Identity</a>
-                <v-spacer class="end-spacer"></v-spacer> -->
-                </v-card-text>
-              </v-card>
-            </v-window-item>
-            <v-window-item>
-              <v-card class="no-bottom-border-radius scrollable">
-                <v-card-text class="info-text no-bottom-border-radius">
-                  <v-container class="pa-0">
-                    <p>
-                      This
-                      <a
-                        href="https://www.worldwidetelescope.org/home"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >WorldWide Telescope</a>
-                      (WWT) interactive visualization provides a contextual, deep dive into the stunning new imagery
-                      from the Rubin Observatory.
-                    </p>
-                    <h4 class="user-guide-header">Navigation & Information</h4>
-                    <ul class="text-list mx-5">
-                      <li>To navigate the WWT view, use the following controls:</li>
-                    </ul>
-                    <v-row
-                      align="center"
-                      class="mt-2 mx-3"
-                    >
-                      <v-col cols="4">
-                        <v-chip
-                          label
-                          variant="outlined"
-                        >
-                          Pan
-                        </v-chip>
-                      </v-col>
-                      <v-col
-                        cols="8"
-                        class="pt-1"
-                      >
-                        <strong>{{ touchscreen ? "press + drag" : "click + drag" }}</strong>
-                        {{ touchscreen ? "" : "or" }} <strong>{{ touchscreen ? "" : "W-A-S-D" }}</strong>
-                        {{ touchscreen ? "" : "keys" }}<br />
-                      </v-col>
-                    </v-row>
-                    <v-row
-                      align="center"
-                      class="mx-3"
-                    >
-                      <v-col cols="4">
-                        <v-chip
-                          label
-                          variant="outlined"
-                        >
-                          Zoom
-                        </v-chip>
-                      </v-col>
-                      <v-col
-                        cols="8"
-                        class="pt-1"
-                      >
-                        <strong>{{ touchscreen ? "pinch in and out" : "scroll in and out" }}</strong>
-                        {{ touchscreen ? "" : "or" }} <strong>{{ touchscreen ? "" : "I-O" }}</strong>
-                        {{ touchscreen ? "" : "keys" }}<br />
-                      </v-col>
-                    </v-row>
-                    <v-row>
-                      <v-col class="pt-0">
-                        <ul class="text-list mx-5">
-                          <li v-if="imagesLoaded.every((loaded) => loaded)">
-                            <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the
-                            <strong>Go to Image {{ topLevelPlaces[mode == "a" ? 1 : 0]?.get_name() }}</strong> button in
-                            the upper right to switch the view to that image.
-                          </li>
-                          <li>
-                            <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> on an object
-                            <strong>Image Thumbnail</strong> or <strong>Label</strong> to pan to that object.
-                          </li>
-                          <li>
-                            <strong>Double-{{ touchscreen ? "tap" : "click" }}</strong> on an object
-                            <strong>Image Thumbnail</strong> or <strong>Label</strong> to move instantly to that object.
-                          </li>
-                          <li>
-                            <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> on the object
-                            <strong>Information Box</strong> in the lower left to learn more about it.
-                          </li>
-                        </ul>
-                      </v-col>
-                    </v-row>
-                    <v-row>
-                      <v-col cols="12">
-                        <h4 class="user-guide-header">Main View Buttons</h4>
-                        <ul class="text-list mx-5">
-                          <li>
-                            <font-awesome-icon
-                              class="bullet-icon"
-                              icon="info"
-                              size="lg"
-                            ></font-awesome-icon>
-                            open or close this information panel
-                          </li>
-                          <li>
-                            <font-awesome-icon
-                              class="bullet-icon"
-                              icon="video"
-                              size="lg"
-                            ></font-awesome-icon>
-                            view a video tutorial about this visualization
-                          </li>
-                          <li>
-                            <font-awesome-icon
-                              class="bullet-icon"
-                              icon="expand"
-                              size="lg"
-                            ></font-awesome-icon>
-                            toggle fullscreen mode ( view only the imagery with no user interface.)
-                          </li>
-                          <li>
-                            <font-awesome-icon
-                              class="bullet-icon"
-                              icon="compress"
-                              size="lg"
-                            ></font-awesome-icon>
-                            return to the normal user interface.
-                          </li>
-                          <li>
-                            <font-awesome-icon
-                              class="bullet-icon"
-                              icon="sliders"
-                              size="lg"
-                            ></font-awesome-icon>
-                            open more control options
-                          </li>
-                        </ul>
-                        <h4 class="user-guide-header mt-5">Controls</h4>
-                        <ul class="text-list mx-5">
-                          <li><strong>Object Labels</strong>: Display or hide the names of objects in the view.</li>
-                          <li>
-                            <strong>Region Markers</strong>: Display or hide the boxes that roughly delineate the
-                            labeled objects.
-                          </li>
-                          <li>
-                            <strong>Scale Bar</strong>: Display or hide the scale bar that contextualizes how much of
-                            the sky you are seeing.
-                          </li>
-                          <li>
-                            <strong>Opacity Slider</strong>: Display or hide the opacity slider that lets you compare
-                            the new Rubin imagery with a background sky from NOIRLab and the Digitized Sky Survey.
-                          </li>
-                          <li>
-                            <strong>Constellations</strong>: Display or hide the constellation lines and labels to
-                            orient yourself in the sky.
-                          </li>
-                        </ul>
-                      </v-col>
-                    </v-row>
-                    <v-row>
-                      <v-col cols="12">
-                        <div class="credits">
-                          <h4>Credits:</h4>
-                          <p>
-                            Rubin imagery and informational text provided by
-                            <strong><a href="https://noirlab.edu/">NOIRLab</a></strong>.
-                          </p>
-                          <h5>
-                            <a
-                              href="https://www.rocketcenter.com/INTUITIVEPlanetarium"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            ><em>INTUITIVE</em>&reg; Planetarium at the U.S. Space & Rocket Center</a>
-                          </h5>
-                          <p>David Weigel</p>
-                          <h5>
-                            <a
-                              href="https://www.cosmicds.cfa.harvard.edu/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >CosmicDS</a>
-                          </h5>
-                          <p>Alyssa Goodman</p>
-                          <p>Pat Udomprasert</p>
-                          <p>Jon Carifio</p>
-                          <p>John Lewis</p>
-
-                          <h5>
-                            <a
-                              href="https://www.worldwidetelescope.org/home"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >WorldWide Telescope</a>
-                          </h5>
-                          <p>Peter Williams</p>
-                          <p>Jon Carifio</p>
-                          <p>David Weigel</p>
-                        </div>
-                        <v-spacer class="end-spacer"></v-spacer>
-                      </v-col>
-                    </v-row>
-                    <v-row>
-                      <v-col>
-                        <funding-acknowledgement />
-                      </v-col>
-                    </v-row>
-                  </v-container>
-                </v-card-text>
-              </v-card>
-            </v-window-item>
-          </v-window>
-        </v-card>
+        <tabbed-sheet
+          v-model:tab="infoSheetTab"
+          tab-color="rgb(var(--v-theme-secondary))"
+          slider-color="rgb(var(--v-theme-color-tone))"
+          align-tabs="start"
+          @close="showTextSheet = false"
+        >
+          <tab-page title="Roman's Science">
+            <science-info :images-loaded="imagesLoaded" />
+          </tab-page>
+          <tab-page title="User Guide">
+            <user-guide
+              :images-loaded="imagesLoaded"
+              :top-level-places="topLevelPlaces"
+              :mode="mode"
+            />
+          </tab-page>
+        </tabbed-sheet>
       </v-dialog>
 
       <!-- privacy setup -->
@@ -711,7 +412,6 @@ import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
   BackgroundImageset,
   skyBackgroundImagesets,
-  supportsTouchscreen,
   blurActiveElement,
   useWWTKeyboardControls,
   createTrackingTimer,
@@ -722,13 +422,12 @@ import {
 import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
-import { RUBIN_COLORS } from "./plugins/vuetify";
 import { useDisplay, useTheme } from "vuetify";
 import { type ItemSelectionType } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
-export interface RubinFirstLookProps {
+export interface RomanFirstLookProps {
   wwtNamespace?: string;
   initialCameraParams?: CameraParams;
 }
@@ -747,13 +446,12 @@ useWWTKeyboardControls(store);
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
 
-const touchscreen = ref(supportsTouchscreen());
 // TODO: Determine this in a better way
 const display = useDisplay();
 const theme = useTheme();
 
-withDefaults(defineProps<RubinFirstLookProps>(), {
-  wwtNamespace: "rubin-first-look",
+withDefaults(defineProps<RomanFirstLookProps>(), {
+  wwtNamespace: "roman-first-look",
 });
 
 
@@ -762,7 +460,7 @@ withDefaults(defineProps<RubinFirstLookProps>(), {
 const showSplashScreen = ref(searchParams.get("splash")?.toLowerCase() !== "false");
 
 // privacy & user experience //
-const STORY_NAME = "rubin-first-look" as const;
+const STORY_NAME = "roman-first-look" as const;
 const CDS_API_KEY = import.meta.env.VITE_CDS_API_KEY ?? "";
 const gtagConsent = useGtagConsent(true);
 
@@ -843,10 +541,10 @@ const extraLogos = [
     name: "INTUITIVE",
   },
   {
-    alt: "Vera C. Rubin Observatory",
-    src: "./rubin_white_2.png",
-    href: "https://rubinobservatory.org/",
-    name: "RubinObservatory",
+    alt: "Roman Space Telescope",
+    src: "./Roman-insignia-white.png",
+    href: "https://science.nasa.gov/mission/roman-space-telescope/",
+    name: "Roman Space Telescope",
   },
 ];
 
@@ -873,13 +571,12 @@ const zooming = ref(false);
 const opacity = ref(100);
 
 let zoomTimeout: ReturnType<typeof setTimeout> | null = null;
-// See https://rubin.canto.com/g/RubinVisualIdentity/index?viewIndex=0
 const accentColor = computed(() => theme.global.current.value.colors.primary);
-const buttonColor = computed(() => theme.global.current.value.colors.primaryVariant);
-const thumbnailColor = computed(() => theme.global.current.value.colors.info);
-const highlightColor = computed(() => theme.global.current.value.colors.accent);
+const accentColor2 = computed(() => theme.global.current.value.colors.secondary);
+const thumbnailColor = computed(() => theme.global.current.value.colors["surface-light"]);
+const highlightColor = computed(() => theme.global.current.value.colors.highlight);
 const textColor = computed(() => theme.global.current.value.colors["on-background"]);
-const tab = ref(0);
+const infoSheetTab = ref("");
 
 const imageAPlacesURL = "https://data1.wwtassets.org/noirlab2521a/a_places.wtml";
 const imageBPlacesURL = "https://data1.wwtassets.org/noirlab2521b/b_places.wtml";
@@ -1174,23 +871,15 @@ const infoFraction = 34;
 const infoSheetLocation = computed(() => (smallSize.value ? "bottom" : "right"));
 const infoSheetHeight = computed(() => (infoSheetLocation.value === "bottom" ? `${infoFraction}%` : "100%"));
 const infoSheetWidth = computed(() => (infoSheetLocation.value === "bottom" ? "100%" : `${infoFraction}%`));
-const infoTextHeight = computed(() =>
-  infoSheetLocation.value === "bottom" ? `calc(${infoFraction}vh - 25px)` : "calc(100vh - 25px)",
-);
 const infoSheetTransition = computed(() =>
   infoSheetLocation.value === "bottom" ? "dialog-bottom-transition" : "tab-reverse-transition",
 );
 
 /* This lets us inject component data into element CSS */
 const cssVars = computed(() => {
-  const rubinColors = Object.keys(RUBIN_COLORS).reduce((acc: Record<string, string>, key: string) => {
-    acc[`--${key}`] = RUBIN_COLORS[key];
-    return acc;
-  }, {});
   return {
-    ...rubinColors,
     "--accent-color": accentColor.value,
-    "--button-color": buttonColor.value,
+    "--accent-color-2": accentColor2.value,
     "--thumbnail-color": thumbnailColor.value,
     "--app-content-height":
       showTextSheet.value && infoSheetLocation.value === "bottom" ? `${100 - infoFraction}vh` : "100dvh",
@@ -1198,7 +887,6 @@ const cssVars = computed(() => {
       showTextSheet.value && infoSheetLocation.value === "right" ? `${100 - infoFraction}vw` : "100dvw",
     "--info-sheet-width": infoSheetWidth.value,
     "--info-sheet-height": infoSheetHeight.value,
-    "--info-text-height": infoTextHeight.value,
   };
 });
 
@@ -1286,8 +974,7 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationLabels", show]);
 });
 watch(currentPlace, updateCircle);
-watch(mode, (newMode: Mode) => {
-  theme.global.name.value = newMode === "a" ? "rubinA" : "rubinB";
+watch(mode, (_newMode: Mode) => {
   opacity.value = 100;
 });
 watch(opacity, store.setForegroundOpacity);
@@ -1314,7 +1001,7 @@ html {
   &::-webkit-scrollbar {
     display: none;
   }
-  scrollbar-color: rgb(var(--v-theme-rubin-teal-2)) transparent;
+  scrollbar-color: rgb(var(--v-theme-color-tone-2)) transparent;
 }
 
 body {
@@ -1539,30 +1226,38 @@ video,
       height: 100%;
     }
 
-    & .info-tabs h3 {
+    & .cds-info-sheet-tab h3 {
       font-size: 10pt;
     }
   }
 
-  #tabs {
-    width: calc(100% - 3em);
-    align-self: left;
+  // the old tabs used the browser's default h3 size when the sheet is at the bottom
+  &.info-sheet-bottom .v-overlay__content .cds-info-sheet-tab h3 {
+    font-size: 1.17em;
+  }
+
+  .cds-info-sheet-tabs {
+    --v-tabs-height: 32px;
+  }
+
+  .v-overlay__content .cds-info-sheet .cds-info-sheet-tab.v-btn.v-tab.v-tab.v-tab--selected {
+    background-color: transparent;
   }
 
   div.background-header-image {
     width: 100%;
     height: 100px;
-    background-image: url("https://storage.noirlab.edu/media/archives/images/screen/iotw2229a.jpg");
+    background-image: url("@/assets/Roman_Still_2.jpg");
     background-size: cover;
     background-position: center;
     position: relative;
     margin-bottom: 2em;
   }
 
-  div.background-rubin-image {
+  div.background-roman-image {
     width: 80%;
     aspect-ratio: 1 / 1;
-    background-image: url("@/assets/Vera_Rubin_measuring_spectra.jpg");
+    background-image: url("@/assets/Nancy_Grace_Roman_orig.jpg");
     background-size: cover;
     background-position: center;
     position: relative;
@@ -1570,20 +1265,17 @@ video,
   }
 
   cite {
-    color: rgb(var(--v-theme-rubin-teal-3));
+    color: rgb(var(--v-theme-color-tone-3));
     font-size: 0.9em;
   }
 
-  .info-text {
-    height: var(--info-text-height);
-    padding-bottom: 25px;
-
+  .tab-page {
     p {
       margin-block: 0.5em;
     }
 
     a {
-      color: var(--rubin-teal-2);
+      color: var(--color-color-tone-2);
     }
 
     h4 {
@@ -1601,8 +1293,8 @@ video,
     }
   }
 
-  .bullet-icon {
-    color: var(--button-color);
+  .v-overlay__content .cds-info-sheet .tab-page .bullet-icon {
+    color: var(--accent-color-2);
     width: 1.6em;
     padding-right: 0.5em;
   }
@@ -1622,17 +1314,22 @@ video,
       border: 2px solid white;
     }
   }
-
-  .scrollable {
+  
+   .scrollable {
     overflow-y: auto;
   }
 
-  #tab-items {
+  .v-overlay__content .cds-info-sheet {
     // padding-bottom: 2px !important;
 
-    .v-card-text {
+    .tab-page {
       font-size: ~"max(14px, calc(0.7em + 0.3vw))";
+      letter-spacing: 0.0178571429em; // from vuetify's .v-card-text
       padding: 1em;
+
+      a {
+        text-decoration-style: solid;
+      }
 
       .end-spacer {
         height: 25px;
@@ -1640,10 +1337,10 @@ video,
     }
   }
 
-  #close-text-icon {
+  .v-overlay__content .cds-info-sheet #close-text-icon {
     position: absolute;
-    top: 0.25em;
-    right: calc((3em - 0.6875em) / 3); // font-awesome-icons have width 0.6875em
+    top: calc(1.25 * 0.25em);
+    right: calc(1.25 * (3em - 0.6875em) / 3); // font-awesome-icons have width 0.6875em
     color: white;
   }
 
@@ -1696,7 +1393,7 @@ video,
   padding: 0.25em 0.5em;
   color: white;
   background-color: rgba(0, 0, 0, 0.51);
-  border: 0.5px solid rgb(var(--v-theme-rubin-teal-4));
+  border: 0.5px solid rgb(var(--v-theme-color-tone-4));
   backdrop-filter: blur(5px);
   border-radius: 5px;
   // transform: translate(-50%, -50%); // center on the point
@@ -1707,7 +1404,7 @@ video,
 .tracked-places.top-level-place {
   font-size: 1em;
   padding: 0.5em 1em;
-  color: rgb(var(--v-theme-rubin-teal-2));
+  color: rgb(var(--v-theme-color-tone-2));
   transform: translate(-50%, -100%);
 }
 
@@ -1729,7 +1426,7 @@ video,
 
 #options {
   background: black;
-  border: 1px solid rgb(var(--v-theme-primaryVariant));
+  border: 1px solid rgb(var(--v-theme-secondary));
   border-radius: 0.75em;
   pointer-events: auto;
 
@@ -1748,7 +1445,7 @@ video,
   }
 
   input[type="checkbox"] {
-    color: rgb(var(--v-theme-rubin-teal-2));
+    color: rgb(var(--v-theme-color-tone-2));
   }
 }
 
@@ -1771,7 +1468,7 @@ video,
   max-width: 50%;
   max-height: 50dvh;
   overflow-y: scroll;
-  scrollbar-color: rgb(var(--v-theme-rubin-teal-2)) transparent;
+  scrollbar-color: rgb(var(--v-theme-color-tone-2)) transparent;
 }
 
 .infobox.small-size {
@@ -1825,21 +1522,21 @@ video,
 
 // when in mode-a we want to show the button with mode-b colors
 #goto-other-image.go-to-b {
-  --bg: var(--v-theme-rubin-deep-charcoal);
+  --bg: var(--v-theme-color-tone-gray-4);
   // background-color: rgb(var(--bg)); // fallback
   background: radial-gradient(circle, rgba(var(--bg), 0.8) 0%, rgba(var(--bg), 0.6) 100%);
   backdrop-filter: blur(5px);
-  color: rgb(var(--v-theme-rubin-off-white));
-  border: 1px solid rgb(var(--v-theme-rubin-teal));
+  color: rgb(var(--v-theme-on-surface-variant));
+  border: 1px solid rgb(var(--v-theme-color-tone));
 }
 
 // when in mode-b we want to show the button with mode-a colors
 #goto-other-image.go-to-a {
-  --bg: var(--v-theme-rubin-teal);
-  // background-color: rgb(var(--v-theme-rubin-teal)); // fallback
+  --bg: var(--v-theme-color-tone);
+  // background-color: rgb(var(--v-theme-color-tone)); // fallback
   background: radial-gradient(circle, rgba(var(--bg), 0.9) 0%, rgba(var(--bg), 0.8) 100%);
-  color: rgb(var(--v-theme-rubin-off-white));
-  border: 1px solid rgb(var(--v-theme-rubin-off-white));
+  color: rgb(var(--v-theme-on-surface-variant));
+  border: 1px solid rgb(var(--v-theme-on-surface-variant));
 }
 
 #app details.expansion-panel {
@@ -1862,17 +1559,17 @@ video,
 }
 
 a {
-  color: rgb(var(--rubin-teal-2));
+  color: rgb(var(--color-color-tone-2));
   text-decoration: underline;
   font-weight: regular;
 }
 
 a:visited {
-  color: rgb(var(--rubin-teal-2));
+  color: rgb(var(--color-color-tone-2));
 }
 
 h4 {
-  color: var(--rubin-gray-1);
+  color: var(--roman-gray-1);
   font-weight: bold;
 }
 
@@ -1904,14 +1601,14 @@ h4 {
   width: min(75vw, 75vh);
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
-  background-color: rgb(var(--v-theme-rubin-teal-6));
+  background-color: rgb(var(--v-theme-color-tone-6));
 
   font-size: min(3vw, 3vh);
   padding: 1em;
 
-  border: 1em solid rgb(var(--v-theme-rubin-teal-3));
+  border: 1em solid rgb(var(--v-theme-color-tone-3));
   border-radius: 1em;
-  color: rgb(var(--v-theme-deep-charcoal));
+  color: rgb(var(--v-theme-color-tone-gray-4));
 
   .coming-soon-text {
     display: flex;
@@ -1934,7 +1631,7 @@ h4 {
   #close-coming-soon {
     float: right;
     font-size: 1.5em;
-    color: rgb(var(--v-theme-rubin-turquoise));
+    color: rgb(var(--v-theme-secondary));
   }
 }
 
