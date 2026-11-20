@@ -61,7 +61,7 @@
         <ul class="text-list mx-5">
           <li v-if="imagesLoaded.every((loaded) => loaded)">
             <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the
-            <strong>Go to Image {{ topLevelPlaces[mode == "a" ? 1 : 0]?.get_name() }}</strong> button in
+            <strong>Go to Image {{ topLevelPlaces[(mode + 1) % topLevelPlaces.length]?.get_name() }}</strong> button in
             the upper right to switch the view to that image.
           </li>
           <li>
@@ -204,7 +204,7 @@ import { supportsTouchscreen } from "@cosmicds/vue-toolkit";
 defineProps<{
   imagesLoaded: boolean[];
   topLevelPlaces: Place[];
-  mode: "a" | "b";
+  mode: number;
 }>();
 
 const touchscreen = ref(supportsTouchscreen());

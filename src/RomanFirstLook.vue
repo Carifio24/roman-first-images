@@ -115,15 +115,23 @@
           </v-slider>
         </div>
         <div id="right-buttons">
-          <button
+          <v-select
             v-if="!fullscreen && topLevelPlaces.length > 1"
-            id="goto-other-image"
-            :class="[{ 'go-to-a': mode == 'b', 'go-to-b': mode == 'a' }]"
-            @click="gotoMainImage(mode == 'a' ? 'b' : 'a', false)"
-            @dblclick="gotoMainImage(mode == 'a' ? 'b' : 'a', true)"
-          >
-            Go to {{ mode == "a" ? "the" : "" }} {{ topLevelPlaces[mode == "a" ? 1 : 0]?.get_name() }}
-          </button>
+            class="goto-other-image"
+            :model-value="mode"
+            :items="topLevelPlaces.map((place, index) => ({ title: place.get_name(), value: index }))"
+            hide-details
+            density="compact"
+            @update:model-value="(index: number) => gotoMainImage(index, instantGoto)"
+          />
+          <v-checkbox
+            v-model="instantGoto"
+            class="pointer-events-auto"
+            label="Instant Goto"
+            :color="accentColor2"
+            hide-details
+            density="compact"
+          />
           <div>
             <div v-if="!hideUI">
               <icon-button
@@ -255,7 +263,7 @@
       </div>
 
       <div
-        v-if="!imagesLoaded[0] && !imagesLoaded[1] && showComingSoon"
+        v-if="!imagesLoaded.some((loaded) => loaded) && showComingSoon"
         id="coming-soon"
       >
         <!-- close icon -->
@@ -393,15 +401,13 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { ref, reactive, computed, watch, onMounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
 import { Circle, Folder, Imageset, Place, WWTControl } from "@wwtelescope/engine";
 import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
-  BackgroundImageset,
-  skyBackgroundImagesets,
   blurActiveElement,
   useWWTKeyboardControls,
   createTrackingTimer,
@@ -541,6 +547,7 @@ const extraLogos = [
 const breakpoints: [number, number, string][] = [
   [15, 3.5, "~ Rubin Field of View (3.5 degrees)"],
   [4, 3.5, "Rubin Field of View (3.5 degrees)"],
+  [1, 0.5, "Roman Field of View (0.8 degrees)"],
   [1, 0.5, "Full Moon (0.5 degrees)"],
   [0.25, 5 / 60, "JWST Field of View (5 arcmin)"],
   [5 / 60, 1 / 60, "1 arcmin"],
@@ -553,7 +560,7 @@ const smallSize = computed(() => {
   return display.smAndDown.value && display.height.value > 1.2 * display.width.value;
 });
 
-const backgroundImagesets = reactive<BackgroundImageset[]>([]);
+
 const sheet = ref<SheetType | null>(null);
 const layersLoaded = ref(false);
 const positionSet = ref(false);
@@ -568,20 +575,29 @@ const highlightColor = computed(() => theme.global.current.value.colors.highligh
 const textColor = computed(() => theme.global.current.value.colors["on-background"]);
 const infoSheetTab = ref("");
 
-const imageAPlacesURL = "https://data1.wwtassets.org/noirlab2521a/a_places.wtml";
-const imageBPlacesURL = "https://data1.wwtassets.org/noirlab2521b/b_places.wtml";
+import { useWtml } from "./composables/useWtmlLoader";
+import { wtmlFiles } from "./hidden";
+
+const wtmls = wtmlFiles.map((url) => useWtml(url, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
 
 const lowerLevelPlaces: Place[] = [];
 const topLevelPlaces: Place[] = [];
-const highlightsA = ref(new Folder());
-const highlightsB = ref(new Folder());
 const currentPlace = ref<Place | null>(null);
 const mainImageInView = ref(false);
+const instantGoto = ref(false);
 
-type Mode = "a" | "b";
-const mode = ref<Mode>("a");
-const folder = computed(() => (mode.value == "a" && imagesLoaded.value[0] ? highlightsA.value : highlightsB.value));
+type Mode = number;
+const mode = ref<Mode>(0);
+const folder = computed(() => {
+  const folder = new Folder();
+  wtmls.forEach((wtml, index) => {
+    if (imagesLoaded.value[index]) {
+      folder.addChildPlace(wtml.place);
+    }
+  });
+  return folder;
+});
 
 const INFOBOX_ZOOM_CUTOFF = 25;
 const SMALL_LABELS_ZOOM = 25;
@@ -639,12 +655,12 @@ fetch("https://data1.wwtassets.org/noirlab2521/offsets.json")
     console.error("Error fetching offsets:", error);
   });
 
-const imagesLoaded = ref<[boolean, boolean]>([false, false]);
+const imagesLoaded = ref<boolean[]>(Array(wtmls.length).fill(false));
 const showComingSoon = ref(false);
 watch(
   imagesLoaded,
   (newValue) => {
-    showComingSoon.value = !newValue[0] && !newValue[1];
+    showComingSoon.value = !newValue.some((loaded) => loaded);
   },
   { immediate: true },
 );
@@ -654,38 +670,23 @@ onMounted(() => {
     // window.addEventListener('contextmenu', function(event) {
     //   event.stopImmediatePropagation();
     // }, true);
-    skyBackgroundImagesets.forEach((iset) => backgroundImagesets.push(iset));
-    const loadPromises = [imageAPlacesURL, imageBPlacesURL].map((url) => {
-      return store.loadImageCollection({
-        url,
-        loadChildFolders: false,
-      });
-    });
-    Promise.all(loadPromises)
-      .then((loadedFolders) => {
-        loadedFolders.forEach((loadedFolder, index) => {
-          const children = loadedFolder.get_children();
+
+    Promise.all(wtmls.map((wtml) => wtml.ready))
+      .then(() => {
+        wtmls.forEach((wtml, index) => {
+          const children = wtml.places;
           const highlightsFolder = new Folder();
           children?.forEach((item, index) => {
             if (item instanceof Place) {
               if (index === 0) {
                 highlightsFolder.addChildPlace(item);
                 topLevelPlaces.push(item);
-              } else {
-                if (item.get_names().length == 1) {
-                  highlightsFolder.addChildPlace(item);
-                }
-                lowerLevelPlaces.push(item);
-              }
+              } 
             }
           });
-          const highlightsRef = index === 0 ? highlightsA : highlightsB;
-          highlightsRef.value = highlightsFolder;
-          const length = highlightsRef.value.get_children()?.length ?? 0;
-          imagesLoaded.value = imagesLoaded.value.map((loaded, i) => (i === index ? length > 0 : loaded)) as [
-            boolean,
-            boolean,
-          ];
+
+          const length = highlightsFolder.get_children()?.length ?? 0;
+          imagesLoaded.value = imagesLoaded.value.map((loaded, i) => (i === index ? length > 0 : loaded));
         });
       })
       .then(() => {
@@ -770,8 +771,7 @@ function updateCircle(place: Place | null) {
 }
 
 import { copyPlace } from "./wwt-hacks";
-function gotoMainImage(image: Mode, instant = false) {
-  const index = image === "a" ? 0 : 1;
+function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
   item.set_zoomLevel(zoomLevelForPlace(item) * 1.2);
   store.gotoTarget({
@@ -930,11 +930,9 @@ function selectSheet(sheetType: SheetType | null) {
 }
 
 function onMove() {
-  if (placeInView(topLevelPlaces[0])) {
-    mode.value = "a";
-    mainImageInView.value = true;
-  } else if (placeInView(topLevelPlaces[1])) {
-    mode.value = "b";
+  const index = topLevelPlaces.findIndex((place) => placeInView(place));
+  if (index !== -1) {
+    mode.value = index;
     mainImageInView.value = true;
   } else {
     mainImageInView.value = false;
@@ -955,6 +953,7 @@ function onZoomChange(newZoom: number, oldZoom: number) {
   }
 }
 
+// TODO: This is not great for performance. 
 watch(raRad, (_ra: number) => onMove());
 watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
@@ -1496,7 +1495,7 @@ video,
 #center-buttons {
   min-width: 2rem;
 }
-#goto-other-image {
+.goto-other-image {
   pointer-events: auto;
   cursor: pointer;
   padding: 5px 10px;
@@ -1510,29 +1509,10 @@ video,
 }
 
 @media (max-width: 960px) {
-  #goto-other-image {
+  .goto-other-image {
     font-size: min(16px, 4vw);
     padding: 5px 5px;
   }
-}
-
-// when in mode-a we want to show the button with mode-b colors
-#goto-other-image.go-to-b {
-  --bg: var(--v-theme-color-tone-gray-4);
-  // background-color: rgb(var(--bg)); // fallback
-  background: radial-gradient(circle, rgba(var(--bg), 0.8) 0%, rgba(var(--bg), 0.6) 100%);
-  backdrop-filter: blur(5px);
-  color: rgb(var(--v-theme-on-surface-variant));
-  border: 1px solid rgb(var(--v-theme-color-tone));
-}
-
-// when in mode-b we want to show the button with mode-a colors
-#goto-other-image.go-to-a {
-  --bg: var(--v-theme-color-tone);
-  // background-color: rgb(var(--v-theme-color-tone)); // fallback
-  background: radial-gradient(circle, rgba(var(--bg), 0.9) 0%, rgba(var(--bg), 0.8) 100%);
-  color: rgb(var(--v-theme-on-surface-variant));
-  border: 1px solid rgb(var(--v-theme-on-surface-variant));
 }
 
 #app details.expansion-panel {
