@@ -1,5 +1,31 @@
-import { Place, CameraParameters } from "@wwtelescope/engine";
+import { Place, CameraParameters, WWTControl } from "@wwtelescope/engine";
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
+import { engineStore } from "@wwtelescope/engine-pinia";
+import { R2D } from "@wwtelescope/astro";
+
+declare global {
+  interface Window {
+    getCenter: typeof getCenter;
+  }
+}
+
+/** The center of the WWT view, in degrees. Run getCenter() in the browser console to pick a tour location. */
+export function getCenter() {
+  const store = engineStore();
+  const { width, height } = WWTControl.singleton.renderContext;
+  // RA comes back in hours (-12 to 12), Dec in degrees
+  const point = WWTControl.singleton.getCoordinatesForScreenPoint(width / 2, height / 2);
+  const center = {
+    raDeg: (point.x * 15 + 360) % 360,
+    decDeg: point.y,
+    zoomDeg: store.zoomDeg,
+    rollDeg: store.rollRad * R2D,
+  };
+  console.log(center);
+  return center;
+}
+
+window.getCenter = getCenter;
 
 interface Place2 extends Place {
   createCameraParams(

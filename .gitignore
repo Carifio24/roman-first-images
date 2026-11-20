@@ -35,3 +35,6 @@ agents/
 
 */image*wtml
 src/hidden.ts
+src/tour/tour*.ts
+!src/tour/tourActions.ts
+src/tour/*.vue

@@ -39,6 +39,19 @@
         </span>
       </wwt-tracked-content>
 
+      <wwt-tracked-content
+        v-for="(object, index) in currentObjectsOfInterest"
+        :key="`${mode}-${index}`"
+        :ra="object.ra"
+        :dec="object.dec"
+        :name="object.name"
+        :visible="showLabels"
+      >
+        <span class="tracked-places">
+          {{ object.name }}
+        </span>
+      </wwt-tracked-content>
+
       <splash-screen
         v-model="showSplashScreen"
         title="Roman First Look"
@@ -144,6 +157,16 @@
               >
               </icon-button>
             </div>
+            <div v-if="!hideUI">
+              <icon-button
+                v-model="showTour"
+                icon="signs-post"
+                :color="accentColor2"
+                tooltip-text="Show tour"
+                tooltip-location="start"
+              >
+              </icon-button>
+            </div>
             <div v-if="!(hideUI || kiosk)">
               <icon-button
                 v-model="showVideoSheet"
@@ -228,7 +251,7 @@
 
       <div
         v-show="showPlaceHighlights"
-        :class="['selected-info', smallSize ? 'selected-info-tall' : '']"
+        :class="['place-info', smallSize ? 'place-info-tall' : '']"
       ></div>
 
       <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
@@ -353,6 +376,40 @@
           </tab-page>
         </tabbed-sheet>
       </v-dialog>
+
+
+      <transition :name="tourNotFloating ? tourTransition : 'fade-transition'">
+        <div
+          v-if="showTour && !showTextSheet && currentTour"
+          id="tour-location"
+          :class="tourNotFloating ? ['tour-docked', `tour-docked-${tourPinnedLocation}`] : 'tour-floating'"
+        >
+          <tour-sheet
+            :key="mode"
+            :tour="currentTour"
+            :small-size="smallSize"
+            :accent-color="accentColor2"
+            :border-color="accentColor2"
+            :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
+            show-close
+            @close="showTour = false"
+          >
+            <template #default="{ step }">
+              <component
+                :is="currentTourComponent"
+                :step="step"
+                @action="handleTourAction"
+              />
+            </template>
+          </tour-sheet>
+        </div>
+      </transition>
+
+      <splash-gesture
+        v-if="showTour && onSecondTourStep"
+        :class="{ 'beside-floating-tour': tourFloating }"
+        :close-on-click="false"
+      />
 
       <!-- privacy setup -->
       <v-dialog
@@ -872,11 +929,13 @@ const cssVars = computed(() => {
     "--accent-color-2": accentColor2.value,
     "--thumbnail-color": thumbnailColor.value,
     "--app-content-height":
-      showTextSheet.value && infoSheetLocation.value === "bottom" ? `${100 - infoFraction}vh` : "100dvh",
+      (showTextSheet.value && infoSheetLocation.value === "bottom") || (tourNotFloating.value && tourPinnedLocation.value === "bottom") ? `${100 - infoFraction}vh` : "100dvh",
     "--app-content-width":
-      showTextSheet.value && infoSheetLocation.value === "right" ? `${100 - infoFraction}vw` : "100dvw",
+      (showTextSheet.value && infoSheetLocation.value === "right") || (tourNotFloating.value && tourPinnedLocation.value === "right") ? `${100 - infoFraction}vw` : "100dvw",
     "--info-sheet-width": infoSheetWidth.value,
     "--info-sheet-height": infoSheetHeight.value,
+    "--tour-width": `${infoFraction}vw`,
+    "--tour-height": `${infoFraction}vh`,
   };
 });
 
@@ -967,6 +1026,67 @@ watch(mode, (_newMode: Mode) => {
   opacity.value = 100;
 });
 watch(opacity, store.setForegroundOpacity);
+
+// tour //
+import { TourSheet, useTour, type BaseTourStepContent } from "@cosmicds/vue-toolkit";
+import { tourA } from "./tour/tourA";
+import { tourB } from "./tour/tourB";
+import { tourC } from "./tour/tourC";
+import { tourD } from "./tour/tourD";
+import { tourE } from "./tour/tourE";
+import { objectsOfInterest, tourComponents } from "./hidden";
+import { setMainImagePlaces } from "./tour/tourActions";
+
+setMainImagePlaces(topLevelPlaces);
+
+const showTour = ref(false);
+const tours = [tourA, tourB, tourC, tourD, tourE].map((steps) => useTour<BaseTourStepContent>({ steps }));
+const currentTour = computed(() => tours[mode.value]);
+const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
+const currentTourComponent = computed(() => tourComponents[mode.value]);
+const { height, width, smAndDown } = useDisplay();
+
+const isPortrait = computed(() => height.value >= width.value);
+const ROOMY_LANDSCAPE_MIN_HEIGHT = 600;
+const shortViewport = computed(() => height.value < ROOMY_LANDSCAPE_MIN_HEIGHT);
+const isRoomyLandscape = computed(
+  () =>
+    !isPortrait.value &&
+    !smAndDown.value &&
+    !shortViewport.value,
+);
+
+const tourNotFloating = computed(
+  () =>
+    showTour.value && !showTextSheet.value &&
+    !isRoomyLandscape.value,
+);
+const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
+const tourPinnedLocation = computed(() => (isPortrait.value ? "bottom" : "right"));
+const tourTransition = computed(() =>
+  tourPinnedLocation.value === "bottom" ? "dialog-bottom-transition" : "tab-reverse-transition",
+);
+
+watch(showTour, (open) => {
+  if (open) {
+    currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+  }
+});
+
+const onSecondTourStep = computed(() => currentTour.value?.stepIndex.value === 1);
+
+// the tour content components emit a string; each action they can trigger is handled here
+function handleTourAction(action: string) {
+  if (action === "next") {
+    currentTour.value?.next();
+    return;
+  }
+  if (action === "close") {
+    showTour.value = false;
+    return;
+  }
+  console.warn(`Unhandled tour action: ${action}`);
+}
 </script>
 
 <style lang="less">
@@ -1351,7 +1471,7 @@ video,
   }
 }
 
-.selected-info {
+.place-info {
   position: absolute;
   padding: 10px;
   top: 10px;
@@ -1361,7 +1481,7 @@ video,
   flex-direction: column;
   align-items: flex-end;
 }
-.selected-info.selected-info-tall {
+.place-info.place-info-tall {
   max-width: 60%;
   top: 20px;
 }
@@ -1658,5 +1778,51 @@ h4 {
     flex-direction: row;
     gap: 5px;
   }
+}
+
+/* floats the tour at the bottom left, above the image credit */
+#tour-location.tour-floating {
+  position: fixed;
+  left: 1rem;
+  bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+
+  .tour-text {
+    flex: 0 1 auto;
+    width: var(--tour-width);
+    max-width: calc(100vw - 2rem);
+    min-height: 0;
+    max-height: 50vh;
+  }
+}
+
+/* docks the tour in the info sheet's place */
+#tour-location.tour-docked {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+
+  &.tour-docked-right {
+    width: var(--tour-width);
+    height: 100%;
+  }
+
+  &.tour-docked-bottom {
+    width: 100%;
+    height: var(--tour-height);
+  }
+
+  .tour-text {
+    height: 100%;
+    margin: 0;
+  }
+}
+
+/* clear the floating tour, which is --tour-width wide at left: 1rem */
+.v-overlay.gesture-preview-overlay.beside-floating-tour {
+  padding-left: calc(var(--tour-width) + 2rem);
 }
 </style>
