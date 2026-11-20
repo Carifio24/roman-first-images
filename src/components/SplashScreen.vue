@@ -171,7 +171,7 @@ function closeSplashScreen() {
     max-width: min(70vw, 800px);
   }
 
-  background: rgb(var(--v-theme-color-tone-7));
+  background: rgb(var(--v-theme-color-tone-5));
   justify-content: space-around;
   align-content: center;
   padding-top: 2rem;
@@ -189,7 +189,7 @@ function closeSplashScreen() {
   }
 
   a {
-    color: rgb(var(--v-theme-color-tone-2));
+    color: rgb(var(--v-theme-color-tone-1));
   }
   // make a paragraph inside the div centered horizontally and vertically
   p {
@@ -200,7 +200,7 @@ function closeSplashScreen() {
   }
 
   p.highlight {
-    color: rgb(var(--v-theme-color-tone-light));
+    color: rgb(var(--v-theme-color-tone-2));
     text-transform: uppercase;
     font-weight: bold;
   }
@@ -219,7 +219,7 @@ function closeSplashScreen() {
     top: 20px;
     right: 20px;
     text-align: end;
-    color: var(--accent-color-2);
+    color: white;
     font-size: min(5vw, 4vh);
     padding: 0.25rem;
     margin: -0.25rem;

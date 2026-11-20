@@ -337,7 +337,7 @@
         <tabbed-sheet
           v-model:tab="infoSheetTab"
           tab-color="rgb(var(--v-theme-secondary))"
-          slider-color="rgb(var(--v-theme-color-tone))"
+          slider-color="rgb(var(--v-theme-color-tone-2))"
           align-tabs="start"
           @close="showTextSheet = false"
         >
@@ -990,7 +990,7 @@ html {
   &::-webkit-scrollbar {
     display: none;
   }
-  scrollbar-color: rgb(var(--v-theme-color-tone-2)) transparent;
+  scrollbar-color: rgb(var(--v-theme-color-tone-1)) transparent;
 }
 
 body {
@@ -1260,7 +1260,7 @@ video,
   }
 
   cite {
-    color: rgb(var(--v-theme-color-tone-3));
+    color: rgb(var(--v-theme-color-tone-2));
     font-size: 0.9em;
   }
 
@@ -1270,7 +1270,7 @@ video,
     }
 
     a {
-      color: var(--color-color-tone-2);
+      color: var(--color-color-tone-1);
     }
 
     h4 {
@@ -1388,7 +1388,7 @@ video,
   padding: 0.25em 0.5em;
   color: white;
   background-color: rgba(0, 0, 0, 0.51);
-  border: 0.5px solid rgb(var(--v-theme-color-tone-4));
+  border: 0.5px solid rgb(var(--v-theme-color-tone-3));
   backdrop-filter: blur(5px);
   border-radius: 5px;
   // transform: translate(-50%, -50%); // center on the point
@@ -1399,7 +1399,7 @@ video,
 .tracked-places.top-level-place {
   font-size: 1em;
   padding: 0.5em 1em;
-  color: rgb(var(--v-theme-color-tone-2));
+  color: rgb(var(--v-theme-color-tone-1));
   transform: translate(-50%, -100%);
 }
 
@@ -1440,7 +1440,7 @@ video,
   }
 
   input[type="checkbox"] {
-    color: rgb(var(--v-theme-color-tone-2));
+    color: rgb(var(--v-theme-color-tone-1));
   }
 }
 
@@ -1463,7 +1463,7 @@ video,
   max-width: 50%;
   max-height: 50dvh;
   overflow-y: scroll;
-  scrollbar-color: rgb(var(--v-theme-color-tone-2)) transparent;
+  scrollbar-color: rgb(var(--v-theme-color-tone-1)) transparent;
 }
 
 .infobox.small-size {
@@ -1535,13 +1535,13 @@ video,
 }
 
 a {
-  color: rgb(var(--color-color-tone-2));
+  color: rgb(var(--color-color-tone-1));
   text-decoration: underline;
   font-weight: regular;
 }
 
 a:visited {
-  color: rgb(var(--color-color-tone-2));
+  color: rgb(var(--color-color-tone-1));
 }
 
 h4 {
@@ -1577,12 +1577,12 @@ h4 {
   width: min(75vw, 75vh);
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
-  background-color: rgb(var(--v-theme-color-tone-6));
+  background-color: rgb(var(--v-theme-color-tone-4));
 
   font-size: min(3vw, 3vh);
   padding: 1em;
 
-  border: 1em solid rgb(var(--v-theme-color-tone-3));
+  border: 1em solid rgb(var(--v-theme-color-tone-2));
   border-radius: 1em;
   color: rgb(var(--v-theme-color-tone-gray-4));
 
