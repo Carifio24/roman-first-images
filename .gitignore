@@ -32,3 +32,5 @@ agents/
 *.swp
 *.swo
 *~
+
+*/image*wtml
