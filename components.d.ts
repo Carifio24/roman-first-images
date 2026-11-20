@@ -16,7 +16,11 @@ declare module 'vue' {
     FolderView: typeof import('./src/components/FolderView.vue')['default']
     Infobox: typeof import('./src/components/Infobox.vue')['default']
     Scalebar: typeof import('./src/components/Scalebar.vue')['default']
+    ScienceInfo: typeof import('./src/components/ScienceInfo.vue')['default']
     SplashScreen: typeof import('./src/components/SplashScreen.vue')['default']
+    TabbedSheet: typeof import('./src/components/TabbedSheet.vue')['default']
+    TabPage: typeof import('./src/components/TabPage.vue')['default']
+    UserGuide: typeof import('./src/components/UserGuide.vue')['default']
     WWTTrackedContent: typeof import('./src/components/WWTTrackedContent.vue')['default']
   }
 }

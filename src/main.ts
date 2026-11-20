@@ -1,7 +1,7 @@
 import { createApp, type Plugin } from "vue";
 
 import { FundingAcknowledgement, IconButton, CreditLogos } from "@cosmicds/vue-toolkit";
-import RubinFirstLook from "./RubinFirstLook.vue";
+import RomanFirstLook from "./RomanFirstLook.vue";
 import FolderView from "./components/FolderView.vue";
 import ExpansionWrapper from "./components/ExpansionWrapper.vue";
 import Infobox from "./components/Infobox.vue";
@@ -59,8 +59,8 @@ import hide from "./directives/hide";
 import focusToggle from "./directives/focusToggle";
 import focusGrab from "./directives/focusGrab";
 
-createApp(RubinFirstLook, {
-  wwtNamespace: "rubin-first-look",
+createApp(RomanFirstLook, {
+  wwtNamespace: "roman-first-look",
 })
   // Plugins
   .use(wwtPinia as unknown as Plugin<[]>)

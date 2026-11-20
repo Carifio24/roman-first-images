@@ -1,15 +1,12 @@
 <script setup lang="ts">
 //  eslint-disable @typescript-eslint/no-unused-vars
-import { onMounted, ref, watch } from "vue";
+import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useTrackedElements, UseTrackedElementsReturn, TrackedHTMLElement } from "@/composables/useTrackedElements";
 
 import { Place } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { computed } from "vue";
-interface WWTEngineStore extends ReturnType<typeof engineStore> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  $wwt?: any;
-}
+const store = engineStore();
 
 type Degree = number;
 // type Radian = number;
@@ -27,7 +24,6 @@ interface WWTTrackedContentProps {
   offsetDec?: Degree;
   offsetX?: Degree; // Degree offset in the screen X direction
   offsetY?: Degree; // Degree offset in the screen Y direction
-  store: WWTEngineStore;
   visible?: boolean;
   centerOnClick?: boolean;
   zoomDeg?: Degree | null; // Optional zoom level, if needed
@@ -54,7 +50,7 @@ const ra = ref<number>(props.ra as unknown as number);
 const dec = ref<number>(props.dec as unknown as number);
 const name = ref(props.name);
 const zoomDeg = computed(() => {
-  return props.zoomDeg !== null ? props.zoomDeg : props.store.zoomDeg;
+  return props.zoomDeg !== null ? props.zoomDeg : store.zoomDeg;
 });
 
 if (props.place) {
@@ -76,16 +72,16 @@ const trackedElement = ref<TrackedHTMLElement | null>(null);
 function goTo(instant = false) {
   if (ready.value && trackedElement.value !== null) {
     console.log("Current zoomDeg", zoomDeg.value);
-    console.log("Current wwt zoomDeg", props.store.zoomDeg);
+    console.log("Current wwt zoomDeg", store.zoomDeg);
     if (props.place && props.goToPlace) {
-      props.store.gotoTarget({
+      store.gotoTarget({
         place: props.place,
         instant,
         noZoom: false,
         trackObject: true,
       });
-    } else if (ra.value && dec.value) {
-      props.store.gotoRADecZoom({
+    } else {
+      store.gotoRADecZoom({
         raRad: ra.value * D2R,
         decRad: dec.value * D2R,
         zoomDeg: zoomDeg.value,
@@ -95,22 +91,29 @@ function goTo(instant = false) {
   }
 }
 
-function onClick() {
+const emit = defineEmits<{
+  click: [event: MouseEvent];
+  dblclick: [event: MouseEvent];
+}>();
+
+function onClick(event: MouseEvent) {
   if (props.centerOnClick && ready.value && trackedElement.value !== null) {
     goTo(props.clickInstant);
   }
+  emit("click", event);
 }
 
-function onDoubleClick() {
+function onDoubleClick(event: MouseEvent) {
   if (props.centerOnClick && ready.value && trackedElement.value !== null) {
     goTo(props.doubleClickInstant);
   }
+  emit("dblclick", event);
 }
 
 const ute = ref<UseTrackedElementsReturn | null>(null);
 
 const _rot = computed(() => {
-  return { sin: Math.sin(props.store.rollRad), cos: Math.cos(props.store.rollRad) };
+  return { sin: Math.sin(store.rollRad), cos: Math.cos(store.rollRad) };
 });
 
 if (props.offsetX !== undefined && props.offsetY !== undefined) {
@@ -145,10 +148,10 @@ if (props.offsetX !== undefined && props.offsetY !== undefined) {
 // });
 
 onMounted(() => {
-  props.store
+  store
     .waitForReady()
     .then(() => {
-      ute.value = useTrackedElements(props.containerID, props.store) as unknown as typeof ute.value;
+      ute.value = useTrackedElements(store) as unknown as typeof ute.value;
       if (!ute.value) {
         console.error("useTrackedElements returned null");
         return;
@@ -169,6 +172,10 @@ onMounted(() => {
     .catch((error) => {
       console.error(error);
     });
+});
+
+onBeforeUnmount(() => {
+  if (trackedElement.value) ute.value?.removeTrackedElement(trackedElement.value);
 });
 
 function updateVisibility(visible: boolean) {
@@ -198,11 +205,6 @@ watch(
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const slots = defineSlots<{
   default: {
-    on: {
-      click: (event: MouseEvent) => void;
-      onDoubleClick: (event: MouseEvent) => void;
-      "keydown.enter": (event: KeyboardEvent) => void;
-    };
     ra: number;
     dec: number;
     _name: string;
@@ -213,31 +215,28 @@ const slots = defineSlots<{
 </script>
 
 <template>
-  <div
+  <button
     ref="parent"
+    type="button"
     class="wwt-tracked-content"
-    tabindex="0"
+    :aria-label="name"
+    @click="onClick"
+    @dblclick="onDoubleClick"
   >
     <slot
-      :on="{ click: onClick, onDoubleClick: onDoubleClick, 'keydown.enter': onClick }"
       :ra="ra"
       :dec="dec"
       :_name="name"
       :offset-dec="offsetDec"
       :offset-ra="offsetRA"
     >
-      <div
-        :class="['default-wwt-tracked-content-content', { debug: debug }]"
-        @click="onClick"
-        @dblclick="onDoubleClick"
-        @keydown.enter="onClick"
-      ></div>
+      <span :class="['default-wwt-tracked-content-content', { debug: debug }]"></span>
     </slot>
-    <div
+    <span
       v-if="debug"
       class="tracking-debug-circle tracked-element"
-    ></div>
-  </div>
+    ></span>
+  </button>
 </template>
 
 <style lang="less">
@@ -252,6 +251,7 @@ const slots = defineSlots<{
 }
 
 .default-wwt-tracked-content-content {
+  display: inline-block;
   width: 100px;
   height: 100px;
   border-radius: 50%;

@@ -27,7 +27,7 @@
             <p>See the</p>
             <p class="highlight">
               <a
-                href="http://rubinobservatory.org/"
+                href="https://science.nasa.gov/mission/roman-space-telescope/"
                 target="_blank"
                 rel="noopener noreferrer"
               >{{ title }}</a>
@@ -67,14 +67,14 @@
               ]"
             />
             <a
-              href="https://rubinobservatory.org/"
+              href="https://science.nasa.gov/mission/roman-space-telescope/"
               target="_blank"
               rel="noopener noreferrer"
             >
               <img
-                id="rubin-large-logo"
-                alt="Rubin Observatory Logo"
-                src="@/assets/RubinLogo250.png"
+                id="roman-large-logo"
+                alt="Roman Space Telescope Insignia"
+                src="@/assets/Roman-insignia-white.png"
               />
             </a>
           </div>
@@ -97,12 +97,12 @@
               target="_blank"
               rel="noopener noreferrer"
             >WorldWide Telescope</a>
-            using the "first look" images from
+            using the "first look" images from the
             <a
-              href="https://rubinobservatory.org/"
+              href="https://science.nasa.gov/mission/roman-space-telescope"
               target="_blank"
               rel="noopener noreferrer"
-            >Rubin Observatory</a>.
+            >Roman Space Telescope</a>.
           </span>
         </div>
       </div>
@@ -159,7 +159,7 @@ function closeSplashScreen() {
 }
 
 #splash-screen {
-  color: var(--rubin-gray-1);
+  color: rgb(var(--v-theme-color-tone-gray-1));
 
   @media (max-width: 699px) {
     max-height: 80vh;
@@ -171,7 +171,7 @@ function closeSplashScreen() {
     max-width: min(70vw, 800px);
   }
 
-  background: var(--rubin-teal-7);
+  background: rgb(var(--v-theme-color-tone-7));
   justify-content: space-around;
   align-content: center;
   padding-top: 2rem;
@@ -189,18 +189,18 @@ function closeSplashScreen() {
   }
 
   a {
-    color: var(--rubin-teal-2);
+    color: rgb(var(--v-theme-color-tone-2));
   }
   // make a paragraph inside the div centered horizontally and vertically
   p {
     font-family: "Source Sans 3", "Roboto", sans-serif;
     font-weight: regular;
     vertical-align: middle;
-    color: var(--rubin-gray-1);
+    color: rgb(var(--v-theme-color-tone-gray-1));
   }
 
   p.highlight {
-    color: var(--rubin-turquoise);
+    color: rgb(var(--v-theme-color-tone-light));
     text-transform: uppercase;
     font-weight: bold;
   }
@@ -219,7 +219,7 @@ function closeSplashScreen() {
     top: 20px;
     right: 20px;
     text-align: end;
-    color: var(--button-color);
+    color: var(--accent-color-2);
     font-size: min(5vw, 4vh);
     padding: 0.25rem;
     margin: -0.25rem;
@@ -324,12 +324,12 @@ function closeSplashScreen() {
   }
 }
 
-#rubin-large-logo {
+#roman-large-logo {
   height: 100px;
 }
 
 @media (min-width: 600px) {
-  #rubin-large-logo {
+  #roman-large-logo {
     height: 200px;
   }
 }
