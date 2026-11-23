@@ -2,457 +2,515 @@
   <v-app
     id="app"
     :style="cssVars"
-    :class="[kiosk ? 'kiosk' : '']"
+    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '']"
   >
-    <div id="main-content">
-      <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
+    <webgl-test @webgl2-disabled="showWebGL2Warning = true" />
 
-      <wwt-tracked-content
-        v-for="(place, index) in lowerLevelPlaces"
-        :key="index"
-        :place="place"
-        :name="place.get_name()"
-        :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
-        :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
-        :visible="showLabels && !atTopLevel"
-        @click="handleSelection(place, 'click')"
-        @dblclick="handleSelection(place, 'dblclick')"
-      >
-        <span :class="['tracked-places', { star: place.angularSize < 0.02 }]">
-          {{ place.get_name() }}
-        </span>
-      </wwt-tracked-content>
+    <VideoWrapper
+      v-model="showVideoSheet"
+      youtube-src="https://www.youtube.com/embed/ZsIkLuw2Y68?si=wOzU-B0malOA0kW1"
+    />
 
-      <wwt-tracked-content
-        v-for="(place, index) in topLevelPlaces"
-        :key="index"
-        :place="place"
-        :name="place.get_name()"
-        :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
-        :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
-        :visible="showLabels && atTopLevel"
-        @click="handleSelection(place, 'click')"
-        @dblclick="handleSelection(place, 'dblclick')"
-      >
-        <span class="tracked-places top-level-place">
-          {{ place.get_name() }}
-        </span>
-      </wwt-tracked-content>
+    <v-main>
+      <div id="main-content">
+        <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
-      <wwt-tracked-content
-        v-for="(object, index) in currentObjectsOfInterest"
-        :key="`${mode}-${index}`"
-        :ra="object.ra"
-        :dec="object.dec"
-        :name="object.name"
-        :visible="showLabels"
-      >
-        <span class="tracked-places">
-          {{ object.name }}
-        </span>
-      </wwt-tracked-content>
-
-      <splash-screen
-        v-model="showSplashScreen"
-        title="Roman First Look"
-        :css-vars="cssVars"
-        @close="closeSplashScreen"
-      ></splash-screen>
-
-      <transition name="fade">
-        <div
-          v-show="isLoading"
-          id="modal-loading"
-          class="modal"
+        <wwt-tracked-content
+          v-for="(place, index) in topLevelPlaces"
+          :key="index"
+          :place="place"
+          :name="place.get_name()"
+          :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
+          :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
+          :visible="showLabels && atTopLevel"
+          @click="handleSelection(place, 'click')"
+          @dblclick="handleSelection(place, 'dblclick')"
         >
-          <div class="container">
-            <div class="spinner"></div>
-            <p>Loading …</p>
+          <span class="tracked-places top-level-place">
+            {{ place.get_name() }}
+          </span>
+        </wwt-tracked-content>
+
+        <wwt-tracked-content
+          v-for="(object, index) in currentObjectsOfInterest"
+          :key="`${mode}-${index}`"
+          :ra="object.view.raDeg"
+          :dec="object.view.decDeg"
+          :name="object.name"
+          :visible="true"
+          @click="selectObject(object)"
+        >
+          <span class="tracked-places">
+            {{ object.name }}
+          </span>
+        </wwt-tracked-content>
+
+        <splash-screen
+          v-model="showSplashScreen"
+          title="Roman's First Images"
+          :css-vars="cssVars"
+          @close="closeSplashScreen"
+        ></splash-screen>
+
+        <wwt-loader v-model="isLoading" />
+
+        <!-- This block contains the elements (e.g. icon buttons displayed at/near the top of the screen -->
+
+        <div id="top-content">
+          <div
+            id="left-buttons"
+            v-hide="hideUI"
+          >
+            <v-select
+              v-if="!fullscreen && topLevelPlaces.length > 1"
+              class="goto-other-image"
+              :model-value="mode"
+              :items="topLevelPlaces.map((place, index) => ({ title: place.get_name(), value: index }))"
+              :hide-details="!smallSize"
+              density="compact"
+              @update:model-value="(index: number) => gotoMainImage(index, instantGoto)"
+            >
+              <template
+                v-if="smallSize"
+                #details
+              >
+                <div class="perma-credit perma-credit-details">
+                  Image Credit: Roman Space Telescope/NASA
+                </div>
+              </template>
+              <template #item="{ props: itemProps, item }">
+                <v-list-item v-bind="itemProps">
+                  <template #prepend>
+                    <imageset-preview
+                      :place="topLevelPlaces[item.value]"
+                      class="goto-preview"
+                    />
+                  </template>
+                </v-list-item>
+              </template>
+            </v-select>
+            <!-- don't use folder-view for now., but keep in case we want it later -->
+            <folder-view
+              v-if="false"
+              v-show="folder.get_children()?.length ?? 0 > 0"
+              :class="['folder-view', smallSize ? 'folder-view-tall' : '']"
+              :root-folder="folder"
+              :background-color="accentColor"
+              :thumbnail-color="thumbnailColor"
+              :highlight-color="highlightColor"
+              :text-color="textColor"
+              flex-direction="column"
+              :start-expanded="false"
+              @select="({ item, type }) => handleSelection(item, type)"
+            >
+              <template #header="{ toggleExpanded, expanded, contentId }">
+                <button
+                  type="button"
+                  class="fv-header"
+                  :aria-expanded="expanded"
+                  :aria-controls="contentId"
+                  @click="toggleExpanded()"
+                >
+                  <span>Explore</span>
+                  <font-awesome-icon
+                    :icon="expanded ? 'chevron-up' : 'chevron-down'"
+                    aria-hidden="true"
+                  />
+                </button>
+              </template>
+            </folder-view>
           </div>
-        </div>
-      </transition>
-
-      <!-- This block contains the elements (e.g. icon buttons displayed at/near the top of the screen -->
-
-      <div id="top-content">
-        <div
-          id="left-buttons"
-          v-hide="hideUI"
-        >
-          <folder-view
-            v-show="folder.get_children()?.length ?? 0 > 0"
-            :class="['folder-view', smallSize ? 'folder-view-tall' : '']"
-            :root-folder="folder"
-            :background-color="accentColor"
-            :thumbnail-color="thumbnailColor"
-            :highlight-color="highlightColor"
-            :text-color="textColor"
-            flex-direction="column"
-            :start-expanded="!smallSize"
-            @select="({ item, type }) => handleSelection(item, type)"
+          <div
+            id="center-buttons"
+            v-hide="hideUI"
           >
-            <template #header="{ toggleExpanded, expanded, contentId }">
-              <button
-                type="button"
-                class="fv-header"
-                :aria-expanded="expanded"
-                :aria-controls="contentId"
-                @click="toggleExpanded()"
-              >
-                <span>Explore</span>
-                <font-awesome-icon
-                  :icon="expanded ? 'chevron-up' : 'chevron-down'"
-                  aria-hidden="true"
-                />
-              </button>
-            </template>
-          </folder-view>
-        </div>
-        <div
-          id="center-buttons"
-          v-hide="hideUI"
-        >
-          <v-slider
-            v-if="!smallSize && showSlider && mainImageInView"
-            v-model="opacity"
-            :min="0"
-            :max="100"
-            color="secondary"
-            class="opacity-slider"
-            hide-details
-          >
-            <template #prepend> NOIRLab All-Sky/DSS </template>
-            <template #append>
-              {{ store.foregroundImageset?.get_name() }}
-            </template>
-          </v-slider>
-        </div>
-        <div id="right-buttons">
-          <v-select
-            v-if="!fullscreen && topLevelPlaces.length > 1"
-            class="goto-other-image"
-            :model-value="mode"
-            :items="topLevelPlaces.map((place, index) => ({ title: place.get_name(), value: index }))"
-            hide-details
-            density="compact"
-            @update:model-value="(index: number) => gotoMainImage(index, instantGoto)"
-          />
-          <v-checkbox
-            v-model="instantGoto"
-            class="pointer-events-auto"
-            label="Instant Goto"
-            :color="accentColor2"
-            hide-details
-            density="compact"
-          />
-          <div>
-            <div v-if="!hideUI">
-              <icon-button
-                id="info-icon"
-                v-model="showTextSheet"
-                icon="info"
-                :color="accentColor2"
-                tooltip-text="Show information"
-                tooltip-location="start"
-              >
-              </icon-button>
-            </div>
-            <div v-if="!hideUI">
-              <icon-button
-                v-model="showTour"
-                icon="signs-post"
-                :color="accentColor2"
-                tooltip-text="Show tour"
-                tooltip-location="start"
-              >
-              </icon-button>
-            </div>
-            <div v-if="!(hideUI || kiosk)">
-              <icon-button
-                v-model="showVideoSheet"
-                icon="video"
-                :color="accentColor2"
-                tooltip-text="Watch video"
-                tooltip-location="start"
-              >
-              </icon-button>
-            </div>
-            <icon-button
-              v-if="!(kiosk && fullscreen)"
-              id="fullscreen-icon"
-              :icon="fullscreen ? 'compress' : 'expand'"
-              :color="accentColor2"
-              :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
-              tooltip-location="start"
-              @activate="fullscreen = !fullscreen"
+            <v-slider
+              v-if="!smallSize && showSlider && mainImageInView"
+              v-model="opacity"
+              :min="0"
+              :max="100"
+              color="secondary"
+              class="opacity-slider"
+              hide-details
             >
-            </icon-button>
-            <div
-              id="options"
-              v-hide="hideUI"
-            >
-              <div id="options-top-row">
+              <template #prepend> NOIRLab All-Sky/DSS </template>
+              <template #append>
+                {{ store.foregroundImageset?.get_name() }}
+              </template>
+            </v-slider>
+          </div>
+          <div id="right-buttons">
+            
+            
+            <div>
+              <div v-if="!hideUI">
                 <icon-button
-                  id="options-toggle"
-                  :icon="showOptions ? 'chevron-up' : 'sliders'"
+                  id="info-icon"
+                  v-model="showTextSheet"
+                  icon="info"
                   :color="accentColor2"
-                  tabindex="0"
-                  :border="false"
-                  background-color="transparent"
-                  @activate="showOptions = !showOptions"
-                ></icon-button>
+                  tooltip-text="Show information"
+                  tooltip-location="start"
+                >
+                </icon-button>
               </div>
-              <div
-                v-if="showOptions"
-                id="options-content"
+              <div v-if="!hideUI">
+                <icon-button
+                  v-model="showTour"
+                  icon="signs-post"
+                  :color="accentColor2"
+                  tooltip-text="Show tour"
+                  tooltip-location="start"
+                >
+                </icon-button>
+              </div>
+              <div v-if="!hideUI">
+                <icon-button
+                  v-model="showImagePicker"
+                  icon="image"
+                  :color="accentColor2"
+                  tooltip-text="Pick an image"
+                  tooltip-location="start"
+                >
+                </icon-button>
+              </div>
+              <div v-if="!(hideUI || kiosk)">
+                <icon-button
+                  v-model="showVideoSheet"
+                  icon="video"
+                  :color="accentColor2"
+                  tooltip-text="Watch video"
+                  tooltip-location="start"
+                >
+                </icon-button>
+              </div>
+              <icon-button
+                v-if="kiosk && !fullscreen"
+                id="fullscreen-icon"
+                :icon="fullscreen ? 'compress' : 'expand'"
+                :color="accentColor2"
+                :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
+                tooltip-location="start"
+                @activate="fullscreen = !fullscreen"
               >
-                <v-checkbox
-                  v-model="showLabels"
-                  label="Object Labels"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-                <v-checkbox
-                  v-model="showCircle"
-                  label="Region Circle"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-                <v-checkbox
-                  v-model="showScalebar"
-                  label="Scale Bar"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-                <v-checkbox
-                  v-if="!smallSize"
-                  v-model="showSlider"
-                  label="Opacity Slider"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-                <v-checkbox
-                  v-if="false"
-                  v-model="showConstellations"
-                  label="Constellations"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
+              </icon-button>
+              <div
+                id="options"
+                v-hide="hideUI"
+              >
+                <div id="options-top-row">
+                  <icon-button
+                    id="options-toggle"
+                    :icon="showOptions ? 'chevron-up' : 'sliders'"
+                    :color="accentColor2"
+                    tabindex="0"
+                    :border="false"
+                    background-color="transparent"
+                    @activate="showOptions = !showOptions"
+                  ></icon-button>
+                </div>
+                <div
+                  v-if="showOptions"
+                  id="options-content"
+                >
+                  <v-checkbox
+                    v-model="showLabels"
+                    label="Object Labels"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="showCircle"
+                    label="Region Circle"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="showScalebar"
+                    label="Scale Bar"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-if="!smallSize"
+                    v-model="showSlider"
+                    label="Opacity Slider"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-if="false"
+                    v-model="showConstellations"
+                    label="Constellations"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div
-        v-show="showPlaceHighlights"
-        :class="['place-info', smallSize ? 'place-info-tall' : '']"
-      ></div>
-
-      <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
-
-      <div
-        id="bottom-content"
-        v-hide="hideUI"
-      >
-        <scalebar
-          :width="1920"
-          :breakpoints="breakpoints"
-          :visible="showScalebar && !zooming"
-          class="scalebar"
-        ></scalebar>
         <div
-          v-if="!smallSize"
-          id="body-logos"
-        >
-          <credit-logos
-            :default-logos="['cosmicds', 'wwt']"
-            :extra-logos="extraLogos"
-          />
-        </div>
-        <infobox
+          v-show="showPlaceHighlights"
+          :class="['place-info', smallSize ? 'place-info-tall' : '']"
+        ></div>
+
+        <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
+
+        <div
+          id="bottom-content"
           v-hide="hideUI"
-          :class="[{ 'with-scalebar': showScalebar }, { 'small-size': smallSize }]"
-          :place="currentPlace"
-          :small="smallSize"
         >
-        </infobox>
-        <div class="perma-credit">Image Credit: Roman Space Telescope/NASA</div>
-      </div>
-
-      <div
-        v-if="!imagesLoaded.some((loaded) => loaded) && showComingSoon"
-        id="coming-soon"
-      >
-        <!-- close icon -->
-        <font-awesome-icon
-          id="close-coming-soon"
-          icon="times"
-          size="lg"
-          tabindex="0"
-          @click="showComingSoon = false"
-          @keyup.enter="showComingSoon = false"
-        ></font-awesome-icon>
-        <div class="coming-soon-text">
-          <h1>Coming Soon!</h1>
-          <p>
-            Please <strong>REFRESH</strong> this page after June 23, 2025, 11:20am EDT to load the Rubin First Look
-            imagery.
-          </p>
-          <p>
-            For now, you can explore this full-sky image from NOIRLab and the Digital Sky Survey and get used to
-            navigating around the sky in WorldWide Telescope.
-          </p>
+          <div
+            v-if="shownComparison && mainImageInView"
+            id="comparison-control"
+            :class="{ 'beside-floating-tour': tourFloating }"
+          >
+            <crossfade-slider
+              v-model="comparisonOpacity"
+              min-label="Roman"
+              :max-label="comparisons[shownComparison]?.shortName ?? shownComparison"
+            />
+          </div>
+          <scalebar
+            :width="1920"
+            :breakpoints="breakpoints"
+            :visible="showScalebar && !zooming"
+            class="scalebar"
+          ></scalebar>
+          <div
+            v-if="!smallSize"
+            id="body-logos"
+          >
+            <credit-logos
+              :default-logos="['cosmicds', 'wwt']"
+              :extra-logos="extraLogos"
+            />
+          </div>
+          <infobox
+            v-if="!showTour"
+            v-hide="hideUI"
+            :class="[{ 'with-scalebar': showScalebar }, { 'small-size': smallSize }]"
+            :place="currentPlace"
+            :small="smallSize"
+          >
+          </infobox>
+          <div
+            v-if="!smallSize"
+            class="perma-credit"
+          >
+            Image Credit: Roman Space Telescope/NASA
+          </div>
         </div>
-      </div>
 
-      <!-- This dialog contains the video that is displayed when the video icon is clicked -->
-
-      <v-dialog
-        id="video-container"
-        v-model="showVideoSheet"
-        transition="slide-y-transition"
-        fullscreen
-      >
-        <div class="video-wrapper">
+        <div
+          v-if="!imagesLoaded.some((loaded) => loaded) && showComingSoon"
+          id="coming-soon"
+        >
+          <!-- close icon -->
           <font-awesome-icon
-            id="video-close-icon"
-            class="close-icon"
+            id="close-coming-soon"
             icon="times"
             size="lg"
             tabindex="0"
-            @click="showVideoSheet = false"
-            @keyup.enter="showVideoSheet = false"
+            @click="showComingSoon = false"
+            @keyup.enter="showComingSoon = false"
           ></font-awesome-icon>
-
-          <iframe
-            id="info-video"
-            width="560"
-            height="315"
-            src="https://www.youtube.com/embed/ZsIkLuw2Y68?si=wOzU-B0malOA0kW1"
-            title="YouTube video player"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe>
+          <div class="coming-soon-text">
+            <h1>Coming Soon!</h1>
+            <p>
+              Please <strong>REFRESH</strong> this page after December 7, 3:30pm EDT to load the Roman's First Images
+            </p>
+            <p>
+              For now, you can explore this full-sky image from NOIRLab and the Digital Sky Survey and get used to
+              navigating around the sky in WorldWide Telescope.
+            </p>
+          </div>
         </div>
-      </v-dialog>
 
-      <!-- This dialog contains the informational content that is displayed when the book icon is clicked -->
-
-      <v-dialog
-        v-model="showTextSheet"
-        :style="cssVars"
-        :class="['info-sheet', `info-sheet-${infoSheetLocation}`]"
-        :scrim="false"
-        persistent
-        no-click-animation
-        absolute
-        location="end"
-        :transition="infoSheetTransition"
-      >
-        <tabbed-sheet
-          v-model:tab="infoSheetTab"
-          tab-color="rgb(var(--v-theme-secondary))"
-          slider-color="rgb(var(--v-theme-color-tone-2))"
-          align-tabs="start"
-          @close="showTextSheet = false"
+        <Teleport
+          :key="sidePanel ? 'side' : 'bottom'"
+          defer
+          to="#tour-dock"
+          :disabled="!tourNotFloating"
         >
-          <tab-page title="Roman's Science">
-            <science-info :images-loaded="imagesLoaded" />
-          </tab-page>
-          <tab-page title="User Guide">
-            <user-guide
-              :images-loaded="imagesLoaded"
-              :top-level-places="topLevelPlaces"
-              :mode="mode"
-            />
-          </tab-page>
-        </tabbed-sheet>
-      </v-dialog>
+          <transition name="fade-transition">
+            <div
+              v-if="showTour && !showTextSheet && currentTour"
+              id="tour-location"
+              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
+            >
+              <tour-sheet
+                :key="mode"
+                :tour="tourForSheet"
+                :class="{ 'object-selected': selectedObject }"
+                :show-breadcrumbs="!selectedObject"
+                :show-back-on-first-step="!!selectedObject"
+                :back-text="tourBackText"
+                :small-size="smallSize"
+                :accent-color="accentColor2"
+                :border-color="accentColor2"
+                :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
+                show-close
+                @close="showTour = false"
+              >
+                <template #default="{ step }">
+                  <tour-content
+                    :step="step"
+                    :comparisons="comparisons"
+                    @action="handleTourAction"
+                  >
+                    <template
+                      v-if="selectedObject"
+                      #default
+                    >
+                      <div class="selected-info-tour">
+                        <h3>{{ selectedObject.name }}</h3>
+                        <p>{{ selectedObject.description }}</p>
+                      </div>
+                      <div v-if="selectedObject.comparisons">
+                        <v-btn
+                          v-for="key in selectedObject.comparisons"
+                          :key="key"
+                          density="compact"
+                          @click="showComparison(key, true)"
+                        >
+                          {{ comparisons[key]?.shortName ?? key }}
+                        </v-btn>
+                      </div>
+                    </template>
+                  </tour-content>
+                </template>
+              </tour-sheet>
+            </div>
+          </transition>
+        </Teleport>
 
-
-      <transition :name="tourNotFloating ? tourTransition : 'fade-transition'">
-        <div
-          v-if="showTour && !showTextSheet && currentTour"
-          id="tour-location"
-          :class="tourNotFloating ? ['tour-docked', `tour-docked-${tourPinnedLocation}`] : 'tour-floating'"
+        <v-dialog
+          v-model="showImagePicker"
+          max-width="600px"
         >
-          <tour-sheet
-            :key="mode"
-            :tour="currentTour"
-            :small-size="smallSize"
-            :accent-color="accentColor2"
-            :border-color="accentColor2"
-            :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
-            show-close
-            @close="showTour = false"
-          >
-            <template #default="{ step }">
-              <component
-                :is="currentTourComponent"
-                :step="step"
-                @action="handleTourAction"
-              />
-            </template>
-          </tour-sheet>
-        </div>
-      </transition>
+          <image-picker
+            :labels="topLevelPlaces.map((place) => place.get_name())"
+            @select="pickImage"
+          />
+        </v-dialog>
 
-      <splash-gesture
-        v-if="showTour && onSecondTourStep"
-        :class="{ 'beside-floating-tour': tourFloating }"
-        :close-on-click="false"
-      />
+        <splash-gesture
+          v-if="showTour && onSecondTourStep"
+          :class="{ 'beside-floating-tour': tourFloating }"
+          :close-on-click="false"
+        />
 
-      <!-- privacy setup -->
-      <v-dialog
-        id="cds-privacy-policy"
-        v-model="showPrivacyPolicyInfo"
-        class="cds-privacy-policy__dialog"
-        :scrim="false"
-        max-width="400px"
-        :capture-focus="false"
-      >
-        <CDSPrivacyPolicy
+        <!-- privacy setup -->
+        <v-dialog
+          id="cds-privacy-policy"
           v-model="showPrivacyPolicyInfo"
-          v-model:response-opt-out="responseOptOut"
-          v-model:gtag-consent="gtagConsent"
-          v-focus-toggle="showDataCollectionOptOut"
-          tabindex="-1"
-        />
-      </v-dialog>
+          class="cds-privacy-policy__dialog"
+          :scrim="false"
+          max-width="400px"
+          :capture-focus="false"
+        >
+          <CDSPrivacyPolicy
+            v-model="showPrivacyPolicyInfo"
+            v-model:response-opt-out="responseOptOut"
+            v-model:gtag-consent="gtagConsent"
+            v-focus-toggle="showDataCollectionOptOut"
+            tabindex="-1"
+          />
+        </v-dialog>
 
-      <!-- rating prompt, shown once a while after load (see useUserExperienceRating) -->
-      <UserExperienceDialog
-        :show-rating="showRatingDialog"
-        :question="question"
-        @dismiss="dismissRating"
-        @rating="(rating) => updateUserExperienceInfo(rating, null)"
-        @finish="
-          (rating, comment) => {
-            updateUserExperienceInfo(rating, comment);
-            showRating = false;
-          }
-        "
-        @opt-out="optOutRating"
-        @what-is-this="showPrivacyPolicyInfo = true"
+        <!-- rating prompt, shown once a while after load (see useUserExperienceRating) -->
+        <UserExperienceDialog
+          :show-rating="showRatingDialog"
+          :question="question"
+          @dismiss="dismissRating"
+          @rating="(rating) => updateUserExperienceInfo(rating, null)"
+          @finish="
+            (rating, comment) => {
+              updateUserExperienceInfo(rating, comment);
+              showRating = false;
+            }
+          "
+          @opt-out="optOutRating"
+          @what-is-this="showPrivacyPolicyInfo = true"
+        />
+
+      </div>
+    </v-main>
+
+    <v-navigation-drawer
+      id="drawer"
+      :key="sidePanel ? 'side' : 'bottom'"
+      v-model="drawerOpen"
+      tag="aside"
+      aria-label="Information"
+      :location="sidePanel ? 'end' : 'bottom'"
+      :width="sidePanel ? drawerWidth : drawerHeight"
+      :mobile-breakpoint="0"
+      :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
+      :temporary="false"
+    >
+      <div id="tour-dock"></div>
+      <tabbed-sheet
+        v-show="showTextSheet"
+        v-model:tab="infoSheetTab"
+        class="info-sheet"
+        tab-color="rgb(var(--v-theme-secondary))"
+        slider-color="rgb(var(--v-theme-color-tone-2))"
+        align-tabs="start"
+        :only-show-one="infoSheetTab === 'tell-me-more'"
+        @close="showTextSheet = false"
+      >
+        <tab-page title="Roman's Science">
+          <science-info :images-loaded="imagesLoaded" />
+        </tab-page>
+        <tab-page
+          v-if="infoSheetTab === 'tell-me-more'"
+          title="Tell Me More"
+        >
+          <div>
+            <h3>
+              {{ tourTitles.get(currentTourName) }}
+            </h3>
+            <p>
+              This will have informatin about sources, perhaps controls for comparisons
+            </p>
+          
+            <div v-if="currentTourKey === 'tourA'">tour a</div>
+            <div v-if="currentTourKey === 'tourB'">tour b</div>
+            <div v-if="currentTourKey === 'tourC'">tuor c</div>
+            <div v-if="currentTourKey === 'tourD'">tour d</div>
+            <div v-if="currentTourKey === 'tourE'">tour e</div>
+            <div v-if="currentTourKey === 'tourF'">tour f</div>
+            <div v-if="currentTourKey === 'tourRubinA'">rubin a</div>
+            <div v-if="currentTourKey === 'tourRubinB'">rubin b</div>
+          </div>
+        </tab-page>
+        <tab-page title="User Guide">
+          <user-guide
+            :images-loaded="imagesLoaded"
+            :top-level-places="topLevelPlaces"
+            :mode="mode"
+          />
+        </tab-page>
+      </tabbed-sheet>
+    </v-navigation-drawer>
+
+    <v-slide-y-transition>
+      <DataCollectionOptOutFooter
+        v-model:show="showDataCollectionOptOut"
+        v-model:show-privacy-policy="showPrivacyPolicyInfo"
+        v-model:response-opt-out="responseOptOut"
+        :order="sidePanel ? 0 : -1"
       />
-
-      <v-slide-x-transition>
-        <DataCollectionOptOutFooter
-          v-model:show="showDataCollectionOptOut"
-          v-model:show-privacy-policy="showPrivacyPolicyInfo"
-          v-model:response-opt-out="responseOptOut"
-        />
-      </v-slide-x-transition>
-    </div>
+    </v-slide-y-transition>
   </v-app>
 </template>
 
@@ -476,7 +534,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
-import { type ItemSelectionType } from "./types";
+import { type ItemSelectionType, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -504,13 +562,14 @@ const display = useDisplay();
 const theme = useTheme();
 
 withDefaults(defineProps<RomanFirstLookProps>(), {
-  wwtNamespace: "roman-first-look",
+  wwtNamespace: "romans-first-images",
 });
 
 
 // If we have any A/B testing flags, put them up here so they can be added to the tracking data.
 
 const showSplashScreen = ref(searchParams.get("splash")?.toLowerCase() !== "false");
+const showWebGL2Warning = ref(false);
 
 // privacy & user experience //
 const STORY_NAME = "roman-first-look" as const;
@@ -518,11 +577,14 @@ const CDS_API_KEY = import.meta.env.VITE_CDS_API_KEY ?? "";
 const gtagConsent = useGtagConsent(true);
 
 /** app tracking setup */
-const appTime = createTrackingTimer({ active: ref(true) });
+const active = ref(false);
+const appTime = createTrackingTimer({ active });
 function resetTrackingData() {
   appTime.reset();
 }
 function getTrackingData() {
+  console.log("getTrackingData called");
+  console.log("appTime.getTotalTime():", appTime.getTotalTime());
   return {
     app_time_ms: appTime.getTotalTime(),
   };
@@ -633,19 +695,36 @@ const textColor = computed(() => theme.global.current.value.colors["on-backgroun
 const infoSheetTab = ref("");
 
 import { useWtml } from "./composables/useWtmlLoader";
-import { wtmlFiles } from "./hidden";
+import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disembargo";
 
-const wtmls = wtmlFiles.map((url) => useWtml(url, { addLayers: false }));
+const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
 
-const lowerLevelPlaces: Place[] = [];
 const topLevelPlaces: Place[] = [];
+
+function setMainImage(index: number) {
+  const place = topLevelPlaces[index];
+  const imageset = place?.get_backgroundImageset() ?? place?.get_studyImageset();
+  if (imageset) {
+    store.setForegroundImageByName(imageset.get_name());
+  }
+}
 const currentPlace = ref<Place | null>(null);
 const mainImageInView = ref(false);
 const instantGoto = ref(false);
 
+// ?tour=tourB starts on that tour's image: read once at load, left in the url, never written back
+import { useUrlState } from "./composables/useUrlState";
+const urlState = useUrlState({ autoUpdate: false, inAddressBar: false, clearOnLoad: false });
+const tourFromUrl = ref("");
+urlState.track("tour", tourFromUrl);
+const startingMode = tourOrder.get(tourFromUrl.value as TourName);
+if (urlState.loadedFromUrl.value.includes("tour") && startingMode === undefined) {
+  console.warn(`Unknown tour in the url: ${tourFromUrl.value}`);
+}
+
 type Mode = number;
-const mode = ref<Mode>(0);
+const mode = ref<Mode>(startingMode ?? 0);
 const folder = computed(() => {
   const folder = new Folder();
   wtmls.forEach((wtml, index) => {
@@ -723,6 +802,13 @@ watch(
 );
 
 onMounted(() => {
+  if (showWebGL2Warning.value) {
+    showSplashScreen.value = false;
+    WWTControl.singleton.canvas.setAttribute("hidden", "true");
+    WWTControl.singleton.renderOneFrame = function () {};
+    return;
+  }
+
   store.waitForReady().then(async () => {
     // window.addEventListener('contextmenu', function(event) {
     //   event.stopImmediatePropagation();
@@ -749,6 +835,7 @@ onMounted(() => {
       .then(() => {
         positionSet.value = true;
         layersLoaded.value = true;
+        active.value = true;
         gotoMainImage(mode.value, true);
       });
 
@@ -792,7 +879,7 @@ function findClosest(places: Place[]): Place | null {
 
 const closestPlace = ref<Place | null>(null);
 function updateClosestPlace() {
-  currentPlace.value = findClosest(atTopLevel.value ? topLevelPlaces : lowerLevelPlaces);
+  currentPlace.value = findClosest(topLevelPlaces);
   closestPlace.value = currentPlace.value;
 }
 
@@ -890,9 +977,9 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
       store.setBackgroundImageByName(item.get_name());
     }
   } else if (item instanceof Place) {
-    const imageset = item.get_backgroundImageset() ?? item.get_studyImageset();
-    if (imageset !== null) {
-      store.setForegroundImageByName(imageset.get_name());
+    const index = topLevelPlaces.indexOf(item);
+    if (index !== -1) {
+      setMainImage(index);
     }
 
     const instant = selection === "dblclick";
@@ -915,12 +1002,29 @@ const ready = computed(() => layersLoaded.value && positionSet.value);
 const isLoading = computed(() => !ready.value);
 
 const infoFraction = 34;
-const infoSheetLocation = computed(() => (smallSize.value ? "bottom" : "right"));
-const infoSheetHeight = computed(() => (infoSheetLocation.value === "bottom" ? `${infoFraction}%` : "100%"));
-const infoSheetWidth = computed(() => (infoSheetLocation.value === "bottom" ? "100%" : `${infoFraction}%`));
-const infoSheetTransition = computed(() =>
-  infoSheetLocation.value === "bottom" ? "dialog-bottom-transition" : "tab-reverse-transition",
-);
+const tourDockedHeightFraction = 25;
+
+import { useAppLayout } from "./composables/useAppLayout";
+const { sidePanel, viewportWidth, viewportHeight } = useAppLayout();
+const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFraction) / 100));
+const drawerHeightFraction = computed(() => {
+  if (showTextSheet.value) {
+    return infoFraction;
+  }
+  return tourDockedHeightFraction;
+});
+const drawerHeight = computed(() => Math.round((viewportHeight.value * drawerHeightFraction.value) / 100));
+
+// the info sheet and the docked tour share the drawer; the floating tour doesn't use it
+const drawerOpen = computed({
+  get: () => !showSplashScreen.value && (showTextSheet.value || tourNotFloating.value),
+  set: (open: boolean) => {
+    if (!open) {
+      showTextSheet.value = false;
+      showTour.value = false;
+    }
+  },
+});
 
 /* This lets us inject component data into element CSS */
 const cssVars = computed(() => {
@@ -928,14 +1032,9 @@ const cssVars = computed(() => {
     "--accent-color": accentColor.value,
     "--accent-color-2": accentColor2.value,
     "--thumbnail-color": thumbnailColor.value,
-    "--app-content-height":
-      (showTextSheet.value && infoSheetLocation.value === "bottom") || (tourNotFloating.value && tourPinnedLocation.value === "bottom") ? `${100 - infoFraction}vh` : "100dvh",
-    "--app-content-width":
-      (showTextSheet.value && infoSheetLocation.value === "right") || (tourNotFloating.value && tourPinnedLocation.value === "right") ? `${100 - infoFraction}vw` : "100dvw",
-    "--info-sheet-width": infoSheetWidth.value,
-    "--info-sheet-height": infoSheetHeight.value,
     "--tour-width": `${infoFraction}vw`,
-    "--tour-height": `${infoFraction}vh`,
+    "--drawer-bottom-height": `${drawerHeightFraction.value}svh`,
+    "--tour-max-width": "500px",
   };
 });
 
@@ -959,11 +1058,10 @@ const showVideoSheet = computed({
     return sheet.value === "video";
   },
   set(value: boolean) {
-    selectSheet("video");
-    if (!value) {
-      const video = document.querySelector("#info-video") as HTMLVideoElement;
-      video.pause();
+    if (value === (sheet.value === "video")) {
+      return;
     }
+    selectSheet("video");
   },
 });
 
@@ -973,6 +1071,7 @@ const showVideoSheet = computed({
 */
 function closeSplashScreen() {
   showSplashScreen.value = false;
+  showTour.value = true;
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
@@ -1028,22 +1127,22 @@ watch(mode, (_newMode: Mode) => {
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { TourSheet, useTour, type BaseTourStepContent } from "@cosmicds/vue-toolkit";
-import { tourA } from "./tour/tourA";
-import { tourB } from "./tour/tourB";
-import { tourC } from "./tour/tourC";
-import { tourD } from "./tour/tourD";
-import { tourE } from "./tour/tourE";
-import { objectsOfInterest, tourComponents } from "./hidden";
-import { setMainImagePlaces } from "./tour/tourActions";
+import { TourSheet, useTour } from "@cosmicds/vue-toolkit";
+import { tourTitles, comparisons, comparisonsWtmlFile } from "./disembargo";
+import { comparisonOpacity, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
-setMainImagePlaces(topLevelPlaces);
+setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
-const tours = [tourA, tourB, tourC, tourD, tourE].map((steps) => useTour<BaseTourStepContent>({ steps }));
+const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
+const tours = orderedTourNames.map((name, index) =>
+  useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
+);
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
-const currentTourComponent = computed(() => tourComponents[mode.value]);
+const currentTourName = computed(() => orderedTourNames[mode.value]);
+// a plain string, so the per-tour checks compile against either tour index
+const currentTourKey = computed<string>(() => currentTourName.value);
 const { height, width, smAndDown } = useDisplay();
 
 const isPortrait = computed(() => height.value >= width.value);
@@ -1062,15 +1161,57 @@ const tourNotFloating = computed(
     !isRoomyLandscape.value,
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
-const tourPinnedLocation = computed(() => (isPortrait.value ? "bottom" : "right"));
-const tourTransition = computed(() =>
-  tourPinnedLocation.value === "bottom" ? "dialog-bottom-transition" : "tab-reverse-transition",
-);
+
+// closing the tour takes down whatever it put up
+function cleanupTour() {
+  showComparison(null);
+  selectedObject.value = null;
+}
 
 watch(showTour, (open) => {
   if (open) {
-    currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+    // opened by clicking an object: show the object, don't run the step's camera move
+    if (selectedObject.value === null) {
+      currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+    }
+    return;
   }
+  cleanupTour();
+});
+
+// a clicked object of interest takes over the tour sheet, opening it if needed
+const selectedObject = ref<ObjectOfInterest | null>(null);
+
+function selectObject(object: ObjectOfInterest) {
+  selectedObject.value = object;
+  flyToView(object.view, 2);
+  showTour.value = true;
+}
+
+watch(mode, () => {
+  selectedObject.value = null;
+});
+
+// while an object is selected the sheet gets a wrapped tour: Back returns to the tour and Next does nothing
+const tourForSheet = computed(() => {
+  const tour = currentTour.value;
+  if (!tour || selectedObject.value === null) {
+    return tour;
+  }
+  return {
+    ...tour,
+    previous: async () => {
+      selectedObject.value = null;
+    },
+    next: async () => {},
+  };
+});
+
+const tourBackText = computed(() => {
+  if (selectedObject.value) {
+    return "To tour";
+  }
+  return "Back";
 });
 
 const onSecondTourStep = computed(() => currentTour.value?.stepIndex.value === 1);
@@ -1085,7 +1226,33 @@ function handleTourAction(action: string) {
     showTour.value = false;
     return;
   }
+  if (action === "tell-me-more") {
+    infoSheetTab.value = "tell-me-more";
+    showTextSheet.value = true;
+    return;
+  }
+  if (action === "show-another") {
+    showImagePicker.value = true;
+    return;
+  }
   console.warn(`Unhandled tour action: ${action}`);
+}
+
+// Tell Me More is only reached from the tour, so the info button reopens the sheet on its usual tabs
+watch(showTextSheet, (open) => {
+  if (!open && infoSheetTab.value === "tell-me-more") {
+    infoSheetTab.value = "";
+  }
+});
+
+const showImagePicker = ref(false);
+
+function pickImage(index: number) {
+  showImagePicker.value = false;
+  setMainImage(index);
+  mode.value = index;
+  tours[index]?.goToStep(0, true);
+  showTour.value = true;
 }
 </script>
 
@@ -1134,12 +1301,11 @@ body {
 }
 
 #main-content {
-  position: fixed;
-  height: var(--app-content-height);
-  width: var(--app-content-width);
+  position: relative;
+  height: 100%;
+  width: 100%;
   overflow: hidden;
-
-  transition: width 0.1s ease-in-out;
+  container-type: size;
 }
 
 #app {
@@ -1170,42 +1336,6 @@ body {
   opacity: 0;
 }
 
-.modal {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  width: 100%;
-  height: 100%;
-  z-index: 100;
-  color: #fff;
-  background-color: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#modal-loading {
-  background-color: #000;
-  .container {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    .spinner {
-      background-image: url("https://projects.cosmicds.cfa.harvard.edu/cds-website/misc/lunar_loader.gif");
-      background-repeat: no-repeat;
-      background-size: contain;
-      width: 3rem;
-      height: 3rem;
-    }
-    p {
-      margin: 0 0 0 1rem;
-      padding: 0;
-      font-size: 150%;
-    }
-  }
-}
-
 #top-content {
   position: absolute;
   top: 1rem;
@@ -1233,6 +1363,13 @@ body {
   aspect-ratio: 1.3 / 1;
 }
 
+.goto-preview {
+  width: 4em;
+  height: 2em;
+  border-radius: 4px;
+  margin-right: 0.5em;
+}
+
 #right-buttons,
 #right-buttons > div {
   display: flex;
@@ -1251,14 +1388,18 @@ body {
 #bottom-content {
   display: flex;
   flex-direction: column;
-  position: fixed;
+  position: absolute;
   bottom: 8px;
   right: 0;
-  width: fit-content;
+  width: 100%;
   align-items: flex-end;
-  pointer-events: auto;
+  pointer-events: none;
   align-items: flex-end;
   gap: 10px;
+
+  > * {
+    pointer-events: auto;
+  }
 }
 
 #body-logos {
@@ -1288,74 +1429,21 @@ button:focus-visible,
   box-shadow: none !important;
 }
 
-.video-wrapper {
-  display: flex;
-  padding: 10px;
-  height: 100%;
-  max-width: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(2px);
-  text-align: center;
-  z-index: 1000;
-  // border: 1px solid white;
+.drawer-side .info-sheet .cds-info-sheet-tab h3 {
+  font-size: 10pt;
 }
 
-video,
-#info-video {
-  margin: auto;
-  height: 90%;
-  // width: fit-content;
-  max-width: 95%;
-  object-fit: contain;
-}
-
-#video-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  padding: 0px;
-  z-index: 1000;
+// the old tabs used the browser's default h3 size when the sheet is at the bottom
+.drawer-bottom .info-sheet .cds-info-sheet-tab h3 {
+  font-size: 1.17em;
 }
 
 .info-sheet {
-  .v-overlay__content {
-    align-self: flex-end;
-    padding: 0;
-    margin: 0 !important;
-    max-width: 100% !important;
-    height: var(--info-sheet-height) !important;
-    width: var(--info-sheet-width) !important;
-  }
-
-  &.info-sheet-right .v-overlay__content {
-    position: absolute;
-    top: 0;
-    right: 0;
-    max-height: 100%;
-    & .v-card,
-    & .v-card .v-window {
-      height: 100%;
-    }
-
-    & .cds-info-sheet-tab h3 {
-      font-size: 10pt;
-    }
-  }
-
-  // the old tabs used the browser's default h3 size when the sheet is at the bottom
-  &.info-sheet-bottom .v-overlay__content .cds-info-sheet-tab h3 {
-    font-size: 1.17em;
-  }
-
   .cds-info-sheet-tabs {
     --v-tabs-height: 32px;
   }
 
-  .v-overlay__content .cds-info-sheet .cds-info-sheet-tab.v-btn.v-tab.v-tab.v-tab--selected {
+  .cds-info-sheet-tab.v-btn.v-tab.v-tab.v-tab--selected {
     background-color: transparent;
   }
 
@@ -1408,7 +1496,7 @@ video,
     }
   }
 
-  .v-overlay__content .cds-info-sheet .tab-page .bullet-icon {
+  .tab-page .bullet-icon {
     color: var(--accent-color-2);
     width: 1.6em;
     padding-right: 0.5em;
@@ -1434,7 +1522,7 @@ video,
     overflow-y: auto;
   }
 
-  .v-overlay__content .cds-info-sheet {
+  &.cds-info-sheet {
     // padding-bottom: 2px !important;
 
     .tab-page {
@@ -1452,7 +1540,7 @@ video,
     }
   }
 
-  .v-overlay__content .cds-info-sheet #close-text-icon {
+  &.cds-info-sheet #close-text-icon {
     position: absolute;
     top: calc(1.25 * 0.25em);
     right: calc(1.25 * (3em - 0.6875em) / 3); // font-awesome-icons have width 0.6875em
@@ -1489,7 +1577,7 @@ video,
 // make sure we get the scrollbar for the folder view
 .fv-root {
   // account for button and padding
-  max-height: calc(var(--app-content-height) - 2rem - 2rem);
+  max-height: calc(100cqh - 2rem - 2rem);
 }
 
 .tracked-element {
@@ -1602,7 +1690,7 @@ video,
 }
 
 .perma-credit {
-  position: fixed;
+  position: absolute;
   bottom: 0;
   left: 0;
   padding: 5px;
@@ -1610,6 +1698,13 @@ video,
   color: white;
   text-align: center;
   font-size: 0.9em;
+
+  // on small screens it sits under the image select, in its details
+  &.perma-credit-details {
+    position: static;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
 }
 
 #center-buttons {
@@ -1782,7 +1877,7 @@ h4 {
 
 /* floats the tour at the bottom left, above the image credit */
 #tour-location.tour-floating {
-  position: fixed;
+  position: absolute;;
   left: 1rem;
   bottom: 2.5rem;
   display: flex;
@@ -1792,28 +1887,28 @@ h4 {
   .tour-text {
     flex: 0 1 auto;
     width: var(--tour-width);
-    max-width: calc(100vw - 2rem);
+    max-width: min(var(--tour-max-width), calc(100vw - 2rem));
     min-height: 0;
     max-height: 50vh;
   }
 }
 
-/* docks the tour in the info sheet's place */
+#drawer .v-navigation-drawer__content {
+  display: flex;
+  flex-direction: column;
+}
+
+#tour-dock {
+  display: contents;
+}
+
+/* no Next while an object of interest is shown; it's the last button in the controls row */
+.tour-sheet.object-selected .tour-text-controls > .v-btn:last-child {
+  display: none;
+}
+
 #tour-location.tour-docked {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  z-index: 1000;
-
-  &.tour-docked-right {
-    width: var(--tour-width);
-    height: 100%;
-  }
-
-  &.tour-docked-bottom {
-    width: 100%;
-    height: var(--tour-height);
-  }
+  height: 100%;
 
   .tour-text {
     height: 100%;
@@ -1821,8 +1916,32 @@ h4 {
   }
 }
 
+#app.bottom-drawer-open {
+  .user-experience-teaser.attention-hook,
+  #cds-user-experience.rating-root {
+    bottom: calc(var(--drawer-bottom-height) + 5px);
+  }
+}
+
+#bottom-content > #comparison-control {
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+
+  /* clear the floating tour, which is --tour-width wide (up to --tour-max-width) at left: 1rem */
+  &.beside-floating-tour {
+    padding-left: calc(min(var(--tour-width), var(--tour-max-width)) + 2rem);
+  }
+}
+
 /* clear the floating tour, which is --tour-width wide at left: 1rem */
 .v-overlay.gesture-preview-overlay.beside-floating-tour {
-  padding-left: calc(var(--tour-width) + 2rem);
+  padding-left: calc(min(var(--tour-width), var(--tour-max-width)) + 2rem);
+}
+
+.selected-info-tour h3 {
+  min-height: 1em;
 }
 </style>

@@ -9,7 +9,7 @@
         href="https://www.nasa.gov/news-release/nasa-invites-media-public-to-view-roman-telescopes-first-images/"
         target="_blank"
         rel="noopener noreferrer"
-      >Roman First Look Press Release</a>. See the full release for more information.
+      >Roman's First Images Press Release</a>. See the full release for more information.
     </p>
     <h4 class="user-guide-header">About Roman Space Telescope</h4>
     <div class="background-header-image"></div>

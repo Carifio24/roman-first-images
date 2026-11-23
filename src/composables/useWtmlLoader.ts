@@ -50,7 +50,7 @@ interface WtmlLoaderOptions {
   addLayers?: boolean;
 }
 
-interface WtmlLoaderReturn {
+export interface WtmlLoaderReturn {
   /** promise that fires once the layer has finished loading. wtml.ready.then(() => // do something //) */
   ready: Promise<void>;
   fetchingComplete: Ref<boolean>;

@@ -1,9 +1,9 @@
+import { ref, watch } from "vue";
 import { engineStore } from "@wwtelescope/engine-pinia";
-import { ImageSetLayer, Place } from "@wwtelescope/engine";
+import { ImageSetLayer, WWTControl } from "@wwtelescope/engine";
 import { D2R, R2D } from "@wwtelescope/astro";
-import { useWtml } from "../composables/useWtmlLoader";
-
-type WtmlLoaderReturn = ReturnType<typeof useWtml>;
+import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
+import { comparisons, type ComparisonKey } from "../disembargo";
 
 export function _fadeInLayer(layer: ImageSetLayer, duration = 1) {
   const startOpacity = layer.get_opacity();
@@ -69,17 +69,91 @@ export function goToImageset(
 /** a labelled point on the sky, in degrees */
 export interface ObjectOfInterest {
   name: string;
-  ra: number;
-  dec: number;
+  /** where to look at it, roll included */
+  view: View;
   description: string;
+  /** comparison keys (see comparisons.ts) for this object */
+  comparisons?: ComparisonKey[];
 }
 
-/** a camera view, in the same shape getCenter() returns */
+// the comparisons wtml, loaded once by the app; comparisons are found in it by key
+let comparisonsWtml: WtmlLoaderReturn | null = null;
+
+export function setComparisonsWtml(wtml: WtmlLoaderReturn) {
+  comparisonsWtml = wtml;
+}
+
+function comparisonLayer(key: ComparisonKey | null) {
+  if (key === null || comparisonsWtml === null) {
+    return undefined;
+  }
+  // getImagesetByName matches any imageset whose name contains this one, so iset must be the full name
+  const comparison = comparisons[key];
+  if (comparison === undefined) {
+    console.warn(`Unknown comparison key: ${key}`);
+    return undefined;
+  }
+  const imageset = WWTControl.singleton.getImagesetByName(comparison.iset);
+  if (imageset === null) {
+    console.warn(`No loaded imageset for comparison ${key}`);
+    return undefined;
+  }
+  return comparisonsWtml.imagesetLayers.find((layer) => layer.get_imageSet()?.get_url() === imageset.get_url());
+}
+
+// only one comparison is shown over the main image at a time
+export const shownComparison = ref<ComparisonKey | null>(null);
+export const comparisonOpacity = ref(0);
+let fadeId = 0;
+
+watch([shownComparison, comparisonOpacity], ([key, opacity]) => {
+  comparisonLayer(key)?.set_opacity(opacity);
+});
+
+/** put this comparison over the main image (faded out unless visible), and take down whichever was there */
+export function showComparison(key: ComparisonKey | null, visible = false) {
+  fadeId += 1;
+  comparisonLayer(shownComparison.value)?.set_opacity(0);
+  comparisonOpacity.value = Number(visible);
+  shownComparison.value = key;
+}
+
+/** fade to the comparison (to = true) or from it back to the main image (to = false) */
+export function fadeComparison(key: ComparisonKey, to: boolean, duration = 1) {
+  if (shownComparison.value !== key) {
+    showComparison(key);
+  }
+  fadeId += 1;
+  const id = fadeId;
+  const startOpacity = comparisonOpacity.value;
+  const endOpacity = Number(to);
+  const dtMs = duration * 1000;
+  const startTime = performance.now();
+
+  return new Promise<void>((resolve) => {
+    const fadeLoop = (time: number) => {
+      if (id !== fadeId) {
+        resolve();
+        return;
+      }
+      const fraction = Math.min((time - startTime) / dtMs, 1);
+      comparisonOpacity.value = startOpacity + (endOpacity - startOpacity) * fraction;
+      if (fraction < 1) {
+        requestAnimationFrame(fadeLoop);
+      } else {
+        resolve();
+      }
+    };
+    fadeLoop(startTime);
+  });
+}
+
+/** a camera view, in the same shape getView() returns */
 export interface View {
   raDeg: number;
   decDeg: number;
   zoomDeg: number;
-  rollDeg?: number;
+  rollDeg: number;
 }
 
 /** resolves true once the camera arrives, false if another move took over first */
@@ -118,15 +192,8 @@ export async function flySequence(views: View[], duration: number) {
   }
 }
 
-// each tour's main image place, in wtmlFiles order
-let mainImagePlaces: Place[] = [];
-
-export function setMainImagePlaces(places: Place[]) {
-  mainImagePlaces = places;
-}
-
-export function flyToMainImage(index: number, duration: number) {
-  const place = mainImagePlaces[index];
+export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
+  const place = wtml.place;
   if (!place) {
     return Promise.resolve(false);
   }

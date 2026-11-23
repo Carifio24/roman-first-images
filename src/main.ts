@@ -60,7 +60,7 @@ import focusToggle from "./directives/focusToggle";
 import focusGrab from "./directives/focusGrab";
 
 createApp(RomanFirstLook, {
-  wwtNamespace: "roman-first-look",
+  wwtNamespace: "romans-first-images",
 })
   // Plugins
   .use(wwtPinia as unknown as Plugin<[]>)

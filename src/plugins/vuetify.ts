@@ -15,7 +15,7 @@ import "@mdi/font/css/materialdesignicons.css";
 
 // theme Specific Colors
 export const THEME_COLORS = {
-  "color-highlight": "#C4A447",
+  "color-highlight": "#e2433b",
   
   "color-off-white": "#F5F5F5", 
   "color-tone-gray-1": "#DcE0E3",
@@ -24,11 +24,11 @@ export const THEME_COLORS = {
   "color-tone-gray-4": "#1F2121",
   
   
-  "color-tone-1": "#F5F0FF",
-  "color-tone-2": "#C77FB3",
-  "color-tone-3": "#B8A5D4",
-  "color-tone-4": "#632B7D",
-  "color-tone-5": "#331834",
+  "color-tone-1": "#dbfeff",
+  "color-tone-2": "#e2433b",
+  "color-tone-3": "#70cbff",
+  "color-tone-4": "#00f140",
+  "color-tone-5": "#00276b",
 } as const;
 
 export default createVuetify({

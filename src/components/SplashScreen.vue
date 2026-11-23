@@ -97,7 +97,7 @@
               target="_blank"
               rel="noopener noreferrer"
             >WorldWide Telescope</a>
-            using the "first look" images from the
+            using the first images from the
             <a
               href="https://science.nasa.gov/mission/roman-space-telescope"
               target="_blank"
