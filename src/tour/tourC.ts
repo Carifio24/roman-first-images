@@ -1,7 +1,7 @@
 import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
-import { tourCText } from "../tourText";
+import { tourCText } from "../embargo/tourText-embargo";
 
 
 

@@ -1,7 +1,7 @@
 import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
-import { tourFText } from "../tourText";
+import { tourFText } from "../embargo/tourText-embargo";
 
 export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
   return [

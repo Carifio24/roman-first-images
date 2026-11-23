@@ -6,7 +6,7 @@ import { createTourD } from "./tour/tourD";
 import { createTourE } from "./tour/tourE";
 import { createTourF } from "./tour/tourF";
 import type { TourPart } from "./types";
-import { tourAText, tourBText, tourCText, tourDText, tourEText, tourFText } from "./tourText";
+import { tourAText, tourBText, tourCText, tourDText, tourEText, tourFText } from "./embargo/tourText-embargo";
 import { objectsOfInterestA, objectsOfInterestB, objectsOfInterestC, objectsOfInterestD, objectsOfInterestE, objectsOfInterestF } from "./embargo/objectsOfInterest-embargo";
 
 export type TourName = 'tourA' | 'tourB' | 'tourC' | 'tourD' | 'tourE' | 'tourF';
