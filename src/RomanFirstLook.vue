@@ -700,6 +700,49 @@ import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disemba
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
 
+import { useFootprint } from "./composables/useFootprint";
+import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
+import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
+import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
+
+const _roman = useFootprint({
+  id: "roman-footprint",
+  label: "Roman",
+  footprint: romanFootprint,
+  color: "#e100ff",
+  linewidth: 2, // faking the linewidth can leave artifacts
+  offsetXDeg: 0,
+  offsetYDeg: 0,
+  show: true,
+});
+
+const _jwst = useFootprint({
+  id: "jwst-footprint",
+  label: "Webb",
+  footprint: jwstFootprint,
+  color: "#ff6d00",
+  linewidth: 2,
+  show: true,
+});
+const _hubble = useFootprint({
+  id: "hubble-footprint",
+  label: "Hubble",
+  footprint: hubbleFootprint,
+  color: "#18d2ed", 
+  linewidth: 2, 
+  show: true,
+});
+
+store.waitForReady().then(()=>{
+  store.addFrameCallback(() => {
+    _roman.draw(WWTControl.singleton);
+    _jwst.draw(WWTControl.singleton);
+    _hubble.draw(WWTControl.singleton);
+  });
+});
+
+
+
 const topLevelPlaces: Place[] = [];
 
 function setMainImage(index: number) {
