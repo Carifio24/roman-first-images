@@ -24,15 +24,10 @@
             id="splash-screen-text"
             class="mb-2"
           >
-            <p>See the</p>
+            <p>See</p>
             <p class="highlight">
-              <a
-                href="https://science.nasa.gov/mission/roman-space-telescope/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >{{ title }}</a>
+              {{ title }}!
             </p>
-            Images!
           </div>
         </div>
 
@@ -159,7 +154,8 @@ function closeSplashScreen() {
 }
 
 #splash-screen {
-  color: rgb(var(--v-theme-color-tone-gray-1));
+  background-color: rgba(var(--v-theme-roman-dark-navy), 0.8);
+  color: white;
 
   @media (max-width: 699px) {
     max-height: 80vh;
@@ -171,7 +167,6 @@ function closeSplashScreen() {
     max-width: min(70vw, 800px);
   }
 
-  background: rgb(var(--v-theme-color-tone-5));
   justify-content: space-around;
   align-content: center;
   padding-top: 2rem;
@@ -179,7 +174,7 @@ function closeSplashScreen() {
   padding-inline: 2rem;
 
   border-radius: 30px;
-  border: min(1.2vw, 0.9vh) solid var(--accent-color);
+  border: min(1.2vw, 0.9vh) solid rgb(var(--v-theme-roman-light-cyan));
   overflow: auto;
   font-family: "Source Sans 3", "Roboto", sans-serif;
 
@@ -189,18 +184,17 @@ function closeSplashScreen() {
   }
 
   a {
-    color: rgb(var(--v-theme-color-tone-1));
+    color: rgb(var(--v-theme-roman-secondary-blue));
   }
   // make a paragraph inside the div centered horizontally and vertically
   p {
     font-family: "Source Sans 3", "Roboto", sans-serif;
     font-weight: regular;
     vertical-align: middle;
-    color: rgb(var(--v-theme-color-tone-gray-1));
   }
 
   p.highlight {
-    color: rgb(var(--v-theme-color-tone-2));
+    color: rgb(var(--v-theme-roman-light-cyan));
     text-transform: uppercase;
     font-weight: bold;
   }
@@ -237,7 +231,7 @@ function closeSplashScreen() {
   }
 
   .splash-get-started {
-    border: 2px solid white;
+    border: 2px solid rgb(var(--v-theme-roman-accent-red));
     font-size: calc(1.8 * var(--default-font-size));
     font-weight: bold !important;
   }
@@ -325,12 +319,13 @@ function closeSplashScreen() {
 }
 
 #roman-large-logo {
+  margin-top: 2rem;
   height: 100px;
 }
 
 @media (min-width: 600px) {
   #roman-large-logo {
-    height: 200px;
+    height: 150px;
   }
 }
 </style>

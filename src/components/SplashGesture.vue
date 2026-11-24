@@ -129,7 +129,7 @@ onUnmounted(() => {
 .v-overlay__content.v-snackbar__wrapper.v-snackbar--variant-elevated.gesture-preview {
   border: 1px solid var(--accent-color);
   padding-inline: 0.75em;
-  background-color: #502752a3;
+  background-color: rgba(var(--v-theme-surface), 0.8);
   color: white;
 }
 .gesture-preview.small {
