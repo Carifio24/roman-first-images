@@ -15,20 +15,18 @@ import "@mdi/font/css/materialdesignicons.css";
 
 // theme Specific Colors
 export const THEME_COLORS = {
-  "color-highlight": "#e2433b",
+  "roman-dark-navy": "#00276b",
+  "roman-light-cyan": "#dbfeff",
+  "roman-secondary-blue": "#70cbff",
+  "roman-accent-red": "#e2433b",
+
+  "background-darker-navy": "#000E26",
   
   "color-off-white": "#F5F5F5", 
   "color-tone-gray-1": "#DcE0E3",
   "color-tone-gray-2": "#6a6E6E",
   "color-tone-gray-3": "#313333", 
   "color-tone-gray-4": "#1F2121",
-  
-  
-  "color-tone-1": "#dbfeff",
-  "color-tone-2": "#e2433b",
-  "color-tone-3": "#70cbff",
-  "color-tone-4": "#00f140",
-  "color-tone-5": "#00276b",
 } as const;
 
 export default createVuetify({
@@ -52,23 +50,23 @@ export default createVuetify({
         dark: true,
         colors: {
           
-          primary: THEME_COLORS["color-tone-3"],
-          secondary: THEME_COLORS["color-tone-2"],
+          primary: THEME_COLORS["roman-light-cyan"],
+          secondary: THEME_COLORS["roman-secondary-blue"],
 
           // Main "v-application" background color
-          background: THEME_COLORS["color-tone-gray-4"],
-          surface: THEME_COLORS["color-tone-gray-4"],
+          background: THEME_COLORS["background-darker-navy"],
+          surface: THEME_COLORS["roman-dark-navy"],
 
-          "on-surface": THEME_COLORS["color-off-white"],
-          "on-background": THEME_COLORS["color-off-white"],
-          "on-primary": THEME_COLORS["color-off-white"],
+          // "on-surface": THEME_COLORS["color-off-white"],
+          "on-background": THEME_COLORS["roman-light-cyan"],
+          // "on-primary": THEME_COLORS["background-darker-navy"],
         
         
           "surface-light": THEME_COLORS["color-tone-gray-3"],
-          "surface-variant": THEME_COLORS["color-tone-gray-4"],
-          "on-surface-variant": THEME_COLORS["color-off-white"],
+          // "surface-variant": THEME_COLORS["color-tone-gray-4"],
+          // "on-surface-variant": THEME_COLORS["color-off-white"],
           
-          highlight: THEME_COLORS["color-highlight"],
+          highlight: THEME_COLORS["roman-accent-red"],
           ...THEME_COLORS,
         },
       },

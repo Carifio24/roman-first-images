@@ -687,6 +687,7 @@ const zooming = ref(false);
 const opacity = ref(100);
 
 let zoomTimeout: ReturnType<typeof setTimeout> | null = null;
+const backgroundColor = computed(() => theme.global.current.value.colors.surface);
 const accentColor = computed(() => theme.global.current.value.colors.primary);
 const accentColor2 = computed(() => theme.global.current.value.colors.secondary);
 const thumbnailColor = computed(() => theme.global.current.value.colors["surface-light"]);
