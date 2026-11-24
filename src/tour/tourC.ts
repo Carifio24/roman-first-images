@@ -1,0 +1,52 @@
+import type { TourSetup } from "../types";
+import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
+import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
+import { tourCText } from "../embargo/tourText-embargo";
+
+
+
+export function createTourC(wtml: WtmlLoaderReturn): TourSetup[] {
+  return [
+    {
+      // opening shot, zoomed in close
+      id: "intro",
+      title: "",
+      text: tourCText["intro"].text,
+      setup: async () => {
+        showComparison(null);
+        goToView(tourCText["initialPosition"]);
+      },
+    },
+    {
+      // slow zoom and pan out to the image center
+      id: "zoom-out",
+      title: "",
+      text: tourCText["zoom-out"].text,
+      setup: async () => {
+        flyToMainImage(wtml, 10);
+      },
+    },
+    {
+      // zoom back in and pan over to other locations
+      id: "zoom-in",
+      title: "",
+      text: tourCText["zoom-in"].text,
+      setup: async () => {
+        flySequence([tourCText["initialPosition"]], 5);
+      },
+    },
+    {
+      // explore
+      id: "explore",
+      title: "",
+      text: tourCText["explore"].text,
+    },
+    {
+      // where to next
+      id: "where-next",
+      title: "",
+      text: tourCText["where-next"].text,
+      final: true,
+    },
+  ];
+}

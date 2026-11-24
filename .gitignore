@@ -32,3 +32,6 @@ agents/
 *.swp
 *.swo
 *~
+
+
+*-embargo.*
