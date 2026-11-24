@@ -250,6 +250,20 @@
                     hide-details
                     density="compact"
                   ></v-checkbox>
+                  <v-checkbox
+                    v-model="showFootprints"
+                    label="Show Footprints"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="showMoon"
+                    label="Show Moon"
+                    :color="accentColor2"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
                 </div>
               </div>
             </div>
@@ -733,12 +747,37 @@ const _hubble = useFootprint({
   show: true,
 });
 
+import { drawMoon } from "./wwt/moon";
+const showMoon = ref(false);
+const showFootprints = ref(false);
+
 store.waitForReady().then(()=>{
   store.addFrameCallback(() => {
-    _roman.draw(WWTControl.singleton);
-    _jwst.draw(WWTControl.singleton);
-    _hubble.draw(WWTControl.singleton);
+    if (showFootprints.value) {
+      _roman.draw(WWTControl.singleton);
+      _jwst.draw(WWTControl.singleton);
+      _hubble.draw(WWTControl.singleton);
+    }
+    
+    if (showMoon.value) {
+      const rc = WWTControl.singleton.renderContext;
+      const width = rc.width;
+      const height = rc.height;
+      const centerCoord = store.findRADecForScreenPoint({x: width / 2, y: height / 2});
+    
+      drawMoon({
+        raDeg: centerCoord.ra,
+        decDeg: centerCoord.dec,
+        opacity: 1,
+        renderContext: WWTControl.singleton.renderContext,
+      });
+    }
+    
   });
+  
+  
+  
+  
 });
 
 
