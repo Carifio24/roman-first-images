@@ -27,6 +27,7 @@ export const THEME_COLORS = {
   "color-tone-gray-2": "#6a6E6E",
   "color-tone-gray-3": "#313333", 
   "color-tone-gray-4": "#1F2121",
+
 } as const;
 
 export default createVuetify({
@@ -58,7 +59,7 @@ export default createVuetify({
           surface: THEME_COLORS["roman-dark-navy"],
 
           // "on-surface": THEME_COLORS["color-off-white"],
-          "on-background": THEME_COLORS["roman-light-cyan"],
+          "on-surface": THEME_COLORS["roman-light-cyan"],
           // "on-primary": THEME_COLORS["background-darker-navy"],
         
         
