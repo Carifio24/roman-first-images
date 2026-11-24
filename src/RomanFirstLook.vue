@@ -717,6 +717,7 @@ const selectedItem = ref<Thumbnail | null>(null);
 import { useFootprint } from "./composables/useFootprint";
 import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
 import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
+// import { corners as romanSimple } from "./footprints/wfi_simple";
 import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
 
 const _roman = useFootprint({

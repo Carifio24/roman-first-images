@@ -1,6 +1,6 @@
 import { Color, Coordinates, Dates, RenderContext, SimpleLineList, Transforms, TriangleList, Vector3d, WWTControl, type BatchTransform, type Matrix3d } from "@wwtelescope/engine";
 
-import { Point } from "../composables/useFootprint";
+export type Point = [number, number];
 import earcut, {refine} from 'earcut';
 
 export function flat<T>(arr: T[][]): T[] {

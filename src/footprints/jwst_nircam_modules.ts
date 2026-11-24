@@ -1,5 +1,6 @@
 
-import { Point } from "./types";
+import { Point } from "@/wwt/footprint";
+
 
 /**
  * 
