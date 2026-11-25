@@ -27,6 +27,7 @@ declare module 'vue' {
     TabPage: typeof import('./src/components/TabPage.vue')['default']
     TourChoices: typeof import('./src/components/TourChoices.vue')['default']
     TourContent: typeof import('./src/components/TourContent.vue')['default']
+    TourSheet: typeof import('./src/components/TourSheet.vue')['default']
     UserGuide: typeof import('./src/components/UserGuide.vue')['default']
     VideoWrapper: typeof import('./src/components/VideoWrapper.vue')['default']
     WebglTest: typeof import('@/components/WebGlTest.vue')['default']

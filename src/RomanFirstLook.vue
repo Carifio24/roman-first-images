@@ -1217,13 +1217,17 @@ watch(mode, (_newMode: Mode) => {
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { TourSheet, useTour } from "@cosmicds/vue-toolkit";
+import { useTour } from "@cosmicds/vue-toolkit";
 import { tourTitles, comparisons, comparisonsWtmlFile } from "./disembargo";
 import { comparisonOpacity, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
+const minimizeTour = ref(false);
+watch(minimizeTour, () => {
+  return;
+});
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
