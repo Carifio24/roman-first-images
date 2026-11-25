@@ -260,6 +260,7 @@
                 density="compact"
               ></v-checkbox>
               <v-checkbox
+                v-if="false"
                 v-model="showFootprints"
                 label="Show Footprints"
                 :color="accentColor2"
@@ -267,6 +268,7 @@
                 density="compact"
               ></v-checkbox>
               <v-checkbox
+                v-if="false"
                 v-model="showMoon"
                 label="Show Moon"
                 :color="accentColor2"
