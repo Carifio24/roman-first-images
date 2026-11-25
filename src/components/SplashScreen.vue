@@ -62,7 +62,7 @@
             <credit-logos
               id="splash-screen-credit-logos"
               logo-size="5vmin"
-              :default-logos="['cosmicds', 'wwt']"
+              :default-logos="['cosmicds', 'wwt', 'nasa']"
               :extra-logos="[
                 {
                   alt: 'INTUITIVE Planetarium at the U.S. Space & Rocket Center',
@@ -76,6 +76,7 @@
 
           <span>
             Brought to you by
+            <a href="https://nasa.gov" target="_blank" rel="noopener noreferrer">NASA</a>,
             <a
               href="https://www.rocketcenter.com/INTUITIVEPlanetarium"
               target="_blank"
