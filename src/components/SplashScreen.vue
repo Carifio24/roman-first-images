@@ -24,15 +24,10 @@
             id="splash-screen-text"
             class="mb-2"
           >
-            <p>See the</p>
+            <p>See</p>
             <p class="highlight">
-              <a
-                href="https://science.nasa.gov/mission/roman-space-telescope/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >{{ title }}</a>
+              {{ title }}!
             </p>
-            Images!
           </div>
         </div>
 
@@ -53,19 +48,6 @@
 
         <div id="splash-screen-acknowledgements">
           <div id="splash-screen-logos">
-            <credit-logos
-              id="splash-screen-credit-logos"
-              logo-size="5vmin"
-              :default-logos="['cosmicds', 'wwt']"
-              :extra-logos="[
-                {
-                  alt: 'INTUITIVE Planetarium at the U.S. Space & Rocket Center',
-                  src: './SpaceRocketCenterIntuitivePlanetarium-Logo-small.png',
-                  href: 'https://www.rocketcenter.com/INTUITIVEPlanetarium',
-                  name: 'INTUITIVE',
-                },
-              ]"
-            />
             <a
               href="https://science.nasa.gov/mission/roman-space-telescope/"
               target="_blank"
@@ -77,15 +59,28 @@
                 src="@/assets/Roman-insignia-white.png"
               />
             </a>
+            <credit-logos
+              id="splash-screen-credit-logos"
+              logo-size="2rem"
+              :default-logos="['cosmicds', 'wwt', 'nasa']"
+              :extra-logos="cfaExtraLogo"
+            />
           </div>
 
           <span>
             Brought to you by
+            <a 
+              href="https://nasa.gov" 
+              target="_blank" 
+              rel="noopener noreferrer"
+            >
+              NASA
+            </a>,
             <a
-              href="https://www.rocketcenter.com/INTUITIVEPlanetarium"
+              href="https://www.cfa.harvard.edu"
               target="_blank"
               rel="noopener noreferrer"
-            ><em>INTUITIVE</em>&reg; Planetarium at the U.S. Space & Rocket Center</a>,
+            >Center for Astrophysics | Harvard & Smithsonian</a>,
             <a
               href="https://www.cosmicds.cfa.harvard.edu/"
               target="_blank"
@@ -113,6 +108,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { FocusTrap } from "focus-trap-vue";
+
+const cfaExtraLogo = [
+  {
+    src: "./CfA_Logo_Vertical_Reverse.png",
+    href: "https://www.cfa.harvard.edu/",
+    alt: "Center for Astrophysics | Harvard & Smithsonian Logo",
+    name: "cfa",
+  },
+];
 
 export interface Props {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -159,7 +163,8 @@ function closeSplashScreen() {
 }
 
 #splash-screen {
-  color: rgb(var(--v-theme-color-tone-gray-1));
+  background-color: rgba(var(--v-theme-roman-dark-navy), 0.8);
+  color: white;
 
   @media (max-width: 699px) {
     max-height: 80vh;
@@ -171,7 +176,6 @@ function closeSplashScreen() {
     max-width: min(70vw, 800px);
   }
 
-  background: rgb(var(--v-theme-color-tone-5));
   justify-content: space-around;
   align-content: center;
   padding-top: 2rem;
@@ -179,7 +183,7 @@ function closeSplashScreen() {
   padding-inline: 2rem;
 
   border-radius: 30px;
-  border: min(1.2vw, 0.9vh) solid var(--accent-color);
+  border: min(1.2vw, 0.9vh) solid rgb(var(--v-theme-roman-light-cyan));
   overflow: auto;
   font-family: "Source Sans 3", "Roboto", sans-serif;
 
@@ -189,18 +193,17 @@ function closeSplashScreen() {
   }
 
   a {
-    color: rgb(var(--v-theme-color-tone-1));
+    color: rgb(var(--v-theme-roman-secondary-blue));
   }
   // make a paragraph inside the div centered horizontally and vertically
   p {
     font-family: "Source Sans 3", "Roboto", sans-serif;
     font-weight: regular;
     vertical-align: middle;
-    color: rgb(var(--v-theme-color-tone-gray-1));
   }
 
   p.highlight {
-    color: rgb(var(--v-theme-color-tone-2));
+    color: rgb(var(--v-theme-roman-light-cyan));
     text-transform: uppercase;
     font-weight: bold;
   }
@@ -237,7 +240,7 @@ function closeSplashScreen() {
   }
 
   .splash-get-started {
-    border: 2px solid white;
+    border: 2px solid rgb(var(--v-theme-roman-accent-red));
     font-size: calc(1.8 * var(--default-font-size));
     font-weight: bold !important;
   }
@@ -271,8 +274,9 @@ function closeSplashScreen() {
   }
 
   #splash-screen-credit-logos {
+    margin-bottom: 1rem;
     img {
-      height: 65px;
+      height: 2.5rem;
       vertical-align: middle;
       margin-inline: 0.5em;
     }
@@ -326,11 +330,12 @@ function closeSplashScreen() {
 
 #roman-large-logo {
   height: 100px;
+  margin-bottom: 1rem;
 }
 
 @media (min-width: 600px) {
   #roman-large-logo {
-    height: 200px;
+    height: 150px;
   }
 }
 </style>

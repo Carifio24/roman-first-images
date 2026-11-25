@@ -61,34 +61,43 @@
             id="left-buttons"
             v-hide="hideUI"
           >
-            <v-select
-              v-if="!fullscreen && topLevelPlaces.length > 1"
-              class="goto-other-image"
-              :model-value="mode"
-              :items="topLevelPlaces.map((place, index) => ({ title: place.get_name(), value: index }))"
-              :hide-details="!smallSize"
-              density="compact"
-              @update:model-value="(index: number) => gotoMainImage(index, instantGoto)"
-            >
-              <template
-                v-if="smallSize"
-                #details
-              >
-                <div class="perma-credit perma-credit-details">
-                  Image Credit: Roman Space Telescope/NASA
-                </div>
-              </template>
-              <template #item="{ props: itemProps, item }">
-                <v-list-item v-bind="itemProps">
-                  <template #prepend>
-                    <imageset-preview
-                      :place="topLevelPlaces[item.value]"
-                      class="goto-preview"
-                    />
-                  </template>
-                </v-list-item>
-              </template>
-            </v-select>
+            <icon-button
+              v-if="!hideUI"
+              v-model="showTour"
+              class="sheet-toggle"
+              icon="signs-post"
+              aria-label="Show tour"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Show tour"
+              tooltip-location="end"
+              size="1x"
+            />
+            <icon-button
+              v-if="!hideUI"
+              id="info-icon"
+              v-model="showTextSheet"
+              class="sheet-toggle"
+              icon="info"
+              aria-label="Show information"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Show information"
+              tooltip-location="end"
+              size="1x"
+            />
+            <!-- <icon-button
+              v-if="!(hideUI || kiosk)"
+              v-model="showVideoSheet"
+              class="sheet-toggle"
+              icon="video"
+              aria-label="Watch video"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Watch video"
+              tooltip-location="end"
+              size="1x"
+            /> -->
             <!-- don't use folder-view for now., but keep in case we want it later -->
             <folder-view
               v-if="false"
@@ -124,6 +133,37 @@
             id="center-buttons"
             v-hide="hideUI"
           >
+            <!-- the current image's name; click it for the list of images -->
+            <v-menu
+              v-if="mainImageInView && topLevelPlaces[mode]"
+              location="bottom center"
+            >
+              <template #activator="{ props: menuProps }">
+                <button
+                  id="current-image-label"
+                  type="button"
+                  v-bind="menuProps"
+                >
+                  {{ topLevelPlaces[mode].get_name() }}
+                </button>
+              </template>
+              <v-list density="compact">
+                <v-list-item
+                  v-for="(place, index) in topLevelPlaces"
+                  :key="index"
+                  :title="place.get_name()"
+                  :active="index === mode"
+                  @click="gotoMainImage(index)"
+                >
+                  <template #prepend>
+                    <imageset-preview
+                      :place="place"
+                      class="goto-preview"
+                    />
+                  </template>
+                </v-list-item>
+              </v-list>
+            </v-menu>
             <v-slider
               v-if="!smallSize && showSlider && mainImageInView"
               v-model="opacity"
@@ -140,118 +180,85 @@
             </v-slider>
           </div>
           <div id="right-buttons">
-            
-            
-            <div>
-              <div v-if="!hideUI">
-                <icon-button
-                  id="info-icon"
-                  v-model="showTextSheet"
-                  icon="info"
-                  :color="accentColor2"
-                  tooltip-text="Show information"
-                  tooltip-location="start"
-                >
-                </icon-button>
-              </div>
-              <div v-if="!hideUI">
-                <icon-button
-                  v-model="showTour"
-                  icon="signs-post"
-                  :color="accentColor2"
-                  tooltip-text="Show tour"
-                  tooltip-location="start"
-                >
-                </icon-button>
-              </div>
-              <div v-if="!hideUI">
-                <icon-button
-                  v-model="showImagePicker"
-                  icon="image"
-                  :color="accentColor2"
-                  tooltip-text="Pick an image"
-                  tooltip-location="start"
-                >
-                </icon-button>
-              </div>
-              <div v-if="!(hideUI || kiosk)">
-                <icon-button
-                  v-model="showVideoSheet"
-                  icon="video"
-                  :color="accentColor2"
-                  tooltip-text="Watch video"
-                  tooltip-location="start"
-                >
-                </icon-button>
-              </div>
-              <icon-button
-                v-if="kiosk && !fullscreen"
-                id="fullscreen-icon"
-                :icon="fullscreen ? 'compress' : 'expand'"
+            <icon-button
+              v-if="kiosk && !fullscreen"
+              id="fullscreen-icon"
+              :icon="fullscreen ? 'compress' : 'expand'"
+              aria-label="Make fullscreen"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
+              tooltip-location="start"
+              size="1x"
+              @activate="fullscreen = !fullscreen"
+            />
+            <icon-button
+              v-if="!hideUI"
+              v-model="showImagePicker"
+              class="sheet-toggle"
+              icon="images"
+              aria-label="Pick an image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Pick an image"
+              tooltip-location="start"
+              size="1x"
+            />
+            <icon-button
+              v-if="!hideUI"
+              id="options-toggle"
+              v-model="showOptions"
+              class="sheet-toggle"
+              :icon="showOptions ? 'xmark' : 'sliders'"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="start"
+              size="1x"
+            />
+            <!-- opens below the whole column, as voyager-light-day's controls panel does -->
+            <div
+              v-if="showOptions && !hideUI"
+              id="options-content"
+            >
+              <v-checkbox
+                v-model="showLabels"
+                label="Object Labels"
                 :color="accentColor2"
-                :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
-                tooltip-location="start"
-                @activate="fullscreen = !fullscreen"
-              >
-              </icon-button>
-              <div
-                id="options"
-                v-hide="hideUI"
-              >
-                <div id="options-top-row">
-                  <icon-button
-                    id="options-toggle"
-                    :icon="showOptions ? 'chevron-up' : 'sliders'"
-                    :color="accentColor2"
-                    tabindex="0"
-                    :border="false"
-                    background-color="transparent"
-                    @activate="showOptions = !showOptions"
-                  ></icon-button>
-                </div>
-                <div
-                  v-if="showOptions"
-                  id="options-content"
-                >
-                  <v-checkbox
-                    v-model="showLabels"
-                    label="Object Labels"
-                    :color="accentColor2"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                  <v-checkbox
-                    v-model="showCircle"
-                    label="Region Circle"
-                    :color="accentColor2"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                  <v-checkbox
-                    v-model="showScalebar"
-                    label="Scale Bar"
-                    :color="accentColor2"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                  <v-checkbox
-                    v-if="!smallSize"
-                    v-model="showSlider"
-                    label="Opacity Slider"
-                    :color="accentColor2"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                  <v-checkbox
-                    v-if="false"
-                    v-model="showConstellations"
-                    label="Constellations"
-                    :color="accentColor2"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                </div>
-              </div>
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-model="showCircle"
+                label="Region Circle"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-model="showScalebar"
+                label="Scale Bar"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-if="!smallSize"
+                v-model="showSlider"
+                label="Opacity Slider"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-if="false"
+                v-model="showConstellations"
+                label="Constellations"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </div>
           </div>
         </div>
@@ -301,10 +308,7 @@
             :small="smallSize"
           >
           </infobox>
-          <div
-            v-if="!smallSize"
-            class="perma-credit"
-          >
+          <div class="perma-credit">
             Image Credit: Roman Space Telescope/NASA
           </div>
         </div>
@@ -687,6 +691,8 @@ const zooming = ref(false);
 const opacity = ref(100);
 
 let zoomTimeout: ReturnType<typeof setTimeout> | null = null;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const backgroundColor = computed(() => theme.global.current.value.colors.surface);
 const accentColor = computed(() => theme.global.current.value.colors.primary);
 const accentColor2 = computed(() => theme.global.current.value.colors.secondary);
 const thumbnailColor = computed(() => theme.global.current.value.colors["surface-light"]);
@@ -711,7 +717,6 @@ function setMainImage(index: number) {
 }
 const currentPlace = ref<Place | null>(null);
 const mainImageInView = ref(false);
-const instantGoto = ref(false);
 
 // ?tour=tourB starts on that tour's image: read once at load, left in the url, never written back
 import { useUrlState } from "./composables/useUrlState";
@@ -1268,7 +1273,6 @@ html {
   height: 100%;
   margin: 0;
   padding: 0;
-  background-color: #000;
   overflow: hidden;
 
   -ms-overflow-style: none;
@@ -1351,38 +1355,53 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  .icon-wrapper {
-    width: fit-content;
-  }
 }
 
-.icon-wrapper {
-  border-radius: 0.75em;
-}
 .svg-inline--fa {
   aspect-ratio: 1.3 / 1;
 }
 
-.goto-preview {
-  width: 4em;
-  height: 2em;
-  border-radius: 4px;
-  margin-right: 0.5em;
-}
-
-#right-buttons,
-#right-buttons > div {
+#right-buttons {
   display: flex;
   flex-direction: column;
   gap: 10px;
   align-items: flex-end;
   height: auto;
+  // so #options-content can open below the whole column
+  position: relative;
 }
 
-@media (max-width: 600px) {
-  .icon-wrapper {
-    font-size: 0.8em;
+#top-content .icon-wrapper {
+  // hack so that non-square icons don't look like ovals
+  border-radius: 99999px !important;
+  aspect-ratio: 1/1;
+  // even padding
+  padding: 8px !important;
+  border-width: 2px !important;
+
+  // !important beats the icons' inline sizes
+  > .v-icon {
+    font-size: 20px !important;
+    width: 20px !important;
+    height: 20px !important;
   }
+
+  @media (width <= 600px) {
+    padding: 6px !important;
+
+    > .v-icon {
+      font-size: 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+    }
+  }
+}
+
+// pressed state, as in voyager-light-day: filled with the button color, icon in the dark navy
+#top-content .icon-wrapper.sheet-toggle.active {
+  background-color: rgb(var(--v-theme-secondary));
+  border-color: rgb(var(--v-theme-secondary));
+  color: rgb(var(--v-theme-roman-dark-navy));
 }
 
 #bottom-content {
@@ -1595,8 +1614,8 @@ button:focus-visible,
   font-size: 0.8em;
   padding: 0.25em 0.5em;
   color: white;
-  background-color: rgba(0, 0, 0, 0.51);
-  border: 0.5px solid rgb(var(--v-theme-color-tone-3));
+  border: 1px solid rgb(var(--v-theme-color-tone-2));
+  background-color: rgba(var(--v-theme-roman-dark-navy),0.8);
   backdrop-filter: blur(5px);
   border-radius: 5px;
   // transform: translate(-50%, -50%); // center on the point
@@ -1627,25 +1646,19 @@ button:focus-visible,
 //   transform: translateY(-50%) translateX(-50%);
 // }
 
-#options {
-  background: black;
-  border: 1px solid rgb(var(--v-theme-secondary));
-  border-radius: 0.75em;
+// the panel the control button opens, styled like voyager-light-day's #frame-controls
+#options-content {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  // the column is only a button wide, so size to the checkboxes instead
+  width: max-content;
+  padding: 8px;
   pointer-events: auto;
-
-  .icon-wrapper {
-    border: none;
-  }
-
-  #options-top-row {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-  }
-
-  #options-content {
-    padding: 5px;
-  }
+  background-color: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgb(var(--v-theme-secondary));
+  border-radius: 5px;
+  font-size: 14px;
 
   input[type="checkbox"] {
     color: rgb(var(--v-theme-color-tone-1));
@@ -1689,45 +1702,43 @@ button:focus-visible,
   }
 }
 
+// last item in #bottom-content, so it sits in the lower right
 .perma-credit {
-  position: absolute;
-  bottom: 0;
-  left: 0;
+  margin-right: 1rem;
   padding: 5px;
   background-color: rgba(0, 0, 0, 0.7);
   color: white;
   text-align: center;
   font-size: 0.9em;
-
-  // on small screens it sits under the image select, in its details
-  &.perma-credit-details {
-    position: static;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
 }
 
 #center-buttons {
   min-width: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
-.goto-other-image {
+
+#current-image-label {
+  padding: 4px 12px;
+  background-color: rgba(var(--v-theme-surface), 0.8);
+  color: rgb(var(--v-theme-roman-light-cyan));
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: min(18px, 4.5vw);
+  font-weight: bold;
+  text-align: center;
+  // it's a button now, inside #top-content's pointer-events: none
   pointer-events: auto;
   cursor: pointer;
-  padding: 5px 10px;
-  font-size: min(16px, 5vw);
-  border-radius: 10px;
-  user-select: none;
-
-  @media only screen and (max-width: 600px) {
-    font-size: 11pt;
-  }
 }
 
-@media (max-width: 960px) {
-  .goto-other-image {
-    font-size: min(16px, 4vw);
-    padding: 5px 5px;
-  }
+.goto-preview {
+  width: 4em;
+  height: 2em;
+  border-radius: 4px;
+  margin-right: 0.5em;
 }
 
 #app details.expansion-panel {
@@ -1750,17 +1761,17 @@ button:focus-visible,
 }
 
 a {
-  color: rgb(var(--color-color-tone-1));
+  color: rgb(var(--v-theme-color-tone-1));
   text-decoration: underline;
   font-weight: regular;
 }
 
 a:visited {
-  color: rgb(var(--color-color-tone-1));
+  color: rgb(var(--v-theme-color-tone-1));
 }
 
 h4 {
-  color: var(--roman-gray-1);
+  color: rgb(var(--v-theme-primary));
   font-weight: bold;
 }
 
@@ -1792,7 +1803,7 @@ h4 {
   width: min(75vw, 75vh);
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
-  background-color: rgb(var(--v-theme-color-tone-4));
+  background-color: rgb(var(--v-theme-color-tone-3));
 
   font-size: min(3vw, 3vh);
   padding: 1em;

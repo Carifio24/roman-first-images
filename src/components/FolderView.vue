@@ -108,6 +108,7 @@ const cssVars = computed(() => ({
   overflow-x: auto;
   overflow-y: auto;
   background: var(--background-color);
+  border: solid 1px var(--accent-color);
 
   &::-webkit-scrollbar {
     padding: 1px;
