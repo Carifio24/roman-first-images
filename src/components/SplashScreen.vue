@@ -61,7 +61,7 @@
             </a>
             <credit-logos
               id="splash-screen-credit-logos"
-              logo-size="5vmin"
+              logo-size="2rem"
               :default-logos="['cosmicds', 'wwt', 'nasa']"
               :extra-logos="cfaExtraLogo"
             />
@@ -69,7 +69,13 @@
 
           <span>
             Brought to you by
-            <a href="https://nasa.gov" target="_blank" rel="noopener noreferrer">NASA</a>,
+            <a 
+              href="https://nasa.gov" 
+              target="_blank" 
+              rel="noopener noreferrer"
+            >
+              NASA
+            </a>,
             <a
               href="https://www.cfa.harvard.edu"
               target="_blank"
@@ -270,7 +276,7 @@ function closeSplashScreen() {
   #splash-screen-credit-logos {
     margin-bottom: 1rem;
     img {
-      height: 65px;
+      height: 2.5rem;
       vertical-align: middle;
       margin-inline: 0.5em;
     }

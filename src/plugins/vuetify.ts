@@ -27,6 +27,10 @@ export const THEME_COLORS = {
   "color-tone-gray-2": "#6a6E6E",
   "color-tone-gray-3": "#313333", 
   "color-tone-gray-4": "#1F2121",
+  
+  "color-tone-1": "#dbfeff",
+  "color-tone-2": "#70cbff",
+  "color-tone-3": "#00276b",
 
 } as const;
 

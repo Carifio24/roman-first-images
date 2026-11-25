@@ -691,6 +691,7 @@ const zooming = ref(false);
 const opacity = ref(100);
 
 let zoomTimeout: ReturnType<typeof setTimeout> | null = null;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const backgroundColor = computed(() => theme.global.current.value.colors.surface);
 const accentColor = computed(() => theme.global.current.value.colors.primary);
 const accentColor2 = computed(() => theme.global.current.value.colors.secondary);
@@ -1613,7 +1614,8 @@ button:focus-visible,
   font-size: 0.8em;
   padding: 0.25em 0.5em;
   color: white;
-  border: 0.5px solid rgb(var(--v-theme-color-tone-3));
+  border: 1px solid rgb(var(--v-theme-color-tone-2));
+  background-color: rgba(var(--v-theme-roman-dark-navy),0.8);
   backdrop-filter: blur(5px);
   border-radius: 5px;
   // transform: translate(-50%, -50%); // center on the point
@@ -1801,7 +1803,7 @@ h4 {
   width: min(75vw, 75vh);
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
-  background-color: rgb(var(--v-theme-color-tone-4));
+  background-color: rgb(var(--v-theme-color-tone-3));
 
   font-size: min(3vw, 3vh);
   padding: 1em;

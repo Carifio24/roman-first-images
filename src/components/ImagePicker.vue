@@ -45,26 +45,26 @@ button {
 }
 
 .grid-area-1 {
-  background-color: rgb(var(--v-theme-color-tone-gray-2));
+  background-color: #2657AF;
 }
 
 .grid-area-2 {
-  background-color: rgb(var(--v-theme-color-tone-5));
+  background-color: #7CF6DF;
 }
 
 .grid-area-3 {
-  background-color: rgb(var(--v-theme-color-tone-2));
+  background-color: #B8A0EC;
 }
 
 .grid-area-4 {
-  background-color: rgb(var(--v-theme-color-tone-3));
+  background-color: #7EE586;
 }
 
 .grid-area-5 {
-  background-color: rgb(var(--v-theme-color-tone-4));
+  background-color: #FF8B25;
 }
 
 .grid-area-6 {
-  background-color: rgb(var(--v-theme-color-tone-gray-2));
+  background-color: #FFE46D;
 }
 </style>
