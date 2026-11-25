@@ -364,10 +364,11 @@
             <div
               v-if="showTour && !showTextSheet && currentTour"
               id="tour-location"
-              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
+              :class="[tourNotFloating ? 'tour-docked' : 'tour-floating', { 'tour-collapsible': tourCollapsible }]"
             >
               <tour-sheet
                 :key="mode"
+                v-model:collapsed="minimizeTour"
                 :tour="tourForSheet"
                 :class="{ 'object-selected': selectedObject }"
                 :show-breadcrumbs="!selectedObject"
@@ -377,6 +378,7 @@
                 :accent-color="accentColor2"
                 :border-color="accentColor2"
                 :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
+                :collapsible="tourCollapsible"
                 show-close
                 @close="showTour = false"
               >
@@ -1103,7 +1105,13 @@ const drawerHeightFraction = computed(() => {
   }
   return tourDockedHeightFraction;
 });
-const drawerHeight = computed(() => Math.round((viewportHeight.value * drawerHeightFraction.value) / 100));
+const TOUR_COLLAPSED_HEIGHT = 44;
+const drawerHeight = computed(() => {
+  if (!showTextSheet.value && tourCollapsible.value && minimizeTour.value) {
+    return TOUR_COLLAPSED_HEIGHT;
+  }
+  return Math.round((viewportHeight.value * drawerHeightFraction.value) / 100);
+});
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
@@ -1255,6 +1263,8 @@ const tourNotFloating = computed(
     !isRoomyLandscape.value,
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
+// docked along the bottom, the tour collapses to its header instead of closing
+const tourCollapsible = computed(() => tourNotFloating.value && !sidePanel.value);
 
 // closing the tour takes down whatever it put up
 function cleanupTour() {
@@ -1283,6 +1293,7 @@ const selectedObjectComparisons = computed(() => {
 function selectObject(object: ObjectOfInterest) {
   showComparison(null);
   selectedObject.value = object;
+  minimizeTour.value = false;
   flyToView(object.view, 2);
   showTour.value = true;
 }
@@ -2016,6 +2027,16 @@ h4 {
     height: 100%;
     margin: 0;
   }
+
+  /* collapsing shrinks the drawer, not the sheet, so the sheet slides down out of view behind its header */
+  &.tour-collapsible .tour-text {
+    flex: none;
+    height: var(--drawer-bottom-height);
+  }
+}
+
+#drawer:has(#tour-location.tour-collapsible) .v-navigation-drawer__content {
+  overflow: hidden;
 }
 
 #app.bottom-drawer-open {

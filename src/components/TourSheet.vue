@@ -1,12 +1,29 @@
 <template>
   <div
     :style="cssVars"
-    :class="['tour-sheet', 'tour-text', 'selected-info', smallSize ? 'selected-info-tall' : '', 'info-box']"
+    :class="[
+      'tour-sheet', 
+      'tour-text', 
+      'selected-info', 
+      smallSize ? 'selected-info-tall' : '', 
+      'info-box', 
+      collapsed ? 'tour-sheet-collapsed' : ''
+    ]"
   >
+    <button
+      v-if="collapsible"
+      type="button"
+      class="tour-sheet-header"
+      :aria-expanded="!collapsed"
+      @click="emit('update:collapsed', !collapsed)"
+    >
+      <span>{{ headerText }}</span>
+      <v-icon :icon="collapsed ? 'mdi-chevron-up' : 'mdi-chevron-down'" />
+    </button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
     <v-icon
-      v-if="showClose"
+      v-if="showClose && !collapsible"
       class="tour-sheet-close"
       icon="mdi-close"
       tabindex="0"
@@ -15,7 +32,10 @@
     />
     <!-- fill either slot to replace the step's own content, so callers can put
      something else in this box without passing it all in as props -->
-    <div class="selected-info-scroll">
+    <div
+      class="selected-info-scroll"
+      :inert="collapsed"
+    >
       <slot :step="stepContent">
         <div
           v-if="stepContent"
@@ -40,7 +60,10 @@
         :step="stepContent"
         :props="props"
       >
-        <div class="tour-text-controls">
+        <div
+          class="tour-text-controls"
+          :inert="collapsed"
+        >
           <v-btn
             :class="{ 
               'tour-back-button-hidden': stepIndex === 0 && !showBackOnFirstStep,
@@ -97,6 +120,8 @@ import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
 
 export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetProps<T> {
   collapsed?: boolean;
+  collapsible?: boolean;
+  headerText?: string;
 }
 
 </script>
@@ -120,6 +145,8 @@ const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   textColor: "white",
   fontSize: "1 rem",
   collapsed: false,
+  collapsible: false,
+  headerText: "Learn more",
 });
 
 const { stepIndex, stepContent, steps } = props.tour;
@@ -135,6 +162,7 @@ const cssVars = computed(() => ({
 const emit = defineEmits<{
   (e: 'previous' | 'next' | 'leave' | 'close'): void;
   (e: 'step', index: number): void;
+  (e: 'update:collapsed', collapsed: boolean): void;
 }>();
 
 function goToStep(index: number) {
@@ -194,6 +222,21 @@ p {
   margin: 0.25rem;
   pointer-events: auto;
   border-color: var(--border-color);
+}
+
+.tour-sheet-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.25rem;
+  font-weight: bold;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
 // anchors to .selected-info above; sits over the step title's right end,
