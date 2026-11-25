@@ -23,7 +23,7 @@
           <div
             id="splash-screen-text"
             class="mb-2"
-          >
+          > <p>This is a test</p>
             <p>See the</p>
             <p class="highlight">
               <a
