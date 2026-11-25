@@ -31,8 +31,6 @@ withDefaults(defineProps<Props>(), {
 
 <style lang="less">
 details.expansion-panel {
-  background: #00000080;
-  background: rgba(var(--v-theme-surface-variant), 0.7);
   color: inherit;
   font: inherit;
   cursor: pointer;
