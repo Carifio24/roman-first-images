@@ -259,6 +259,22 @@
                 hide-details
                 density="compact"
               ></v-checkbox>
+              <v-checkbox
+                v-if="false"
+                v-model="showFootprints"
+                label="Show Footprints"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-if="false"
+                v-model="showMoon"
+                label="Show Moon"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </div>
           </div>
         </div>
@@ -705,6 +721,75 @@ import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disemba
 
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
+
+import { useFootprint } from "./composables/useFootprint";
+import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
+import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
+// import { corners as romanSimple } from "./footprints/wfi_simple";
+import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
+
+const _roman = useFootprint({
+  id: "roman-footprint",
+  label: "Roman",
+  footprint: romanFootprint,
+  color: "#e100ff",
+  linewidth: 2, // faking the linewidth can leave artifacts
+  offsetXDeg: 0,
+  offsetYDeg: 0,
+  show: true,
+});
+
+const _jwst = useFootprint({
+  id: "jwst-footprint",
+  label: "Webb",
+  footprint: jwstFootprint,
+  color: "#ff6d00",
+  linewidth: 2,
+  show: true,
+});
+const _hubble = useFootprint({
+  id: "hubble-footprint",
+  label: "Hubble",
+  footprint: hubbleFootprint,
+  color: "#18d2ed", 
+  linewidth: 2, 
+  show: true,
+});
+
+import { drawMoon } from "./wwt/moon";
+const showMoon = ref(false);
+const showFootprints = ref(false);
+
+store.waitForReady().then(()=>{
+  store.addFrameCallback(() => {
+    if (showFootprints.value) {
+      _roman.draw(WWTControl.singleton);
+      _jwst.draw(WWTControl.singleton);
+      _hubble.draw(WWTControl.singleton);
+    }
+    
+    if (showMoon.value) {
+      const rc = WWTControl.singleton.renderContext;
+      const width = rc.width;
+      const height = rc.height;
+      const centerCoord = store.findRADecForScreenPoint({x: width / 2, y: height / 2});
+    
+      drawMoon({
+        raDeg: centerCoord.ra,
+        decDeg: centerCoord.dec,
+        opacity: 1,
+        renderContext: WWTControl.singleton.renderContext,
+      });
+    }
+    
+  });
+  
+  
+  
+  
+});
+
+
 
 const topLevelPlaces: Place[] = [];
 
