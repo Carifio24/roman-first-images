@@ -63,14 +63,7 @@
               id="splash-screen-credit-logos"
               logo-size="5vmin"
               :default-logos="['cosmicds', 'wwt', 'nasa']"
-              :extra-logos="[
-                {
-                  alt: 'INTUITIVE Planetarium at the U.S. Space & Rocket Center',
-                  src: './SpaceRocketCenterIntuitivePlanetarium-Logo-small.png',
-                  href: 'https://www.rocketcenter.com/INTUITIVEPlanetarium',
-                  name: 'INTUITIVE',
-                },
-              ]"
+              :extra-logos="cfaExtraLogo"
             />
           </div>
 
@@ -78,10 +71,10 @@
             Brought to you by
             <a href="https://nasa.gov" target="_blank" rel="noopener noreferrer">NASA</a>,
             <a
-              href="https://www.rocketcenter.com/INTUITIVEPlanetarium"
+              href="https://www.cfa.harvard.edu"
               target="_blank"
               rel="noopener noreferrer"
-            ><em>INTUITIVE</em>&reg; Planetarium at the U.S. Space & Rocket Center</a>,
+            >Center for Astrophysics | Harvard & Smithsonian</a>,
             <a
               href="https://www.cosmicds.cfa.harvard.edu/"
               target="_blank"
@@ -109,6 +102,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { FocusTrap } from "focus-trap-vue";
+
+const cfaExtraLogo = [
+  {
+    src: "./CfA_Logo_Vertical_Reverse.png",
+    href: "https://www.cfa.harvard.edu/",
+    alt: "Center for Astrophysics | Harvard & Smithsonian Logo",
+    name: "cfa",
+  },
+];
 
 export interface Props {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
