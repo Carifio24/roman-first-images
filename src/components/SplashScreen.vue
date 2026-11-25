@@ -48,6 +48,17 @@
 
         <div id="splash-screen-acknowledgements">
           <div id="splash-screen-logos">
+            <a
+              href="https://science.nasa.gov/mission/roman-space-telescope/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                id="roman-large-logo"
+                alt="Roman Space Telescope Insignia"
+                src="@/assets/Roman-insignia-white.png"
+              />
+            </a>
             <credit-logos
               id="splash-screen-credit-logos"
               logo-size="5vmin"
@@ -61,17 +72,6 @@
                 },
               ]"
             />
-            <a
-              href="https://science.nasa.gov/mission/roman-space-telescope/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                id="roman-large-logo"
-                alt="Roman Space Telescope Insignia"
-                src="@/assets/Roman-insignia-white.png"
-              />
-            </a>
           </div>
 
           <span>
@@ -265,6 +265,7 @@ function closeSplashScreen() {
   }
 
   #splash-screen-credit-logos {
+    margin-bottom: 1rem;
     img {
       height: 65px;
       vertical-align: middle;
@@ -319,8 +320,8 @@ function closeSplashScreen() {
 }
 
 #roman-large-logo {
-  margin-top: 2rem;
   height: 100px;
+  margin-bottom: 1rem;
 }
 
 @media (min-width: 600px) {
