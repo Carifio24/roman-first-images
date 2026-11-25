@@ -37,7 +37,7 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :name="object.name"
-          :visible="true"
+          :visible="showLabels"
           @click="selectObject(object)"
         >
           <span class="tracked-places">
@@ -291,7 +291,7 @@
           v-hide="hideUI"
         >
           <div
-            v-if="shownComparison && mainImageInView"
+            v-if="shownComparison"
             id="comparison-control"
             :class="{ 'beside-floating-tour': tourFloating }"
           >
@@ -394,9 +394,9 @@
                         <h3>{{ selectedObject.name }}</h3>
                         <p>{{ selectedObject.description }}</p>
                       </div>
-                      <div v-if="selectedObject.comparisons">
+                      <div v-if="selectedObjectComparisons.length">
                         <v-btn
-                          v-for="key in selectedObject.comparisons"
+                          v-for="key in selectedObjectComparisons"
                           :key="key"
                           density="compact"
                           @click="showComparison(key, true)"
@@ -830,7 +830,7 @@ const SMALL_LABELS_ZOOM = 25;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(false);
-const showLabels = ref(false);
+const showLabels = ref(true);
 const showScalebar = ref(!smallSize.value);
 const showSlider = ref(false);
 const showConstellations = ref(false);
@@ -1275,16 +1275,17 @@ watch(showTour, (open) => {
 
 // a clicked object of interest takes over the tour sheet, opening it if needed
 const selectedObject = ref<ObjectOfInterest | null>(null);
+const selectedObjectComparisons = computed(() => {
+  const keys = selectedObject.value?.comparisons ?? [];
+  return Array.isArray(keys) ? keys : [keys];
+});
 
 function selectObject(object: ObjectOfInterest) {
+  showComparison(null);
   selectedObject.value = object;
   flyToView(object.view, 2);
   showTour.value = true;
 }
-
-watch(mode, () => {
-  selectedObject.value = null;
-});
 
 // while an object is selected the sheet gets a wrapped tour: Back returns to the tour and Next does nothing
 const tourForSheet = computed(() => {
@@ -1343,6 +1344,7 @@ const showImagePicker = ref(false);
 
 function pickImage(index: number) {
   showImagePicker.value = false;
+  selectedObject.value = null;
   setMainImage(index);
   mode.value = index;
   tours[index]?.goToStep(0, true);

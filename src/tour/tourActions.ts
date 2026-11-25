@@ -73,7 +73,7 @@ export interface ObjectOfInterest {
   view: View;
   description: string;
   /** comparison keys (see comparisons.ts) for this object */
-  comparisons?: ComparisonKey[];
+  comparisons?: ComparisonKey | ComparisonKey[];
 }
 
 // the comparisons wtml, loaded once by the app; comparisons are found in it by key

@@ -95,11 +95,15 @@
 import type { BaseTourStepContent, TourSheetProps } from '@cosmicds/vue-toolkit';
 import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
 
+export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetProps<T> {
+  collapsed?: boolean;
+}
+
 </script>
 <script setup lang="ts" generic="T extends BaseTourStepContent">
 import { computed } from 'vue';
 
-const props = withDefaults(defineProps<TourSheetProps<T>>(), {
+const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   smallSize: false,
   showBreadcrumbs: true,
   showNextOnLastStep: false,
@@ -115,6 +119,7 @@ const props = withDefaults(defineProps<TourSheetProps<T>>(), {
   backgroundColor: "rgba(10, 5, 21, 0.7)",
   textColor: "white",
   fontSize: "1 rem",
+  collapsed: false,
 });
 
 const { stepIndex, stepContent, steps } = props.tour;
