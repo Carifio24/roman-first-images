@@ -12,42 +12,48 @@
           v-bind="activatorProps"
           class="infobox-mobile infobox-activator"
         >
-          {{ place?.get_name() }}
+          {{ name }}
         </strong>
       </template>
       <template #default>
         <article
           class="infobox-mobile infobox-content"
-          v-html="place?.htmlDescription"
+          v-html="description"
         ></article>
       </template>
     </v-overlay>
     <expansion-wrapper
-      v-else-if="place != null"
+      v-else-if="item != null"
       class="infobox-content"
       :normally-open="false"
-      :title="place.get_name()"
+      :title="name"
     >
       <template #content>
-        <div v-html="place.htmlDescription"></div>
+        <div v-html="description"></div>
       </template>
     </expansion-wrapper>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+import { ObjectOfInterest } from "../tour/tourActions";
 import { Place } from "@wwtelescope/engine";
 
 interface Props {
-  place: Place | null;
+  item: Place | ObjectOfInterest | null;
   showReadMore?: boolean;
   small?: boolean;
 }
 
-withDefaults(defineProps<Props>(), {
+
+const props = withDefaults(defineProps<Props>(), {
   showReadMore: true,
   small: false,
 });
+
+const name = computed(() => props.item instanceof Place ? props.item.get_name() : props.item?.name);
+const description = computed(() => props.item instanceof Place ? props.item.htmlDescription : props.item?.description);
 </script>
 
 <style scoped lang="less">
