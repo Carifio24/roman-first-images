@@ -39,6 +39,7 @@ export function createTourC(wtml: WtmlLoaderReturn): TourSetup[] {
       // explore
       id: "explore",
       title: "",
+      comparisons: ["tourC-1", "tourC-2", "tourC-3-hubble", "tourC-4-hubble", "tourC-5-chandra", "tourC-ground"],
       text: tourCText["explore"].text,
     },
     {
