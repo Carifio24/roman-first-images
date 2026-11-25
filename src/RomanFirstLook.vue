@@ -420,6 +420,7 @@
         >
           <image-picker
             :labels="topLevelPlaces.map((place) => place.get_name())"
+            :image-urls="tourThumbnails"
             @select="pickImage"
           />
         </v-dialog>
@@ -719,7 +720,7 @@ const textColor = computed(() => theme.global.current.value.colors["on-backgroun
 const infoSheetTab = ref("");
 
 import { useWtml } from "./composables/useWtmlLoader";
-import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disembargo";
+import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName } from "./disembargo";
 
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);

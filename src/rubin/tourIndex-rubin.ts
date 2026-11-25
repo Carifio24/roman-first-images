@@ -28,3 +28,13 @@ export const orderedTourNames: TourName[] = [];
 tourOrder.forEach((index, name) => {
   orderedTourNames[index] = name;
 });
+
+
+import imageA from "../assets/images/imageA.jpg";
+import imageB from "../assets/images/imageB.jpg";
+
+const thumbnails: Record<TourName, string> = {
+  tourRubinA: imageA,
+  tourRubinB: imageB,
+};
+export const tourThumbnails = orderedTourNames.map((name) => thumbnails[name]);
