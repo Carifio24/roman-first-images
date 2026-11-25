@@ -133,12 +133,37 @@
             id="center-buttons"
             v-hide="hideUI"
           >
-            <div
+            <!-- the current image's name; click it for the list of images -->
+            <v-menu
               v-if="mainImageInView && topLevelPlaces[mode]"
-              id="current-image-label"
+              location="bottom center"
             >
-              {{ topLevelPlaces[mode].get_name() }}
-            </div>
+              <template #activator="{ props: menuProps }">
+                <button
+                  id="current-image-label"
+                  type="button"
+                  v-bind="menuProps"
+                >
+                  {{ topLevelPlaces[mode].get_name() }}
+                </button>
+              </template>
+              <v-list density="compact">
+                <v-list-item
+                  v-for="(place, index) in topLevelPlaces"
+                  :key="index"
+                  :title="place.get_name()"
+                  :active="index === mode"
+                  @click="gotoMainImage(index)"
+                >
+                  <template #prepend>
+                    <imageset-preview
+                      :place="place"
+                      class="goto-preview"
+                    />
+                  </template>
+                </v-list-item>
+              </v-list>
+            </v-menu>
             <v-slider
               v-if="!smallSize && showSlider && mainImageInView"
               v-model="opacity"
@@ -1698,9 +1723,20 @@ button:focus-visible,
   background-color: rgba(var(--v-theme-surface), 0.8);
   color: rgb(var(--v-theme-roman-light-cyan));
   border-radius: 5px;
+  font-family: inherit;
   font-size: min(18px, 4.5vw);
   font-weight: bold;
   text-align: center;
+  // it's a button now, inside #top-content's pointer-events: none
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.goto-preview {
+  width: 4em;
+  height: 2em;
+  border-radius: 4px;
+  margin-right: 0.5em;
 }
 
 #app details.expansion-panel {
