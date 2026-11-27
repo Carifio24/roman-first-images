@@ -291,7 +291,7 @@
           v-hide="hideUI"
         >
           <div
-            v-if="shownComparison"
+            v-if="shownComparison && !tellMeMoreOpen"
             id="comparison-control"
             :class="{ 'beside-floating-tour': tourFloating }"
           >
@@ -299,6 +299,7 @@
               v-model="comparisonOpacity"
               min-label="Roman"
               :max-label="comparisons[shownComparison]?.shortName ?? shownComparison"
+              reverse
             />
           </div>
           <scalebar
@@ -371,9 +372,12 @@
                 v-model:collapsed="minimizeTour"
                 :tour="tourForSheet"
                 :class="{ 'object-selected': selectedObject }"
-                :show-breadcrumbs="!selectedObject"
-                :show-back-on-first-step="!!selectedObject"
+                :show-breadcrumbs="!selectedObject && !sheetComparison"
+                :show-back-on-first-step="!!selectedObject || !!sheetComparison"
                 :back-text="tourBackText"
+                :next-text="tourNextText"
+                :show-next-on-last-step="!!sheetComparison"
+                :show-controls="showTourControls"
                 :small-size="smallSize"
                 :accent-color="accentColor2"
                 :border-color="accentColor2"
@@ -386,6 +390,7 @@
                   <tour-content
                     :step="step"
                     :comparisons="comparisons"
+                    :comparison-description="stepComparisonDescription"
                     @action="handleTourAction"
                   >
                     <template
@@ -405,6 +410,25 @@
                         >
                           {{ comparisons[key]?.shortName ?? key }}
                         </v-btn>
+                      </div>
+                      <!-- eslint-disable-next-line vue/no-v-html -->
+                      <div
+                        v-if="selectedComparisonDescription"
+                        class="comparison-description"
+                        v-html="selectedComparisonDescription"
+                      ></div>
+                    </template>
+                    <template
+                      v-else-if="sheetComparison"
+                      #default
+                    >
+                      <div class="selected-info-tour">
+                        <!-- eslint-disable-next-line vue/no-v-html -->
+                        <div
+                          v-if="sheetComparisonDescription"
+                          class="comparison-description"
+                          v-html="sheetComparisonDescription"
+                        ></div>
                       </div>
                     </template>
                   </tour-content>
@@ -499,23 +523,13 @@
           v-if="infoSheetTab === 'tell-me-more'"
           title="Tell Me More"
         >
-          <div>
-            <h3>
-              {{ tourTitles.get(currentTourName) }}
-            </h3>
-            <p>
-              This will have informatin about sources, perhaps controls for comparisons
-            </p>
-          
-            <div v-if="currentTourKey === 'tourA'">tour a</div>
-            <div v-if="currentTourKey === 'tourB'">tour b</div>
-            <div v-if="currentTourKey === 'tourC'">tuor c</div>
-            <div v-if="currentTourKey === 'tourD'">tour d</div>
-            <div v-if="currentTourKey === 'tourE'">tour e</div>
-            <div v-if="currentTourKey === 'tourF'">tour f</div>
-            <div v-if="currentTourKey === 'tourRubinA'">rubin a</div>
-            <div v-if="currentTourKey === 'tourRubinB'">rubin b</div>
-          </div>
+          <tell-me-more
+            v-model:selected="tellMeMoreComparison"
+            v-model:comparison-opacity="comparisonOpacity"
+            :title="currentTourTitle"
+            :place="topLevelPlaces[mode]"
+            :comparisons="tellMeMoreComparisons"
+          />
         </tab-page>
         <tab-page title="User Guide">
           <user-guide
@@ -558,7 +572,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
-import { type ItemSelectionType, type TourSetup } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -1230,8 +1244,8 @@ watch(opacity, store.setForegroundOpacity);
 
 // tour //
 import { useTour } from "@cosmicds/vue-toolkit";
-import { tourTitles, comparisons, comparisonsWtmlFile } from "./disembargo";
-import { comparisonOpacity, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
@@ -1247,8 +1261,8 @@ const tours = orderedTourNames.map((name, index) =>
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
 const currentTourName = computed(() => orderedTourNames[mode.value]);
-// a plain string, so the per-tour checks compile against either tour index
-const currentTourKey = computed<string>(() => currentTourName.value);
+const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
+const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
 
 const isPortrait = computed(() => height.value >= width.value);
@@ -1280,6 +1294,7 @@ watch(showTour, (open) => {
   if (open) {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
+      exploring.value = false;
       currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
     }
     return;
@@ -1293,36 +1308,69 @@ const selectedObjectComparisons = computed(() => {
   const keys = selectedObject.value?.comparisons ?? [];
   return Array.isArray(keys) ? keys : [keys];
 });
+// the shown comparison's description, when it's one of the selected object's
+const selectedComparisonDescription = computed(() => {
+  const key = shownComparison.value;
+  return key && selectedObjectComparisons.value.includes(key) ? comparisonDescription(key) : "";
+});
+
+// a comparison image takes over the tour sheet when Tell Me More closes on one no object lists
+const sheetComparison = ref<ComparisonKey | null>(null);
+const sheetComparisonDescription = computed(() =>
+  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
+);
+watch(shownComparison, (key) => {
+  if (key !== sheetComparison.value) {
+    sheetComparison.value = null;
+  }
+});
+
+// an object clicked while the tour is closed opens on its own, with no way back into the tour
+const exploring = ref(false);
 
 function selectObject(object: ObjectOfInterest) {
   showComparison(null);
   selectedObject.value = object;
   minimizeTour.value = false;
   flyToView(object.view, 2);
+  if (!showTour.value) {
+    exploring.value = true;
+  }
   showTour.value = true;
 }
 
-// while an object is selected the sheet gets a wrapped tour: Back returns to the tour and Next does nothing
+// while an object is selected the sheet gets a wrapped tour: Back returns to the tour and Next does nothing (a comparison image's reopens Tell Me More)
 const tourForSheet = computed(() => {
   const tour = currentTour.value;
-  if (!tour || selectedObject.value === null) {
+  if (!tour || (selectedObject.value === null && sheetComparison.value === null)) {
     return tour;
   }
   return {
     ...tour,
     previous: async () => {
       selectedObject.value = null;
+      sheetComparison.value = null;
     },
-    next: async () => {},
+    next: async () => {
+      if (sheetComparison.value) {
+        handleTourAction("tell-me-more");
+      }
+    },
   };
 });
 
 const tourBackText = computed(() => {
-  if (selectedObject.value) {
+  if (selectedObject.value || sheetComparison.value) {
     return "To tour";
   }
   return "Back";
 });
+
+// a comparison image's Next goes back to Tell Me More
+const tourNextText = computed(() => (sheetComparison.value ? "More comparisons" : "Next"));
+
+// exploring, the controls row would only hold the hidden Next
+const showTourControls = computed(() => !(selectedObject.value && exploring.value));
 
 const onSecondTourStep = computed(() => currentTour.value?.stepIndex.value === 1);
 
@@ -1352,7 +1400,48 @@ function handleTourAction(action: string) {
 watch(showTextSheet, (open) => {
   if (!open && infoSheetTab.value === "tell-me-more") {
     infoSheetTab.value = "";
+    // a comparison picked in Tell Me More stays up, and the tour sheet opens on its object
+    const key = shownComparison.value;
+    const object = key ? currentObjectsOfInterest.value.find((o) => [o.comparisons ?? []].flat().includes(key)) : undefined;
+    if (object) {
+      selectedObject.value = object;
+      minimizeTour.value = false;
+    } else if (key) {
+      sheetComparison.value = key;
+      minimizeTour.value = false;
+    }
   }
+});
+
+// Tell Me More has its own comparison slider, so the one over the sky steps aside
+const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
+
+// the comparisons the current tour's image offers in Tell Me More
+const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
+  (currentImageInfo.value?.comparisons ?? []).flatMap((key) => {
+    const comparison = comparisons[key];
+    if (!comparison) {
+      return [];
+    }
+    return [{ key, name: comparison.name, shortName: comparison.shortName, place: comparisonPlace(key), description: comparisonDescription(key) }];
+  }),
+);
+
+// the comparison over the main image, if Tell Me More offers it; picking one shows it and flies there
+const tellMeMoreComparison = computed({
+  get: () => tellMeMoreComparisons.value.find((c) => c.key === shownComparison.value)?.key ?? null,
+  set: (key: ComparisonKey | null) => {
+    showComparison(key, true);
+    if (key) {
+      flyToComparison(key, 2);
+    }
+  },
+});
+
+// the shown comparison's description for the explore step, when it's one of the step's
+const stepComparisonDescription = computed(() => {
+  const key = shownComparison.value;
+  return key && currentTour.value?.stepContent.value.comparisons?.includes(key) ? comparisonDescription(key) : "";
 });
 
 const showImagePicker = ref(false);

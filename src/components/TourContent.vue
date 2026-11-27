@@ -22,6 +22,12 @@
       >
         {{ comparisons[comparison]?.shortName }}
       </v-btn>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div
+        v-if="comparisonDescription"
+        class="comparison-description"
+        v-html="comparisonDescription"
+      ></div>
     </div>
     <tour-choices
       v-if="step.final"
@@ -39,6 +45,8 @@ import type { Comparison, ComparisonKey } from "../disembargo";
 defineProps<{
   step: TourSetup;
   comparisons: Partial<Record<ComparisonKey, Comparison>>;
+  /** the shown comparison's description, when it's one of this step's */
+  comparisonDescription?: string;
 }>();
 
 defineEmits<{

@@ -25,6 +25,7 @@ declare module 'vue' {
     SplashScreen: typeof import('./src/components/SplashScreen.vue')['default']
     TabbedSheet: typeof import('./src/components/TabbedSheet.vue')['default']
     TabPage: typeof import('./src/components/TabPage.vue')['default']
+    TellMeMore: typeof import('./src/components/TellMeMore.vue')['default']
     TourChoices: typeof import('./src/components/TourChoices.vue')['default']
     TourContent: typeof import('./src/components/TourContent.vue')['default']
     TourSheet: typeof import('./src/components/TourSheet.vue')['default']
