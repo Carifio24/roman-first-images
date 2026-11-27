@@ -479,6 +479,7 @@
       :mobile-breakpoint="0"
       :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
       :temporary="false"
+      :touchless="tourCollapsible"
     >
       <div id="tour-dock"></div>
       <tabbed-sheet
@@ -1119,7 +1120,9 @@ const drawerOpen = computed({
   get: () => !showSplashScreen.value && (showTextSheet.value || tourNotFloating.value),
   set: (open: boolean) => {
     if (!open) {
-      showTextSheet.value = false;
+      if (showTextSheet.value) {
+        showTextSheet.value = false;
+      }
       showTour.value = false;
     }
   },

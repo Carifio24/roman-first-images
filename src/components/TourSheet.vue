@@ -12,6 +12,7 @@
   >
     <button
       v-if="collapsible"
+      v-touch="headerSwipe"
       type="button"
       class="tour-sheet-header"
       :aria-expanded="!collapsed"
@@ -165,6 +166,11 @@ const emit = defineEmits<{
   (e: 'update:collapsed', collapsed: boolean): void;
 }>();
 
+const headerSwipe = {
+  up: () => emit('update:collapsed', false),
+  down: () => emit('update:collapsed', true),
+};
+
 function goToStep(index: number) {
   props.tour.goToStep(index);
   emit("step", index);
@@ -237,6 +243,48 @@ p {
   background: none;
   border: none;
   cursor: pointer;
+  // v-touch listens passively, so without this the browser also gets the swipe (pull-to-refresh on Android)
+  touch-action: none;
+  position: relative;
+  border-radius: 3px;
+  transition: background-color 0.15s;
+
+  // grab handle, so the header reads as something to swipe
+  &::before {
+    content: "";
+    position: absolute;
+    top: -0.3rem;
+    --grabber-width: 60%;
+    left: calc((100% - var(--grabber-width))/2);
+    width: var(--grabber-width);
+    height: 3px;
+    border-radius: 100px;
+    // current color just takes the text color
+    background: currentColor;
+    opacity: 0.4;
+    transition: opacity 0.15s;
+  }
+
+  // let a user know something happened here
+  // colors are just stand-ins
+  &:active {
+    background-color: rgba(255, 255, 255, 0.1);
+
+    &::before {
+      opacity: 0.8;
+    }
+  }
+  // https://jacobpadilla.com/writing/hover-media-query
+  // can a user hover. 
+  @media (hover: hover) {
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+
+      &::before {
+        opacity: 0.8;
+      }
+    }
+  }
 }
 
 // anchors to .selected-info above; sits over the step title's right end,
