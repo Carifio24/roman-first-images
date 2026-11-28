@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { CloseButton } from "@cosmicds/vue-toolkit";
 
 const props = defineProps<{
   labels: string[];
   imageUrls?: string[];
+  /** index of the image being shown now; it stays in colour while the others are greyed */
+  current?: number;
 }>();
 
 const emit = defineEmits<{
   select: [index: number];
+  close: [];
 }>();
 
 function getUrl(index: number) {
@@ -20,16 +24,29 @@ function getUrl(index: number) {
 </script>
 
 <template>
+  <h2 class="image-picker-heading">
+    Pick an image to explore
+    <CloseButton
+      class="image-picker-close"
+      label="Close image picker"
+      @click="emit('close')"
+    />
+  </h2>
   <div class="image-picker">
     <button
       v-for="(label, index) in labels"
       :key="index"
-      :class="['image-picker-button', `div${index+1}`]"
+      :class="[
+        'image-picker-button',
+        `div${index+1}`,
+        index === current ? 'image-picker-current' : 'image-picker-not-current'
+      ]"
       :style="{
         '--image-url': `url(${getUrl(index)})`
       }"
       @click="emit('select', index)"
     >
+      <div class="image-picker-image"></div>
       <span>{{ label }}</span>
     </button>
   </div>
@@ -42,77 +59,158 @@ function getUrl(index: number) {
 https://cssgrid-generator.netlify.app/
 using a 4 column by 6 row grid
 */
+/*
 .image-picker {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(6, 1fr);
   grid-column-gap: 0px;
   grid-row-gap: 0px;
+  --gap: 0.5rem;
+  gap: var(--gap);
 }
 
-/* these count left to right, top to bottom */
-.div1 { grid-area: 1 / 1 / 4 / 3; }
+
+.div1 { grid-area: 1 / 1 / 4 / 3; } 
 .div2 { grid-area: 1 / 3 / 3 / 5; }
 .div3 { grid-area: 4 / 1 / 5 / 3; }
 .div4 { grid-area: 3 / 3 / 5 / 5; }
 .div5 { grid-area: 5 / 1 / 7 / 3; }
 .div6 { grid-area: 5 / 3 / 7 / 5; }
 
-/* begin customization */
+*/
+
+.image-picker-button.div1 { --bc: #2657AF; }
+.image-picker-button.div2 { --bc: #7CF6DF; }
+.image-picker-button.div3 { --bc: #B8A0EC; }
+.image-picker-button.div4 { --bc: #7EE586; }
+.image-picker-button.div5 { --bc: #FF8B25; }
+.image-picker-button.div6 { --bc: #FFE46D; }
+
+/* more flexible flex based approach */
+
 .image-picker {
-  background-color: transparent;
-  backdrop-filter: blur(5px);
-  height: 80vh;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  --gap: 0.5rem;
+  gap: var(--gap);
+  --n-rows: 3;
+  --allowance: calc((var(--n-rows) - 1) * var(--gap) / var(--n-rows));
 }
 
+.image-picker > .image-picker-button {
+  width: calc(50% - var(--gap)/2);
+}
 
-button.image-picker-button {
-  display: block; 
-  height: auto;
-  
+/* left column - flex-basis must add up to nearly 100% */
+.div1 {order:1; flex-basis: calc(40% - var(--allowance)) ;}
+.div3 {order:2; flex-basis: calc(25% - var(--allowance)) ;}
+.div5 {order:3; flex-basis: calc(33.3% - var(--allowance)) ;}
+
+/* right column */
+.div2 {order:4; flex-basis: calc(33.3% - var(--gap)) ;}
+.div4 {order:5; flex-basis: calc(33.3% - var(--gap)) ;}
+.div6 {order:6; flex-basis: calc(33.3% - var(--gap)) ;}
+
+/* begin customization */
+.image-picker {
+  height: calc(100svh - 3rem);
+  padding: 2vw;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+}
+
+.image-picker-heading {
+  position: relative;
+  height: 3rem;
+  margin: 0;
+  line-height: 3rem;
   text-align: center;
-  font-size: 2rem;
+  font-size: 1.25rem;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+}
+
+.image-picker-close {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+}
+
+/* each tile is a card with a label strip along the bottom */
+button.image-picker-button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+
+  text-align: center;
+  font-size: 2vh;
   font-weight: bold;
 
-  
-  background-image: var(--image-url);
-  background-size: cover;
-  background-position: center;
-  
   --bw: 6px;
   --bc: black;
   border: var(--bw) solid var(--bc);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
 }
 
 .image-picker-button > span {
-  color: white;
-  width: 100%;
+  position: relative;
   display: block;
-  backdrop-filter: brightness(0.5);
+  width: 100%;
+  padding: 0.3em 1em;
+  border-top: 2px solid var(--bc);
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  backdrop-filter: blur(4px);
+  height: calc(3em + 0.6em);
 }
 
 
-.image-picker-button.div1 {
-  --bc: #2657AF;
+
+/* feedback on press, hover and keyboard focus */
+.image-picker-button:active {
+  transform: scale(0.97);
+  filter: brightness(1.15);
 }
 
-.image-picker-button.div2 {
-  --bc: #7CF6DF;
+@media (hover: hover) {
+  .image-picker-button:hover {
+    transform: scale(1.02);
+    filter: brightness(1.15);
+  }
 }
 
-.image-picker-button.div3 {
-  --bc: #B8A0EC;
+.image-picker-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
 }
 
-.image-picker-button.div4 {
-  --bc: #7EE586;
+/* the image sits in its own div so greying it leaves the label alone; all but the current image are greyed until hovered */
+.image-picker-image {
+  position: absolute;
+  inset: 0;
+  background-image: var(--image-url);
+  background-size: cover;
+  background-position: center;
+  transition: filter 0.3s;
 }
 
-.image-picker-button.div5 {
-  --bc: #FF8B25;
+.image-picker-not-current .image-picker-image {
+  filter: grayscale(1) brightness(0.6);
 }
 
-.image-picker-button.div6 {
-  --bc: #FFE46D;
+.image-picker-button:hover .image-picker-image,
+.image-picker-button:focus-visible .image-picker-image {
+  filter: none;
 }
 </style>

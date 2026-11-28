@@ -460,12 +460,15 @@
 
         <v-dialog
           v-model="showImagePicker"
-          max-width="600px"
+          :fullscreen="smAndDown"
+          :max-width="smAndDown ? undefined : '600px'"
         >
           <image-picker
             :labels="topLevelPlaces.map((place) => place.get_name())"
             :image-urls="tourThumbnails"
+            :current="mode"
             @select="pickImage"
+            @close="showImagePicker = false"
           />
         </v-dialog>
 
@@ -1451,7 +1454,7 @@ const tellMeMoreComparison = computed({
   },
 });
 
-const showImagePicker = ref(false);
+const showImagePicker = ref(true);
 
 function pickImage(index: number) {
   showImagePicker.value = false;
