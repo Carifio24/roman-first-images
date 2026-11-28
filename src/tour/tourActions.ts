@@ -234,3 +234,11 @@ export function flyToComparison(key: ComparisonKey, duration: number) {
     duration,
   );
 }
+
+/** put the comparison up with Roman showing, fly to it, then fade it in */
+export async function flyToAndFadeComparison(key: ComparisonKey, duration: number) {
+  showComparison(key);
+  if (await flyToComparison(key, duration)) {
+    await fadeComparison(key, true);
+  }
+}

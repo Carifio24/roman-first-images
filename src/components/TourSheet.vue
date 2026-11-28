@@ -65,20 +65,20 @@
           class="tour-text-controls"
           :inert="collapsed"
         >
-          <v-btn
-            :class="{ 
-              'tour-back-button-hidden': stepIndex === 0 && !showBackOnFirstStep,
-              'px-2': smallSize,
-              'mr-1': smallSize,
-            }"
-            variant="flat"
-            :density="smallSize ? 'compact' : 'default'"
-            :color="accentColor"
-            :disabled="disablePrevious"
-            @click="previous"
+          <slot
+            v-if="!hidePrevious"
+            name="back"
+            :button-props="backButtonProps"
           >
-            {{ backText }}
-          </v-btn>
+            <v-btn
+              v-bind="backButtonProps"
+              :class="{ 'tour-back-button-hidden': stepIndex === 0 && !showBackOnFirstStep }"
+              :disabled="disablePrevious"
+              @click="previous"
+            >
+              {{ backText }}
+            </v-btn>
+          </slot>
 
           <v-breadcrumbs
             v-if="showBreadcrumbs"
@@ -96,20 +96,20 @@
             </template>
           </v-breadcrumbs>
           <v-spacer v-else />
-          <v-btn
-            v-if="stepIndex < steps.length - (showNextOnLastStep ? 0 : 1)"
-            :class="{ 
-              'px-2': smallSize,
-              'ml-1': smallSize
-            }"
-            variant="flat"
-            :color="accentColor"
-            :density="smallSize ? 'compact' : 'default'"
-            :disabled="disableNext"
-            @click="next"
+          <slot
+            v-if="!hideNext"
+            name="next"
+            :button-props="nextButtonProps"
           >
-            {{ nextText }}
-          </v-btn>
+            <v-btn
+              v-if="stepIndex < steps.length - (showNextOnLastStep ? 0 : 1)"
+              v-bind="nextButtonProps"
+              :disabled="disableNext"
+              @click="next"
+            >
+              {{ nextText }}
+            </v-btn>
+          </slot>
         </div>
       </slot>
     </template>
@@ -123,6 +123,10 @@ export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetP
   collapsed?: boolean;
   collapsible?: boolean;
   headerText?: string;
+  /** hide the Back button, or whatever fills the back slot */
+  hidePrevious?: boolean;
+  /** hide the Next button, or whatever fills the next slot */
+  hideNext?: boolean;
 }
 
 </script>
@@ -148,6 +152,8 @@ const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   collapsed: false,
   collapsible: false,
   headerText: "Learn more",
+  hidePrevious: false,
+  hideNext: false,
 });
 
 const { stepIndex, stepContent, steps } = props.tour;
@@ -158,6 +164,18 @@ const cssVars = computed(() => ({
   "--background-color": props.backgroundColor,
   "--text-color": props.textColor,
   "--font-size": props.fontSize,
+}));
+
+// how Back and Next look; the back/next slots get these too, so a caller's buttons match
+const backButtonProps = computed(() => ({
+  class: { 'px-2': props.smallSize, 'mr-1': props.smallSize },
+  variant: "flat" as const,
+  density: props.smallSize ? "compact" as const : "default" as const,
+  color: props.accentColor,
+}));
+const nextButtonProps = computed(() => ({
+  ...backButtonProps.value,
+  class: { 'px-2': props.smallSize, 'ml-1': props.smallSize },
 }));
 
 const emit = defineEmits<{
@@ -332,7 +350,8 @@ p {
   // Scoped to .tour-text-controls, so it catches Back/Next without 
   // touching the breadcrumb dots or the buttons a caller puts in 
   // the controls slot.
-  .v-btn {
+  .v-btn,
+  :slotted(.v-btn) {
     border: 1px solid var(--accent-color);
   }
 
@@ -383,7 +402,8 @@ p {
 // the floating box is the short one, so its buttons shrink to leave the step's
 // text as much of it as possible. The drawer layouts are roomier and keep the
 // default button size.
-.tour-text-controls .v-btn {
+.tour-text-controls .v-btn,
+.tour-text-controls :slotted(.v-btn) {
   --v-btn-size: 0.75rem;
   --v-btn-height: 28px;
   font-size: var(--v-btn-size);

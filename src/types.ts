@@ -22,8 +22,10 @@ export type Prettify<T> = {
 } & {};
 
 export interface TourSetup extends BaseTourStepContent {
-  /** comparison keys (see comparisons.ts) */
+  /** comparison keys (see comparisons.ts) this step offers; the explore step shows them as buttons */
   comparisons?: ComparisonKey[];
+  /** show the objects of interest on the sky */
+  objects?: boolean;
   final?: boolean;
 }
 
