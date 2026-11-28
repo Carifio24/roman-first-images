@@ -8,6 +8,7 @@ import { createTourF } from "./tour/tourF";
 import type { TourPart } from "./types";
 import { tourAText, tourBText, tourCText, tourDText, tourEText, tourFText } from "./embargo/tourText-embargo";
 import { objectsOfInterestA, objectsOfInterestB, objectsOfInterestC, objectsOfInterestD, objectsOfInterestE, objectsOfInterestF } from "./embargo/objectsOfInterest-embargo";
+import { imageInfoA, imageInfoB, imageInfoC, imageInfoD, imageInfoE, imageInfoF } from "./embargo/imageInfo-embargo";
 
 export type TourName = 'tourA' | 'tourB' | 'tourC' | 'tourD' | 'tourE' | 'tourF';
 
@@ -32,12 +33,12 @@ export const tourTitles = new Map<TourName, string>([
 
 // everything each tour needs, by name
 export const tourParts: Record<TourName, TourPart> = {
-  tourA: { wtmlFile: "./imageA-embargo.wtml", create: createTourA, objectsOfInterest: objectsOfInterestA },
-  tourB: { wtmlFile: "./imageB-embargo.wtml", create: createTourB, objectsOfInterest: objectsOfInterestB },
-  tourC: { wtmlFile: "./imageC-embargo.wtml", create: createTourC, objectsOfInterest: objectsOfInterestC },
-  tourD: { wtmlFile: "./imageD-embargo.wtml", create: createTourD, objectsOfInterest: objectsOfInterestD },
-  tourE: { wtmlFile: "./imageE-embargo.wtml", create: createTourE, objectsOfInterest: objectsOfInterestE },
-  tourF: { wtmlFile: "./imageF-embargo.wtml", create: createTourF, objectsOfInterest: objectsOfInterestF },
+  tourA: { wtmlFile: "./imageA-embargo.wtml", create: createTourA, objectsOfInterest: objectsOfInterestA, info: imageInfoA },
+  tourB: { wtmlFile: "./imageB-embargo.wtml", create: createTourB, objectsOfInterest: objectsOfInterestB, info: imageInfoB },
+  tourC: { wtmlFile: "./imageC-embargo.wtml", create: createTourC, objectsOfInterest: objectsOfInterestC, info: imageInfoC },
+  tourD: { wtmlFile: "./imageD-embargo.wtml", create: createTourD, objectsOfInterest: objectsOfInterestD, info: imageInfoD },
+  tourE: { wtmlFile: "./imageE-embargo.wtml", create: createTourE, objectsOfInterest: objectsOfInterestE, info: imageInfoE },
+  tourF: { wtmlFile: "./imageF-embargo.wtml", create: createTourF, objectsOfInterest: objectsOfInterestF, info: imageInfoF },
 };
 
 // tour names in display order, from tourOrder
