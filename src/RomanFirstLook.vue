@@ -458,10 +458,14 @@
           </transition>
         </Teleport>
 
-        <v-dialog
+        <!-- <v-dialog
           v-model="showImagePicker"
           :fullscreen="smAndDown"
           :max-width="smAndDown ? undefined : '600px'"
+        > -->
+        <v-dialog
+          v-model="showImagePicker"
+          fullscreen
         >
           <image-picker
             :labels="topLevelPlaces.map((place) => place.get_name())"
@@ -703,7 +707,7 @@ const {
 });
 
 // rating's timeout runs independently of the splash/privacy dialogs, so gate its visibility on both being done first
-const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value);
+const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value && !showImagePicker.value);
 
 
 /**** END OF FRONTMATTER ****/
@@ -1454,7 +1458,7 @@ const tellMeMoreComparison = computed({
   },
 });
 
-const showImagePicker = ref(true);
+const showImagePicker = ref(false);
 
 function pickImage(index: number) {
   showImagePicker.value = false;

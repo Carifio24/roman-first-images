@@ -93,6 +93,9 @@ using a 4 column by 6 row grid
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
   --gap: 0.5rem;
   gap: var(--gap);
   --n-rows: 3;
@@ -100,7 +103,11 @@ using a 4 column by 6 row grid
 }
 
 .image-picker > .image-picker-button {
-  width: calc(50% - var(--gap)/2);
+  /* if planning 2 columns, the width should be 50%, but too wide and it gets weird, with the height
+  there might be a better to control the aspect ratio, but for now this works
+   */
+  width: calc(min(250px, 50%) - var(--gap)/2);
+  aspect-ratio: 1 / 1;
 }
 
 /* left column - flex-basis must add up to nearly 100% */
@@ -151,7 +158,7 @@ button.image-picker-button {
   overflow: hidden;
 
   text-align: center;
-  font-size: 2vh;
+  font-size: max(2vh, 1.5vw);
   font-weight: bold;
 
   --bw: 6px;
@@ -165,14 +172,17 @@ button.image-picker-button {
 
 .image-picker-button > span {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   padding: 0.3em 1em;
   border-top: 2px solid var(--bc);
   background-color: rgba(0, 0, 0, 0.6);
   color: white;
   backdrop-filter: blur(4px);
-  height: calc(3em + 0.6em);
+  max-height: calc(3em + 0.6em);
+  
 }
 
 
