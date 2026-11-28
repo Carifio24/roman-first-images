@@ -70,7 +70,7 @@
           >
             <icon-button
               v-if="!hideUI"
-              v-model="showTour"
+              :model-value="showTour && !showTextSheet"
               class="sheet-toggle"
               icon="signs-post"
               aria-label="Show tour"
@@ -79,6 +79,7 @@
               tooltip-text="Show tour"
               tooltip-location="end"
               size="1x"
+              @update:model-value="toggleTour"
             />
             <icon-button
               v-if="!hideUI"
@@ -1332,6 +1333,16 @@ watch(showTour, (open) => {
   }
   cleanupTour();
 });
+
+// the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
+function toggleTour() {
+  if (showTextSheet.value) {
+    sheet.value = null;
+    showTour.value = true;
+    return;
+  }
+  showTour.value = !showTour.value;
+}
 
 // a clicked object of interest takes over the tour sheet, opening it if needed
 const selectedObject = ref<ObjectOfInterest | null>(null);
