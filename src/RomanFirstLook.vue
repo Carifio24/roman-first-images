@@ -767,13 +767,6 @@ const showFootprints = ref(false);
 
 store.waitForReady().then(() => {
 
-  store.addImageSetLayer({
-    url: "https://cdn.worldwidetelescope.org/wwtweb/example.aspx?Q={1},{2},{3}",
-    mode: "autodetect",
-    goto: false,
-    name: "Example",
-  });
-
   store.addFrameCallback(() => {
     if (showFootprints.value) {
       _roman.draw(WWTControl.singleton);
