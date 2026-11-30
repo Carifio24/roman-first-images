@@ -25,6 +25,8 @@ export interface TourSetup extends BaseTourStepContent {
   /** comparison keys (see comparisons.ts) */
   comparisons?: ComparisonKey[];
   final?: boolean;
+  /** show the splash gesture (the "drag/zoom" hint) while this step is up */
+  showGesture?: boolean;
 }
 
 /** everything one tour needs */

@@ -407,7 +407,7 @@
         </v-dialog>
 
         <splash-gesture
-          v-if="showTour && onSecondTourStep"
+          v-if="showTour && stepShowsGesture"
           :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
@@ -1219,7 +1219,8 @@ const tourBackText = computed(() => {
   return "Back";
 });
 
-const onSecondTourStep = computed(() => currentTour.value?.stepIndex.value === 1);
+// each tour step opts in to the splash gesture with showGesture (see TourSetup)
+const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
 // the tour content components emit a string; each action they can trigger is handled here
 function handleTourAction(action: string) {
