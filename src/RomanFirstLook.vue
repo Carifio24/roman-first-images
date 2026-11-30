@@ -173,9 +173,9 @@
               class="opacity-slider"
               hide-details
             >
-              <template #prepend> NOIRLab All-Sky/DSS </template>
+              <template #prepend> All-Sky Background (Visible) </template>
               <template #append>
-                {{ store.foregroundImageset?.get_name() }}
+                Roman (Visible & Infrared)
               </template>
             </v-slider>
           </div>
