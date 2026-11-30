@@ -2,8 +2,12 @@ import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourRubinAText } from "../rubin/tourText-rubin";
+import { featuredImagesetsSetup } from "./utils";
+
 
 export function createTourRubinA(wtml: WtmlLoaderReturn): TourSetup[] {
+  featuredImagesetsSetup(wtml);
+
   return [
     {
       // opening shot, zoomed in close

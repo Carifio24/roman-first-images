@@ -724,7 +724,11 @@ const infoSheetTab = ref("");
 import { useWtml } from "./composables/useWtmlLoader";
 import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disembargo";
 
-const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
+const wtmls = orderedTourNames.map((name) => {
+  return useWtml(tourParts[name].wtmlFile, {
+    addLayers: false,
+  });
+});
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";

@@ -66,11 +66,12 @@ export function copyPlace(originalPlace: Place): Place {
   return copiedPlace;
 }
 
-const FEATURED_NAMES = [
-  "The Cosmic Treasure Chest",
-  "Trifid and Lagoon Nebulae",
-  // Add others here
-];
+const featuredImagesets: Set<string> = new Set();
+
+export function addFeaturedImageset(name: string) {
+  console.log(`Adding ${name} to featured imagesets`);
+  featuredImagesets.add(name);
+}
 
 export function isTileBigEnough(this: Tile, renderContext: RenderContext, levelsDeeper=1) {
   if (this.level > 1) {
@@ -93,7 +94,7 @@ export function isTileBigEnough(this: Tile, renderContext: RenderContext, levels
     right.subtract(this._topRightScreen);
     var rightLength = right.length();
     var lengthMax = Math.max(Math.max(rightLength, leftLength), Math.max(bottomLength, topLength));
-    if (FEATURED_NAMES.includes(this.dataset.get_name())) {
+    if (featuredImagesets.has(this.dataset.get_name())) {
       lengthMax *= (Math.pow(2, levelsDeeper));
     }
     if (lengthMax < 300) {  // was 220
