@@ -66,7 +66,7 @@ export function copyPlace(originalPlace: Place): Place {
   return copiedPlace;
 }
 
-export function isTileBigEnough(this: Tile, renderContext: RenderContext, levelsDeeper=0) {
+export function isTileBigEnough(this: Tile, renderContext: RenderContext, levelsDeeper=1) {
   if (this.level > 1) {
     // Test for tile scale in view.
     var wvp = renderContext.WVP;
@@ -87,7 +87,7 @@ export function isTileBigEnough(this: Tile, renderContext: RenderContext, levels
     right.subtract(this._topRightScreen);
     var rightLength = right.length();
     var lengthMax = Math.max(Math.max(rightLength, leftLength), Math.max(bottomLength, topLength));
-    lengthMax /= (Math.pow(2, levelsDeeper));
+    lengthMax *= (Math.pow(2, levelsDeeper));
     if (lengthMax < 300) {  // was 220
         return false;
     }
