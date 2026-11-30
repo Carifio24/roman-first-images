@@ -539,7 +539,7 @@ import { storeToRefs } from "pinia";
 import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
-import { Circle, Folder, Imageset, Place, WWTControl } from "@wwtelescope/engine";
+import { Circle, Folder, Imageset, Place, Tile, WWTControl } from "@wwtelescope/engine";
 import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
@@ -555,6 +555,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { type ItemSelectionType, type TourSetup } from "./types";
+import { isTileBigEnough } from "./wwt-hacks";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -562,6 +563,10 @@ export interface RomanFirstLookProps {
   wwtNamespace?: string;
   initialCameraParams?: CameraParams;
 }
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+Tile.prototype.isTileBigEnough = isTileBigEnough;
 
 const searchParams = new URLSearchParams(window.location.search);
 const kiosk = searchParams.get("kiosk")?.toLowerCase() === "true";
@@ -760,7 +765,15 @@ import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
 const showFootprints = ref(false);
 
-store.waitForReady().then(()=>{
+store.waitForReady().then(() => {
+
+  store.addImageSetLayer({
+    url: "https://cdn.worldwidetelescope.org/wwtweb/example.aspx?Q={1},{2},{3}",
+    mode: "autodetect",
+    goto: false,
+    name: "Example",
+  });
+
   store.addFrameCallback(() => {
     if (showFootprints.value) {
       _roman.draw(WWTControl.singleton);
