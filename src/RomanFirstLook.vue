@@ -842,6 +842,10 @@ onMounted(() => {
         layersLoaded.value = true;
         active.value = true;
         gotoMainImage(mode.value, true);
+        // with the splash screen, closing it opens the tour; without it, open the tour as soon as the image is up
+        if (!showSplashScreen.value) {
+          showTour.value = true;
+        }
       });
 
     store
