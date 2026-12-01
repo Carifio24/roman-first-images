@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourFText } from "../embargo/tourText-embargo";
 
@@ -30,9 +30,9 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-in",
       title: "",
       text: tourFText["zoom-in"].text,
+      comparisons: ["tourF-zoom-hst"],
       setup: async () => {
-        showComparison(null);
-        flySequence([tourFText["initialPosition"]], 5);
+        flyToAndFadeComparison("tourF-zoom-hst", 5);
       },
     },
     {

@@ -20,6 +20,7 @@ export function createTourRubinB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-out",
       title: "",
       text: tourRubinBText["zoom-out"].text,
+      showGesture: true,
       setup: async () => {
         showComparison(null);
         flyToMainImage(wtml, 10);

@@ -12,7 +12,10 @@
     />
 
     <v-main>
-      <div id="main-content">
+      <div
+        id="main-content"
+        :class="{ 'has-selection': selectedObject }"
+      >
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
         <!--
@@ -42,7 +45,11 @@
           :visible="showLabels && objectsVisible && !atTopLevel"
           @click="selectObject(object)"
         >
-          <span class="tracked-places">
+          <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
+          <span
+            class="tracked-places"
+            :class="{ 'is-active': selectedObject?.name === object.name }"
+          >
             {{ object.name }}
             <font-awesome-icon
               v-if="objectComparisons(object).length"
@@ -172,20 +179,22 @@
                 </v-list-item>
               </v-list>
             </v-menu>
-            <v-slider
-              v-if="!smallSize && showSlider && mainImageInView"
-              v-model="opacity"
-              :min="0"
-              :max="100"
-              color="secondary"
+            <!--
+              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
+              The layer that fades in on top is always on the right, so Roman is on the right against the background and
+              on the left against a comparison; its button keeps the Roman look at either end.
+              A comparison always gets the slider, even with "Opacity Slider" unticked, except while Tell Me More is open:
+              that has its own comparison slider, so this one steps aside.
+            -->
+            <crossfade-slider
+              v-if="mainImageInView && (shownComparison ? !tellMeMoreOpen : showSlider)"
+              v-model="sliderTowardTopLayer"
               class="opacity-slider"
-              hide-details
-            >
-              <template #prepend> NOIRLab All-Sky/DSS </template>
-              <template #append>
-                {{ store.foregroundImageset?.get_name() }}
-              </template>
-            </v-slider>
+              color="secondary"
+              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
+              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
+              :roman-end="shownComparison ? 'min' : 'max'"
+            />
           </div>
           <div id="right-buttons">
             <icon-button
@@ -252,7 +261,6 @@
                 density="compact"
               ></v-checkbox>
               <v-checkbox
-                v-if="!smallSize"
                 v-model="showSlider"
                 label="Opacity Slider"
                 :color="accentColor2"
@@ -311,33 +319,12 @@
           id="bottom-content"
           v-hide="hideUI"
         >
-          <div
-            v-if="shownComparison && !tellMeMoreOpen"
-            id="comparison-control"
-            :class="{ 'beside-floating-tour': tourFloating }"
-          >
-            <crossfade-slider
-              v-model="comparisonOpacity"
-              min-label="Roman"
-              :max-label="comparisons[shownComparison]?.shortName ?? shownComparison"
-              reverse
-            />
-          </div>
           <scalebar
             :width="1920"
             :breakpoints="breakpoints"
             :visible="showScalebar && !zooming"
             class="scalebar"
           ></scalebar>
-          <div
-            v-if="!smallSize"
-            id="body-logos"
-          >
-            <credit-logos
-              :default-logos="['cosmicds', 'wwt']"
-              :extra-logos="extraLogos"
-            />
-          </div>
           <infobox
             v-if="!showTour"
             v-hide="hideUI"
@@ -346,8 +333,21 @@
             :small="smallSize"
           >
           </infobox>
-          <div class="perma-credit">
-            Image Credit: Roman Space Telescope/NASA
+          <!-- the image credit sits to the left of the logos -->
+          <div id="credit-row">
+            <div class="perma-credit">
+              Image Credit: Roman Space Telescope/NASA
+            </div>
+            <div
+              v-if="!smallSize"
+              id="body-logos"
+            >
+              <credit-logos
+                logo-size="2rem"
+                :default-logos="['cosmicds', 'wwt', 'nasa']"
+                :extra-logos="extraLogos"
+              />
+            </div>
           </div>
         </div>
 
@@ -392,13 +392,16 @@
                 :key="mode"
                 v-model:collapsed="minimizeTour"
                 :tour="currentTour"
+                :class="selectedObject ? 'object-selected' : 'tour-step-selected'"
                 :show-breadcrumbs="!selectedObject && !sheetComparison"
                 :hide-next="(!!selectedObject || !!sheetComparison) && !tellMeMoreNext"
                 :show-controls="showTourControls"
                 :small-size="smallSize"
-                :accent-color="accentColor2"
-                :border-color="accentColor2"
-                :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
+                :accent-color="`rgb(var(--v-theme-secondary))`"
+                :border-color="selectedObject ? 'transparent' : 'rgb(var(--v-theme-primary))'"
+                :background-color="'rgba(var(--v-theme-surface), 0.8)'"
+                :text-color="`rgb(var(--v-theme-primary))`"
+                :font-size="`var(--default-font-size)`"
                 :collapsible="tourCollapsible"
                 show-close
                 @close="showTour = false"
@@ -414,7 +417,7 @@
                       v-if="selectedObject && !sheetComparison"
                       #default
                     >
-                      <div class="selected-info-tour">
+                      <div class="selected-object-card">
                         <h3>{{ selectedObject.name }}</h3>
                         <p>{{ selectedObject.description }}</p>
                       </div>
@@ -491,7 +494,7 @@
         </v-dialog>
 
         <splash-gesture
-          v-if="showTour && onSecondTourStep"
+          v-if="showTour && stepShowsGesture"
           :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
@@ -728,12 +731,12 @@ const showRatingDialog = computed(() => showRating.value && !showSplashScreen.va
 /*** BEGIN STORY RELATED CODE HERE ***/
 
 const extraLogos = [
-  {
-    alt: "INTUITIVE Planetarium at the U.S. Space & Rocket Center",
-    src: "./SpaceRocketCenterIntuitivePlanetarium-Logo-small.png",
-    href: "https://www.rocketcenter.com/INTUITIVEPlanetarium",
-    name: "INTUITIVE",
-  },
+  // {
+  //   alt: "Center for Astrophysics | Harvard & Smithsonian Logo",
+  //   src: "./CfA_Logo_Vertical_Reverse.png",
+  //   href: "https://www.cfa.harvard.edu/",
+  //   name: "cfa",
+  // },
   {
     alt: "Roman Space Telescope",
     src: "./Roman-insignia-white.png",
@@ -1302,6 +1305,26 @@ import { useTour } from "@cosmicds/vue-toolkit";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
+// The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
+// the comparison over Roman (comparisonOpacity), otherwise Roman over the all-sky background (opacity, 0-100).
+const sliderTowardTopLayer = computed({
+  get: () => (shownComparison.value ? comparisonOpacity.value : opacity.value / 100),
+  set: (value: number) => {
+    if (shownComparison.value) {
+      comparisonOpacity.value = value;
+    } else {
+      opacity.value = value * 100;
+    }
+  },
+});
+
+// a comparison takes the slider over, so put the background fade back to full Roman rather than leave it set with no control
+watch(shownComparison, (key) => {
+  if (key) {
+    opacity.value = 100;
+  }
+});
+
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
@@ -1435,7 +1458,22 @@ const backText = computed(() => (selectedObject.value && sheetComparison.value ?
 // exploring, the controls row would only hold the hidden Next
 const showTourControls = computed(() => !(selectedObject.value && !sheetComparison.value && exploring.value));
 
-const onSecondTourStep = computed(() => currentTour.value?.stepIndex.value === 1);
+// each tour step opts in to the splash gesture with showGesture (see TourSetup)
+const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
+
+// a step can set the labels and slider checkboxes as it starts (see TourSetup); a step that doesn't say leaves them as they are
+watch(
+  () => currentTour.value?.stepContent.value,
+  (step) => {
+    if (step?.showLabels !== undefined) {
+      showLabels.value = step.showLabels;
+    }
+    if (step?.showSlider !== undefined) {
+      showSlider.value = step.showSlider;
+    }
+  },
+  { immediate: true },
+);
 
 // the tour content components emit a string; each action they can trigger is handled here
 function handleTourAction(action: string) {
@@ -1510,7 +1548,7 @@ function pickImage(index: number) {
 @import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap");
 
 :root {
-  --default-font-size: clamp(0.7rem, min(1.7vh, 1.7vw), 1.1rem);
+  --default-font-size: clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem);
   --default-line-height: clamp(1rem, min(2.2vh, 2.2vw), 1.6rem);
 }
 
@@ -1562,7 +1600,7 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  font-size: 11pt;
+  font-size: var(--default-font-size);
 
   .wwtelescope-component {
     position: absolute;
@@ -1669,12 +1707,12 @@ body {
 #body-logos {
   align-self: flex-end;
   img {
-    margin-inline: 1rem;
+    margin-inline: 0.5rem;
   }
 }
 
 #body-logos a {
-  margin-inline: 1rem;
+  margin-inline: 0.5rem;
 }
 
 // From Sara Soueidan (https://www.sarasoueidan.com/blog/focus-indicators/) & Erik Kroes (https://www.erikkroes.nl/blog/the-universal-focus-state/)
@@ -1858,14 +1896,33 @@ button:focus-visible,
   width: max-content;
   font-size: 0.8em;
   padding: 0.25em 0.5em;
-  color: white;
-  border: 1px solid rgb(var(--v-theme-color-tone-2));
-  background-color: rgba(var(--v-theme-roman-dark-navy),0.8);
+  background: rgba(var(--v-theme-roman-dark-navy), 0.8);
+  color: rgb(var(--v-theme-on-surface));
+  border: 1px solid rgb(var(--v-theme-secondary));
   backdrop-filter: blur(5px);
-  border-radius: 5px;
+  border-radius: 9999px;
   // transform: translate(-50%, -50%); // center on the point
   transform: translateY(-50%) translateX(1.5em);
   position: absolute;
+}
+
+.tracked-places:hover { 
+  border-color: rgb(var(--v-theme-secondary)); 
+}
+
+.tracked-places.is-active {
+  border: 2px solid rgb(var(--v-theme-highlight));
+  font-weight: 600;
+}
+
+/* dim the others while a card is open — add .has-selection to the markers' container */
+.has-selection .tracked-places:not(.is-active) { 
+  opacity: 0.7; 
+}
+
+.tracked-places:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-on-surface));
+  outline-offset: 3px;
 }
 
 .tracked-places.top-level-place {
@@ -1903,7 +1960,15 @@ button:focus-visible,
   background-color: rgba(0, 0, 0, 0.8);
   border: 1px solid rgb(var(--v-theme-secondary));
   border-radius: 5px;
-  font-size: 14px;
+  font-size: var(--default-font-size);
+
+  .v-input, .v-label {
+    font-size: inherit;
+  }
+
+  .v-selection-control {
+    min-height: calc(2 * var(--default-font-size));
+  }
 
   input[type="checkbox"] {
     color: rgb(var(--v-theme-color-tone-1));
@@ -1947,14 +2012,26 @@ button:focus-visible,
   }
 }
 
-// last item in #bottom-content, so it sits in the lower right
+// the credit and the logos share the last row of #bottom-content, in the lower right; it wraps if they don't fit side by side
+#credit-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .perma-credit {
-  margin-right: 1rem;
   padding: 5px;
   background-color: rgba(0, 0, 0, 0.7);
   color: white;
   text-align: center;
   font-size: 0.9em;
+
+  // without the logos (small screens) the credit is last in the row; keep it off the screen edge
+  &:last-child {
+    margin-right: 1rem;
+  }
 }
 
 #center-buttons {
@@ -2026,14 +2103,26 @@ h4 {
   border-radius: 5px;
 }
 
-.opacity-slider {
-  background-color: rgba(33, 33, 33, 0.7);
+// #center-buttons in the selector outranks CrossfadeSlider's scoped "background: none"
+#center-buttons .opacity-slider {
+  background-color: rgba(33, 33, 33, 0.6);
   padding-inline: 0.5em;
+  padding-block: 0.25em;
   border-radius: 5px;
+  // #center-buttons centers its items, which would shrink the slider to its content; fill the column up to 400px instead
+  width: 100%;
+  max-width: 400px;
 }
 
 #center-buttons {
   width: 50%;
+
+  // on narrow screens half the bar leaves wide empty gaps beside the slider, so fill the room between the button columns
+  @media (width <= 600px) {
+    width: auto;
+    flex: 1;
+    margin-inline: 1.5rem;
+  }
 }
 
 .v-slider {
@@ -2158,6 +2247,11 @@ h4 {
   display: contents;
 }
 
+.tour-sheet .tour-text-controls .v-btn {
+  color: rgb(var(--v-theme-roman-dark-navy));
+}
+
+
 #tour-location.tour-docked {
   height: 100%;
 
@@ -2184,19 +2278,6 @@ h4 {
   }
 }
 
-#bottom-content > #comparison-control {
-  align-self: stretch;
-  display: flex;
-  justify-content: center;
-  padding-inline: 1rem;
-  pointer-events: none;
-
-  /* clear the floating tour, which is --tour-width wide (up to --tour-max-width) at left: 1rem */
-  &.beside-floating-tour {
-    padding-left: calc(min(var(--tour-width), var(--tour-max-width)) + 2rem);
-  }
-}
-
 /* clear the floating tour, which is --tour-width wide at left: 1rem */
 .v-overlay.gesture-preview-overlay.beside-floating-tour {
   padding-left: calc(min(var(--tour-width), var(--tour-max-width)) + 2rem);
@@ -2204,5 +2285,11 @@ h4 {
 
 .selected-info-tour h3 {
   min-height: 1em;
+}
+
+/* the object card's only border is red, on the box's left edge; the rest of the box border is transparent (see :border-color) */
+/* .info-box in the selector beats the toolkit's scoped .info-box[data-v-…] border rule */
+.tour-sheet.info-box.object-selected {
+  border-left: 3px solid rgb(var(--v-theme-highlight));
 }
 </style>

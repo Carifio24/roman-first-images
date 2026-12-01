@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyThrough, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourBText } from "../embargo/tourText-embargo";
 
@@ -15,6 +15,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
         showComparison(null);
         goToView(tourBText["initialPosition"]);
       },
+      showSlider: false,
     },
     {
       // slow zoom and pan out to the image center
@@ -23,7 +24,11 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["zoom-out"].text,
       setup: async () => {
         showComparison(null);
-        flyToMainImage(wtml, 10);
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageIPRotation"], 15],
+          [tourBText["fullImageStraight"], { pan: 2 , roll: 4 }],
+        );
       },
     },
     {
