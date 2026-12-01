@@ -21,6 +21,7 @@ export function createTourRubinB(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourRubinBText["zoom-out"].text,
       setup: async () => {
+        showComparison(null);
         flyToMainImage(wtml, 10);
       },
     },
@@ -30,6 +31,7 @@ export function createTourRubinB(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourRubinBText["zoom-in"].text,
       setup: async () => {
+        showComparison(null);
         flySequence([tourRubinBText["initialPosition"]], 5);
       },
     },
@@ -38,13 +40,22 @@ export function createTourRubinB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "explore",
       title: "",
       text: tourRubinBText["explore"].text,
+      objects: true,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 5);
+      },
     },
     {
       // where to next
       id: "where-next",
       title: "",
       text: tourRubinBText["where-next"].text,
+      objects: true,
       final: true,
+      setup: async () => {
+        showComparison(null);
+      },
     },
   ];
 }

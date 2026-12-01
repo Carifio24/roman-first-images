@@ -3,24 +3,25 @@
     <div class="opacity-slider-row">
       <button
         class="opacity-slider-label"
-        @click="opacity = 0"
+        @click="opacity = reverse ? 1 : 0"
       >
-        {{ minLabel }}
+        {{ reverse ? maxLabel : minLabel }}
       </button>
       <v-slider
         v-model="opacity"
         :min="0"
         :max="1"
         :step="0.01"
+        :reverse="reverse"
         color="grey"
         density="compact"
         hide-details
       />
       <button
         class="opacity-slider-label"
-        @click="opacity = 1"
+        @click="opacity = reverse ? 0 : 1"
       >
-        {{ maxLabel }}
+        {{ reverse ? minLabel : maxLabel }}
       </button>
     </div>
   </div>
@@ -32,6 +33,8 @@ const opacity = defineModel<number>({ required: true });
 defineProps<{
   minLabel: string;
   maxLabel: string;
+  /** run max to min, left to right: the max label sits on the left */
+  reverse?: boolean;
 }>();
 </script>
 

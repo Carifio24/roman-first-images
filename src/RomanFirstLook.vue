@@ -15,6 +15,7 @@
       <div id="main-content">
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
+        <!--         
         <wwt-tracked-content
           v-for="(place, index) in topLevelPlaces"
           :key="index"
@@ -30,6 +31,7 @@
             {{ place.get_name() }}
           </span>
         </wwt-tracked-content>
+         -->
 
         <wwt-tracked-content
           v-for="(object, index) in currentObjectsOfInterest"
@@ -37,11 +39,16 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :name="object.name"
-          :visible="showLabels && !atTopLevel"
+          :visible="showLabels && objectsVisible && !atTopLevel"
           @click="selectObject(object)"
         >
           <span class="tracked-places">
             {{ object.name }}
+            <font-awesome-icon
+              v-if="objectComparisons(object).length"
+              :icon="objectComparisons(object).length > 1 ? 'images' : 'image'"
+              size="xs"
+            />
           </span>
         </wwt-tracked-content>
 
@@ -63,7 +70,7 @@
           >
             <icon-button
               v-if="!hideUI"
-              v-model="showTour"
+              :model-value="showTour && !showTextSheet"
               class="sheet-toggle"
               icon="signs-post"
               aria-label="Show tour"
@@ -72,6 +79,7 @@
               tooltip-text="Show tour"
               tooltip-location="end"
               size="1x"
+              @update:model-value="toggleTour"
             />
             <icon-button
               v-if="!hideUI"
@@ -291,7 +299,7 @@
           v-hide="hideUI"
         >
           <div
-            v-if="shownComparison && mainImageInView"
+            v-if="shownComparison && !tellMeMoreOpen"
             id="comparison-control"
             :class="{ 'beside-floating-tour': tourFloating }"
           >
@@ -299,6 +307,7 @@
               v-model="comparisonOpacity"
               min-label="Roman"
               :max-label="comparisons[shownComparison]?.shortName ?? shownComparison"
+              reverse
             />
           </div>
           <scalebar
@@ -364,19 +373,20 @@
             <div
               v-if="showTour && !showTextSheet && currentTour"
               id="tour-location"
-              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
+              :class="[tourNotFloating ? 'tour-docked' : 'tour-floating', { 'tour-collapsible': tourCollapsible }]"
             >
               <tour-sheet
                 :key="mode"
-                :tour="tourForSheet"
-                :class="{ 'object-selected': selectedObject }"
-                :show-breadcrumbs="!selectedObject"
-                :show-back-on-first-step="!!selectedObject"
-                :back-text="tourBackText"
+                v-model:collapsed="minimizeTour"
+                :tour="currentTour"
+                :show-breadcrumbs="!selectedObject && !sheetComparison"
+                :hide-next="(!!selectedObject || !!sheetComparison) && !tellMeMoreNext"
+                :show-controls="showTourControls"
                 :small-size="smallSize"
                 :accent-color="accentColor2"
                 :border-color="accentColor2"
                 :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
+                :collapsible="tourCollapsible"
                 show-close
                 @close="showTour = false"
               >
@@ -385,40 +395,85 @@
                     :step="step"
                     :comparisons="comparisons"
                     @action="handleTourAction"
+                    @compare="compareWith"
                   >
                     <template
-                      v-if="selectedObject"
+                      v-if="selectedObject && !sheetComparison"
                       #default
                     >
                       <div class="selected-info-tour">
                         <h3>{{ selectedObject.name }}</h3>
                         <p>{{ selectedObject.description }}</p>
                       </div>
-                      <div v-if="selectedObject.comparisons">
+                      <div v-if="selectedObjectComparisons.length">
                         <v-btn
-                          v-for="key in selectedObject.comparisons"
+                          v-for="key in selectedObjectComparisons"
                           :key="key"
                           density="compact"
-                          @click="showComparison(key, true)"
+                          @click="compareWith(key)"
                         >
                           {{ comparisons[key]?.shortName ?? key }}
                         </v-btn>
                       </div>
                     </template>
+                    <template
+                      v-else-if="sheetComparison"
+                      #default
+                    >
+                      <div class="selected-info-tour">
+                        <!-- eslint-disable-next-line vue/no-v-html -->
+                        <div
+                          v-if="sheetComparisonDescription"
+                          class="comparison-description"
+                          v-html="sheetComparisonDescription"
+                        ></div>
+                      </div>
+                    </template>
                   </tour-content>
+                </template>
+                <!-- an object or comparison page has its own Back, and only a comparison from Tell Me More has a Next -->
+                <template
+                  v-if="selectedObject || sheetComparison"
+                  #back="{ buttonProps }"
+                >
+                  <v-btn
+                    v-bind="buttonProps"
+                    @click="back"
+                  >
+                    {{ backText }}
+                  </v-btn>
+                </template>
+                <template
+                  v-if="tellMeMoreNext"
+                  #next="{ buttonProps }"
+                >
+                  <v-btn
+                    v-bind="buttonProps"
+                    @click="handleTourAction('tell-me-more')"
+                  >
+                    Tell me more
+                  </v-btn>
                 </template>
               </tour-sheet>
             </div>
           </transition>
         </Teleport>
 
+        <!-- <v-dialog
+          v-model="showImagePicker"
+          :fullscreen="smAndDown"
+          :max-width="smAndDown ? undefined : '600px'"
+        > -->
         <v-dialog
           v-model="showImagePicker"
-          max-width="600px"
+          fullscreen
         >
           <image-picker
             :labels="topLevelPlaces.map((place) => place.get_name())"
+            :image-urls="tourThumbnails"
+            :current="mode"
             @select="pickImage"
+            @close="showImagePicker = false"
           />
         </v-dialog>
 
@@ -476,6 +531,7 @@
       :mobile-breakpoint="0"
       :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
       :temporary="false"
+      :touchless="tourCollapsible"
     >
       <div id="tour-dock"></div>
       <tabbed-sheet
@@ -495,23 +551,13 @@
           v-if="infoSheetTab === 'tell-me-more'"
           title="Tell Me More"
         >
-          <div>
-            <h3>
-              {{ tourTitles.get(currentTourName) }}
-            </h3>
-            <p>
-              This will have informatin about sources, perhaps controls for comparisons
-            </p>
-
-            <div v-if="currentTourKey === 'tourA'">tour a</div>
-            <div v-if="currentTourKey === 'tourB'">tour b</div>
-            <div v-if="currentTourKey === 'tourC'">tuor c</div>
-            <div v-if="currentTourKey === 'tourD'">tour d</div>
-            <div v-if="currentTourKey === 'tourE'">tour e</div>
-            <div v-if="currentTourKey === 'tourF'">tour f</div>
-            <div v-if="currentTourKey === 'tourRubinA'">rubin a</div>
-            <div v-if="currentTourKey === 'tourRubinB'">rubin b</div>
-          </div>
+          <tell-me-more
+            v-model:selected="tellMeMoreComparison"
+            v-model:comparison-opacity="comparisonOpacity"
+            :title="currentTourTitle"
+            :place="topLevelPlaces[mode]"
+            :comparisons="tellMeMoreComparisons"
+          />
         </tab-page>
         <tab-page title="User Guide">
           <user-guide
@@ -554,7 +600,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
-import { type ItemSelectionType, type TourSetup } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -662,7 +708,7 @@ const {
 });
 
 // rating's timeout runs independently of the splash/privacy dialogs, so gate its visibility on both being done first
-const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value);
+const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value && !showImagePicker.value);
 
 
 /**** END OF FRONTMATTER ****/
@@ -717,7 +763,7 @@ const textColor = computed(() => theme.global.current.value.colors["on-backgroun
 const infoSheetTab = ref("");
 
 import { useWtml } from "./composables/useWtmlLoader";
-import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disembargo";
+import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName } from "./disembargo";
 
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
@@ -805,15 +851,14 @@ type Item = Place | ObjectOfInterest;
 const currentItem = ref<Item | null>(null);
 const mainImageInView = ref(false);
 
-// ?tour=tourB starts on that tour's image: read once at load, left in the url, never written back
+// ?tour=tourB starts on that tour's image: read once at load, left in the url, never written back.
+// any other value (?tour=explore, ?tour=none, ...) skips the tour and drops into explore mode
 import { useUrlState } from "./composables/useUrlState";
 const urlState = useUrlState({ autoUpdate: false, inAddressBar: false, clearOnLoad: false });
 const tourFromUrl = ref("");
 urlState.track("tour", tourFromUrl);
 const startingMode = tourOrder.get(tourFromUrl.value as TourName);
-if (urlState.loadedFromUrl.value.includes("tour") && startingMode === undefined) {
-  console.warn(`Unknown tour in the url: ${tourFromUrl.value}`);
-}
+const startTour = !urlState.loadedFromUrl.value.includes("tour") || startingMode !== undefined;
 
 type Mode = number;
 const mode = ref<Mode>(startingMode ?? 0);
@@ -832,7 +877,7 @@ const SMALL_LABELS_ZOOM = 25;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(false);
-const showLabels = ref(false);
+const showLabels = ref(true);
 const showScalebar = ref(!smallSize.value);
 const showSlider = ref(false);
 const showConstellations = ref(false);
@@ -929,6 +974,10 @@ onMounted(() => {
         layersLoaded.value = true;
         active.value = true;
         gotoMainImage(mode.value, true);
+        // with ?splash=false there's no splash to close, so the tour starts here
+        if (!showSplashScreen.value) {
+          showTour.value = startTour;
+        }
       });
 
     store
@@ -1116,14 +1165,22 @@ const drawerHeightFraction = computed(() => {
   }
   return tourDockedHeightFraction;
 });
-const drawerHeight = computed(() => Math.round((viewportHeight.value * drawerHeightFraction.value) / 100));
+const TOUR_COLLAPSED_HEIGHT = 44;
+const drawerHeight = computed(() => {
+  if (!showTextSheet.value && tourCollapsible.value && minimizeTour.value) {
+    return TOUR_COLLAPSED_HEIGHT;
+  }
+  return Math.round((viewportHeight.value * drawerHeightFraction.value) / 100);
+});
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
   get: () => !showSplashScreen.value && (showTextSheet.value || tourNotFloating.value),
   set: (open: boolean) => {
     if (!open) {
-      showTextSheet.value = false;
+      if (showTextSheet.value) {
+        showTextSheet.value = false;
+      }
       showTour.value = false;
     }
   },
@@ -1174,7 +1231,7 @@ const showVideoSheet = computed({
 */
 function closeSplashScreen() {
   showSplashScreen.value = false;
-  showTour.value = true;
+  showTour.value = startTour;
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
@@ -1230,13 +1287,17 @@ watch(mode, (_newMode: Mode) => {
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { TourSheet, useTour } from "@cosmicds/vue-toolkit";
-import { tourTitles, comparisons, comparisonsWtmlFile } from "./disembargo";
-import { comparisonOpacity, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import { useTour } from "@cosmicds/vue-toolkit";
+import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
+const minimizeTour = ref(false);
+watch(minimizeTour, () => {
+  return;
+});
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
@@ -1244,8 +1305,8 @@ const tours = orderedTourNames.map((name, index) =>
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
 const currentTourName = computed(() => orderedTourNames[mode.value]);
-// a plain string, so the per-tour checks compile against either tour index
-const currentTourKey = computed<string>(() => currentTourName.value);
+const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
+const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
 
 const isPortrait = computed(() => height.value >= width.value);
@@ -1264,17 +1325,21 @@ const tourNotFloating = computed(
     !isRoomyLandscape.value,
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
+// docked along the bottom, the tour collapses to its header instead of closing
+const tourCollapsible = computed(() => tourNotFloating.value && !sidePanel.value);
 
 // closing the tour takes down whatever it put up
 function cleanupTour() {
   showComparison(null);
   selectedObject.value = null;
+  sheetComparison.value = null;
 }
 
 watch(showTour, (open) => {
   if (open) {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
+      exploring.value = false;
       currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
     }
     return;
@@ -1282,41 +1347,82 @@ watch(showTour, (open) => {
   cleanupTour();
 });
 
+// the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
+function toggleTour() {
+  if (showTextSheet.value) {
+    sheet.value = null;
+    showTour.value = true;
+    return;
+  }
+  showTour.value = !showTour.value;
+}
+
 // a clicked object of interest takes over the tour sheet, opening it if needed
 const selectedObject = ref<ObjectOfInterest | null>(null);
+// an object's comparisons, one key or several, as a list
+function objectComparisons(object: ObjectOfInterest | null) {
+  const keys = object?.comparisons ?? [];
+  return Array.isArray(keys) ? keys : [keys];
+}
+const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
+
+// a comparison button in the tour sheet shows that comparison, zooms in on it, and opens its page on top of the sheet
+function compareWith(key: ComparisonKey) {
+  showComparison(key, true);
+  sheetComparison.value = key;
+  sheetComparisonFromTellMeMore.value = false;
+  flyToComparison(key, 3);
+}
+
+// objects of interest show once the tour's step turns them on, and whenever the tour is closed or showing one
+const objectsVisible = computed(
+  () => !showTour.value || selectedObject.value !== null || !!currentTour.value?.stepContent.value.objects,
+);
+
+// a comparison opened from the tour sheet or Tell Me More sits on top of the sheet, above any selected object
+const sheetComparison = ref<ComparisonKey | null>(null);
+// one opened from Tell Me More gets a Next back to it
+const sheetComparisonFromTellMeMore = ref(false);
+const tellMeMoreNext = computed(() => !!sheetComparison.value && sheetComparisonFromTellMeMore.value);
+const sheetComparisonDescription = computed(() =>
+  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
+);
+
+// an object clicked while the tour is closed opens on its own, with no way back into the tour
+const exploring = ref(false);
 
 function selectObject(object: ObjectOfInterest) {
+  showComparison(null);
   selectedObject.value = object;
+  sheetComparison.value = null;
+  minimizeTour.value = false;
   flyToView(object.view, 2);
+  // the tour sheet is hidden while the info sheet is up
+  sheet.value = null;
+  if (!showTour.value) {
+    exploring.value = true;
+  }
   showTour.value = true;
 }
 
-watch(mode, () => {
+// an object or comparison page's Back goes up one level: a comparison to its object, otherwise to the tour step, set up again
+function back() {
+  if (sheetComparison.value) {
+    sheetComparison.value = null;
+    showComparison(null);
+    if (selectedObject.value) {
+      flyToView(selectedObject.value.view, 1);
+      return;
+    }
+  }
   selectedObject.value = null;
-});
+  currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+}
 
-// while an object is selected the sheet gets a wrapped tour: Back returns to the tour and Next does nothing
-const tourForSheet = computed(() => {
-  const tour = currentTour.value;
-  if (!tour || !(selectedObject.value instanceof Place)
-  ) {
-    return tour;
-  }
-  return {
-    ...tour,
-    previous: async () => {
-      selectedObject.value = null;
-    },
-    next: async () => {},
-  };
-});
+const backText = computed(() => (selectedObject.value && sheetComparison.value ? "Back" : "To tour"));
 
-const tourBackText = computed(() => {
-  if (selectedObject.value) {
-    return "To tour";
-  }
-  return "Back";
-});
+// exploring, the controls row would only hold the hidden Next
+const showTourControls = computed(() => !(selectedObject.value && !sheetComparison.value && exploring.value));
 
 const onSecondTourStep = computed(() => currentTour.value?.stepIndex.value === 1);
 
@@ -1349,10 +1455,39 @@ watch(showTextSheet, (open) => {
   }
 });
 
+// Tell Me More has its own comparison slider, so the one over the sky steps aside
+const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
+
+// the comparisons the current tour's image offers in Tell Me More
+const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
+  (currentImageInfo.value?.comparisons ?? []).flatMap((key) => {
+    const comparison = comparisons[key];
+    if (!comparison) {
+      return [];
+    }
+    return [{ key, name: comparison.name, shortName: comparison.shortName, place: comparisonPlace(key), description: comparisonDescription(key) }];
+  }),
+);
+
+// the comparison over the main image, if Tell Me More offers it; picking one shows it and flies there
+const tellMeMoreComparison = computed({
+  get: () => tellMeMoreComparisons.value.find((c) => c.key === shownComparison.value)?.key ?? null,
+  set: (key: ComparisonKey | null) => {
+    showComparison(key, true);
+    sheetComparison.value = key;
+    sheetComparisonFromTellMeMore.value = true;
+    if (key) {
+      flyToComparison(key, 3);
+    }
+  },
+});
+
 const showImagePicker = ref(false);
 
 function pickImage(index: number) {
   showImagePicker.value = false;
+  selectedObject.value = null;
+  sheetComparison.value = null;
   setMainImage(index);
   mode.value = index;
   tours[index]?.goToStep(0, true);
@@ -2012,11 +2147,6 @@ h4 {
   display: contents;
 }
 
-/* no Next while an object of interest is shown; it's the last button in the controls row */
-.tour-sheet.object-selected .tour-text-controls > .v-btn:last-child {
-  display: none;
-}
-
 #tour-location.tour-docked {
   height: 100%;
 
@@ -2024,6 +2154,16 @@ h4 {
     height: 100%;
     margin: 0;
   }
+
+  /* collapsing shrinks the drawer, not the sheet, so the sheet slides down out of view behind its header */
+  &.tour-collapsible .tour-text {
+    flex: none;
+    height: var(--drawer-bottom-height);
+  }
+}
+
+#drawer:has(#tour-location.tour-collapsible) .v-navigation-drawer__content {
+  overflow: hidden;
 }
 
 #app.bottom-drawer-open {

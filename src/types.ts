@@ -1,4 +1,4 @@
-import { Folder } from "@wwtelescope/engine";
+import { Folder, type Place } from "@wwtelescope/engine";
 import type { BaseTourStepContent } from "@cosmicds/vue-toolkit";
 import type { ObjectOfInterest, View } from "./tour/tourActions";
 import type { ComparisonKey } from "./disembargo";
@@ -22,8 +22,10 @@ export type Prettify<T> = {
 } & {};
 
 export interface TourSetup extends BaseTourStepContent {
-  /** comparison keys (see comparisons.ts) */
+  /** comparison keys (see comparisons.ts) this step offers; the explore step shows them as buttons */
   comparisons?: ComparisonKey[];
+  /** show the objects of interest on the sky */
+  objects?: boolean;
   final?: boolean;
 }
 
@@ -32,6 +34,8 @@ export interface TourPart {
   wtmlFile: string;
   create: (wtml: WtmlLoaderReturn) => TourSetup[];
   objectsOfInterest: ObjectOfInterest[];
+  /** the Tell Me More write-up for this tour's image */
+  info?: ImageInfo;
 }
 
 /** one tour step's text */
@@ -48,4 +52,20 @@ export interface TourText {
   "zoom-in": TourStepText;
   "explore": TourStepText;
   "where-next": TourStepText;
+}
+
+/** what Tell Me More shows for one tour's image, beside the description from its wtml */
+export interface ImageInfo {
+  /** comparison keys (see comparisons.ts) offered in Tell Me More */
+  comparisons?: ComparisonKey[];
+}
+
+/** one comparison as Tell Me More shows it */
+export interface ComparisonOption {
+  key: ComparisonKey;
+  name: string;
+  shortName: string;
+  /** its place in the comparisons wtml, for the thumbnail */
+  place?: Place;
+  description: string;
 }
