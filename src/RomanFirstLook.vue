@@ -278,21 +278,21 @@
               <v-checkbox
                 v-model="roman.show"
                 label="Roman View"
-                color="#e100ff"
+                :color="roman.color"
                 hide-details
                 density="compact"
               ></v-checkbox>
               <v-checkbox
                 v-model="jwst.show"
                 label="JWST View"
-                color="#ff6d00"
+                :color="jwst.color"
                 hide-details
                 density="compact"
               ></v-checkbox>
               <v-checkbox
                 v-model="hubble.show"
                 label="Hubble View"
-                color="#18d2ed"
+                :color="hubble.color"
                 hide-details
                 density="compact"
               ></v-checkbox>
@@ -782,6 +782,7 @@ const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, {
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";
+import { THEME_COLORS } from "./plugins/vuetify";
 import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
 import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
 // import { corners as romanSimple } from "./footprints/wfi_simple";
@@ -791,7 +792,7 @@ const roman = useFootprint({
   id: "roman-footprint",
   label: "Roman",
   footprint: romanFootprint,
-  color: "#e100ff",
+  color: THEME_COLORS["roman-secondary-blue"],
   linewidth: 2, // faking the linewidth can leave artifacts
   offsetXDeg: 0,
   offsetYDeg: 0,
@@ -810,7 +811,7 @@ const hubble = useFootprint({
   id: "hubble-footprint",
   label: "Hubble",
   footprint: hubbleFootprint,
-  color: "#18d2ed",
+  color: "#ffea00",
   linewidth: 2,
   show: false,
 });
