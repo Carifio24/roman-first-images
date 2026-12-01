@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourEText } from "../embargo/tourText-embargo";
 
@@ -21,6 +21,7 @@ export function createTourE(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourEText["zoom-out"].text,
       setup: async () => {
+        showComparison(null);
         flyToMainImage(wtml, 10);
       },
     },
@@ -29,8 +30,9 @@ export function createTourE(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-in",
       title: "",
       text: tourEText["zoom-in"].text,
+      comparisons: ["tourE-hubble"],
       setup: async () => {
-        flySequence([tourEText["initialPosition"]], 5);
+        flyToAndFadeComparison("tourE-hubble", 5);
       },
     },
     {
@@ -38,13 +40,22 @@ export function createTourE(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "explore",
       title: "",
       text: tourEText["explore"].text,
+      objects: true,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 5);
+      },
     },
     {
       // where to next
       id: "where-next",
       title: "",
       text: tourEText["where-next"].text,
+      objects: true,
       final: true,
+      setup: async () => {
+        showComparison(null);
+      },
     },
   ];
 }

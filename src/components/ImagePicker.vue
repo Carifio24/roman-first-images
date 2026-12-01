@@ -1,70 +1,226 @@
-<template>
-  <div class="image-picker">
-    <button
-      v-for="(label, index) in labels"
-      :key="index"
-      class="image-picker-button"
-      :class="`grid-area-${index+1}`"
-      @click="emit('select', index)"
-    >
-      {{ label }}
-    </button>
-  </div>
-</template>
-
 <script setup lang="ts">
-defineProps<{
+import { CloseButton } from "@cosmicds/vue-toolkit";
+
+const props = defineProps<{
   labels: string[];
+  imageUrls?: string[];
+  /** index of the image being shown now; it stays in colour while the others are greyed */
+  current?: number;
 }>();
 
 const emit = defineEmits<{
   select: [index: number];
+  close: [];
 }>();
+
+function getUrl(index: number) {
+  const defaultUrl = `https://picsum.photos/id/${(index+1)*100}/500`;
+  if (props.imageUrls === undefined || index > (props.imageUrls.length - 1)) {
+    return defaultUrl;
+  }
+  return props.imageUrls[index];
+}
+
 </script>
 
-<style lang="css" scoped>
+<template>
+  <h2 class="image-picker-heading">
+    Pick an image to explore
+    <CloseButton
+      class="image-picker-close"
+      label="Close image picker"
+      @click="emit('close')"
+    />
+  </h2>
+  <div class="image-picker">
+    <button
+      v-for="(label, index) in labels"
+      :key="index"
+      :class="[
+        'image-picker-button',
+        `div${index+1}`,
+        index === current ? 'image-picker-current' : 'image-picker-not-current'
+      ]"
+      :style="{
+        '--image-url': `url(${getUrl(index)})`
+      }"
+      @click="emit('select', index)"
+    >
+      <div class="image-picker-image"></div>
+      <span>{{ label }}</span>
+    </button>
+  </div>
+</template>
+
+<!-- can't use less when using / / in grid -->
+<style scoped>
+
+/* grid generated with 
+https://cssgrid-generator.netlify.app/
+using a 4 column by 6 row grid
+*/
+/*
+.image-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  grid-column-gap: 0px;
+  grid-row-gap: 0px;
+  --gap: 0.5rem;
+  gap: var(--gap);
+}
+
+
+.div1 { grid-area: 1 / 1 / 4 / 3; } 
+.div2 { grid-area: 1 / 3 / 3 / 5; }
+.div3 { grid-area: 4 / 1 / 5 / 3; }
+.div4 { grid-area: 3 / 3 / 5 / 5; }
+.div5 { grid-area: 5 / 1 / 7 / 3; }
+.div6 { grid-area: 5 / 3 / 7 / 5; }
+
+*/
+
+.image-picker-button.div1 { --bc: #2657AF; }
+.image-picker-button.div2 { --bc: #7CF6DF; }
+.image-picker-button.div3 { --bc: #B8A0EC; }
+.image-picker-button.div4 { --bc: #7EE586; }
+.image-picker-button.div5 { --bc: #FF8B25; }
+.image-picker-button.div6 { --bc: #FFE46D; }
+
+/* more flexible flex based approach */
 
 .image-picker {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-grid-template-rows: repeat(2, 1fr);
-grid-column-gap: 0px;
-grid-row-gap: 0px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  --gap: 0.5rem;
+  gap: var(--gap);
+  --n-rows: 3;
+  --allowance: calc((var(--n-rows) - 1) * var(--gap) / var(--n-rows));
 }
 
-/** can't use less when using "/" for grid spec. less interprets it as math */
-.grid-area-1 { grid-area: 1 / 1 / 3 / 2; }
-.grid-area-2 { grid-area: 1 / 2 / 2 / 3; }
-.grid-area-3 { grid-area: 2 / 2 / 3 / 3; }
-.grid-area-4 { grid-area: 1 / 3 / 2 / 4; }
-.grid-area-5 { grid-area: 2 / 3 / 3 / 4; }
-.grid-area-6 { grid-area: 1 / 4 / 3 / 5; }
-
-button {
-  display: block;
+.image-picker > .image-picker-button {
+  /* if planning 2 columns, the width should be 50%, but too wide and it gets weird, with the height
+  there might be a better to control the aspect ratio, but for now this works
+   */
+  width: calc(min(250px, 50%) - var(--gap)/2);
+  aspect-ratio: 1 / 1;
 }
 
-.grid-area-1 {
-  background-color: #2657AF;
+/* left column - flex-basis must add up to nearly 100% */
+.div1 {order:1; flex-basis: calc(40% - var(--allowance)) ;}
+.div3 {order:2; flex-basis: calc(25% - var(--allowance)) ;}
+.div5 {order:3; flex-basis: calc(33.3% - var(--allowance)) ;}
+
+/* right column */
+.div2 {order:4; flex-basis: calc(33.3% - var(--gap)) ;}
+.div4 {order:5; flex-basis: calc(33.3% - var(--gap)) ;}
+.div6 {order:6; flex-basis: calc(33.3% - var(--gap)) ;}
+
+/* begin customization */
+.image-picker {
+  height: calc(100svh - 3rem);
+  padding: 2vw;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
 }
 
-.grid-area-2 {
-  background-color: #7CF6DF;
+.image-picker-heading {
+  position: relative;
+  height: 3rem;
+  margin: 0;
+  line-height: 3rem;
+  text-align: center;
+  font-size: 1.25rem;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
 }
 
-.grid-area-3 {
-  background-color: #B8A0EC;
+.image-picker-close {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
 }
 
-.grid-area-4 {
-  background-color: #7EE586;
+/* each tile is a card with a label strip along the bottom */
+button.image-picker-button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+
+  text-align: center;
+  font-size: max(2vh, 1.5vw);
+  font-weight: bold;
+
+  --bw: 6px;
+  --bc: black;
+  border: var(--bw) solid var(--bc);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
 }
 
-.grid-area-5 {
-  background-color: #FF8B25;
+.image-picker-button > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.3em 1em;
+  border-top: 2px solid var(--bc);
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  backdrop-filter: blur(4px);
+  max-height: calc(3em + 0.6em);
+  
 }
 
-.grid-area-6 {
-  background-color: #FFE46D;
+
+
+/* feedback on press, hover and keyboard focus */
+.image-picker-button:active {
+  transform: scale(0.97);
+  filter: brightness(1.15);
+}
+
+@media (hover: hover) {
+  .image-picker-button:hover {
+    transform: scale(1.02);
+    filter: brightness(1.15);
+  }
+}
+
+.image-picker-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+/* the image sits in its own div so greying it leaves the label alone; all but the current image are greyed until hovered */
+.image-picker-image {
+  position: absolute;
+  inset: 0;
+  background-image: var(--image-url);
+  background-size: cover;
+  background-position: center;
+  transition: filter 0.3s;
+}
+
+.image-picker-not-current .image-picker-image {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.image-picker-button:hover .image-picker-image,
+.image-picker-button:focus-visible .image-picker-image {
+  filter: none;
 }
 </style>

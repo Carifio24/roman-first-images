@@ -1,3 +1,6 @@
+# Links
+
+- Good Roman vs Hubble background with field of view and wavelength comparisons: https://science.nasa.gov/mission/hubble/observatory/hubble-vs-roman/
 # Vue Data Story Template
 
 A template for building a Vue-based [CosmicDS](https://www.cosmicds.cfa.harvard.edu/) data story on top of WorldWide Telescope. It sets up the overall Vue project structure, integrates the WWT component, and provides some basic HTML scaffolding for placing controls in the main component — all built on shared components and composables from [`@cosmicds/vue-toolkit`](https://github.com/cosmicds/vue-toolkit).

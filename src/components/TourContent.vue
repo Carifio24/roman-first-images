@@ -18,7 +18,7 @@
         v-for="(comparison, i) in step.comparisons"
         :key="i"
         density="compact"
-        @click="showComparison(comparison, true)"
+        @click="$emit('compare', comparison)"
       >
         {{ comparisons[comparison]?.shortName }}
       </v-btn>
@@ -33,7 +33,6 @@
 <script setup lang="ts">
 import { simpleMarkdownParse } from "@cosmicds/vue-toolkit";
 import type { TourSetup } from "../types";
-import { showComparison } from "../tour/tourActions";
 import type { Comparison, ComparisonKey } from "../disembargo";
 
 defineProps<{
@@ -43,6 +42,7 @@ defineProps<{
 
 defineEmits<{
   action: [stepId: string];
+  compare: [key: ComparisonKey];
 }>();
 
 </script>

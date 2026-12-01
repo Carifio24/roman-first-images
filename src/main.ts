@@ -36,6 +36,7 @@ import {
   faHouse,
   faXmark,
   faImages,
+  faImage,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(faChevronDown);
@@ -53,6 +54,7 @@ library.add(faSignsPost);
 library.add(faHouse);
 library.add(faXmark);
 library.add(faImages);
+library.add(faImage);
 library.add(faBookOpen);
 
 import hide from "./directives/hide";

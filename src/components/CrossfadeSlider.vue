@@ -1,26 +1,28 @@
 <template>
   <div class="step-control">
     <div class="opacity-slider-row">
+      <!-- the left button shows the min label, or the max label when reversed; the Roman look follows Roman's label -->
       <button
-        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === 'min' }]"
-        @click="opacity = 0"
+        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === (reverse ? 'max' : 'min') }]"
+        @click="opacity = reverse ? 1 : 0"
       >
-        {{ minLabel }}
+        {{ reverse ? maxLabel : minLabel }}
       </button>
       <v-slider
         v-model="opacity"
         :min="0"
         :max="1"
         :step="0.01"
+        :reverse="reverse"
         :color="color"
         density="compact"
         hide-details
       />
       <button
-        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === 'max' }]"
-        @click="opacity = 1"
+        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === (reverse ? 'min' : 'max') }]"
+        @click="opacity = reverse ? 0 : 1"
       >
-        {{ maxLabel }}
+        {{ reverse ? minLabel : maxLabel }}
       </button>
     </div>
   </div>
@@ -36,9 +38,12 @@ withDefaults(defineProps<{
   color?: string;
   /** which end's button is Roman; it gets the Roman look so it stands out wherever it is */
   romanEnd?: "min" | "max";
+  /** run max to min, left to right: the max label sits on the left */
+  reverse?: boolean;
 }>(), {
   color: "grey",
   romanEnd: undefined,
+  reverse: false,
 });
 </script>
 
