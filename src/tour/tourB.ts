@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
+import { goToView, flyToMainImage, flySequence, showComparison, flyThrough } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourBText } from "../embargo/tourText-embargo";
 
@@ -22,7 +22,11 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourBText["zoom-out"].text,
       setup: async () => {
-        flyToMainImage(wtml, 10);
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageIPRotation"], 15],
+          [tourBText["fullImageStraight"], { pan: 2 , roll: 4 }],
+        );
       },
     },
     {

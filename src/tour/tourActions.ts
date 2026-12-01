@@ -156,8 +156,18 @@ export interface View {
   rollDeg: number;
 }
 
-/** resolves true once the camera arrives, false if another move took over first */
-export function goToView(view: View, instant = true, duration?: number): Promise<boolean> {
+/**
+ * Seconds for each stage of a staged move. A stage left out uses WWT's own timing; 0 makes it instant.
+ * Zooming out goes zoom, pan, roll; zooming in goes roll, pan, zoom.
+ */
+export interface StageDurations {
+  zoom?: number;
+  pan?: number;
+  roll?: number;
+}
+
+/** one WWT move; resolves true once the camera arrives, false if another move took over first */
+function moveCamera(view: View, instant: boolean, duration?: number): Promise<boolean> {
   const store = engineStore();
   return store
     .gotoRADecZoom({
@@ -179,17 +189,86 @@ export function goToView(view: View, instant = true, duration?: number): Promise
     );
 }
 
-export function flyToView(view: View, duration: number) {
+// below this (degrees), a stage counts as changing nothing and is skipped rather than run as a pause
+const SAME_VIEW_TOLERANCE = 1e-6;
+
+function sameView(a: View, b: View) {
+  return (
+    Math.abs(a.raDeg - b.raDeg) < SAME_VIEW_TOLERANCE &&
+    Math.abs(a.decDeg - b.decDeg) < SAME_VIEW_TOLERANCE &&
+    Math.abs(a.zoomDeg - b.zoomDeg) < SAME_VIEW_TOLERANCE &&
+    Math.abs(a.rollDeg - b.rollDeg) < SAME_VIEW_TOLERANCE
+  );
+}
+
+/**
+ * Move one thing at a time: zooming out goes zoom, pan, roll, and zooming in goes roll, pan, zoom,
+ * so the pan always happens at the wider of the two zooms.
+ * Each stage is an ordinary WWT move, and WWT zooms out mid-flight on a long pan:
+ * a pan farther than about the wider field of view will still dip out and back in.
+ */
+async function stagedMove(view: View, durations: StageDurations): Promise<boolean> {
+  const store = engineStore();
+  let at: View = {
+    raDeg: store.raRad * R2D,
+    decDeg: store.decRad * R2D,
+    zoomDeg: store.zoomDeg,
+    rollDeg: store.rollRad * R2D,
+  };
+  const stages: [keyof StageDurations, Partial<View>][] = [
+    ["zoom", { zoomDeg: view.zoomDeg }],
+    ["pan", { raDeg: view.raDeg, decDeg: view.decDeg }],
+    ["roll", { rollDeg: view.rollDeg }],
+  ];
+  if (view.zoomDeg <= at.zoomDeg) {
+    stages.reverse();
+  }
+  for (const [stage, change] of stages) {
+    const next = { ...at, ...change };
+    if (!sameView(at, next)) {
+      const duration = durations[stage];
+      if (!(await moveCamera(next, duration === 0, duration))) {
+        return false;
+      }
+    }
+    at = next;
+  }
+  return true;
+}
+
+/**
+ * Resolves true once the camera arrives, false if another move took over first.
+ * Pass StageDurations instead of a number to move in stages (see StageDurations); an instant move ignores them.
+ */
+export function goToView(view: View, instant = true, duration?: number | StageDurations): Promise<boolean> {
+  if (typeof duration === "object") {
+    return instant ? moveCamera(view, true) : stagedMove(view, duration);
+  }
+  return moveCamera(view, instant, duration);
+}
+
+export function flyToView(view: View, duration: number | StageDurations) {
   return goToView(view, false, duration);
 }
 
-/** fly through the views in order, stopping if another move takes over */
-export async function flySequence(views: View[], duration: number) {
-  for (const view of views) {
+/**
+ * Fly each [view, duration] leg in order; duration is seconds or StageDurations.
+ * Stops at the first leg another move takes over (e.g. the user clicks Next), so a step's
+ * remaining legs never drag the camera away from the step after it.
+ * Resolves true if every leg arrived.
+ */
+export async function flyThrough(...legs: [View, number | StageDurations][]): Promise<boolean> {
+  for (const [view, duration] of legs) {
     if (!(await flyToView(view, duration))) {
-      return;
+      return false;
     }
   }
+  return true;
+}
+
+/** fly through the views in order, all with the same duration, stopping if another move takes over */
+export function flySequence(views: View[], duration: number) {
+  return flyThrough(...views.map((view): [View, number] => [view, duration]));
 }
 
 export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
