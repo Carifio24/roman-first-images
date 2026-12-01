@@ -172,7 +172,7 @@
               </v-list>
             </v-menu>
             <v-slider
-              v-if="!smallSize && showSlider && mainImageInView"
+              v-if="showSlider && mainImageInView"
               v-model="opacity"
               :min="0"
               :max="100"
@@ -180,9 +180,14 @@
               class="opacity-slider"
               hide-details
             >
-              <template #prepend> All-Sky Background (Visible) </template>
+              <!-- the short labels replace the full ones when the slider is narrow (see .slider-label-short) -->
+              <template #prepend>
+                <span class="slider-end-label slider-label-full">All-Sky<br>(Visible)</span>
+                <span class="slider-end-label slider-label-short">All-Sky</span>
+              </template>
               <template #append>
-                Roman (Visible & Infrared)
+                <span class="slider-end-label slider-label-full">Roman<br>(Visible & Infrared)</span>
+                <span class="slider-end-label slider-label-short">Roman</span>
               </template>
             </v-slider>
           </div>
@@ -251,7 +256,6 @@
                 density="compact"
               ></v-checkbox>
               <v-checkbox
-                v-if="!smallSize"
                 v-model="showSlider"
                 label="Opacity Slider"
                 :color="accentColor2"
@@ -1814,13 +1818,52 @@ h4 {
 }
 
 .opacity-slider {
-  background-color: rgba(33, 33, 33, 0.7);
+  background-color: rgba(33, 33, 33, 0.6);
   padding-inline: 0.5em;
+  padding-block: 0.25em;
   border-radius: 5px;
+  max-width: 400px;
+}
+
+// the end labels are broken onto two lines with <br>, so they take less of the track's width
+.slider-end-label {
+  display: block;
+  line-height: 1.2;
+  text-align: center;
+  // same as the tour text: keep in step with <tour-sheet font-size="11pt">
+  font-size: 11pt;
+}
+
+// Narrow slider: swap to the short labels. This queries the slider's own width, not the screen's,
+// because the top bar's layout changes at breakpoints and the slider's width doesn't follow the screen's.
+// Under 360px the full labels (about 186px together) leave the track under about 100px.
+.opacity-slider {
+  container-type: inline-size;
+}
+
+.slider-label-short {
+  display: none;
+}
+
+@container (max-width: 359px) {
+  .slider-label-full {
+    display: none;
+  }
+
+  .slider-label-short {
+    display: block;
+  }
 }
 
 #center-buttons {
   width: 50%;
+
+  // on narrow screens half the bar leaves wide empty gaps beside the slider, so fill the room between the button columns
+  @media (width <= 600px) {
+    width: auto;
+    flex: 1;
+    margin-inline: 1.5rem;
+  }
 }
 
 .v-slider {
