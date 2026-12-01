@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourRubinAText } from "../rubin/tourText-rubin";
 import { featuredImagesetsSetup } from "./utils";
@@ -25,6 +25,7 @@ export function createTourRubinA(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourRubinAText["zoom-out"].text,
       setup: async () => {
+        showComparison(null);
         flyToMainImage(wtml, 10);
       },
     },
@@ -33,8 +34,9 @@ export function createTourRubinA(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-in",
       title: "",
       text: tourRubinAText["zoom-in"].text,
+      comparisons: ["tourRubinA-1-hst"],
       setup: async () => {
-        flySequence([tourRubinAText["initialPosition"]], 5);
+        flyToAndFadeComparison("tourRubinA-1-hst", 5);
       },
     },
     {
@@ -42,13 +44,22 @@ export function createTourRubinA(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "explore",
       title: "",
       text: tourRubinAText["explore"].text,
+      objects: true,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 5);
+      },
     },
     {
       // where to next
       id: "where-next",
       title: "",
       text: tourRubinAText["where-next"].text,
+      objects: true,
       final: true,
+      setup: async () => {
+        showComparison(null);
+      },
     },
   ];
 }

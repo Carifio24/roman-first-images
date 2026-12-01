@@ -6,12 +6,12 @@ import type { ComparisonKey as EmbargoComparisonKey } from "./embargo/comparison
 import type { ComparisonKey as RubinComparisonKey } from "./rubin/comparisons-rubin";
 
 // public Rubin examples
-export { tourOrder, tourTitles, tourParts, orderedTourNames, type TourName } from "./rubin/tourIndex-rubin";
+export { tourOrder, tourTitles, tourParts, orderedTourNames, tourThumbnails, type TourName } from "./rubin/tourIndex-rubin";
 export { comparisonsWtmlFile } from "./rubin/comparisons-rubin";
 import { comparisons as selectedComparisons } from "./rubin/comparisons-rubin";
 
 // real tours (embargoed)
-// export { tourOrder, tourTitles, tourParts, orderedTourNames, type TourName } from "./tourIndex";
+// export { tourOrder, tourTitles, tourParts, orderedTourNames, tourThumbnails, type TourName } from "./tourIndex";
 // export { comparisonsWtmlFile } from "./embargo/comparisons-embargo";
 // import { comparisons as selectedComparisons } from "./embargo/comparisons-embargo";
 

@@ -25,6 +25,7 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourFText["zoom-out"].text,
       setup: async () => {
+        showComparison(null);
         flyToMainImage(wtml, 10);
       },
     },
@@ -34,6 +35,7 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourFText["zoom-in"].text,
       setup: async () => {
+        showComparison(null);
         flySequence([tourFText["initialPosition"]], 5);
       },
     },
@@ -42,13 +44,22 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "explore",
       title: "",
       text: tourFText["explore"].text,
+      objects: true,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 5);
+      },
     },
     {
       // where to next
       id: "where-next",
       title: "",
       text: tourFText["where-next"].text,
+      objects: true,
       final: true,
+      setup: async () => {
+        showComparison(null);
+      },
     },
   ];
 }

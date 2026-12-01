@@ -73,7 +73,7 @@ export interface ObjectOfInterest {
   view: View;
   description: string;
   /** comparison keys (see comparisons.ts) for this object */
-  comparisons?: ComparisonKey[];
+  comparisons?: ComparisonKey | ComparisonKey[];
   radius?: number;
 }
 
@@ -100,6 +100,17 @@ function comparisonLayer(key: ComparisonKey | null) {
     return undefined;
   }
   return comparisonsWtml.imagesetLayers.find((layer) => layer.get_imageSet()?.get_url() === imageset.get_url());
+}
+
+/** the comparison's place in the comparisons wtml, for its thumbnail and position */
+export function comparisonPlace(key: ComparisonKey) {
+  const layer = comparisonLayer(key);
+  return layer ? comparisonsWtml?.getPlaceForImagesetLayer(layer) : undefined;
+}
+
+/** the comparison's description from the comparisons wtml, "" if it has none */
+export function comparisonDescription(key: ComparisonKey) {
+  return comparisonPlace(key)?.htmlDescription ?? "";
 }
 
 // only one comparison is shown over the main image at a time
@@ -207,4 +218,28 @@ export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
     },
     duration,
   );
+}
+
+export function flyToComparison(key: ComparisonKey, duration: number) {
+  const place = comparisonPlace(key);
+  if (!place) {
+    return Promise.resolve(false);
+  }
+  return flyToView(
+    {
+      raDeg: place.get_RA() * 15,
+      decDeg: place.get_dec(),
+      zoomDeg: place.get_zoomLevel(),
+      rollDeg: place.get_camParams().rotation * R2D,
+    },
+    duration,
+  );
+}
+
+/** put the comparison up with Roman showing, fly to it, then fade it in */
+export async function flyToAndFadeComparison(key: ComparisonKey, duration: number) {
+  showComparison(key);
+  if (await flyToComparison(key, duration)) {
+    await fadeComparison(key, true);
+  }
 }

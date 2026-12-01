@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, flySequence, showComparison, fadeComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourDText } from "../embargo/tourText-embargo";
 import { featuredImagesetsSetup } from "./utils";
@@ -25,6 +25,7 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourDText["zoom-out"].text,
       setup: async () => {
+        showComparison(null);
         flyToMainImage(wtml, 10);
       },
     },
@@ -33,8 +34,9 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-in",
       title: "",
       text: tourDText["zoom-in"].text,
+      comparisons: ["tourD-1-hst"],
       setup: async () => {
-        flySequence([tourDText["initialPosition"]], 5);
+        flyToAndFadeComparison("tourD-1-hst", 5);
       },
     },
     {
@@ -43,8 +45,10 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       comparisons: ["tourD-1-hst"],
       text: tourDText["explore"].text,
+      objects: true,
       setup: async () => {
-        fadeComparison("tourD-1-hst", true, 0.5);
+        showComparison(null);
+        flyToMainImage(wtml, 5);
       },
     },
     {
@@ -52,7 +56,11 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourDText["where-next"].text,
+      objects: true,
       final: true,
+      setup: async () => {
+        showComparison(null);
+      },
     },
   ];
 }
