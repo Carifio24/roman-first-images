@@ -27,6 +27,10 @@ export interface TourSetup extends BaseTourStepContent {
   final?: boolean;
   /** show the splash gesture (the "drag/zoom" hint) while this step is up */
   showGesture?: boolean;
+  /** show labels for Objects of interest on this step */
+  showLabels?: boolean;
+  /** show opacity slider on this step. */
+  showSlider?: boolean;
 }
 
 /** everything one tour needs */

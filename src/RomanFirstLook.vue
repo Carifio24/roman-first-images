@@ -40,7 +40,7 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :name="object.name"
-          :visible="true"
+          :visible="showLabels"
           @click="selectObject(object)"
         >
           <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
@@ -1238,6 +1238,20 @@ const tourBackText = computed(() => {
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
+
+// a step can set the labels and slider checkboxes as it starts (see TourSetup); a step that doesn't say leaves them as they are
+watch(
+  () => currentTour.value?.stepContent.value,
+  (step) => {
+    if (step?.showLabels !== undefined) {
+      showLabels.value = step.showLabels;
+    }
+    if (step?.showSlider !== undefined) {
+      showSlider.value = step.showSlider;
+    }
+  },
+  { immediate: true },
+);
 
 // the tour content components emit a string; each action they can trigger is handled here
 function handleTourAction(action: string) {

@@ -15,6 +15,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
         showComparison(null);
         goToView(tourBText["initialPosition"]);
       },
+      showSlider: false,
     },
     {
       // slow zoom and pan out to the image center
