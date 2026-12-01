@@ -287,15 +287,6 @@
             :visible="showScalebar && !zooming"
             class="scalebar"
           ></scalebar>
-          <div
-            v-if="!smallSize"
-            id="body-logos"
-          >
-            <credit-logos
-              :default-logos="['cosmicds', 'wwt']"
-              :extra-logos="extraLogos"
-            />
-          </div>
           <infobox
             v-if="!showTour"
             v-hide="hideUI"
@@ -304,8 +295,21 @@
             :small="smallSize"
           >
           </infobox>
-          <div class="perma-credit">
-            Image Credit: Roman Space Telescope/NASA
+          <!-- the image credit sits to the left of the logos -->
+          <div id="credit-row">
+            <div class="perma-credit">
+              Image Credit: Roman Space Telescope/NASA
+            </div>
+            <div
+              v-if="!smallSize"
+              id="body-logos"
+            >
+              <credit-logos
+                logo-size="2rem"
+                :default-logos="['cosmicds', 'wwt', 'nasa']"
+                :extra-logos="extraLogos"
+              />
+            </div>
           </div>
         </div>
 
@@ -651,12 +655,12 @@ const showRatingDialog = computed(() => showRating.value && !showSplashScreen.va
 /*** BEGIN STORY RELATED CODE HERE ***/
 
 const extraLogos = [
-  {
-    alt: "INTUITIVE Planetarium at the U.S. Space & Rocket Center",
-    src: "./SpaceRocketCenterIntuitivePlanetarium-Logo-small.png",
-    href: "https://www.rocketcenter.com/INTUITIVEPlanetarium",
-    name: "INTUITIVE",
-  },
+  // {
+  //   alt: "Center for Astrophysics | Harvard & Smithsonian Logo",
+  //   src: "./CfA_Logo_Vertical_Reverse.png",
+  //   href: "https://www.cfa.harvard.edu/",
+  //   name: "cfa",
+  // },
   {
     alt: "Roman Space Telescope",
     src: "./Roman-insignia-white.png",
@@ -1461,12 +1465,12 @@ body {
 #body-logos {
   align-self: flex-end;
   img {
-    margin-inline: 1rem;
+    margin-inline: 0.5rem;
   }
 }
 
 #body-logos a {
-  margin-inline: 1rem;
+  margin-inline: 0.5rem;
 }
 
 // From Sara Soueidan (https://www.sarasoueidan.com/blog/focus-indicators/) & Erik Kroes (https://www.erikkroes.nl/blog/the-universal-focus-state/)
@@ -1766,14 +1770,26 @@ button:focus-visible,
   }
 }
 
-// last item in #bottom-content, so it sits in the lower right
+// the credit and the logos share the last row of #bottom-content, in the lower right; it wraps if they don't fit side by side
+#credit-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .perma-credit {
-  margin-right: 1rem;
   padding: 5px;
   background-color: rgba(0, 0, 0, 0.7);
   color: white;
   text-align: center;
   font-size: 0.9em;
+
+  // without the logos (small screens) the credit is last in the row; keep it off the screen edge
+  &:last-child {
+    margin-right: 1rem;
+  }
 }
 
 #center-buttons {
