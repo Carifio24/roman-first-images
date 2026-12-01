@@ -40,7 +40,7 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :name="object.name"
-          :visible="showLabels"
+          :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"
         >
           <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
@@ -266,6 +266,22 @@
                 hide-details
                 density="compact"
               ></v-checkbox>
+              <v-checkbox
+                v-if="false"
+                v-model="showFootprints"
+                label="Show Footprints"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-if="false"
+                v-model="showMoon"
+                label="Show Moon"
+                :color="accentColor2"
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </div>
           </div>
         </div>
@@ -291,7 +307,7 @@
             v-if="!showTour"
             v-hide="hideUI"
             :class="[{ 'with-scalebar': showScalebar }, { 'small-size': smallSize }]"
-            :place="currentPlace"
+            :item="currentItem"
             :small="smallSize"
           >
           </infobox>
@@ -488,7 +504,7 @@
             <p>
               This will have informatin about sources, perhaps controls for comparisons
             </p>
-          
+
             <div v-if="currentTourKey === 'tourA'">tour a</div>
             <div v-if="currentTourKey === 'tourB'">tour b</div>
             <div v-if="currentTourKey === 'tourC'">tuor c</div>
@@ -708,6 +724,75 @@ import { orderedTourNames, tourOrder, tourParts, type TourName } from "./disemba
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
 
+import { useFootprint } from "./composables/useFootprint";
+import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
+import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
+// import { corners as romanSimple } from "./footprints/wfi_simple";
+import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
+
+const _roman = useFootprint({
+  id: "roman-footprint",
+  label: "Roman",
+  footprint: romanFootprint,
+  color: "#e100ff",
+  linewidth: 2, // faking the linewidth can leave artifacts
+  offsetXDeg: 0,
+  offsetYDeg: 0,
+  show: true,
+});
+
+const _jwst = useFootprint({
+  id: "jwst-footprint",
+  label: "Webb",
+  footprint: jwstFootprint,
+  color: "#ff6d00",
+  linewidth: 2,
+  show: true,
+});
+const _hubble = useFootprint({
+  id: "hubble-footprint",
+  label: "Hubble",
+  footprint: hubbleFootprint,
+  color: "#18d2ed",
+  linewidth: 2,
+  show: true,
+});
+
+import { drawMoon } from "./wwt/moon";
+const showMoon = ref(false);
+const showFootprints = ref(false);
+
+store.waitForReady().then(()=>{
+  store.addFrameCallback(() => {
+    if (showFootprints.value) {
+      _roman.draw(WWTControl.singleton);
+      _jwst.draw(WWTControl.singleton);
+      _hubble.draw(WWTControl.singleton);
+    }
+
+    if (showMoon.value) {
+      const rc = WWTControl.singleton.renderContext;
+      const width = rc.width;
+      const height = rc.height;
+      const centerCoord = store.findRADecForScreenPoint({x: width / 2, y: height / 2});
+
+      drawMoon({
+        raDeg: centerCoord.ra,
+        decDeg: centerCoord.dec,
+        opacity: 1,
+        renderContext: WWTControl.singleton.renderContext,
+      });
+    }
+
+  });
+
+
+
+
+});
+
+
+
 const topLevelPlaces: Place[] = [];
 
 function setMainImage(index: number) {
@@ -717,7 +802,9 @@ function setMainImage(index: number) {
     store.setForegroundImageByName(imageset.get_name());
   }
 }
-const currentPlace = ref<Place | null>(null);
+
+type Item = Place | ObjectOfInterest;
+const currentItem = ref<Item | null>(null);
 const mainImageInView = ref(false);
 
 // ?tour=tourB starts on that tour's image: read once at load, left in the url, never written back
@@ -753,7 +840,7 @@ const showSlider = ref(false);
 const showConstellations = ref(false);
 const highlightPlaceFromZoom = computed(() => zoomDeg.value < INFOBOX_ZOOM_CUTOFF);
 const showPlaceHighlights = computed(
-  () => !showTextSheet.value && currentPlace.value !== null && highlightPlaceFromZoom.value,
+  () => !showTextSheet.value && currentItem.value !== null && highlightPlaceFromZoom.value,
 );
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
@@ -831,7 +918,7 @@ onMounted(() => {
               if (index === 0) {
                 highlightsFolder.addChildPlace(item);
                 topLevelPlaces.push(item);
-              } 
+              }
             }
           });
 
@@ -873,35 +960,35 @@ onMounted(() => {
   });
 });
 
-function findClosest(places: Place[]): Place | null {
-  let closest = currentPlace.value;
+function findClosest(items: Item[]): Item | null {
+  let closest = currentItem.value;
   let closestDist = closest === null ? null : distanceFromCenter(closest);
 
-  places.forEach((place) => {
-    const dist = distanceFromCenter(place);
+  items.forEach((item) => {
+    const dist = distanceFromCenter(item);
     if (!isNaN(dist) && (closestDist === null || dist < closestDist)) {
-      closest = place;
+      closest = item;
       closestDist = dist;
     }
   });
 
-  return closest !== null && placeInView(closest) ? closest : null;
+  return closest !== null && itemInView(closest) ? closest : null;
 }
 
-const closestPlace = ref<Place | null>(null);
+const closestItem = ref<Item | null>(null);
 function updateClosestPlace() {
-  currentPlace.value = findClosest(topLevelPlaces);
-  closestPlace.value = currentPlace.value;
+  currentItem.value = findClosest(atTopLevel.value ? topLevelPlaces : currentObjectsOfInterest.value);
+  closestItem.value = currentItem.value;
 }
 
 const forceShowCircle = ref(false);
 const _onMarkerHover = (place: Place, show: boolean) => {
   forceShowCircle.value = show;
-  currentPlace.value = show ? place : closestPlace.value;
+  currentItem.value = show ? place : closestItem.value;
 };
 
-function updateCircle(place: Place | null) {
-  if (!highlightPlaceFromZoom.value || place === null) {
+function updateCircle(item: Item | null) {
+  if (!highlightPlaceFromZoom.value || item === null) {
     if (!forceShowCircle.value) {
       circle?.set_opacity(0);
       return;
@@ -918,11 +1005,16 @@ function updateCircle(place: Place | null) {
   }
 
   circle.set_opacity(showCircle.value ? 1 : 0);
-  if (place === null) {
+  if (item === null) {
     return;
   }
-  circle.setCenter(place.get_RA() * 15, place.get_dec());
-  circle.set_radius(place.angularSize);
+  if (item instanceof Place) {
+    circle.setCenter(item.get_RA() * 15, item.get_dec());
+    circle.set_radius(item.angularSize);
+  } else {
+    circle.setCenter(item.view.raDeg, item.view.decDeg);
+    circle.set_radius(item.radius ?? item.view.zoomDeg / 12);
+  }
 }
 
 import { copyPlace } from "./wwt-hacks";
@@ -955,28 +1047,34 @@ function zoomLevelForPlace(place: Place): number {
   return place.get_zoomLevel() * (height / width);
 }
 
-function distanceFromCenter(place: Place): number {
-  return distance(place.get_RA() * H2R, place.get_dec() * D2R, raRad.value, decRad.value);
+function distanceFromCenter(item: Item): number {
+  if (item instanceof Place) {
+    return distance(item.get_RA() * H2R, item.get_dec() * D2R, raRad.value, decRad.value);
+  } else {
+    return distance(item.view.raDeg * D2R, item.view.decDeg * D2R, raRad.value, decRad.value);
+  }
 }
 
-function placeInView(place: Place, fraction = 0.0): boolean {
+function itemInView(item: Item, fraction = 0.0): boolean {
   // checks if the center of place is in the current field of view
   // Assume the Zoom level corresponds to the size of the image
   // fraction is ~fraction of the place that must be in the current FOV
   // by default, allow 1/2 of the place to be visible and still be considered in view
-  if (place == null) {
-    return false;
-  }
-  const iset = place.get_studyImageset() ?? place.get_backgroundImageset();
-  if (iset == null) {
+  if (item == null) {
     return false;
   }
 
-  let dist = distanceFromCenter(place);
-  const isetFov = (place.get_zoomLevel() / 6) * D2R;
+  const isPlace = item instanceof Place;
+  const iset = isPlace ? (item.get_studyImageset() ?? item.get_backgroundImageset()) : null;
+  if (isPlace && iset == null) {
+    return false;
+  }
+
+  let dist = distanceFromCenter(item);
+  const fov = isPlace ? (item.get_zoomLevel() / 6) * D2R : 0;
   const curFov = wwtSmallestFov();
 
-  dist += (fraction - 0.5) * isetFov;
+  dist += (fraction - 0.5) * fov;
   return dist < curFov / 2;
 }
 
@@ -1099,7 +1197,7 @@ function selectSheet(sheetType: SheetType | null) {
 }
 
 function onMove() {
-  const index = topLevelPlaces.findIndex((place) => placeInView(place));
+  const index = topLevelPlaces.findIndex((place) => itemInView(place));
   if (index !== -1) {
     mode.value = index;
     mainImageInView.value = true;
@@ -1112,7 +1210,7 @@ function onMove() {
 function onZoomChange(newZoom: number, oldZoom: number) {
   zooming.value = Math.abs((newZoom - oldZoom) / oldZoom) > 0.01;
   updateClosestPlace();
-  updateCircle(currentPlace.value);
+  updateCircle(currentItem.value);
   if (zooming.value) {
     zoomTimeout = setTimeout(() => {
       zooming.value = false;
@@ -1122,16 +1220,16 @@ function onZoomChange(newZoom: number, oldZoom: number) {
   }
 }
 
-// TODO: This is not great for performance. 
+// TODO: This is not great for performance.
 watch(raRad, (_ra: number) => onMove());
 watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
-watch(showCircle, (_show: boolean) => updateCircle(currentPlace.value));
+watch(showCircle, (_show: boolean) => updateCircle(currentItem.value));
 watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
   store.applySetting(["showConstellationLabels", show]);
 });
-watch(currentPlace, updateCircle);
+watch(currentItem, updateCircle);
 watch(mode, (_newMode: Mode) => {
   opacity.value = 100;
 });
@@ -1226,7 +1324,8 @@ watch(mode, () => {
 // while an object is selected the sheet gets a wrapped tour: Back returns to the tour and Next does nothing
 const tourForSheet = computed(() => {
   const tour = currentTour.value;
-  if (!tour || selectedObject.value === null) {
+  if (!tour || !(selectedObject.value instanceof Place)
+  ) {
     return tour;
   }
   return {
@@ -1577,7 +1676,7 @@ button:focus-visible,
       border: 2px solid white;
     }
   }
-  
+
    .scrollable {
     overflow-y: auto;
   }

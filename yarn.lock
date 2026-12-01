@@ -106,6 +106,7 @@ __metadata:
     "@vueuse/core": "npm:^13.1.0"
     "@wwtelescope/engine": "npm:^7.41.0"
     "@wwtelescope/engine-pinia": "npm:^0.17.0"
+    earcut: "npm:^3.2.4"
     eslint: "npm:^10.11.0"
     eslint-plugin-vue: "npm:^10.11.1"
     eslint-plugin-vuejs-accessibility: "npm:^2.6.0"
@@ -1228,6 +1229,13 @@ __metadata:
   version: 2.1.2
   resolution: "detect-libc@npm:2.1.2"
   checksum: 10/b736c8d97d5d46164c0d1bed53eb4e6a3b1d8530d460211e2d52f1c552875e706c58a5376854e4e54f8b828c9cada58c855288c968522eb93ac7696d65970766
+  languageName: node
+  linkType: hard
+
+"earcut@npm:^3.2.4":
+  version: 3.2.4
+  resolution: "earcut@npm:3.2.4"
+  checksum: 10/0936ebdebb71de20f44aa1f95d55f3ae0bbec72ef45ecb94da38deabdde3dc809fc335d93d9d6b7e1c2c221f08544ed607365520c4228d3f31925b0425ff6d07
   languageName: node
   linkType: hard
 
