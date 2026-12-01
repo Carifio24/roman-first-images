@@ -373,6 +373,7 @@
                 :border-color="selectedObject ? 'transparent' : 'rgb(var(--v-theme-primary))'"
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'"
                 :text-color="`rgb(var(--v-theme-primary))`"
+                :font-size="`var(--default-font-size)`"
                 show-close
                 @close="showTour = false"
               >
@@ -1282,7 +1283,7 @@ function pickImage(index: number) {
 @import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap");
 
 :root {
-  --default-font-size: clamp(0.7rem, min(1.7vh, 1.7vw), 1.1rem);
+  --default-font-size: clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem);
   --default-line-height: clamp(1rem, min(2.2vh, 2.2vw), 1.6rem);
 }
 
@@ -1334,7 +1335,7 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  font-size: 11pt;
+  font-size: var(--default-font-size);
 
   .wwtelescope-component {
     position: absolute;
@@ -1694,7 +1695,15 @@ button:focus-visible,
   background-color: rgba(0, 0, 0, 0.8);
   border: 1px solid rgb(var(--v-theme-secondary));
   border-radius: 5px;
-  font-size: 14px;
+  font-size: var(--default-font-size);
+
+  .v-input, .v-label {
+    font-size: inherit;
+  }
+
+  .v-selection-control {
+    min-height: calc(2 * var(--default-font-size));
+  }
 
   input[type="checkbox"] {
     color: rgb(var(--v-theme-color-tone-1));
