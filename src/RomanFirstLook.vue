@@ -12,7 +12,10 @@
     />
 
     <v-main>
-      <div id="main-content">
+      <div
+        id="main-content"
+        :class="{ 'has-selection': selectedObject }"
+      >
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
         <wwt-tracked-content
@@ -40,7 +43,11 @@
           :visible="true"
           @click="selectObject(object)"
         >
-          <span class="tracked-places">
+          <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
+          <span
+            class="tracked-places"
+            :class="{ 'is-active': selectedObject?.name === object.name }"
+          >
             {{ object.name }}
           </span>
         </wwt-tracked-content>
@@ -353,14 +360,15 @@
               <tour-sheet
                 :key="mode"
                 :tour="tourForSheet"
-                :class="{ 'object-selected': selectedObject }"
+                :class="selectedObject ? 'object-selected' : 'tour-step-selected'"
                 :show-breadcrumbs="!selectedObject"
                 :show-back-on-first-step="!!selectedObject"
                 :back-text="tourBackText"
                 :small-size="smallSize"
-                :accent-color="accentColor2"
-                :border-color="accentColor2"
-                :background-color="tourNotFloating ? 'rgb(var(--v-theme-background))' : undefined"
+                :accent-color="`rgb(var(--v-theme-secondary))`"
+                :border-color="selectedObject ? 'transparent' : 'rgb(var(--v-theme-primary))'"
+                :background-color="'rgba(var(--v-theme-surface), 0.8)'"
+                :text-color="`rgb(var(--v-theme-primary))`"
                 show-close
                 @close="showTour = false"
               >
@@ -374,7 +382,7 @@
                       v-if="selectedObject"
                       #default
                     >
-                      <div class="selected-info-tour">
+                      <div class="selected-object-card">
                         <h3>{{ selectedObject.name }}</h3>
                         <p>{{ selectedObject.description }}</p>
                       </div>
@@ -1618,14 +1626,33 @@ button:focus-visible,
   width: max-content;
   font-size: 0.8em;
   padding: 0.25em 0.5em;
-  color: white;
-  border: 1px solid rgb(var(--v-theme-color-tone-2));
-  background-color: rgba(var(--v-theme-roman-dark-navy),0.8);
+  background: rgba(var(--v-theme-roman-dark-navy), 0.8);
+  color: rgb(var(--v-theme-on-surface));
+  border: 1px solid rgb(var(--v-theme-secondary));
   backdrop-filter: blur(5px);
-  border-radius: 5px;
+  border-radius: 9999px;
   // transform: translate(-50%, -50%); // center on the point
   transform: translateY(-50%) translateX(1.5em);
   position: absolute;
+}
+
+.tracked-places:hover { 
+  border-color: rgb(var(--v-theme-secondary)); 
+}
+
+.tracked-places.is-active {
+  border: 2px solid rgb(var(--v-theme-highlight));
+  font-weight: 600;
+}
+
+/* dim the others while a card is open — add .has-selection to the markers' container */
+.has-selection .tracked-places:not(.is-active) { 
+  opacity: 0.7; 
+}
+
+.tracked-places:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-on-surface));
+  outline-offset: 3px;
 }
 
 .tracked-places.top-level-place {
@@ -1923,6 +1950,10 @@ h4 {
   display: none;
 }
 
+.tour-sheet .tour-text-controls .v-btn {
+  color: rgb(var(--v-theme-roman-dark-navy));
+}
+
 #tour-location.tour-docked {
   height: 100%;
 
@@ -1959,5 +1990,11 @@ h4 {
 
 .selected-info-tour h3 {
   min-height: 1em;
+}
+
+/* the object card's only border is red, on the box's left edge; the rest of the box border is transparent (see :border-color) */
+/* .info-box in the selector beats the toolkit's scoped .info-box[data-v-…] border rule */
+.tour-sheet.info-box.object-selected {
+  border-left: 3px solid rgb(var(--v-theme-highlight));
 }
 </style>

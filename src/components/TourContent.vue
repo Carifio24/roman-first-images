@@ -1,7 +1,7 @@
 <template>
   <!-- slot content (e.g. a selected object of interest) replaces the step's content -->
   <slot>
-    <div class="selected-info-tour">
+    <div class="tour-step-card">
       <h3>
         {{ step.title }}
       </h3>
