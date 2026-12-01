@@ -171,25 +171,21 @@
                 </v-list-item>
               </v-list>
             </v-menu>
-            <v-slider
-              v-if="showSlider && mainImageInView"
-              v-model="opacity"
-              :min="0"
-              :max="100"
-              color="secondary"
+            <!--
+              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
+              The layer that fades in on top is always on the right, so Roman is on the right against the background and
+              on the left against a comparison; its button keeps the Roman look at either end.
+              A comparison always gets the slider, even with "Opacity Slider" unticked.
+            -->
+            <crossfade-slider
+              v-if="mainImageInView && (showSlider || shownComparison)"
+              v-model="sliderTowardTopLayer"
               class="opacity-slider"
-              hide-details
-            >
-              <!-- the short labels replace the full ones when the slider is narrow (see .slider-label-short) -->
-              <template #prepend>
-                <span class="slider-end-label slider-label-full">All-Sky<br>(Visible)</span>
-                <span class="slider-end-label slider-label-short">All-Sky</span>
-              </template>
-              <template #append>
-                <span class="slider-end-label slider-label-full">Roman<br>(Visible & Infrared)</span>
-                <span class="slider-end-label slider-label-short">Roman</span>
-              </template>
-            </v-slider>
+              color="secondary"
+              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
+              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
+              :roman-end="shownComparison ? 'min' : 'max'"
+            />
           </div>
           <div id="right-buttons">
             <icon-button
@@ -285,17 +281,6 @@
           id="bottom-content"
           v-hide="hideUI"
         >
-          <div
-            v-if="shownComparison && mainImageInView"
-            id="comparison-control"
-            :class="{ 'beside-floating-tour': tourFloating }"
-          >
-            <crossfade-slider
-              v-model="comparisonOpacity"
-              min-label="Roman"
-              :max-label="comparisons[shownComparison]?.shortName ?? shownComparison"
-            />
-          </div>
           <scalebar
             :width="1920"
             :breakpoints="breakpoints"
@@ -1153,6 +1138,26 @@ import { TourSheet, useTour } from "@cosmicds/vue-toolkit";
 import { tourTitles, comparisons, comparisonsWtmlFile } from "./disembargo";
 import { comparisonOpacity, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
+// The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
+// the comparison over Roman (comparisonOpacity), otherwise Roman over the all-sky background (opacity, 0-100).
+const sliderTowardTopLayer = computed({
+  get: () => (shownComparison.value ? comparisonOpacity.value : opacity.value / 100),
+  set: (value: number) => {
+    if (shownComparison.value) {
+      comparisonOpacity.value = value;
+    } else {
+      opacity.value = value * 100;
+    }
+  },
+});
+
+// a comparison takes the slider over, so put the background fade back to full Roman rather than leave it set with no control
+watch(shownComparison, (key) => {
+  if (key) {
+    opacity.value = 100;
+  }
+});
+
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
@@ -1840,42 +1845,15 @@ h4 {
   border-radius: 5px;
 }
 
-.opacity-slider {
+// #center-buttons in the selector outranks CrossfadeSlider's scoped "background: none"
+#center-buttons .opacity-slider {
   background-color: rgba(33, 33, 33, 0.6);
   padding-inline: 0.5em;
   padding-block: 0.25em;
   border-radius: 5px;
+  // #center-buttons centers its items, which would shrink the slider to its content; fill the column up to 400px instead
+  width: 100%;
   max-width: 400px;
-}
-
-// the end labels are broken onto two lines with <br>, so they take less of the track's width
-.slider-end-label {
-  display: block;
-  line-height: 1.2;
-  text-align: center;
-  // same as the tour text: keep in step with <tour-sheet font-size="11pt">
-  font-size: 11pt;
-}
-
-// Narrow slider: swap to the short labels. This queries the slider's own width, not the screen's,
-// because the top bar's layout changes at breakpoints and the slider's width doesn't follow the screen's.
-// Under 360px the full labels (about 186px together) leave the track under about 100px.
-.opacity-slider {
-  container-type: inline-size;
-}
-
-.slider-label-short {
-  display: none;
-}
-
-@container (max-width: 359px) {
-  .slider-label-full {
-    display: none;
-  }
-
-  .slider-label-short {
-    display: block;
-  }
 }
 
 #center-buttons {
@@ -2033,19 +2011,6 @@ h4 {
   .user-experience-teaser.attention-hook,
   #cds-user-experience.rating-root {
     bottom: calc(var(--drawer-bottom-height) + 5px);
-  }
-}
-
-#bottom-content > #comparison-control {
-  align-self: stretch;
-  display: flex;
-  justify-content: center;
-  padding-inline: 1rem;
-  pointer-events: none;
-
-  /* clear the floating tour, which is --tour-width wide (up to --tour-max-width) at left: 1rem */
-  &.beside-floating-tour {
-    padding-left: calc(min(var(--tour-width), var(--tour-max-width)) + 2rem);
   }
 }
 

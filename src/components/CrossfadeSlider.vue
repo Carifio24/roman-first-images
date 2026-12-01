@@ -2,7 +2,7 @@
   <div class="step-control">
     <div class="opacity-slider-row">
       <button
-        class="opacity-slider-label"
+        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === 'min' }]"
         @click="opacity = 0"
       >
         {{ minLabel }}
@@ -12,12 +12,12 @@
         :min="0"
         :max="1"
         :step="0.01"
-        color="grey"
+        :color="color"
         density="compact"
         hide-details
       />
       <button
-        class="opacity-slider-label"
+        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === 'max' }]"
         @click="opacity = 1"
       >
         {{ maxLabel }}
@@ -29,10 +29,17 @@
 <script setup lang="ts">
 const opacity = defineModel<number>({ required: true });
 
-defineProps<{
+withDefaults(defineProps<{
   minLabel: string;
   maxLabel: string;
-}>();
+  /** the slider's color: a theme color name or any CSS color */
+  color?: string;
+  /** which end's button is Roman; it gets the Roman look so it stands out wherever it is */
+  romanEnd?: "min" | "max";
+}>(), {
+  color: "grey",
+  romanEnd: undefined,
+});
 </script>
 
 <style scoped lang="less">
@@ -58,9 +65,11 @@ defineProps<{
   font-weight: bold;
   font-size: 0.9em;
   text-align: center;
+  // otherwise "All-Sky" breaks at the hyphen when the row is tight
+  white-space: nowrap;
   color: white;
-  background: rgb(var(--v-theme-background));
-  border: 1px solid var(--accent-color);
+  background: rgb(51, 51, 51);
+  border: 1px solid #bbb;
   border-radius: 10px;
   padding: 0.25rem 0.5rem;
   pointer-events: auto;
@@ -68,5 +77,12 @@ defineProps<{
   &:hover {
     cursor: pointer;
   }
+}
+
+// Roman's own look, the same at either end, so the eye finds it when it changes sides
+.opacity-slider-label--roman {
+  color: rgb(var(--v-theme-roman-light-cyan));
+  background: rgb(var(--v-theme-roman-dark-navy));
+  border-color: rgb(var(--v-theme-roman-light-cyan));
 }
 </style>
