@@ -9,7 +9,7 @@ export interface FootprintOptions {
   footprint: Point[][]; // [ [box1], [box2], ... ] in degrees, each box is a loop of points (no longer needs to be self-closing)
   label?: string;
   /** outline color, hex format */
-  color?: string; 
+  color?: string;
   /** fill the shape? */
   fill?: boolean;
   /** opacity of fill */

@@ -15,7 +15,7 @@
       <div id="main-content">
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
-        <!--         
+        <!--
         <wwt-tracked-content
           v-for="(place, index) in topLevelPlaces"
           :key="index"
@@ -269,17 +269,30 @@
               ></v-checkbox>
               <v-checkbox
                 v-if="false"
-                v-model="showFootprints"
-                label="Show Footprints"
+                v-model="showMoon"
+                label="Show Moon"
                 :color="accentColor2"
                 hide-details
                 density="compact"
               ></v-checkbox>
               <v-checkbox
-                v-if="false"
-                v-model="showMoon"
-                label="Show Moon"
-                :color="accentColor2"
+                v-model="roman.show"
+                label="Roman View"
+                color="#e100ff"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-model="jwst.show"
+                label="JWST View"
+                color="#ff6d00"
+                hide-details
+                density="compact"
+              ></v-checkbox>
+              <v-checkbox
+                v-model="hubble.show"
+                label="Hubble View"
+                color="#18d2ed"
                 hide-details
                 density="compact"
               ></v-checkbox>
@@ -774,7 +787,7 @@ import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
 // import { corners as romanSimple } from "./footprints/wfi_simple";
 import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
 
-const _roman = useFootprint({
+const roman = useFootprint({
   id: "roman-footprint",
   label: "Roman",
   footprint: romanFootprint,
@@ -782,37 +795,34 @@ const _roman = useFootprint({
   linewidth: 2, // faking the linewidth can leave artifacts
   offsetXDeg: 0,
   offsetYDeg: 0,
-  show: true,
+  show: false,
 });
 
-const _jwst = useFootprint({
+const jwst = useFootprint({
   id: "jwst-footprint",
   label: "Webb",
   footprint: jwstFootprint,
   color: "#ff6d00",
   linewidth: 2,
-  show: true,
+  show: false,
 });
-const _hubble = useFootprint({
+const hubble = useFootprint({
   id: "hubble-footprint",
   label: "Hubble",
   footprint: hubbleFootprint,
   color: "#18d2ed",
   linewidth: 2,
-  show: true,
+  show: false,
 });
 
 import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
-const showFootprints = ref(false);
 
 store.waitForReady().then(()=>{
   store.addFrameCallback(() => {
-    if (showFootprints.value) {
-      _roman.draw(WWTControl.singleton);
-      _jwst.draw(WWTControl.singleton);
-      _hubble.draw(WWTControl.singleton);
-    }
+    if (roman.show) roman.draw(WWTControl.singleton);
+    if (jwst.show) jwst.draw(WWTControl.singleton);
+    if (hubble.show) hubble.draw(WWTControl.singleton);
 
     if (showMoon.value) {
       const rc = WWTControl.singleton.renderContext;
