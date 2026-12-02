@@ -15,6 +15,8 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async () => {
         showComparison(null);
         goToView(tourBText["initialPosition"]);
+        hubbleB.show=true;
+        jwstB.show=true;
       },
       showSlider: false,
     },
@@ -25,6 +27,8 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["zoom-out"].text,
       setup: async () => {
         showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
         // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
         flyThrough(
           [tourBText["fullImageIPRotation"], 15],

@@ -34,6 +34,12 @@ export const THEME_COLORS = {
 
 } as const;
 
+// other telescopes' footprints, used in RomanFirstLook.vue and footprintObjects.ts
+export const FOOTPRINT_COLORS = {
+  hubble: "#ffea00",
+  jwst: "#ff6d00",
+} as const;
+
 export default createVuetify({
   // Icon Fonts
   icons: {

@@ -785,7 +785,7 @@ const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, {
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";
-import { THEME_COLORS } from "./plugins/vuetify";
+import { THEME_COLORS, FOOTPRINT_COLORS } from "./plugins/vuetify";
 import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
 import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
 // import { corners as romanSimple } from "./footprints/wfi_simple";
@@ -815,7 +815,7 @@ const jwst = useFootprint({
   id: "jwst-footprint",
   label: "Webb",
   footprint: jwstFootprint,
-  color: "#ff6d00",
+  color: FOOTPRINT_COLORS.jwst,
   linewidth: 2,
   show: false,
 });
@@ -823,7 +823,7 @@ const hubble = useFootprint({
   id: "hubble-footprint",
   label: "Hubble",
   footprint: hubbleFootprint,
-  color: "#ffea00",
+  color: FOOTPRINT_COLORS.hubble,
   linewidth: 2,
   show: false,
 });
