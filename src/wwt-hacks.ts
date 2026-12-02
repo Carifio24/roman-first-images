@@ -28,7 +28,7 @@ export function getView(): View {
   return view;
 }
 
-export async function gotoView(view: View, instant=false) {
+export async function gotoView(view: View, instant=true) {
   const store = engineStore();
   return store.gotoRADecZoom({ instant, raRad: view.raDeg * D2R, decRad: view.decDeg * D2R, zoomDeg: view.zoomDeg, rollRad: view.rollDeg * D2R });
 }
