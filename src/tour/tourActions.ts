@@ -5,7 +5,7 @@ import { D2R, R2D } from "@wwtelescope/astro";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { comparisons, type ComparisonKey } from "../disembargo";
 
-export function _fadeInLayer(layer: ImageSetLayer, duration = 1) {
+export function fadeInLayer(layer: ImageSetLayer, duration = 1) {
   const startOpacity = layer.get_opacity();
   const dtMs = duration * 1000;
 
