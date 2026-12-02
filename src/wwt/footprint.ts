@@ -56,8 +56,8 @@ const delaunayCache: Map<string, number[]> = new Map<string, number[]>();
 
 
 // earcut needs to not straddle 0/360.
-// since we only get indices out, we can just shift 
-// the RA values so that even -360 ends up positive, no neeed to shift back. 
+// since we only get indices out, we can just shift
+// the RA values so that even -360 ends up positive, no neeed to shift back.
 export function skyEarcut(ring: Point[]): number[] {
   const ref = ring[0][0];
   const coords = flat(ring.map(([ra, dec]) => [((ra - ref + 540) % 360), dec]));
@@ -147,7 +147,7 @@ export function drawFootprint(wwt: WWTControl, options: DrawFootprintOptions) {
     view: (Transforms.overlayToEquatorialViewTransform(0) as Exclude<BatchTransform, Matrix3d>)(renderContext),
   };
 
-  const triangles = new TriangleList(); // TriangleList should support pure2D. 
+  const triangles = new TriangleList(); // TriangleList should support pure2D.
   triangles.pure2D = true;
   triangles.depthBuffered = false; // false, otherwise only the first draw is visible.
   const date = new Dates(0, 1);
@@ -196,7 +196,7 @@ export function drawFootprint(wwt: WWTControl, options: DrawFootprintOptions) {
         if (vectors.length === 4) {
           triangles.addTriangle(vectors[0], vectors[1], vectors[2], triangleColor, date);
           triangles.addTriangle(vectors[2], vectors[3], vectors[0], triangleColor, date);
-        } 
+        }
         if (vectors.length > 4) {
           const triangleIndices = getDelaunay(options.footprint[index], `${options.id}:${index}`);
           // count up the triangles. just a list of indices in order
@@ -209,9 +209,9 @@ export function drawFootprint(wwt: WWTControl, options: DrawFootprintOptions) {
               date
             );
           }
-          
+
         }
-        
+
       }
     });
 
@@ -234,18 +234,18 @@ export function drawFootprint(wwt: WWTControl, options: DrawFootprintOptions) {
 
 const outlineCache: Map<string, SimpleLineList> = new Map<string, SimpleLineList>();
 /*
- If we try to draw large outlines that same was as we were with the free-floating 
+ If we try to draw large outlines that same was as we were with the free-floating
  outlines, then when a line list was directly behind the camera, it would end up getting
- drawn as straight lines stretching accross the view. This doesn't happen with Constellations, 
+ drawn as straight lines stretching across the view. This doesn't happen with Constellations,
  so I use the same drawing steps as from Constellations._drawSingleConstellation
- 
+
  Constellations
- - use raDecTo3D for the positions. 
+ - use raDecTo3D for the positions.
  - SimpleLineList
  - set_depthBuffered(false)
  - no pure2D = true << pure2D does not use the world matrix, when false it does!
- - add the point directly to the line. 
- 
+ - add the point directly to the line.
+
  footprint ra and dec should both be in degrees
 */
 function getOutline(id: string, footprint: Point[][]): SimpleLineList {
