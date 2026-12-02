@@ -14,12 +14,16 @@
       v-if="collapsible"
       v-touch="headerSwipe"
       type="button"
-      class="tour-sheet-header"
+      :class="['tour-sheet-header', { 'tour-sheet-header-open': !collapsed }]"
       :aria-expanded="!collapsed"
+      :aria-label="collapsed ? headerText : 'Collapse'"
       @click="emit('update:collapsed', !collapsed)"
     >
-      <span>{{ headerText }}</span>
-      <v-icon :icon="collapsed ? 'mdi-chevron-up' : 'mdi-chevron-down'" />
+      <span v-if="collapsed">{{ headerText }}</span>
+      <v-icon
+        class="tour-sheet-chevron"
+        :icon="collapsed ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+      />
     </button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
@@ -267,12 +271,31 @@ p {
   border-radius: 3px;
   transition: background-color 0.15s;
 
-  // grab handle, so the header reads as something to swipe
+  // Open, the header is just the chevron, so it leaves the flow and sits in the
+  // top-right corner where it is when collapsed; the step's text starts at the top
+  // instead of under an empty row. Mouse only: on touch the open header holds the
+  // grab bar and keeps its row (see the coarse-pointer query below).
+  @media not all and (pointer: coarse) {
+    &.tour-sheet-header-open {
+      position: absolute;
+      // the box's padding, so the chevron lands where it is in flow
+      top: 0.5rem;
+      right: 0.5rem;
+      width: auto;
+      z-index: 1;
+    }
+  }
+
+  // grab handle, so the header reads as something to swipe. Shown only where the
+  // primary pointer is a finger (see the media query below); swiping needs a touchscreen.
   &::before {
+    display: none;
     content: "";
     position: absolute;
-    top: -0.3rem;
-    --grabber-width: 60%;
+    // 0.5rem - 1.5px below the box's inner edge, the same spot as when open (below);
+    // the collapsed header itself starts 0.5rem down, below the box's padding
+    top: -1.5px;
+    --grabber-width: 15%;
     left: calc((100% - var(--grabber-width))/2);
     width: var(--grabber-width);
     height: 3px;
@@ -300,6 +323,35 @@ p {
 
       &::before {
         opacity: 0.8;
+      }
+    }
+  }
+
+  // Touch-first devices (phones, tablets) get the grab bar; everything else gets the
+  // chevron, since a mouse can't swipe. Keyed on the *primary* pointer, so a
+  // touchscreen laptop gets the chevron -- which still works there, as the whole
+  // header is a button.
+  @media (pointer: coarse) {
+    &::before {
+      display: block;
+    }
+
+    .tour-sheet-chevron {
+      display: none;
+    }
+
+    // Open, the header is only the grab bar, so it shrinks to a thin strip reaching
+    // up into the box's top padding and the text starts near the top. It stays in
+    // flow rather than lying over the text, so a tap on the first line doesn't
+    // collapse the sheet -- at the cost of a strip that's small for a finger.
+    &.tour-sheet-header-open {
+      height: 1.5rem;
+      margin-top: -0.5rem;
+
+      // pinned to the strip's top rather than centred, so making the strip taller
+      // grows the touch area downward without moving the bar
+      &::before {
+        top: calc(0.5rem - 1.5px);
       }
     }
   }
@@ -338,6 +390,22 @@ p {
   // fits. This absorbs the rounding; text that genuinely overflows still
   // scrolls, since the box stops growing at its max-height.
   padding-bottom: 2px;
+}
+
+// With the open header out of flow (mouse only, above), the sheet anchors it, and a
+// header-sized float in the corner makes the first lines of text wrap around the
+// chevron instead of under it.
+@media not all and (pointer: coarse) {
+  .tour-sheet:has(> .tour-sheet-header-open) {
+    position: relative;
+  }
+
+  .tour-sheet:has(> .tour-sheet-header-open) .selected-info-scroll::before {
+    content: "";
+    float: right;
+    width: 2rem;
+    height: 2rem;
+  }
 }
 
 .tour-text-controls {
