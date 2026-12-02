@@ -1295,13 +1295,18 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationLabels", show]);
 });
 watch(currentItem, updateCircle);
-watch(mode, (_newMode: Mode) => {
+watch(mode, (newMode: Mode) => {
   opacity.value = 100;
+  const place = topLevelPlaces[newMode];
+  const iset = place.get_studyImageset();
+  if (iset) {
+    store.setForegroundImageByName(iset.get_name());
+  }
 });
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { useTour } from "@cosmicds/vue-toolkit";
+import { useTour, type Tour } from "@cosmicds/vue-toolkit";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
@@ -1906,8 +1911,8 @@ button:focus-visible,
   position: absolute;
 }
 
-.tracked-places:hover { 
-  border-color: rgb(var(--v-theme-secondary)); 
+.tracked-places:hover {
+  border-color: rgb(var(--v-theme-secondary));
 }
 
 .tracked-places.is-active {
@@ -1916,8 +1921,8 @@ button:focus-visible,
 }
 
 /* dim the others while a card is open — add .has-selection to the markers' container */
-.has-selection .tracked-places:not(.is-active) { 
-  opacity: 0.7; 
+.has-selection .tracked-places:not(.is-active) {
+  opacity: 0.7;
 }
 
 .tracked-places:focus-visible {
