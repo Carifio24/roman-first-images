@@ -172,14 +172,18 @@ const cssVars = computed(() => ({
 
 // how Back and Next look; the back/next slots get these too, so a caller's buttons match
 const backButtonProps = computed(() => ({
-  class: { 'px-2': props.smallSize, 'mr-1': props.smallSize },
-  variant: "flat" as const,
-  density: props.smallSize ? "compact" as const : "default" as const,
-  color: props.accentColor,
+  class: ['tour-back-button', { 'px-2': props.smallSize, 'mr-1': props.smallSize }],
+  variant: "outlined" as const,
+  // not "compact" on small screens: with the 28px height below it took off 12px, leaving
+  // a 16px button too short for its own text, which then sat low
+  density: "default" as const,
+  rounded: "pill" as const,
+  // no color: Vuetify would set it inline as the text colour, and the caller couldn't
+  // restyle it. The border is the accent colour, from .tour-text-controls below.
 }));
 const nextButtonProps = computed(() => ({
   ...backButtonProps.value,
-  class: { 'px-2': props.smallSize, 'ml-1': props.smallSize },
+  class: ['tour-next-button', { 'px-2': props.smallSize, 'ml-1': props.smallSize }],
 }));
 
 const emit = defineEmits<{
@@ -246,7 +250,14 @@ p {
   background: var(--background-color);
   border: 2px solid;
   border-radius: 5px;
-  padding: 0.5rem;
+  // More room at the sides and bottom, less at the top. The header (chevron, grab
+  // bar, "Learn more") doesn't follow this: it's placed against --header-inset, the
+  // old all-round padding, so it stays where it was.
+  --pad-top: 0.25rem;
+  --pad-side: 1rem;
+  --pad-bottom: 0.75rem;
+  --header-inset: 0.5rem;
+  padding: var(--pad-top) var(--pad-side) var(--pad-bottom);
   margin: 0.25rem;
   pointer-events: auto;
   border-color: var(--border-color);
@@ -257,7 +268,10 @@ p {
   flex: none;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  // auto rather than 100%, so the margins below can widen it back out of the padding
+  width: auto;
+  // undo the box's padding back to --header-inset, so the header sits where it did
+  margin: calc(var(--header-inset) - var(--pad-top)) calc(var(--header-inset) - var(--pad-side)) 0;
   height: 2rem;
   padding: 0 0.25rem;
   font-weight: bold;
@@ -278,9 +292,10 @@ p {
   @media not all and (pointer: coarse) {
     &.tour-sheet-header-open {
       position: absolute;
-      // the box's padding, so the chevron lands where it is in flow
-      top: 0.5rem;
-      right: 0.5rem;
+      // the same inset as in flow, so the chevron doesn't move when the sheet opens
+      top: var(--header-inset);
+      right: var(--header-inset);
+      margin: 0;
       width: auto;
       z-index: 1;
     }
@@ -346,7 +361,8 @@ p {
     // collapse the sheet -- at the cost of a strip that's small for a finger.
     &.tour-sheet-header-open {
       height: 1.5rem;
-      margin-top: -0.5rem;
+      // up through the box's top padding to its inner edge
+      margin-top: calc(-1 * var(--pad-top));
 
       // pinned to the strip's top rather than centred, so making the strip taller
       // grows the touch area downward without moving the bar
@@ -392,6 +408,16 @@ p {
   padding-bottom: 2px;
 }
 
+// The same for the close icon, which is out of flow too: the step's text wraps around
+// it rather than running underneath. Sized to clear the 24px icon, 10px in from the
+// box's container, with a few px to spare at the current padding.
+.tour-sheet:has(> .tour-sheet-close) .selected-info-scroll::before {
+  content: "";
+  float: right;
+  width: 1.25rem;
+  height: 1.75rem;
+}
+
 // With the open header out of flow (mouse only, above), the sheet anchors it, and a
 // header-sized float in the corner makes the first lines of text wrap around the
 // chevron instead of under it.
@@ -403,8 +429,10 @@ p {
   .tour-sheet:has(> .tour-sheet-header-open) .selected-info-scroll::before {
     content: "";
     float: right;
-    width: 2rem;
-    height: 2rem;
+    // reaches from the text's top-right corner to the header's far edges (the header is
+    // about 2rem square, --header-inset in from the box's inner edge)
+    width: calc(var(--header-inset) + 2rem - var(--pad-side));
+    height: calc(var(--header-inset) + 2rem - var(--pad-top));
   }
 }
 
@@ -433,20 +461,22 @@ p {
     min-width: 0;
     max-width: 14rem;
     margin: 0 auto;
-    justify-content: space-evenly;
     padding: 0;
+    // The farthest apart the dots get, centre to centre: each sits in the middle of
+    // a slot this wide, so a tour with few steps keeps them together. When the row
+    // is too narrow for that, the slots shrink and the dots close up.
+    --tour-dot-max-spacing: 1.5rem;
+    justify-content: center;
 
-    .v-breadcrumbs-item {
-      padding: 0 1px;
-    }
-
-    // divider="" still renders the divider items, and their padding is what
-    // made the row too wide to fit
-    .v-breadcrumbs-divider {
-      padding: 0 2px;
+    // divider="" still renders an empty divider between dots, which Vuetify pads
+    // 0 8px; zero it so the slots alone set the spacing. :deep because the
+    // dividers are VBreadcrumbs' own elements, which scoped styles don't reach.
+    :deep(.v-breadcrumbs-divider) {
+      padding: 0;
     }
 
     button.tour-dot {
+      flex: 0 1 var(--tour-dot-max-spacing);
       padding: 0;
       --tour-dot-size: 0.5rem;
       font-size: var(--tour-dot-size);
@@ -461,7 +491,8 @@ p {
       color: var(--accent-color);
       --font-delta: 0.25em;
       font-size: calc(var(--tour-dot-size) + var(--font-delta));
-      margin: calc(-1*var(--font-delta));
+      // vertical only: sideways it keeps its full slot, so the spacing stays even
+      margin: calc(-1*var(--font-delta)) 0;
       z-index: 10;
     }
   }

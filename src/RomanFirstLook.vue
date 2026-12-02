@@ -2220,11 +2220,14 @@ h4 {
   }
 }
 
-/* floats the tour at the bottom left, above the image credit */
+/* floats the tour at the bottom left, its bottom edge level with the image credit's box in the lower right */
 #tour-location.tour-floating {
   position: absolute;;
   left: 1rem;
-  bottom: 2.5rem;
+  // The credit box's bottom is 13px up: #bottom-content's 8px, plus 5px from being centred
+  // against the taller logos in #credit-row. Less the sheet's own 0.25rem (4px) margin.
+  // Static, so it needs updating if those change.
+  bottom: 9px;
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -2235,6 +2238,16 @@ h4 {
     max-width: min(var(--tour-max-width), calc(100vw - 2rem));
     min-height: 0;
     max-height: 50vh;
+  }
+
+  // the floating box's own top padding (TourSheet's .info-box sets the default)
+  .tour-sheet {
+    --pad-top: 0.75rem;
+  }
+
+  // more room above Back/Next than the docked sheet gets: TourSheet's 0.5rem plus another 0.5rem
+  .tour-sheet .tour-text-controls {
+    margin-top: 1rem;
   }
 }
 
@@ -2247,8 +2260,12 @@ h4 {
   display: contents;
 }
 
+// Back and Next: the why-roman look in Roman colours -- a dark fill with a bright edge (the
+// accent-color border, from TourSheet). The fill is darker than the box's own navy, which a
+// dark-navy fill would just blend into.
 .tour-sheet .tour-text-controls .v-btn {
-  color: rgb(var(--v-theme-roman-dark-navy));
+  background-color: rgb(var(--v-theme-background-darker-navy));
+  color: rgb(var(--v-theme-roman-light-cyan));
 }
 
 
