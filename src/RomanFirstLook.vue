@@ -779,7 +779,7 @@ const textColor = computed(() => theme.global.current.value.colors["on-backgroun
 const infoSheetTab = ref("");
 
 import { useWtml } from "./composables/useWtmlLoader";
-import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName } from "./disembargo";
+import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName, footprints } from "./disembargo";
 
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
@@ -790,6 +790,15 @@ import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
 import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
 // import { corners as romanSimple } from "./footprints/wfi_simple";
 import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
+
+// a comparison opened from the tour sheet or Tell Me More sits on top of the sheet, above any selected object
+const sheetComparison = ref<ComparisonKey | null>(null);
+// one opened from Tell Me More gets a Next back to it
+const sheetComparisonFromTellMeMore = ref(false);
+const tellMeMoreNext = computed(() => !!sheetComparison.value && sheetComparisonFromTellMeMore.value);
+const sheetComparisonDescription = computed(() =>
+  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
+);
 
 const roman = useFootprint({
   id: "roman-footprint",
@@ -819,6 +828,23 @@ const hubble = useFootprint({
   show: false,
 });
 
+const hubbleB = useFootprint({
+  id: "hubble-b",
+  footprint: footprints.hubbleB,
+  show: false,
+  color: "#ffea00",
+  fixed: true,
+});
+
+const jwstB = useFootprint({
+  id: "jwst-b",
+  footprint: footprints.jwstB,
+  show: false,
+  color: "#ffea00",
+  fixed: true,
+});
+
+
 import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
 
@@ -827,6 +853,8 @@ store.waitForReady().then(()=>{
     if (roman.show) roman.draw(WWTControl.singleton);
     if (jwst.show) jwst.draw(WWTControl.singleton);
     if (hubble.show) hubble.draw(WWTControl.singleton);
+    if (hubbleB.show) hubbleB.draw(WWTControl.singleton);
+    if (jwstB.show) jwstB.draw(WWTControl.singleton);
 
     if (showMoon.value) {
       const rc = WWTControl.singleton.renderContext;
@@ -1413,15 +1441,6 @@ const objectsVisible = computed(
   () => !showTour.value || selectedObject.value !== null || !!currentTour.value?.stepContent.value.objects,
 );
 
-// a comparison opened from the tour sheet or Tell Me More sits on top of the sheet, above any selected object
-const sheetComparison = ref<ComparisonKey | null>(null);
-// one opened from Tell Me More gets a Next back to it
-const sheetComparisonFromTellMeMore = ref(false);
-const tellMeMoreNext = computed(() => !!sheetComparison.value && sheetComparisonFromTellMeMore.value);
-const sheetComparisonDescription = computed(() =>
-  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
-);
-
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
 const exploring = ref(false);
 
@@ -1906,8 +1925,8 @@ button:focus-visible,
   position: absolute;
 }
 
-.tracked-places:hover { 
-  border-color: rgb(var(--v-theme-secondary)); 
+.tracked-places:hover {
+  border-color: rgb(var(--v-theme-secondary));
 }
 
 .tracked-places.is-active {
@@ -1916,8 +1935,8 @@ button:focus-visible,
 }
 
 /* dim the others while a card is open — add .has-selection to the markers' container */
-.has-selection .tracked-places:not(.is-active) { 
-  opacity: 0.7; 
+.has-selection .tracked-places:not(.is-active) {
+  opacity: 0.7;
 }
 
 .tracked-places:focus-visible {

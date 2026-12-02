@@ -2,41 +2,10 @@ import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, showComparison, flyThrough, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourBText } from "../embargo/tourText-embargo";
-import { useFootprint } from "@/composables/useFootprint";
 import { corners as hubbleFootprint } from "../embargo/footprints/hubble-image-b";
 import { corners as jwstFootprint } from "../embargo/footprints/jwst-image-b";
-import { engineStore } from "@wwtelescope/engine-pinia";
-import { WWTControl } from "@wwtelescope/engine";
 
 export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
-
-  const hubble = useFootprint({
-    id: "hubble-b",
-    footprint: hubbleFootprint,
-    show: false,
-    color: "#ffea00",
-    fixed: true,
-  });
-
-  const jwst = useFootprint({
-    id: "jwst-b",
-    footprint: jwstFootprint,
-    show: false,
-    color: "#ffea00",
-    fixed: true,
-  });
-
-  const store = engineStore();
-  store.waitForReady().then(() => {
-    store.addFrameCallback(() => {
-      if (hubble.show) {
-        hubble.draw(WWTControl.singleton);
-      }
-      if (jwst.show) {
-        jwst.draw(WWTControl.singleton);
-      }
-    });
-  });
 
   return [
     {
