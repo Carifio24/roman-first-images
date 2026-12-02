@@ -2,8 +2,7 @@ import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, showComparison, flyThrough, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourBText } from "../embargo/tourText-embargo";
-import { corners as hubbleFootprint } from "../embargo/footprints/hubble-image-b";
-import { corners as jwstFootprint } from "../embargo/footprints/jwst-image-b";
+import { hubbleB, jwstB } from "@/footprintObjects";
 
 export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
 

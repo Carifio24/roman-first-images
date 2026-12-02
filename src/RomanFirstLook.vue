@@ -779,7 +779,7 @@ const textColor = computed(() => theme.global.current.value.colors["on-backgroun
 const infoSheetTab = ref("");
 
 import { useWtml } from "./composables/useWtmlLoader";
-import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName, footprints } from "./disembargo";
+import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName } from "./disembargo";
 
 const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
 const selectedItem = ref<Thumbnail | null>(null);
@@ -828,27 +828,12 @@ const hubble = useFootprint({
   show: false,
 });
 
-const hubbleB = useFootprint({
-  id: "hubble-b",
-  footprint: footprints.hubbleB,
-  show: false,
-  color: "#ffea00",
-  fixed: true,
-});
-
-const jwstB = useFootprint({
-  id: "jwst-b",
-  footprint: footprints.jwstB,
-  show: false,
-  color: "#ffea00",
-  fixed: true,
-});
-
+import { hubbleB, jwstB } from "./footprintObjects";
 
 import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
 
-store.waitForReady().then(()=>{
+store.waitForReady().then(() => {
   store.addFrameCallback(() => {
     if (roman.show) roman.draw(WWTControl.singleton);
     if (jwst.show) jwst.draw(WWTControl.singleton);
@@ -869,12 +854,7 @@ store.waitForReady().then(()=>{
         renderContext: WWTControl.singleton.renderContext,
       });
     }
-
   });
-
-
-
-
 });
 
 
