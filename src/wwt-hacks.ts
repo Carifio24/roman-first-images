@@ -1,13 +1,14 @@
 import { Place, CameraParameters, WWTControl } from "@wwtelescope/engine";
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
 import { engineStore } from "@wwtelescope/engine-pinia";
-import { R2D } from "@wwtelescope/astro";
+import { D2R, R2D } from "@wwtelescope/astro";
 import type { View } from "./tour/tourActions";
 
 declare global {
   interface Window {
     getView: typeof getView;
     getCenter: typeof getView;
+    gotoView: typeof gotoView;
   }
 }
 
@@ -27,8 +28,14 @@ export function getView(): View {
   return view;
 }
 
+export async function gotoView(view: View, instant=true) {
+  const store = engineStore();
+  return store.gotoRADecZoom({ instant, raRad: view.raDeg * D2R, decRad: view.decDeg * D2R, zoomDeg: view.zoomDeg, rollRad: view.rollDeg * D2R });
+}
+
 window.getView = getView;
 window.getCenter = getView;
+window.gotoView = gotoView;
 
 interface Place2 extends Place {
   createCameraParams(
