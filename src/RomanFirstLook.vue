@@ -1306,7 +1306,7 @@ watch(mode, (newMode: Mode) => {
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { useTour, type Tour } from "@cosmicds/vue-toolkit";
+import { useTour } from "@cosmicds/vue-toolkit";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
