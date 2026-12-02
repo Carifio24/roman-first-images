@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
+import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourAText } from "../embargo/tourText-embargo";
 import { featuredImagesetsSetup } from "./utils";
@@ -34,9 +34,9 @@ export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-in",
       title: "",
       text: tourAText["zoom-in"].text,
-      comparisons: ["tourA-zoom-hst"],
       setup: async () => {
-        flyToAndFadeComparison("tourA-zoom-hst", 5);
+        showComparison(null);
+        flySequence([tourAText["initialPosition"]], 5);
       },
     },
     {

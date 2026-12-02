@@ -27,6 +27,12 @@ export interface TourSetup extends BaseTourStepContent {
   /** show the objects of interest on the sky */
   objects?: boolean;
   final?: boolean;
+  /** show the splash gesture (the "drag/zoom" hint) while this step is up */
+  showGesture?: boolean;
+  /** show labels for Objects of interest on this step */
+  showLabels?: boolean;
+  /** show opacity slider on this step. */
+  showSlider?: boolean;
 }
 
 /** everything one tour needs */
@@ -43,15 +49,15 @@ export interface TourStepText {
   "text": string[];
 }
 
-/** a tour's title and the text of each of its steps */
+/**
+ * A tour's title, plus whatever named positions (View) and step text (TourStepText) that tour uses.
+ * Only the title is required, so each tour has its own set of keys.
+ * Declare a tour's text with `= { ... } satisfies TourText`, not `: TourText = { ... }`:
+ * that keeps the tour's own keys, so a key the tour doesn't define is a type error where it's used.
+ */
 export interface TourText {
   "title": string;
-  "initialPosition": View;
-  "intro": TourStepText;
-  "zoom-out": TourStepText;
-  "zoom-in": TourStepText;
-  "explore": TourStepText;
-  "where-next": TourStepText;
+  [key: string]: string | View | TourStepText;
 }
 
 /** what Tell Me More shows for one tour's image, beside the description from its wtml */

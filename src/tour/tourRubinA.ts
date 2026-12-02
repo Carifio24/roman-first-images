@@ -43,6 +43,7 @@ export function createTourRubinA(wtml: WtmlLoaderReturn): TourSetup[] {
       // explore
       id: "explore",
       title: "",
+      showGesture: true,
       text: tourRubinAText["explore"].text,
       objects: true,
       setup: async () => {

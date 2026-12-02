@@ -72,8 +72,6 @@ const description = computed(() => props.item instanceof Place ? props.item.html
 }
 
 .infobox-mobile {
-  background: #00000080;
-  background: rgba(var(--v-theme-surface-variant), 0.9);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 5px;
   padding: 5px;
