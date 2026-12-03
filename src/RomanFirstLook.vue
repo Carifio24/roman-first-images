@@ -224,30 +224,90 @@
               v-if="showOptions && !hideUI"
               id="options-content"
             >
+              <!-- grouped in the order the tour introduces them -->
+              <div
+                role="group"
+                aria-labelledby="options-views-heading"
+              >
+                <div
+                  id="options-views-heading"
+                  class="options-heading"
+                >
+                  Camera Views
+                </div>
+                <v-checkbox
+                  v-model="roman.show"
+                  label="Roman View"
+                  :color="roman.color"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+                <!-- stacked rather than side by side, as that row would be the widest in the box -->
+                <div
+                  class="options-compare"
+                  role="group"
+                  aria-labelledby="options-compare-caption"
+                >
+                  <div
+                    id="options-compare-caption"
+                    class="options-caption"
+                  >
+                    Compare
+                  </div>
+                  <v-checkbox
+                    v-model="jwst.show"
+                    label="Webb"
+                    :color="jwst.color"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="hubble.show"
+                    label="Hubble"
+                    :color="hubble.color"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                </div>
+              </div>
+              <v-divider class="options-divider"></v-divider>
+              <div
+                role="group"
+                aria-labelledby="options-labels-heading"
+              >
+                <div
+                  id="options-labels-heading"
+                  class="options-heading"
+                >
+                  Labels
+                </div>
+                <v-checkbox
+                  v-model="showLabels"
+                  label="Points of Interest"
+                  :color="accentColor2"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="showCircle"
+                  label="Region Circle"
+                  :color="accentColor2"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+              </div>
+              <v-divider class="options-divider"></v-divider>
               <v-checkbox
-                v-model="showLabels"
-                label="Object Labels"
+                v-model="showSlider"
+                label="Opacity"
                 :color="accentColor2"
                 hide-details
                 density="compact"
               ></v-checkbox>
-              <v-checkbox
-                v-model="showCircle"
-                label="Region Circle"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
+              <v-divider class="options-divider"></v-divider>
               <v-checkbox
                 v-model="showScalebar"
                 label="Scale Bar"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="showSlider"
-                label="Opacity Slider"
                 :color="accentColor2"
                 hide-details
                 density="compact"
@@ -265,27 +325,6 @@
                 v-model="showMoon"
                 label="Show Moon"
                 :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="roman.show"
-                label="Roman View"
-                :color="roman.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="jwst.show"
-                label="JWST View"
-                :color="jwst.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="hubble.show"
-                label="Hubble View"
-                :color="hubble.color"
                 hide-details
                 density="compact"
               ></v-checkbox>
@@ -2074,6 +2113,10 @@ button:focus-visible,
   right: 0;
   // the column is only a button wide, so size to the checkboxes instead
   width: max-content;
+  // on short screens (landscape phones) it would run off the bottom, so it scrolls instead. It opens
+  // about 116px down, below the button column, so this leaves a ~12px gap at the bottom
+  max-height: calc(100dvh - 128px);
+  overflow-y: auto;
   padding: 8px;
   pointer-events: auto;
   background-color: rgba(0, 0, 0, 0.8);
@@ -2091,6 +2134,28 @@ button:focus-visible,
 
   input[type="checkbox"] {
     color: rgb(var(--v-theme-color-tone-1));
+  }
+
+  .options-heading {
+    padding: 2px 4px;
+    font-size: 0.75em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--v-theme-roman-secondary-blue));
+  }
+
+  // indented by one checkbox (28px at compact density), so these line up with Roman View's label
+  .options-compare {
+    padding-left: 28px;
+  }
+
+  .options-caption {
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+
+  .options-divider {
+    margin: 6px 4px;
   }
 }
 
