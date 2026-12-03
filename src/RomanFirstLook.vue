@@ -1603,6 +1603,10 @@ function cancelMove() {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   if (WWTControl.singleton.get__mover() != null) WWTControl.singleton.set__mover(null);
+
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  store.$wwt.inst.arrivePromises.forEach((p: Promise<void>) => p.reject("cancelled"));
 }
 </script>
 
