@@ -1,5 +1,6 @@
 <template>
   <div
+    v-touch="stepSwipe"
     :style="cssVars"
     :class="[
       'tour-sheet', 
@@ -7,7 +8,8 @@
       'selected-info', 
       smallSize ? 'selected-info-tall' : '', 
       'info-box',
-      swipeToClose ? 'tour-sheet-swipe' : ''
+      swipeToClose ? 'tour-sheet-swipe' : '',
+      swipeSteps ? 'tour-sheet-swipe-steps' : ''
     ]"
   >
     <!-- swipe down, or tap, to close, in place of the X, on touchscreens (CSS below) -->
@@ -122,6 +124,8 @@ import type { BaseTourStepContent, TourSheetProps } from '@cosmicds/vue-toolkit'
 import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
 
 export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetProps<T> {
+  /** a swipe left or right across the sheet goes to the next or previous step, wherever Next or Back could */
+  swipeSteps?: boolean;
   /** on touchscreens, a grab bar along the top that closes the sheet when swiped down or tapped, instead of the X */
   swipeToClose?: boolean;
   /** the close X's tooltip and accessible name, for when closing does something more specific than close */
@@ -152,6 +156,7 @@ const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   backgroundColor: "rgba(10, 5, 21, 0.7)",
   textColor: "white",
   fontSize: "1 rem",
+  swipeSteps: false,
   swipeToClose: false,
   closeLabel: "Close",
   hidePrevious: false,
@@ -203,6 +208,21 @@ function previous() {
   props.tour.previous();
   emit("previous");
 }
+
+// swipe left for the next step, right for the previous one, as with a carousel; each only where its button
+// would work (the buttons' own conditions, less showNextOnLastStep, since there's no step after the last)
+const stepSwipe = {
+  left: () => {
+    if (props.swipeSteps && !props.hideNext && !props.disableNext && stepIndex.value < steps.length - 1) {
+      next();
+    }
+  },
+  right: () => {
+    if (props.swipeSteps && !props.hidePrevious && !props.disablePrevious && stepIndex.value > 0) {
+      previous();
+    }
+  },
+};
 
 </script>
 
@@ -266,6 +286,12 @@ p {
 
 .tour-sheet:has(> .tour-sheet-close) {
   position: relative;
+}
+
+// v-touch listens passively; this leaves vertical scrolling (and zoom) to the browser but keeps it from taking
+// a sideways swipe for itself (iOS's back-swipe, say), so the step swipe gets it
+.tour-sheet-swipe-steps {
+  touch-action: pan-y pinch-zoom;
 }
 
 // The swipe strip: a thin band across the top holding a grab bar, reaching up through

@@ -418,6 +418,7 @@
                 :font-size="`var(--default-font-size)`"
                 show-close
                 :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
+                :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
                 @close="closeSheet"
               >
