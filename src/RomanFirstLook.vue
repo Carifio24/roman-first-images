@@ -1521,7 +1521,8 @@ const showTourControls = computed(() => !onPage.value || pageBack.value || tellM
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
-// a step can set the labels and slider checkboxes as it starts (see TourSetup); a step that doesn't say leaves them as they are
+// a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
+// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
 watch(
   () => currentTour.value?.stepContent.value,
   (step) => {
@@ -1530,6 +1531,18 @@ watch(
     }
     if (step?.showSlider !== undefined) {
       showSlider.value = step.showSlider;
+    }
+    if (step?.showOptions !== undefined) {
+      showOptions.value = step.showOptions;
+    }
+    if (step?.showRomanView !== undefined) {
+      roman.show = step.showRomanView;
+    }
+    if (step?.showWebbView !== undefined) {
+      jwst.show = step.showWebbView;
+    }
+    if (step?.showHubbleView !== undefined) {
+      hubble.show = step.showHubbleView;
     }
   },
   { immediate: true },

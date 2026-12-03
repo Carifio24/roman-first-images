@@ -14,7 +14,24 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["intro"].text,
       setup: async () => {
         showComparison(null);
-        goToView(tourBText["initialPosition"]);
+        flyThrough(
+          [tourBText["initialPosition"], 0],
+          // [tourBText["initialPosition"], 3], 
+          [tourBText["hubbleWebbZoomPosition"], 15],// change to 15
+        );
+        // hubbleB.show=true;
+        // jwstB.show=true;
+      },
+      showSlider: false,
+    },
+    {
+      // opening shot, zoomed in close
+      id: "cosmicCliffs",
+      title: "",
+      text: tourBText["cosmicCliffs"].text,
+      setup: async () => {
+        showComparison(null);
+        goToView(tourBText["hubbleWebbZoomPosition"], true);
         hubbleB.show=true;
         jwstB.show=true;
       },
@@ -31,10 +48,65 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
         jwstB.show=false;
         // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
         flyThrough(
-          [tourBText["fullImageIPRotation"], 15],
-          [tourBText["fullImageStraight"], { pan: 2 , roll: 4 }],
+          [tourBText["fullImageIPRotation"], 10], // change to 10
+          [tourBText["fullImageStraight"], { pan: 2 , roll: 3 }],
         );
       },
+    },
+    {
+      id: "roman-fov",
+      title: "",
+      text: tourBText["roman-fov"].text,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showOptions: true,
+      showRomanView: true,
+    },
+    {
+      id: "slider",
+      title: "",
+      text: tourBText["slider"].text,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showOptions: true,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+    },
+    {
+      id: "objects",
+      title: "",
+      text: tourBText["objects"].text,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showOptions: true,
+      showSlider: false,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
     },
     {
       // zoom back in and pan over to other locations
@@ -44,6 +116,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       comparisons: ["tourB-1-hst"],
       setup: async () => {
         flyToAndFadeComparison("tourB-1-hst", 5);
+        // goToView(tourBText["hubblePosition"]);
       },
     },
     {
@@ -55,7 +128,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       objects: true,
       setup: async () => {
         showComparison(null);
-        flyToMainImage(wtml, 5);
+        goToView(tourBtext["hubbleWebbZoomPosition"], false);
       },
     },
     {
