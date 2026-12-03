@@ -14,7 +14,8 @@
     <v-main>
       <div
         id="main-content"
-        :class="{ 'has-selection': selectedObject }"
+        ref="mainContent"
+        :class="{ 'has-selection': selectedObject, 'has-tour-grab': tourGrabVisible }"
       >
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
@@ -42,7 +43,7 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :name="object.name"
-          :visible="showLabels && objectsVisible && !atTopLevel"
+          :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"
         >
           <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
@@ -179,22 +180,6 @@
                 </v-list-item>
               </v-list>
             </v-menu>
-            <!--
-              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
-              The layer that fades in on top is always on the right, so Roman is on the right against the background and
-              on the left against a comparison; its button keeps the Roman look at either end.
-              A comparison always gets the slider, even with "Opacity Slider" unticked, except while Tell Me More is open:
-              that has its own comparison slider, so this one steps aside.
-            -->
-            <crossfade-slider
-              v-if="mainImageInView && (shownComparison ? !tellMeMoreOpen : showSlider)"
-              v-model="sliderTowardTopLayer"
-              class="opacity-slider"
-              color="secondary"
-              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
-              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
-              :roman-end="shownComparison ? 'min' : 'max'"
-            />
           </div>
           <div id="right-buttons">
             <icon-button
@@ -315,6 +300,26 @@
 
         <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
 
+        <!-- with the tour closed in the layout where it docks along the bottom, a grab bar along the bottom of the
+             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip.
+             Labelled like the tour (signpost) button, which does the same -->
+        <v-tooltip
+          v-if="tourGrabVisible"
+          text="Show tour"
+          location="top"
+        >
+          <template #activator="{ props: tooltipProps }">
+            <button
+              v-bind="tooltipProps"
+              id="tour-grab"
+              v-touch="{ up: openTour }"
+              type="button"
+              aria-label="Show tour"
+              @click="openTour"
+            ></button>
+          </template>
+        </v-tooltip>
+
         <div
           id="bottom-content"
           v-hide="hideUI"
@@ -325,19 +330,28 @@
             :visible="showScalebar && !zooming"
             class="scalebar"
           ></scalebar>
-          <infobox
-            v-if="!showTour"
-            v-hide="hideUI"
-            :class="[{ 'with-scalebar': showScalebar }, { 'small-size': smallSize }]"
-            :item="currentItem"
-            :small="smallSize"
-          >
-          </infobox>
-          <!-- the image credit sits to the left of the logos -->
+          <!-- no infobox: an object's card only shows once its label is clicked (selectObject), in the tour sheet -->
+          <!-- the opacity slider, then the image credit, sit to the left of the logos -->
           <div id="credit-row">
-            <div class="perma-credit">
+            <!--
+              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
+              The layer that fades in on top is always on the right, so Roman is on the right against the background and
+              on the left against a comparison; its button keeps the Roman look at either end.
+              A comparison always gets the slider, even with "Opacity Slider" unticked, except while Tell Me More is open:
+              that has its own comparison slider, so this one steps aside.
+            -->
+            <crossfade-slider
+              v-if="mainImageInView && (shownComparison ? !tellMeMoreOpen : showSlider)"
+              v-model="sliderTowardTopLayer"
+              class="opacity-slider"
+              color="secondary"
+              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
+              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
+              :roman-end="shownComparison ? 'min' : 'max'"
+            />
+            <!-- <div class="perma-credit">
               Image Credit: Roman Space Telescope/NASA
-            </div>
+            </div> -->
             <div
               v-if="!smallSize"
               id="body-logos"
@@ -386,15 +400,15 @@
             <div
               v-if="showTour && !showTextSheet && currentTour"
               id="tour-location"
-              :class="[tourNotFloating ? 'tour-docked' : 'tour-floating', { 'tour-collapsible': tourCollapsible }]"
+              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
             >
               <tour-sheet
                 :key="mode"
-                v-model:collapsed="minimizeTour"
                 :tour="currentTour"
                 :class="selectedObject ? 'object-selected' : 'tour-step-selected'"
                 :show-breadcrumbs="!selectedObject && !sheetComparison"
-                :hide-next="(!!selectedObject || !!sheetComparison) && !tellMeMoreNext"
+                :hide-next="onPage && !tellMeMoreNext"
+                :hide-previous="onPage && !pageBack"
                 :show-controls="showTourControls"
                 :small-size="smallSize"
                 :accent-color="`rgb(var(--v-theme-secondary))`"
@@ -402,9 +416,11 @@
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'"
                 :text-color="`rgb(var(--v-theme-primary))`"
                 :font-size="`var(--default-font-size)`"
-                :collapsible="tourCollapsible"
                 show-close
-                @close="showTour = false"
+                :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
+                :swipe-steps="!onPage"
+                :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
+                @close="closeSheet"
               >
                 <template #default="{ step }">
                   <tour-content
@@ -447,16 +463,17 @@
                     </template>
                   </tour-content>
                 </template>
-                <!-- an object or comparison page has its own Back, and only a comparison from Tell Me More has a Next -->
+                <!-- a page over a tour step goes back to it with its X (closeSheet); the only Back is a comparison's,
+                     to the object it was opened from. Only a comparison from Tell Me More has a Next -->
                 <template
-                  v-if="selectedObject || sheetComparison"
+                  v-if="pageBack"
                   #back="{ buttonProps }"
                 >
                   <v-btn
                     v-bind="buttonProps"
                     @click="back"
                   >
-                    {{ backText }}
+                    Back
                   </v-btn>
                 </template>
                 <template
@@ -547,7 +564,6 @@
       :mobile-breakpoint="0"
       :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
       :temporary="false"
-      :touchless="tourCollapsible"
     >
       <div id="tour-dock"></div>
       <tabbed-sheet
@@ -598,7 +614,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { ref, computed, watch, onMounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
 import { Circle, Folder, Imageset, Place, Tile, WWTControl } from "@wwtelescope/engine";
@@ -795,11 +811,20 @@ const wtmls = orderedTourNames.map((name) => {
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";
-import { THEME_COLORS } from "./plugins/vuetify";
+import { THEME_COLORS, FOOTPRINT_COLORS } from "./plugins/vuetify";
 import { full as jwstFootprint } from "./footprints/jwst_nircam_modules";
 import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
 // import { corners as romanSimple } from "./footprints/wfi_simple";
 import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
+
+// a comparison opened from the tour sheet or Tell Me More sits on top of the sheet, above any selected object
+const sheetComparison = ref<ComparisonKey | null>(null);
+// one opened from Tell Me More gets a Next back to it
+const sheetComparisonFromTellMeMore = ref(false);
+const tellMeMoreNext = computed(() => !!sheetComparison.value && sheetComparisonFromTellMeMore.value);
+const sheetComparisonDescription = computed(() =>
+  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
+);
 
 const roman = useFootprint({
   id: "roman-footprint",
@@ -816,7 +841,7 @@ const jwst = useFootprint({
   id: "jwst-footprint",
   label: "Webb",
   footprint: jwstFootprint,
-  color: "#ff6d00",
+  color: FOOTPRINT_COLORS.jwst,
   linewidth: 2,
   show: false,
 });
@@ -824,20 +849,23 @@ const hubble = useFootprint({
   id: "hubble-footprint",
   label: "Hubble",
   footprint: hubbleFootprint,
-  color: "#ffea00",
+  color: FOOTPRINT_COLORS.hubble,
   linewidth: 2,
   show: false,
 });
+
+import { hubbleB, jwstB } from "./footprintObjects";
 
 import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
 
 store.waitForReady().then(() => {
-
   store.addFrameCallback(() => {
     if (roman.show) roman.draw(WWTControl.singleton);
     if (jwst.show) jwst.draw(WWTControl.singleton);
     if (hubble.show) hubble.draw(WWTControl.singleton);
+    if (hubbleB.show) hubbleB.draw(WWTControl.singleton);
+    if (jwstB.show) jwstB.draw(WWTControl.singleton);
 
     if (showMoon.value) {
       const rc = WWTControl.singleton.renderContext;
@@ -852,12 +880,7 @@ store.waitForReady().then(() => {
         renderContext: WWTControl.singleton.renderContext,
       });
     }
-
   });
-
-
-
-
 });
 
 
@@ -912,7 +935,7 @@ const showPlaceHighlights = computed(
 );
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
-import { useTrackedElements } from "./composables/useTrackedElements";
+import { useTrackedElements, checkPointContainedByDiv } from "./composables/useTrackedElements";
 const _ute = useTrackedElements(store);
 
 // Offsets are in RA/Dec
@@ -1190,13 +1213,7 @@ const drawerHeightFraction = computed(() => {
   }
   return tourDockedHeightFraction;
 });
-const TOUR_COLLAPSED_HEIGHT = 44;
-const drawerHeight = computed(() => {
-  if (!showTextSheet.value && tourCollapsible.value && minimizeTour.value) {
-    return TOUR_COLLAPSED_HEIGHT;
-  }
-  return Math.round((viewportHeight.value * drawerHeightFraction.value) / 100);
-});
+const drawerHeight = computed(() => Math.round((viewportHeight.value * drawerHeightFraction.value) / 100));
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
@@ -1306,8 +1323,13 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationLabels", show]);
 });
 watch(currentItem, updateCircle);
-watch(mode, (_newMode: Mode) => {
+watch(mode, (newMode: Mode) => {
   opacity.value = 100;
+  const place = topLevelPlaces[newMode];
+  const iset = place.get_studyImageset();
+  if (iset) {
+    store.setForegroundImageByName(iset.get_name());
+  }
 });
 watch(opacity, store.setForegroundOpacity);
 
@@ -1339,10 +1361,6 @@ watch(shownComparison, (key) => {
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
-const minimizeTour = ref(false);
-watch(minimizeTour, () => {
-  return;
-});
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
@@ -1369,9 +1387,15 @@ const tourNotFloating = computed(
     showTour.value && !showTextSheet.value &&
     !isRoomyLandscape.value,
 );
+// the tour is closed, in the layout where it would dock along the bottom
+const tourGrabVisible = computed(
+  () => !showTour.value && !showTextSheet.value && !isRoomyLandscape.value && !sidePanel.value &&
+    !showSplashScreen.value && !hideUI.value,
+);
+function openTour() {
+  showTour.value = true;
+}
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
-// docked along the bottom, the tour collapses to its header instead of closing
-const tourCollapsible = computed(() => tourNotFloating.value && !sidePanel.value);
 
 // closing the tour takes down whatever it put up
 function cleanupTour() {
@@ -1419,20 +1443,6 @@ function compareWith(key: ComparisonKey) {
   flyToComparison(key, 3);
 }
 
-// objects of interest show once the tour's step turns them on, and whenever the tour is closed or showing one
-const objectsVisible = computed(
-  () => !showTour.value || selectedObject.value !== null || !!currentTour.value?.stepContent.value.objects,
-);
-
-// a comparison opened from the tour sheet or Tell Me More sits on top of the sheet, above any selected object
-const sheetComparison = ref<ComparisonKey | null>(null);
-// one opened from Tell Me More gets a Next back to it
-const sheetComparisonFromTellMeMore = ref(false);
-const tellMeMoreNext = computed(() => !!sheetComparison.value && sheetComparisonFromTellMeMore.value);
-const sheetComparisonDescription = computed(() =>
-  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
-);
-
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
 const exploring = ref(false);
 
@@ -1440,7 +1450,6 @@ function selectObject(object: ObjectOfInterest) {
   showComparison(null);
   selectedObject.value = object;
   sheetComparison.value = null;
-  minimizeTour.value = false;
   flyToView(object.view, 2);
   // the tour sheet is hidden while the info sheet is up
   sheet.value = null;
@@ -1450,7 +1459,12 @@ function selectObject(object: ObjectOfInterest) {
   showTour.value = true;
 }
 
-// an object or comparison page's Back goes up one level: a comparison to its object, otherwise to the tour step, set up again
+// the sheet is showing a page over the tour step: an object's card or a comparison
+const onPage = computed(() => !!selectedObject.value || !!sheetComparison.value);
+// a comparison opened from an object's card has a Back, to the card
+const pageBack = computed(() => !!selectedObject.value && !!sheetComparison.value);
+
+// up one level: a comparison to the object it was opened from, otherwise to the tour step, set up again
 function back() {
   if (sheetComparison.value) {
     sheetComparison.value = null;
@@ -1464,10 +1478,55 @@ function back() {
   currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
 }
 
-const backText = computed(() => (selectedObject.value && sheetComparison.value ? "Back" : "To tour"));
 
-// exploring, the controls row would only hold the hidden Next
-const showTourControls = computed(() => !(selectedObject.value && !sheetComparison.value && exploring.value));
+// An object's card is only useful beside its label, so it goes when the label does: once the object is off the
+// screen (the same test the labels hide by, in useTrackedElements), zoomed out past where labels show, or the
+// Labels checkbox is unticked. Nothing
+// comes up in its place; a card only ever shows for a label someone clicked. A comparison page opened from the
+// card stays put, since it's about the comparison rather than the label.
+const mainContent = useTemplateRef<HTMLElement>("mainContent");
+function onScreen(object: ObjectOfInterest): boolean {
+  const point = store.findScreenPointForRADec({ ra: object.view.raDeg, dec: object.view.decDeg });
+  return checkPointContainedByDiv(point, mainContent.value?.getBoundingClientRect() ?? null);
+}
+watch([raRad, decRad, zoomDeg, showLabels], () => {
+  const object = selectedObject.value;
+  if (object && !sheetComparison.value && (!showLabels.value || atTopLevel.value || !onScreen(object))) {
+    dismissSelectedObject();
+  }
+});
+
+// opened from a label with the tour closed, the sheet closes again (fading out); in the tour, the sheet goes back
+// to the step's text, without re-running the step, whose camera move would undo the user's own. A comparison
+// opened from the card goes with it.
+function dismissSelectedObject() {
+  if (exploring.value) {
+    showTour.value = false;
+    return;
+  }
+  if (sheetComparison.value && !sheetComparisonFromTellMeMore.value) {
+    sheetComparison.value = null;
+    showComparison(null);
+  }
+  selectedObject.value = null;
+}
+
+// the sheet's X, the same on every layout: an object's card is dismissed (back to the tour, if it was opened from
+// one), a comparison goes back to its tour step, and a tour step closes the tour
+function closeSheet() {
+  if (selectedObject.value) {
+    dismissSelectedObject();
+    return;
+  }
+  if (sheetComparison.value) {
+    back();
+    return;
+  }
+  showTour.value = false;
+}
+
+// on a page over the step the controls row only has something in it for a comparison's Back or Tell Me More's Next
+const showTourControls = computed(() => !onPage.value || pageBack.value || tellMeMoreNext.value);
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
@@ -1715,6 +1774,52 @@ body {
   }
 }
 
+// a band along the bottom of the sky with a grab bar in the middle, mirroring the strip along the top of the
+// docked tour sheet; the whole band takes the swipe or tap
+#tour-grab {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  // taller than the open sheet's strip, as a bigger target for the swipe up; the bar keeps the same distance
+  // below the top edge
+  height: 2.25rem;
+  padding: 0;
+  // drawn as the docked tour drawer peeking up from the bottom: its navy at 0.8 and its one light-cyan edge
+  // (see #tour-location.tour-docked). Only the background is see-through; the bar stays fully opaque
+  background: rgba(var(--v-theme-surface), 0.8);
+  border: none;
+  border-top: 2px solid rgb(var(--v-theme-primary));
+  // v-touch listens passively, so without this the browser also gets the swipe
+  touch-action: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    // the same distance below the top edge as the bar on the open sheet, so it stays put as the sheet opens
+    top: calc(0.5rem - 1.5px);
+    left: 42.5%;
+    width: 15%;
+    height: 3px;
+    border-radius: 100px;
+    // matches the grab bar on the open tour sheet (TourSheet's .tour-sheet-grab, in its accent colour), and the
+    // buttons, so it reads as something to use
+    background: rgb(var(--v-theme-secondary));
+  }
+}
+
+@media (pointer: coarse) {
+  #tour-grab {
+    display: block;
+  }
+
+  // the slider row sits just above the band rather than under it
+  #main-content.has-tour-grab #bottom-content {
+    bottom: 2.25rem;
+  }
+}
+
 #body-logos {
   align-self: flex-end;
   img {
@@ -1917,8 +2022,8 @@ button:focus-visible,
   position: absolute;
 }
 
-.tracked-places:hover { 
-  border-color: rgb(var(--v-theme-secondary)); 
+.tracked-places:hover {
+  border-color: rgb(var(--v-theme-secondary));
 }
 
 .tracked-places.is-active {
@@ -1927,8 +2032,8 @@ button:focus-visible,
 }
 
 /* dim the others while a card is open — add .has-selection to the markers' container */
-.has-selection .tracked-places:not(.is-active) { 
-  opacity: 0.7; 
+.has-selection .tracked-places:not(.is-active) {
+  opacity: 0.7;
 }
 
 .tracked-places:focus-visible {
@@ -2001,7 +2106,8 @@ button:focus-visible,
 .infobox {
   position: fixed;
   left: 5px;
-  bottom: 30px;
+  // above the slider's row along the bottom: #bottom-content's 8px, the slider's ~40px, then a gap
+  bottom: 56px;
   max-width: 50%;
   max-height: 50dvh;
   overflow-y: scroll;
@@ -2023,13 +2129,32 @@ button:focus-visible,
   }
 }
 
-// the credit and the logos share the last row of #bottom-content, in the lower right; it wraps if they don't fit side by side
+// the opacity slider, the credit and the logos share the last row of #bottom-content; it wraps if they don't fit side by side
 #credit-row {
+  // full width, so the slider gets all the room to the left of the logos
+  align-self: stretch;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 0.5rem;
+  // keeps the slider off the screen edges; #body-logos cancels the right side to stay where it was
+  padding-inline: 1rem;
+  // the row spans the bottom of the sky now, so only what's in it should catch the pointer
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  #body-logos {
+    margin-right: -1rem;
+  }
+}
+
+// clear the floating tour at the bottom left: its 1rem inset plus 0.25rem margin, its width, then a 1rem gap
+#main-content:has(#tour-location.tour-floating) #credit-row {
+  padding-left: calc(2.25rem + min(var(--tour-width), var(--tour-max-width)));
 }
 
 .perma-credit {
@@ -2114,15 +2239,22 @@ h4 {
   border-radius: 5px;
 }
 
-// #center-buttons in the selector outranks CrossfadeSlider's scoped "background: none"
-#center-buttons .opacity-slider {
+// #credit-row in the selector outranks CrossfadeSlider's scoped "background: none"
+#credit-row .opacity-slider {
   background-color: rgba(33, 33, 33, 0.6);
   padding-inline: 0.5em;
   padding-block: 0.25em;
   border-radius: 5px;
-  // #center-buttons centers its items, which would shrink the slider to its content; fill the column up to 400px instead
-  width: 100%;
-  max-width: 400px;
+  // fills the room left of the logos up to 600px, centred in it; below 15rem it wraps onto its own row above them
+  flex: 1 1 0;
+  min-width: 15rem;
+  max-width: 600px;
+  margin-inline: auto;
+
+  // CrossfadeSlider caps its row at 450px (right for Tell Me More); here the gray box sets the width
+  .opacity-slider-row {
+    max-width: none;
+  }
 }
 
 #center-buttons {
@@ -2231,11 +2363,14 @@ h4 {
   }
 }
 
-/* floats the tour at the bottom left, above the image credit */
+/* floats the tour at the bottom left, its bottom edge level with the image credit's box in the lower right */
 #tour-location.tour-floating {
   position: absolute;;
   left: 1rem;
-  bottom: 2.5rem;
+  // The credit box's bottom is 13px up: #bottom-content's 8px, plus 5px from being centred
+  // against the taller logos in #credit-row. Less the sheet's own 0.25rem (4px) margin.
+  // Static, so it needs updating if those change.
+  bottom: 9px;
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -2246,6 +2381,16 @@ h4 {
     max-width: min(var(--tour-max-width), calc(100vw - 2rem));
     min-height: 0;
     max-height: 50vh;
+  }
+
+  // the floating box's own top padding (TourSheet's .info-box sets the default)
+  .tour-sheet {
+    --pad-top: 0.75rem;
+  }
+
+  // more room above Back/Next than the docked sheet gets: TourSheet's 0.5rem plus another 0.5rem
+  .tour-sheet .tour-text-controls {
+    margin-top: 1rem;
   }
 }
 
@@ -2258,8 +2403,12 @@ h4 {
   display: contents;
 }
 
+// Back and Next: the why-roman look in Roman colours -- a dark fill with a bright edge (the
+// accent-color border, from TourSheet). The fill is darker than the box's own navy, which a
+// dark-navy fill would just blend into.
 .tour-sheet .tour-text-controls .v-btn {
-  color: rgb(var(--v-theme-roman-dark-navy));
+  background-color: rgb(var(--v-theme-background-darker-navy));
+  color: rgb(var(--v-theme-roman-light-cyan));
 }
 
 
@@ -2270,16 +2419,56 @@ h4 {
     height: 100%;
     margin: 0;
   }
+}
 
-  /* collapsing shrinks the drawer, not the sheet, so the sheet slides down out of view behind its header */
-  &.tour-collapsible .tour-text {
-    flex: none;
-    height: var(--drawer-bottom-height);
+// Docked, the sheet fills the drawer, so it's drawn as the drawer rather than a card inside it: square, with one
+// light-cyan edge on the side facing the sky. (The floating box keeps its corners and full border.) The ids
+// outrank the .info-box and .object-selected rules.
+#drawer #tour-location.tour-docked .tour-sheet.info-box {
+  border: none;
+  border-radius: 0;
+
+  // TourSheet puts the X 6px in from a 2px border all round; with no border on these sides, 6px from the edge
+  .tour-sheet-close {
+    top: 6px;
+    right: 6px;
   }
 }
 
-#drawer:has(#tour-location.tour-collapsible) .v-navigation-drawer__content {
-  overflow: hidden;
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box {
+  border-top: 2px solid rgb(var(--v-theme-primary));
+
+  .tour-sheet-close {
+    top: 4px;
+  }
+}
+
+#drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
+  border-left: 2px solid rgb(var(--v-theme-primary));
+  // with no top border the text would start 4px down; the floating box's top padding instead
+  --pad-top: 0.75rem;
+}
+
+// an object's card keeps its red left edge, the link to its label
+#drawer #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: 3px solid rgb(var(--v-theme-highlight));
+}
+
+// along the bottom, the red goes on the sky-facing edge instead, in place of the cyan
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: none;
+  border-top-color: rgb(var(--v-theme-highlight));
+}
+
+// an object's card along the bottom starts its text as low as a tour step's does there: 1rem, the room the
+// step's swipe strip takes (TourSheet), on touchscreens and off
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  --pad-top: 1rem;
+}
+
+// Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it
+#drawer:has(#tour-location.tour-docked) {
+  border-width: 0;
 }
 
 #app.bottom-drawer-open {
@@ -2302,5 +2491,8 @@ h4 {
 /* .info-box in the selector beats the toolkit's scoped .info-box[data-v-…] border rule */
 .tour-sheet.info-box.object-selected {
   border-left: 3px solid rgb(var(--v-theme-highlight));
+  // Use John's glass concept but apply to dark background to visually associate with buttons and so white text is still readable when image behind is very bright.
+  background: rgba(var(--v-theme-surface), 0.55);
+  backdrop-filter: blur(10px);
 }
 </style>

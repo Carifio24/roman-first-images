@@ -3,6 +3,7 @@ import { goToView, flyToMainImage, showComparison, flyThrough, flyToAndFadeCompa
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourBText } from "../embargo/tourText-embargo";
 import { featuredImagesetsSetup } from "./utils";
+import { hubbleB, jwstB } from "@/footprintObjects";
 
 
 export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
@@ -17,6 +18,8 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async () => {
         showComparison(null);
         goToView(tourBText["initialPosition"]);
+        hubbleB.show=true;
+        jwstB.show=true;
       },
       showSlider: false,
     },
@@ -27,6 +30,8 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["zoom-out"].text,
       setup: async () => {
         showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
         // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
         flyThrough(
           [tourBText["fullImageIPRotation"], 15],

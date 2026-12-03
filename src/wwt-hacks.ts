@@ -9,6 +9,7 @@ declare global {
     getView: typeof getView;
     getCenter: typeof getView;
     gotoView: typeof gotoView;
+    setupMouseListener: typeof setupMouseListener;
   }
 }
 
@@ -33,9 +34,24 @@ export async function gotoView(view: View, instant=true) {
   return store.gotoRADecZoom({ instant, raRad: view.raDeg * D2R, decRad: view.decDeg * D2R, zoomDeg: view.zoomDeg, rollRad: view.rollDeg * D2R });
 }
 
+export function getMouseCoordinates(event: MouseEvent) {
+  const store = engineStore();
+  return store.findCoordinatesForScreenPoint({ x: event.offsetX, y: event.offsetY });
+}
+
+function showMouseCoordinates(event: MouseEvent) {
+  const coords = getMouseCoordinates(event);
+  console.log([coords.x, coords.y]);
+}
+
+function setupMouseListener() {
+  window.addEventListener("mousedown", showMouseCoordinates);
+}
+
 window.getView = getView;
 window.getCenter = getView;
 window.gotoView = gotoView;
+window.setupMouseListener = setupMouseListener;
 
 interface Place2 extends Place {
   createCameraParams(
