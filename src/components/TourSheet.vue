@@ -1,42 +1,49 @@
 <template>
   <div
+    v-touch="stepSwipe"
     :style="cssVars"
     :class="[
       'tour-sheet', 
       'tour-text', 
       'selected-info', 
       smallSize ? 'selected-info-tall' : '', 
-      'info-box', 
-      collapsed ? 'tour-sheet-collapsed' : ''
+      'info-box',
+      swipeToClose ? 'tour-sheet-swipe' : '',
+      swipeSteps ? 'tour-sheet-swipe-steps' : ''
     ]"
   >
+    <!-- swipe down, or tap, to close, in place of the X, on touchscreens (CSS below) -->
     <button
-      v-if="collapsible"
-      v-touch="headerSwipe"
+      v-if="swipeToClose"
+      v-touch="{ down: () => emit('close') }"
       type="button"
-      class="tour-sheet-header"
-      :aria-expanded="!collapsed"
-      @click="emit('update:collapsed', !collapsed)"
-    >
-      <span>{{ headerText }}</span>
-      <v-icon :icon="collapsed ? 'mdi-chevron-up' : 'mdi-chevron-down'" />
-    </button>
+      class="tour-sheet-grab"
+      :aria-label="closeLabel"
+      @click="emit('close')"
+    ></button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
-    <v-icon
-      v-if="showClose && !collapsible"
-      class="tour-sheet-close"
-      icon="mdi-close"
-      tabindex="0"
-      @click="emit('close')"
-      @keyup.enter="emit('close')"
-    />
+    <v-tooltip
+      v-if="showClose"
+      :text="closeLabel"
+      location="start"
+    >
+      <template #activator="{ props: tooltipProps }">
+        <v-icon
+          v-bind="tooltipProps"
+          class="tour-sheet-close"
+          icon="mdi-close"
+          role="button"
+          :aria-label="closeLabel"
+          tabindex="0"
+          @click="emit('close')"
+          @keyup.enter="emit('close')"
+        />
+      </template>
+    </v-tooltip>
     <!-- fill either slot to replace the step's own content, so callers can put
      something else in this box without passing it all in as props -->
-    <div
-      class="selected-info-scroll"
-      :inert="collapsed"
-    >
+    <div class="selected-info-scroll">
       <slot :step="stepContent">
         <div
           v-if="stepContent"
@@ -61,10 +68,7 @@
         :step="stepContent"
         :props="props"
       >
-        <div
-          class="tour-text-controls"
-          :inert="collapsed"
-        >
+        <div class="tour-text-controls">
           <slot
             v-if="!hidePrevious"
             name="back"
@@ -120,9 +124,12 @@ import type { BaseTourStepContent, TourSheetProps } from '@cosmicds/vue-toolkit'
 import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
 
 export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetProps<T> {
-  collapsed?: boolean;
-  collapsible?: boolean;
-  headerText?: string;
+  /** a swipe left or right across the sheet goes to the next or previous step, wherever Next or Back could */
+  swipeSteps?: boolean;
+  /** on touchscreens, a grab bar along the top that closes the sheet when swiped down or tapped, instead of the X */
+  swipeToClose?: boolean;
+  /** the close X's tooltip and accessible name, for when closing does something more specific than close */
+  closeLabel?: string;
   /** hide the Back button, or whatever fills the back slot */
   hidePrevious?: boolean;
   /** hide the Next button, or whatever fills the next slot */
@@ -149,9 +156,9 @@ const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   backgroundColor: "rgba(10, 5, 21, 0.7)",
   textColor: "white",
   fontSize: "1 rem",
-  collapsed: false,
-  collapsible: false,
-  headerText: "Learn more",
+  swipeSteps: false,
+  swipeToClose: false,
+  closeLabel: "Close",
   hidePrevious: false,
   hideNext: false,
 });
@@ -168,26 +175,24 @@ const cssVars = computed(() => ({
 
 // how Back and Next look; the back/next slots get these too, so a caller's buttons match
 const backButtonProps = computed(() => ({
-  class: { 'px-2': props.smallSize, 'mr-1': props.smallSize },
-  variant: "flat" as const,
-  density: props.smallSize ? "compact" as const : "default" as const,
-  color: props.accentColor,
+  class: ['tour-back-button', { 'px-2': props.smallSize, 'mr-1': props.smallSize }],
+  variant: "outlined" as const,
+  // not "compact" on small screens: with the 28px height below it took off 12px, leaving
+  // a 16px button too short for its own text, which then sat low
+  density: "default" as const,
+  rounded: "pill" as const,
+  // no color: Vuetify would set it inline as the text colour, and the caller couldn't
+  // restyle it. The border is the accent colour, from .tour-text-controls below.
 }));
 const nextButtonProps = computed(() => ({
   ...backButtonProps.value,
-  class: { 'px-2': props.smallSize, 'ml-1': props.smallSize },
+  class: ['tour-next-button', { 'px-2': props.smallSize, 'ml-1': props.smallSize }],
 }));
 
 const emit = defineEmits<{
   (e: 'previous' | 'next' | 'leave' | 'close'): void;
   (e: 'step', index: number): void;
-  (e: 'update:collapsed', collapsed: boolean): void;
 }>();
-
-const headerSwipe = {
-  up: () => emit('update:collapsed', false),
-  down: () => emit('update:collapsed', true),
-};
 
 function goToStep(index: number) {
   props.tour.goToStep(index);
@@ -203,6 +208,21 @@ function previous() {
   props.tour.previous();
   emit("previous");
 }
+
+// swipe left for the next step, right for the previous one, as with a carousel; each only where its button
+// would work (the buttons' own conditions, less showNextOnLastStep, since there's no step after the last)
+const stepSwipe = {
+  left: () => {
+    if (props.swipeSteps && !props.hideNext && !props.disableNext && stepIndex.value < steps.length - 1) {
+      next();
+    }
+  },
+  right: () => {
+    if (props.swipeSteps && !props.hidePrevious && !props.disablePrevious && stepIndex.value > 0) {
+      previous();
+    }
+  },
+};
 
 </script>
 
@@ -242,77 +262,91 @@ p {
   background: var(--background-color);
   border: 2px solid;
   border-radius: 5px;
-  padding: 0.5rem;
+  // more room at the sides and bottom, less at the top
+  --pad-top: 0.25rem;
+  --pad-side: 1rem;
+  --pad-bottom: 0.75rem;
+  padding: var(--pad-top) var(--pad-side) var(--pad-bottom);
   margin: 0.25rem;
   pointer-events: auto;
   border-color: var(--border-color);
 }
 
-.tour-sheet-header {
-  display: flex;
+// sits over the step title's right end, which is short enough that they don't collide.
+// 6px in from the sheet's outer corner on every layout: 4px plus .info-box's 2px border.
+// Anchored to the sheet itself (below); otherwise it anchors to whatever box holds the
+// sheet, which differs by layout, and a sheet with backdrop-filter becomes its own anchor.
+.v-icon.tour-sheet-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.tour-sheet:has(> .tour-sheet-close) {
+  position: relative;
+}
+
+// v-touch listens passively; this leaves vertical scrolling (and zoom) to the browser but keeps it from taking
+// a sideways swipe for itself (iOS's back-swipe, say), so the step swipe gets it
+.tour-sheet-swipe-steps {
+  touch-action: pan-y pinch-zoom;
+}
+
+// The swipe strip: a thin band across the top holding a grab bar, reaching up through
+// the box's top padding to its inner edge and out through the side padding. It stays in
+// flow rather than lying over the text, so a touch on the first line isn't a swipe.
+.tour-sheet-grab {
+  display: none;
   flex: none;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 2rem;
-  padding: 0 0.25rem;
-  font-weight: bold;
-  color: inherit;
+  position: relative;
+  height: 1.5rem;
+  padding: 0;
   background: none;
   border: none;
   cursor: pointer;
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) 0;
   // v-touch listens passively, so without this the browser also gets the swipe (pull-to-refresh on Android)
   touch-action: none;
-  position: relative;
-  border-radius: 3px;
-  transition: background-color 0.15s;
 
-  // grab handle, so the header reads as something to swipe
   &::before {
     content: "";
     position: absolute;
-    top: -0.3rem;
-    --grabber-width: 60%;
-    left: calc((100% - var(--grabber-width))/2);
+    top: calc(0.5rem - 1.5px);
+    --grabber-width: 15%;
+    left: calc((100% - var(--grabber-width)) / 2);
     width: var(--grabber-width);
     height: 3px;
     border-radius: 100px;
-    // current color just takes the text color
-    background: currentColor;
-    opacity: 0.4;
-    transition: opacity 0.15s;
-  }
-
-  // let a user know something happened here
-  // colors are just stand-ins
-  &:active {
-    background-color: rgba(255, 255, 255, 0.1);
-
-    &::before {
-      opacity: 0.8;
-    }
-  }
-  // https://jacobpadilla.com/writing/hover-media-query
-  // can a user hover. 
-  @media (hover: hover) {
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-
-      &::before {
-        opacity: 0.8;
-      }
-    }
+    // the accent colour, as on Back/Next, so it reads as something to use
+    background: var(--accent-color);
   }
 }
 
-// anchors to .selected-info above; sits over the step title's right end,
-// which is short enough that they don't collide
-.v-icon.tour-sheet-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  cursor: pointer;
+// Without a touchscreen the strip is hidden and the X stays, so the text keeps the room the
+// strip would have taken: 1.5rem above it rather than the usual top padding.
+@media not all and (pointer: coarse) {
+  .tour-sheet.tour-sheet-swipe {
+    --pad-top: 1.5rem;
+  }
+}
+
+// Swiping needs a touchscreen, so only there does the strip replace the X; keyed on the
+// primary pointer, so a mouse (a narrow desktop window, a touchscreen laptop) keeps the X.
+// The X and the room kept for it (the float below) go together.
+// The :has() matches the rules that make the room, so these outrank them.
+@media (pointer: coarse) {
+  .tour-sheet-swipe > .tour-sheet-grab {
+    display: block;
+  }
+
+  .tour-sheet.tour-sheet-swipe:has(> .tour-sheet-close) {
+    > .tour-sheet-close,
+    .selected-info-scroll::before {
+      display: none;
+    }
+  }
 }
 
 // the close icon is out of flow, so a long title runs straight under it once the
@@ -340,6 +374,16 @@ p {
   padding-bottom: 2px;
 }
 
+// The close icon is out of flow, so the step's text wraps around it rather than running
+// underneath. Sized to clear the 24px icon, 6px in from the box's corner, with a few px
+// to spare at the current padding.
+.tour-sheet:has(> .tour-sheet-close) .selected-info-scroll::before {
+  content: "";
+  float: right;
+  width: 1.25rem;
+  height: 1.75rem;
+}
+
 .tour-text-controls {
   display: flex;
   flex-direction: row;
@@ -365,20 +409,22 @@ p {
     min-width: 0;
     max-width: 14rem;
     margin: 0 auto;
-    justify-content: space-evenly;
     padding: 0;
+    // The farthest apart the dots get, centre to centre: each sits in the middle of
+    // a slot this wide, so a tour with few steps keeps them together. When the row
+    // is too narrow for that, the slots shrink and the dots close up.
+    --tour-dot-max-spacing: 1.5rem;
+    justify-content: center;
 
-    .v-breadcrumbs-item {
-      padding: 0 1px;
-    }
-
-    // divider="" still renders the divider items, and their padding is what
-    // made the row too wide to fit
-    .v-breadcrumbs-divider {
-      padding: 0 2px;
+    // divider="" still renders an empty divider between dots, which Vuetify pads
+    // 0 8px; zero it so the slots alone set the spacing. :deep because the
+    // dividers are VBreadcrumbs' own elements, which scoped styles don't reach.
+    :deep(.v-breadcrumbs-divider) {
+      padding: 0;
     }
 
     button.tour-dot {
+      flex: 0 1 var(--tour-dot-max-spacing);
       padding: 0;
       --tour-dot-size: 0.5rem;
       font-size: var(--tour-dot-size);
@@ -393,7 +439,8 @@ p {
       color: var(--accent-color);
       --font-delta: 0.25em;
       font-size: calc(var(--tour-dot-size) + var(--font-delta));
-      margin: calc(-1*var(--font-delta));
+      // vertical only: sideways it keeps its full slot, so the spacing stays even
+      margin: calc(-1*var(--font-delta)) 0;
       z-index: 10;
     }
   }
