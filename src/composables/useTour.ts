@@ -6,7 +6,7 @@ function clamp(value: number, minValue: number, maxValue: number): number {
 
 type TourStepSetupFunction<O> = (step: number, oldStep?: number, options?: O) => Promise<void>;
 
-export interface BaseTourStepContent<O> {
+export interface BaseTourStepContent<O extends BaseTourStepOptions> {
   id: string;
   title: string;
   text: string[];
@@ -15,18 +15,18 @@ export interface BaseTourStepContent<O> {
   awaitSetup?: boolean;
 }
 
-export interface UseTourOptions<O, S extends BaseTourStepContent<O>> {
+export interface UseTourOptions<O extends BaseTourStepOptions, S extends BaseTourStepContent<O>> {
   steps: S[];
   initialStep?: number;
   /** run the initial step's setup() as soon as the tour is created. Default: false */
   autostart?: boolean;
 }
 
-interface Options {
-  [key: string]: unknown;
+export interface BaseTourStepOptions {
+  force?: boolean;
 }
 
-export interface Tour<O, S extends BaseTourStepContent<O>> {
+export interface Tour<O extends BaseTourStepOptions, S extends BaseTourStepContent<O>> {
   stepID: Ref<string>;
   stepIndex: Ref<number>;
   steps: S[];
@@ -37,7 +37,7 @@ export interface Tour<O, S extends BaseTourStepContent<O>> {
   previous: () => Promise<void>;
 };
 
-export function useTour<O, S extends BaseTourStepContent<O>>(options: UseTourOptions<O,S>): Tour<O,S> {
+export function useTour<O extends BaseTourStepOptions, S extends BaseTourStepContent<O>>(options: UseTourOptions<O,S>): Tour<O,S> {
   const steps = options.steps;
   const stepNumber = clamp(options.initialStep ?? 0, 0, steps.length - 1);
   const stepIndex = ref(stepNumber);
@@ -58,7 +58,8 @@ export function useTour<O, S extends BaseTourStepContent<O>>(options: UseTourOpt
     }
   });
 
-  async function goToStep(newStep: number | string, options: Options) {
+  async function goToStep(newStep: number | string, options: O) {
+    console.log("gotostep");
     if (typeof newStep === "number") {
       return updateStep(newStep, stepIndex.value, options);
     } else {
@@ -70,9 +71,9 @@ export function useTour<O, S extends BaseTourStepContent<O>>(options: UseTourOpt
     }
   }
 
-  async function updateStep(newStep: number, oldStep?: number, options?: object) {
+  async function updateStep(newStep: number, oldStep?: number, options?: O) {
     const clampedNew = clamp(newStep, 0, steps.length - 1);
-    if (clampedNew === oldStep) {
+    if (clampedNew === oldStep && !options?.force) {
       return;
     }
 

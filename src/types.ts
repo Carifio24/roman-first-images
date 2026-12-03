@@ -1,5 +1,5 @@
 import { Folder, type Place } from "@wwtelescope/engine";
-import type { BaseTourStepContent } from "./composables/useTour";
+import type { BaseTourStepContent, BaseTourStepOptions } from "./composables/useTour";
 import type { ObjectOfInterest, View } from "./tour/tourActions";
 import type { ComparisonKey } from "./disembargo";
 import type { WtmlLoaderReturn } from "./composables/useWtmlLoader";
@@ -21,7 +21,7 @@ export type Prettify<T> = {
   [K in keyof T]: T[K];
 } & {};
 
-export interface TourStepOptions {
+export interface TourStepOptions extends BaseTourStepOptions {
   instant: boolean;
 }
 

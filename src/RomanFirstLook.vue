@@ -1383,7 +1383,7 @@ watch(showTour, (open) => {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
-      currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+      currentTour.value?.goToStep(currentTour.value.stepIndex.value, { force: true, instant: true });
     }
     return;
   }
