@@ -179,22 +179,6 @@
                 </v-list-item>
               </v-list>
             </v-menu>
-            <!--
-              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
-              The layer that fades in on top is always on the right, so Roman is on the right against the background and
-              on the left against a comparison; its button keeps the Roman look at either end.
-              A comparison always gets the slider, even with "Opacity Slider" unticked, except while Tell Me More is open:
-              that has its own comparison slider, so this one steps aside.
-            -->
-            <crossfade-slider
-              v-if="mainImageInView && (shownComparison ? !tellMeMoreOpen : showSlider)"
-              v-model="sliderTowardTopLayer"
-              class="opacity-slider"
-              color="secondary"
-              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
-              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
-              :roman-end="shownComparison ? 'min' : 'max'"
-            />
           </div>
           <div id="right-buttons">
             <icon-button
@@ -333,11 +317,27 @@
             :small="smallSize"
           >
           </infobox>
-          <!-- the image credit sits to the left of the logos -->
+          <!-- the opacity slider, then the image credit, sit to the left of the logos -->
           <div id="credit-row">
-            <div class="perma-credit">
+            <!--
+              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
+              The layer that fades in on top is always on the right, so Roman is on the right against the background and
+              on the left against a comparison; its button keeps the Roman look at either end.
+              A comparison always gets the slider, even with "Opacity Slider" unticked, except while Tell Me More is open:
+              that has its own comparison slider, so this one steps aside.
+            -->
+            <crossfade-slider
+              v-if="mainImageInView && (shownComparison ? !tellMeMoreOpen : showSlider)"
+              v-model="sliderTowardTopLayer"
+              class="opacity-slider"
+              color="secondary"
+              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
+              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
+              :roman-end="shownComparison ? 'min' : 'max'"
+            />
+            <!-- <div class="perma-credit">
               Image Credit: Roman Space Telescope/NASA
-            </div>
+            </div> -->
             <div
               v-if="!smallSize"
               id="body-logos"
@@ -1989,7 +1989,8 @@ button:focus-visible,
 .infobox {
   position: fixed;
   left: 5px;
-  bottom: 30px;
+  // above the slider's row along the bottom: #bottom-content's 8px, the slider's ~40px, then a gap
+  bottom: 56px;
   max-width: 50%;
   max-height: 50dvh;
   overflow-y: scroll;
@@ -2011,13 +2012,32 @@ button:focus-visible,
   }
 }
 
-// the credit and the logos share the last row of #bottom-content, in the lower right; it wraps if they don't fit side by side
+// the opacity slider, the credit and the logos share the last row of #bottom-content; it wraps if they don't fit side by side
 #credit-row {
+  // full width, so the slider gets all the room to the left of the logos
+  align-self: stretch;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 0.5rem;
+  // keeps the slider off the screen edges; #body-logos cancels the right side to stay where it was
+  padding-inline: 1rem;
+  // the row spans the bottom of the sky now, so only what's in it should catch the pointer
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  #body-logos {
+    margin-right: -1rem;
+  }
+}
+
+// clear the floating tour at the bottom left: its 1rem inset plus 0.25rem margin, its width, then a 1rem gap
+#main-content:has(#tour-location.tour-floating) #credit-row {
+  padding-left: calc(2.25rem + min(var(--tour-width), var(--tour-max-width)));
 }
 
 .perma-credit {
@@ -2102,15 +2122,22 @@ h4 {
   border-radius: 5px;
 }
 
-// #center-buttons in the selector outranks CrossfadeSlider's scoped "background: none"
-#center-buttons .opacity-slider {
+// #credit-row in the selector outranks CrossfadeSlider's scoped "background: none"
+#credit-row .opacity-slider {
   background-color: rgba(33, 33, 33, 0.6);
   padding-inline: 0.5em;
   padding-block: 0.25em;
   border-radius: 5px;
-  // #center-buttons centers its items, which would shrink the slider to its content; fill the column up to 400px instead
-  width: 100%;
-  max-width: 400px;
+  // fills the room left of the logos up to 600px, centred in it; below 15rem it wraps onto its own row above them
+  flex: 1 1 0;
+  min-width: 15rem;
+  max-width: 600px;
+  margin-inline: auto;
+
+  // CrossfadeSlider caps its row at 450px (right for Tell Me More); here the gray box sets the width
+  .opacity-slider-row {
+    max-width: none;
+  }
 }
 
 #center-buttons {
