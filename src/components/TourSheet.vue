@@ -10,14 +10,15 @@
       swipeToClose ? 'tour-sheet-swipe' : ''
     ]"
   >
-    <!-- swipe down to close, in place of the X, on touchscreens (CSS below). Not a button:
-         the caller should have another way to close it that's a plain tap -->
-    <div
+    <!-- swipe down, or tap, to close, in place of the X, on touchscreens (CSS below) -->
+    <button
       v-if="swipeToClose"
       v-touch="{ down: () => emit('close') }"
+      type="button"
       class="tour-sheet-grab"
-      aria-hidden="true"
-    ></div>
+      :aria-label="closeLabel"
+      @click="emit('close')"
+    ></button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
     <v-tooltip
@@ -121,7 +122,7 @@ import type { BaseTourStepContent, TourSheetProps } from '@cosmicds/vue-toolkit'
 import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
 
 export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetProps<T> {
-  /** on touchscreens, a grab bar along the top that closes the sheet when swiped down, instead of the X */
+  /** on touchscreens, a grab bar along the top that closes the sheet when swiped down or tapped, instead of the X */
   swipeToClose?: boolean;
   /** the close X's tooltip and accessible name, for when closing does something more specific than close */
   closeLabel?: string;
@@ -275,6 +276,10 @@ p {
   flex: none;
   position: relative;
   height: 1.5rem;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
   margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) 0;
   // v-touch listens passively, so without this the browser also gets the swipe (pull-to-refresh on Android)
   touch-action: none;

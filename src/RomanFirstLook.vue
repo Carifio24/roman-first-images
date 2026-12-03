@@ -301,15 +301,24 @@
         <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
 
         <!-- with the tour closed in the layout where it docks along the bottom, a grab bar along the bottom of the
-             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip -->
-        <button
+             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip.
+             Labelled like the tour (signpost) button, which does the same -->
+        <v-tooltip
           v-if="tourGrabVisible"
-          id="tour-grab"
-          v-touch="{ up: openTour }"
-          type="button"
-          aria-label="Show tour"
-          @click="openTour"
-        ></button>
+          text="Show tour"
+          location="top"
+        >
+          <template #activator="{ props: tooltipProps }">
+            <button
+              v-bind="tooltipProps"
+              id="tour-grab"
+              v-touch="{ up: openTour }"
+              type="button"
+              aria-label="Show tour"
+              @click="openTour"
+            ></button>
+          </template>
+        </v-tooltip>
 
         <div
           id="bottom-content"
@@ -1762,7 +1771,9 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5rem;
+  // taller than the open sheet's strip, as a bigger target for the swipe up; the bar keeps the same distance
+  // below the top edge
+  height: 2.25rem;
   padding: 0;
   // drawn as the docked tour drawer peeking up from the bottom: its navy at 0.8 and its one light-cyan edge
   // (see #tour-location.tour-docked). Only the background is see-through; the bar stays fully opaque
@@ -1794,7 +1805,7 @@ body {
 
   // the slider row sits just above the band rather than under it
   #main-content.has-tour-grab #bottom-content {
-    bottom: 1.5rem;
+    bottom: 2.25rem;
   }
 }
 
