@@ -15,7 +15,7 @@
       <div
         id="main-content"
         ref="mainContent"
-        :class="{ 'has-selection': selectedObject }"
+        :class="{ 'has-selection': selectedObject, 'has-tour-grab': tourGrabVisible }"
       >
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
@@ -300,6 +300,17 @@
 
         <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
 
+        <!-- with the tour closed in the layout where it docks along the bottom, a grab bar along the bottom of the
+             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip -->
+        <button
+          v-if="tourGrabVisible"
+          id="tour-grab"
+          v-touch="{ up: openTour }"
+          type="button"
+          aria-label="Show tour"
+          @click="openTour"
+        ></button>
+
         <div
           id="bottom-content"
           v-hide="hideUI"
@@ -380,11 +391,10 @@
             <div
               v-if="showTour && !showTextSheet && currentTour"
               id="tour-location"
-              :class="[tourNotFloating ? 'tour-docked' : 'tour-floating', { 'tour-collapsible': tourCollapsible }]"
+              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
             >
               <tour-sheet
                 :key="mode"
-                v-model:collapsed="minimizeTour"
                 :tour="currentTour"
                 :class="selectedObject ? 'object-selected' : 'tour-step-selected'"
                 :show-breadcrumbs="!selectedObject && !sheetComparison"
@@ -397,8 +407,8 @@
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'"
                 :text-color="`rgb(var(--v-theme-primary))`"
                 :font-size="`var(--default-font-size)`"
-                :collapsible="tourCollapsible"
                 show-close
+                :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
                 @close="closeSheet"
               >
@@ -544,7 +554,6 @@
       :mobile-breakpoint="0"
       :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
       :temporary="false"
-      :touchless="tourCollapsible"
     >
       <div id="tour-dock"></div>
       <tabbed-sheet
@@ -1184,13 +1193,7 @@ const drawerHeightFraction = computed(() => {
   }
   return tourDockedHeightFraction;
 });
-const TOUR_COLLAPSED_HEIGHT = 44;
-const drawerHeight = computed(() => {
-  if (!showTextSheet.value && tourCollapsible.value && minimizeTour.value) {
-    return TOUR_COLLAPSED_HEIGHT;
-  }
-  return Math.round((viewportHeight.value * drawerHeightFraction.value) / 100);
-});
+const drawerHeight = computed(() => Math.round((viewportHeight.value * drawerHeightFraction.value) / 100));
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
@@ -1333,10 +1336,6 @@ watch(shownComparison, (key) => {
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
 const showTour = ref(false);
-const minimizeTour = ref(false);
-watch(minimizeTour, () => {
-  return;
-});
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
@@ -1363,13 +1362,15 @@ const tourNotFloating = computed(
     showTour.value && !showTextSheet.value &&
     !isRoomyLandscape.value,
 );
-const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
-// docked along the bottom, the tour collapses to its header instead of closing. A page over a step (an object's
-// card, a comparison) doesn't: it gets the close X like everywhere else, since the X is how you get back to the step
-// (TourSheet shows the X only when it isn't collapsible).
-const tourCollapsible = computed(
-  () => tourNotFloating.value && !sidePanel.value && !selectedObject.value && !sheetComparison.value,
+// the tour is closed, in the layout where it would dock along the bottom
+const tourGrabVisible = computed(
+  () => !showTour.value && !showTextSheet.value && !isRoomyLandscape.value && !sidePanel.value &&
+    !showSplashScreen.value && !hideUI.value,
 );
+function openTour() {
+  showTour.value = true;
+}
+const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
 
 // closing the tour takes down whatever it put up
 function cleanupTour() {
@@ -1424,7 +1425,6 @@ function selectObject(object: ObjectOfInterest) {
   showComparison(null);
   selectedObject.value = object;
   sheetComparison.value = null;
-  minimizeTour.value = false;
   flyToView(object.view, 2);
   // the tour sheet is hidden while the info sheet is up
   sheet.value = null;
@@ -1746,6 +1746,50 @@ body {
 
   > * {
     pointer-events: auto;
+  }
+}
+
+// a band along the bottom of the sky with a grab bar in the middle, mirroring the strip along the top of the
+// docked tour sheet; the whole band takes the swipe or tap
+#tour-grab {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5rem;
+  padding: 0;
+  // drawn as the docked tour drawer peeking up from the bottom: its navy at 0.8 and its one light-cyan edge
+  // (see #tour-location.tour-docked). Only the background is see-through; the bar stays fully opaque
+  background: rgba(var(--v-theme-surface), 0.8);
+  border: none;
+  border-top: 2px solid rgb(var(--v-theme-primary));
+  // v-touch listens passively, so without this the browser also gets the swipe
+  touch-action: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    // the same distance below the top edge as the bar on the open sheet, so it stays put as the sheet opens
+    top: calc(0.5rem - 1.5px);
+    left: 42.5%;
+    width: 15%;
+    height: 3px;
+    border-radius: 100px;
+    // matches the grab bar on the open tour sheet (TourSheet's .tour-sheet-grab, in its accent colour), and the
+    // buttons, so it reads as something to use
+    background: rgb(var(--v-theme-secondary));
+  }
+}
+
+@media (pointer: coarse) {
+  #tour-grab {
+    display: block;
+  }
+
+  // the slider row sits just above the band rather than under it
+  #main-content.has-tour-grab #bottom-content {
+    bottom: 1.5rem;
   }
 }
 
@@ -2348,16 +2392,56 @@ h4 {
     height: 100%;
     margin: 0;
   }
+}
 
-  /* collapsing shrinks the drawer, not the sheet, so the sheet slides down out of view behind its header */
-  &.tour-collapsible .tour-text {
-    flex: none;
-    height: var(--drawer-bottom-height);
+// Docked, the sheet fills the drawer, so it's drawn as the drawer rather than a card inside it: square, with one
+// light-cyan edge on the side facing the sky. (The floating box keeps its corners and full border.) The ids
+// outrank the .info-box and .object-selected rules.
+#drawer #tour-location.tour-docked .tour-sheet.info-box {
+  border: none;
+  border-radius: 0;
+
+  // TourSheet puts the X 6px in from a 2px border all round; with no border on these sides, 6px from the edge
+  .tour-sheet-close {
+    top: 6px;
+    right: 6px;
   }
 }
 
-#drawer:has(#tour-location.tour-collapsible) .v-navigation-drawer__content {
-  overflow: hidden;
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box {
+  border-top: 2px solid rgb(var(--v-theme-primary));
+
+  .tour-sheet-close {
+    top: 4px;
+  }
+}
+
+#drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
+  border-left: 2px solid rgb(var(--v-theme-primary));
+  // with no top border the text would start 4px down; the floating box's top padding instead
+  --pad-top: 0.75rem;
+}
+
+// an object's card keeps its red left edge, the link to its label
+#drawer #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: 3px solid rgb(var(--v-theme-highlight));
+}
+
+// along the bottom, the red goes on the sky-facing edge instead, in place of the cyan
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: none;
+  border-top-color: rgb(var(--v-theme-highlight));
+}
+
+// an object's card along the bottom starts its text as low as a tour step's does there: 1rem, the room the
+// step's swipe strip takes (TourSheet), on touchscreens and off
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  --pad-top: 1rem;
+}
+
+// Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it
+#drawer:has(#tour-location.tour-docked) {
+  border-width: 0;
 }
 
 #app.bottom-drawer-open {
