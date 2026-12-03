@@ -358,7 +358,7 @@
             >
               <credit-logos
                 logo-size="2rem"
-                :default-logos="['cosmicds', 'wwt', 'nasa']"
+                :default-logos="[]"
                 :extra-logos="extraLogos"
               />
             </div>
