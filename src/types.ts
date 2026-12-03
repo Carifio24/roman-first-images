@@ -21,9 +21,7 @@ export type Prettify<T> = {
   [K in keyof T]: T[K];
 } & {};
 
-export interface TourStepOptions extends BaseTourStepOptions {
-  instant: boolean;
-}
+export interface TourStepOptions extends BaseTourStepOptions {}
 
 export interface TourSetup extends BaseTourStepContent <TourStepOptions> {
   /** comparison keys (see comparisons.ts) this step offers; the explore step shows them as buttons */

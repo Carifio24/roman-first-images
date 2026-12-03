@@ -6,7 +6,47 @@ function clamp(value: number, minValue: number, maxValue: number): number {
 
 type TourStepSetupFunction<O> = (step: number, oldStep?: number, options?: O) => Promise<void>;
 
-export interface BaseTourStepContent<O extends BaseTourStepOptions> {
+export interface TourSheetProps<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> {
+    /** The tour object to use in the component. */
+    tour: Tour<O, S>;
+    /** Whether to apply small-size classes to the component. */
+    smallSize?: boolean;
+    /** Whether to show the tour step dots. */
+    showBreadcrumbs?: boolean;
+    /** Whether to show the next button on the last tour step. */
+    showNextOnLastStep?: boolean;
+    /** Whether to show the back button on the first tour step. */
+    showBackOnFirstStep?: boolean;
+    /** The text to use for the "Next" buttons */
+    nextText?: string;
+    /** The text to use for the "Back" buttons */
+    backText?: string;
+    /** If true, the next button is disabled. */
+    disableNext?: boolean;
+    /** If true, the previous button is disabled. */
+    disablePrevious?: boolean;
+    /** Whether to show the close icon in the corner*/
+    showClose?: boolean;
+    /**
+     * Whether to show the Back/Next row.
+     * Set to off for callers to only show the box -
+     * `controls` slot won't do it, since a slot rendering nothing falls back to
+     * its default content
+     */
+    showControls?: boolean;
+    /** The color to use for the buttons and active dot. Should be a valid CSS color. */
+    accentColor?: string;
+    /** The color to use for the border. Should be a valid CSS color */
+    borderColor?: string;
+    /** The color to use for the card background. Should be a valid CSS color. */
+    backgroundColor?: string;
+    /** The color to use for the text. Should be a valid CSS color. */
+    textColor?: string;
+    /** The size to use for the font. Should be a valid CSS font size. */
+    fontSize?: string;
+}
+
+export interface BaseTourStepContent<O extends BaseTourStepOptions & Partial<O>> {
   id: string;
   title: string;
   text: string[];
@@ -15,7 +55,7 @@ export interface BaseTourStepContent<O extends BaseTourStepOptions> {
   awaitSetup?: boolean;
 }
 
-export interface UseTourOptions<O extends BaseTourStepOptions, S extends BaseTourStepContent<O>> {
+export interface UseTourOptions<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> {
   steps: S[];
   initialStep?: number;
   /** run the initial step's setup() as soon as the tour is created. Default: false */
@@ -24,20 +64,21 @@ export interface UseTourOptions<O extends BaseTourStepOptions, S extends BaseTou
 
 export interface BaseTourStepOptions {
   force?: boolean;
+  instant?: boolean;
 }
 
-export interface Tour<O extends BaseTourStepOptions, S extends BaseTourStepContent<O>> {
+export interface Tour<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> {
   stepID: Ref<string>;
   stepIndex: Ref<number>;
   steps: S[];
   length: number;
   stepContent: Ref<S>;
-  goToStep: (step: number, options: O) => Promise<void>;
+  goToStep: (step: number, options?: O) => Promise<void>;
   next: () => Promise<void>;
   previous: () => Promise<void>;
 };
 
-export function useTour<O extends BaseTourStepOptions, S extends BaseTourStepContent<O>>(options: UseTourOptions<O,S>): Tour<O,S> {
+export function useTour<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>>(options: UseTourOptions<O,S>): Tour<O,S> {
   const steps = options.steps;
   const stepNumber = clamp(options.initialStep ?? 0, 0, steps.length - 1);
   const stepIndex = ref(stepNumber);
@@ -58,8 +99,8 @@ export function useTour<O extends BaseTourStepOptions, S extends BaseTourStepCon
     }
   });
 
-  async function goToStep(newStep: number | string, options: O) {
-    console.log("gotostep");
+  async function goToStep(newStep: number | string, options?: O) {
+    console.log("gotostep", newStep);
     if (typeof newStep === "number") {
       return updateStep(newStep, stepIndex.value, options);
     } else {
@@ -90,11 +131,11 @@ export function useTour<O extends BaseTourStepOptions, S extends BaseTourStepCon
   }
 
   if (options.autostart) {
-    updateStep(stepIndex.value, stepIndex.value, {});
+    updateStep(stepIndex.value, stepIndex.value);
   }
 
   watch(stepIndex, (newStep: number, oldStep: number) => {
-    updateStep(newStep, oldStep, {});
+    updateStep(newStep, oldStep);
   });
 
   async function next() {

@@ -47,7 +47,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       comparisons: ["tourB-1-hst"],
       setup: async (_oldStep, _newStep, options) => {
         const instant = options?.instant ?? false;
-        flyToAndFadeComparison("tourB-1-hst", instant ? 5 : 0);
+        flyToAndFadeComparison("tourB-1-hst", instant ? 0 : 5);
       },
     },
     {
@@ -60,7 +60,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
         const instant = options?.instant ?? false;
-        flyToMainImage(wtml, instant ? 5 : 0);
+        flyToMainImage(wtml, instant ? 0 : 5);
       },
     },
     {

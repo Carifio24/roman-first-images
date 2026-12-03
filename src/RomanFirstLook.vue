@@ -408,6 +408,8 @@
                 show-close
                 :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
+                :reset-before-next="resetBeforeNext"
+                @reset-before-next="resetBeforeNext = false"
                 @close="closeSheet"
               >
                 <template #default="{ step }">
@@ -606,7 +608,7 @@ import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
 import { Circle, Folder, Imageset, Place, WWTControl } from "@wwtelescope/engine";
-import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
+import { Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
   blurActiveElement,
@@ -1340,6 +1342,7 @@ const currentTourName = computed(() => orderedTourNames[mode.value]);
 const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
+const resetBeforeNext = ref(false);
 watch(mainImageInView, (inView: boolean) => {
   if (!inView) {
     showTour.value = false;
@@ -1449,7 +1452,8 @@ function back() {
     }
   }
   selectedObject.value = null;
-  currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+  currentTour.value?.goToStep(currentTour.value.stepIndex.value);
+  resetBeforeNext.value = true;
 }
 
 

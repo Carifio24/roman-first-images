@@ -2,10 +2,10 @@
   <div
     :style="cssVars"
     :class="[
-      'tour-sheet', 
-      'tour-text', 
-      'selected-info', 
-      smallSize ? 'selected-info-tall' : '', 
+      'tour-sheet',
+      'tour-text',
+      'selected-info',
+      smallSize ? 'selected-info-tall' : '',
       'info-box',
       swipeToClose ? 'tour-sheet-swipe' : ''
     ]"
@@ -60,7 +60,7 @@
       </slot>
     </div>
     <template v-if="showControls">
-      <slot 
+      <slot
         name="controls"
         :step="stepContent"
         :props="props"
@@ -117,10 +117,10 @@
   </div>
 </template>
 <script lang="ts">
-import type { BaseTourStepContent, TourSheetProps } from '@cosmicds/vue-toolkit';
 import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
+import { BaseTourStepContent, type BaseTourStepOptions, type TourSheetProps } from '@/composables/useTour';
 
-export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetProps<T> {
+export interface ModifiedProps<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> extends TourSheetProps<O, S> {
   /** on touchscreens, a grab bar along the top that closes the sheet when swiped down, instead of the X */
   swipeToClose?: boolean;
   /** the close X's tooltip and accessible name, for when closing does something more specific than close */
@@ -129,13 +129,15 @@ export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetP
   hidePrevious?: boolean;
   /** hide the Next button, or whatever fills the next slot */
   hideNext?: boolean;
+  /** Whether we need to force-reset to the current step before advancing */
+  resetBeforeNext?: boolean;
 }
 
 </script>
-<script setup lang="ts" generic="T extends BaseTourStepContent">
+<script setup lang="ts" generic="O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>">
 import { computed } from 'vue';
 
-const props = withDefaults(defineProps<ModifiedProps<T>>(), {
+const props = withDefaults(defineProps<ModifiedProps<O,S>>(), {
   smallSize: false,
   showBreadcrumbs: true,
   showNextOnLastStep: false,
@@ -155,12 +157,13 @@ const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   closeLabel: "Close",
   hidePrevious: false,
   hideNext: false,
+  resetBeforeNext: false,
 });
 
 const { stepIndex, stepContent, steps } = props.tour;
 
 const cssVars = computed(() => ({
-  "--accent-color": props.accentColor, 
+  "--accent-color": props.accentColor,
   "--border-color": props.borderColor,
   "--background-color": props.backgroundColor,
   "--text-color": props.textColor,
@@ -186,6 +189,7 @@ const nextButtonProps = computed(() => ({
 const emit = defineEmits<{
   (e: 'previous' | 'next' | 'leave' | 'close'): void;
   (e: 'step', index: number): void;
+  (e: 'reset-before-next'): void;
 }>();
 
 function goToStep(index: number) {
@@ -194,6 +198,13 @@ function goToStep(index: number) {
 }
 
 function next() {
+  if (props.resetBeforeNext) {
+    const current = props.tour.stepIndex.value;
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore This is fine
+    props.tour.steps[current].setup(current, current, { force: true, instant: true });
+    emit("reset-before-next");
+  }
   props.tour.next();
   emit("next");
 }
@@ -360,8 +371,8 @@ p {
   width: 100%;
   margin-top: 0.5rem;
 
-  // Scoped to .tour-text-controls, so it catches Back/Next without 
-  // touching the breadcrumb dots or the buttons a caller puts in 
+  // Scoped to .tour-text-controls, so it catches Back/Next without
+  // touching the breadcrumb dots or the buttons a caller puts in
   // the controls slot.
   .v-btn,
   :slotted(.v-btn) {
@@ -403,7 +414,7 @@ p {
       border: none;
       cursor: pointer;
     }
-    
+
     button.tour-dot-active {
       color: var(--accent-color);
       --font-delta: 0.25em;
