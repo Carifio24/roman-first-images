@@ -620,7 +620,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
-import { type ComparisonOption, type ItemSelectionType, type TourSetup } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -1303,7 +1303,7 @@ watch(mode, (_newMode: Mode) => {
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { useTour } from "@cosmicds/vue-toolkit";
+import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
@@ -1332,7 +1332,7 @@ setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.s
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 const tours = orderedTourNames.map((name, index) =>
-  useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
+  useTour<TourStepOptions, TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
 );
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
@@ -1340,6 +1340,11 @@ const currentTourName = computed(() => orderedTourNames[mode.value]);
 const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
+watch(mainImageInView, (inView: boolean) => {
+  if (!inView) {
+    showTour.value = false;
+  }
+});
 
 const isPortrait = computed(() => height.value >= width.value);
 const ROOMY_LANDSCAPE_MIN_HEIGHT = 600;

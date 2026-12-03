@@ -1,5 +1,5 @@
 import { Folder, type Place } from "@wwtelescope/engine";
-import type { BaseTourStepContent } from "@cosmicds/vue-toolkit";
+import type { BaseTourStepContent } from "./composables/useTour";
 import type { ObjectOfInterest, View } from "./tour/tourActions";
 import type { ComparisonKey } from "./disembargo";
 import type { WtmlLoaderReturn } from "./composables/useWtmlLoader";
@@ -21,7 +21,11 @@ export type Prettify<T> = {
   [K in keyof T]: T[K];
 } & {};
 
-export interface TourSetup extends BaseTourStepContent {
+export interface TourStepOptions {
+  instant: boolean;
+}
+
+export interface TourSetup extends BaseTourStepContent <TourStepOptions> {
   /** comparison keys (see comparisons.ts) this step offers; the explore step shows them as buttons */
   comparisons?: ComparisonKey[];
   /** show the objects of interest on the sky */
