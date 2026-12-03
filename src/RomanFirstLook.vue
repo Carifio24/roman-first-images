@@ -1303,8 +1303,13 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationLabels", show]);
 });
 watch(currentItem, updateCircle);
-watch(mode, (_newMode: Mode) => {
+watch(mode, (newMode: Mode) => {
   opacity.value = 100;
+  const place = topLevelPlaces[newMode];
+  const iset = place.get_studyImageset();
+  if (iset) {
+    store.setForegroundImageByName(iset.get_name());
+  }
 });
 watch(opacity, store.setForegroundOpacity);
 
