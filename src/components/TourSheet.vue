@@ -27,14 +27,24 @@
     </button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
-    <v-icon
+    <v-tooltip
       v-if="showClose && !collapsible"
-      class="tour-sheet-close"
-      icon="mdi-close"
-      tabindex="0"
-      @click="emit('close')"
-      @keyup.enter="emit('close')"
-    />
+      :text="closeLabel"
+      location="start"
+    >
+      <template #activator="{ props: tooltipProps }">
+        <v-icon
+          v-bind="tooltipProps"
+          class="tour-sheet-close"
+          icon="mdi-close"
+          role="button"
+          :aria-label="closeLabel"
+          tabindex="0"
+          @click="emit('close')"
+          @keyup.enter="emit('close')"
+        />
+      </template>
+    </v-tooltip>
     <!-- fill either slot to replace the step's own content, so callers can put
      something else in this box without passing it all in as props -->
     <div
@@ -127,6 +137,8 @@ export interface ModifiedProps<T extends BaseTourStepContent> extends TourSheetP
   collapsed?: boolean;
   collapsible?: boolean;
   headerText?: string;
+  /** the close X's tooltip and accessible name, for when closing does something more specific than close */
+  closeLabel?: string;
   /** hide the Back button, or whatever fills the back slot */
   hidePrevious?: boolean;
   /** hide the Next button, or whatever fills the next slot */
@@ -156,6 +168,7 @@ const props = withDefaults(defineProps<ModifiedProps<T>>(), {
   collapsed: false,
   collapsible: false,
   headerText: "Learn more",
+  closeLabel: "Close",
   hidePrevious: false,
   hideNext: false,
 });
@@ -373,14 +386,20 @@ p {
   }
 }
 
-// anchors to .selected-info above; sits over the step title's right end,
-// which is short enough that they don't collide
+// sits over the step title's right end, which is short enough that they don't collide.
+// 6px in from the sheet's outer corner on every layout: 4px plus .info-box's 2px border.
+// Anchored to the sheet itself (below); otherwise it anchors to whatever box holds the
+// sheet, which differs by layout, and a sheet with backdrop-filter becomes its own anchor.
 .v-icon.tour-sheet-close {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 4px;
+  right: 4px;
   z-index: 1;
   cursor: pointer;
+}
+
+.tour-sheet:has(> .tour-sheet-close) {
+  position: relative;
 }
 
 // the close icon is out of flow, so a long title runs straight under it once the

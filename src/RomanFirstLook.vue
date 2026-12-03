@@ -14,6 +14,7 @@
     <v-main>
       <div
         id="main-content"
+        ref="mainContent"
         :class="{ 'has-selection': selectedObject }"
       >
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
@@ -42,7 +43,7 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :name="object.name"
-          :visible="showLabels && objectsVisible && !atTopLevel"
+          :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"
         >
           <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
@@ -309,14 +310,7 @@
             :visible="showScalebar && !zooming"
             class="scalebar"
           ></scalebar>
-          <infobox
-            v-if="!showTour"
-            v-hide="hideUI"
-            :class="[{ 'with-scalebar': showScalebar }, { 'small-size': smallSize }]"
-            :item="currentItem"
-            :small="smallSize"
-          >
-          </infobox>
+          <!-- no infobox: an object's card only shows once its label is clicked (selectObject), in the tour sheet -->
           <!-- the opacity slider, then the image credit, sit to the left of the logos -->
           <div id="credit-row">
             <!--
@@ -394,7 +388,8 @@
                 :tour="currentTour"
                 :class="selectedObject ? 'object-selected' : 'tour-step-selected'"
                 :show-breadcrumbs="!selectedObject && !sheetComparison"
-                :hide-next="(!!selectedObject || !!sheetComparison) && !tellMeMoreNext"
+                :hide-next="onPage && !tellMeMoreNext"
+                :hide-previous="onPage && !pageBack"
                 :show-controls="showTourControls"
                 :small-size="smallSize"
                 :accent-color="`rgb(var(--v-theme-secondary))`"
@@ -404,7 +399,8 @@
                 :font-size="`var(--default-font-size)`"
                 :collapsible="tourCollapsible"
                 show-close
-                @close="showTour = false"
+                :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
+                @close="closeSheet"
               >
                 <template #default="{ step }">
                   <tour-content
@@ -447,16 +443,17 @@
                     </template>
                   </tour-content>
                 </template>
-                <!-- an object or comparison page has its own Back, and only a comparison from Tell Me More has a Next -->
+                <!-- a page over a tour step goes back to it with its X (closeSheet); the only Back is a comparison's,
+                     to the object it was opened from. Only a comparison from Tell Me More has a Next -->
                 <template
-                  v-if="selectedObject || sheetComparison"
+                  v-if="pageBack"
                   #back="{ buttonProps }"
                 >
                   <v-btn
                     v-bind="buttonProps"
                     @click="back"
                   >
-                    {{ backText }}
+                    Back
                   </v-btn>
                 </template>
                 <template
@@ -598,7 +595,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { ref, computed, watch, onMounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
 import { Circle, Folder, Imageset, Place, WWTControl } from "@wwtelescope/engine";
@@ -909,7 +906,7 @@ const showPlaceHighlights = computed(
 );
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
-import { useTrackedElements } from "./composables/useTrackedElements";
+import { useTrackedElements, checkPointContainedByDiv } from "./composables/useTrackedElements";
 const _ute = useTrackedElements(store);
 
 // Offsets are in RA/Dec
@@ -1367,8 +1364,12 @@ const tourNotFloating = computed(
     !isRoomyLandscape.value,
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
-// docked along the bottom, the tour collapses to its header instead of closing
-const tourCollapsible = computed(() => tourNotFloating.value && !sidePanel.value);
+// docked along the bottom, the tour collapses to its header instead of closing. A page over a step (an object's
+// card, a comparison) doesn't: it gets the close X like everywhere else, since the X is how you get back to the step
+// (TourSheet shows the X only when it isn't collapsible).
+const tourCollapsible = computed(
+  () => tourNotFloating.value && !sidePanel.value && !selectedObject.value && !sheetComparison.value,
+);
 
 // closing the tour takes down whatever it put up
 function cleanupTour() {
@@ -1416,11 +1417,6 @@ function compareWith(key: ComparisonKey) {
   flyToComparison(key, 3);
 }
 
-// objects of interest show once the tour's step turns them on, and whenever the tour is closed or showing one
-const objectsVisible = computed(
-  () => !showTour.value || selectedObject.value !== null || !!currentTour.value?.stepContent.value.objects,
-);
-
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
 const exploring = ref(false);
 
@@ -1438,7 +1434,12 @@ function selectObject(object: ObjectOfInterest) {
   showTour.value = true;
 }
 
-// an object or comparison page's Back goes up one level: a comparison to its object, otherwise to the tour step, set up again
+// the sheet is showing a page over the tour step: an object's card or a comparison
+const onPage = computed(() => !!selectedObject.value || !!sheetComparison.value);
+// a comparison opened from an object's card has a Back, to the card
+const pageBack = computed(() => !!selectedObject.value && !!sheetComparison.value);
+
+// up one level: a comparison to the object it was opened from, otherwise to the tour step, set up again
 function back() {
   if (sheetComparison.value) {
     sheetComparison.value = null;
@@ -1452,10 +1453,55 @@ function back() {
   currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
 }
 
-const backText = computed(() => (selectedObject.value && sheetComparison.value ? "Back" : "To tour"));
 
-// exploring, the controls row would only hold the hidden Next
-const showTourControls = computed(() => !(selectedObject.value && !sheetComparison.value && exploring.value));
+// An object's card is only useful beside its label, so it goes when the label does: once the object is off the
+// screen (the same test the labels hide by, in useTrackedElements), zoomed out past where labels show, or the
+// Labels checkbox is unticked. Nothing
+// comes up in its place; a card only ever shows for a label someone clicked. A comparison page opened from the
+// card stays put, since it's about the comparison rather than the label.
+const mainContent = useTemplateRef<HTMLElement>("mainContent");
+function onScreen(object: ObjectOfInterest): boolean {
+  const point = store.findScreenPointForRADec({ ra: object.view.raDeg, dec: object.view.decDeg });
+  return checkPointContainedByDiv(point, mainContent.value?.getBoundingClientRect() ?? null);
+}
+watch([raRad, decRad, zoomDeg, showLabels], () => {
+  const object = selectedObject.value;
+  if (object && !sheetComparison.value && (!showLabels.value || atTopLevel.value || !onScreen(object))) {
+    dismissSelectedObject();
+  }
+});
+
+// opened from a label with the tour closed, the sheet closes again (fading out); in the tour, the sheet goes back
+// to the step's text, without re-running the step, whose camera move would undo the user's own. A comparison
+// opened from the card goes with it.
+function dismissSelectedObject() {
+  if (exploring.value) {
+    showTour.value = false;
+    return;
+  }
+  if (sheetComparison.value && !sheetComparisonFromTellMeMore.value) {
+    sheetComparison.value = null;
+    showComparison(null);
+  }
+  selectedObject.value = null;
+}
+
+// the sheet's X, the same on every layout: an object's card is dismissed (back to the tour, if it was opened from
+// one), a comparison goes back to its tour step, and a tour step closes the tour
+function closeSheet() {
+  if (selectedObject.value) {
+    dismissSelectedObject();
+    return;
+  }
+  if (sheetComparison.value) {
+    back();
+    return;
+  }
+  showTour.value = false;
+}
+
+// on a page over the step the controls row only has something in it for a comparison's Back or Tell Me More's Next
+const showTourControls = computed(() => !onPage.value || pageBack.value || tellMeMoreNext.value);
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
@@ -2334,5 +2380,8 @@ h4 {
 /* .info-box in the selector beats the toolkit's scoped .info-box[data-v-…] border rule */
 .tour-sheet.info-box.object-selected {
   border-left: 3px solid rgb(var(--v-theme-highlight));
+  // Use John's glass concept but apply to dark background to visually associate with buttons and so white text is still readable when image behind is very bright.
+  background: rgba(var(--v-theme-surface), 0.55);
+  backdrop-filter: blur(10px);
 }
 </style>
