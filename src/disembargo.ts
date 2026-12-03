@@ -1,16 +1,18 @@
 /**
- * Allow use to work with either Rubin or embargoed content. 
- * 
+ * Allow use to work with either Rubin or embargoed content.
+ *
  */
 import type { ComparisonKey as EmbargoComparisonKey } from "./embargo/comparisons-embargo";
 import type { ComparisonKey as RubinComparisonKey } from "./rubin/comparisons-rubin";
 
 // public Rubin examples
+export const footprints = {};
 export { tourOrder, tourTitles, tourParts, orderedTourNames, tourThumbnails, type TourName } from "./rubin/tourIndex-rubin";
 export { comparisonsWtmlFile } from "./rubin/comparisons-rubin";
 import { comparisons as selectedComparisons } from "./rubin/comparisons-rubin";
 
 // real tours (embargoed)
+// export { footprints } from "./embargo/footprints/index";
 // export { tourOrder, tourTitles, tourParts, orderedTourNames, tourThumbnails, type TourName } from "./tourIndex";
 // export { comparisonsWtmlFile } from "./embargo/comparisons-embargo";
 // import { comparisons as selectedComparisons } from "./embargo/comparisons-embargo";
