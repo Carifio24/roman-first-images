@@ -678,7 +678,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
-import { isTileBigEnough } from "./wwt-hacks";
+import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
@@ -691,6 +691,7 @@ export interface RomanFirstLookProps {
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 Tile.prototype.isTileBigEnough = isTileBigEnough;
+patchSlewMover();
 
 const searchParams = new URLSearchParams(window.location.search);
 const kiosk = searchParams.get("kiosk")?.toLowerCase() === "true";
@@ -699,6 +700,7 @@ if (kiosk) {
 }
 
 const store = engineStore();
+
 const { raRad, decRad, zoomDeg } = storeToRefs(store);
 
 useWWTKeyboardControls(store);
@@ -1331,6 +1333,11 @@ function selectSheet(sheetType: SheetType | null) {
 }
 
 function onMove() {
+  // a NaN camera says nothing about where the view is, so leave things as they were rather than count every
+  // image as out of view (which closes the tour). See patchSlewMover in wwt-hacks.ts for how WWT produced one
+  if (Number.isNaN(raRad.value) || Number.isNaN(decRad.value)) {
+    return;
+  }
   const index = topLevelPlaces.findIndex((place) => itemInView(place));
   if (index !== -1) {
     mode.value = index;
@@ -1456,7 +1463,11 @@ watch(showTour, (open) => {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
-      currentTour.value?.goToStep(currentTour.value.stepIndex.value, { force: true, instant: true });
+      currentTour.value?.goToStep(currentTour.value.stepIndex.value, {
+        force: true,
+        // step 0 opens the tour, so it plays out; any later step snaps to where it ends
+        instant: currentTour.value.stepIndex.value !== 0,
+      });
     }
     return;
   }
@@ -1670,8 +1681,18 @@ function pickImage(index: number) {
   sheetComparison.value = null;
   setMainImage(index);
   mode.value = index;
-  tours[index]?.goToStep(0, true);
-  showTour.value = true;
+  const tour = tours[index];
+  if (!tour) {
+    return;
+  }
+  // start the picked image's tour from step 0. If the tour is closed, opening it runs the current step (the
+  // watch on showTour), so it only needs to be put on step 0 first
+  if (showTour.value) {
+    tour.goToStep(0, { force: true });
+  } else {
+    tour.stepIndex.value = 0;
+    showTour.value = true;
+  }
 }
 
 const pointerDown = ref(false);

@@ -129,3 +129,44 @@ export function isTileBigEnough(this: Tile, renderContext: RenderContext, levels
   }
   return true;
 }
+
+interface SlewMover {
+  _complete: boolean;
+  _to: CameraParameters;
+  _toTargetTime: number;
+  // WWT's own method name
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  get_currentPosition(): CameraParameters;
+}
+
+/**
+ * WWT's slew (ViewMoverSlew, engine 7.41) can put NaN into the camera for a frame. Its last phase, the zoom back
+ * in, runs from _downTargetTime to _toTargetTime and interpolates with alpha = (elapsed - down) / (to - down).
+ * A pan short enough not to zoom out has no such phase, so down === to, and a frame landing exactly on that time
+ * gets alpha = 0/0. A NaN alpha makes the zoom, RA and Dec all NaN for that frame. Where that happens this returns
+ * the end view instead, which is what WWT returns from the next frame on.
+ *
+ * ViewMoverSlew isn't exported, so its prototype is patched the first time WWT starts one.
+ */
+export function patchSlewMover() {
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  const control = WWTControl.prototype as unknown as { set__mover(mover: unknown): unknown };
+  const setMover = control.set__mover;
+  let patched = false;
+  control.set__mover = function (mover: unknown) {
+    if (!patched && mover !== null && typeof mover === "object" && "_toTargetTime" in mover) {
+      patched = true;
+      const slew = Object.getPrototypeOf(mover) as SlewMover;
+      const getPosition = slew.get_currentPosition;
+      slew.get_currentPosition = function (this: SlewMover) {
+        const position = getPosition.call(this);
+        if (Number.isNaN(position.zoom)) {
+          this._complete = true;
+          return this._to.copy();
+        }
+        return position;
+      };
+    }
+    return setMover.call(this, mover);
+  };
+}
