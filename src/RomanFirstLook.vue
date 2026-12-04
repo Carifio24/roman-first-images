@@ -19,11 +19,13 @@
         ref="mainContent"
         :class="{ 'has-selection': selectedObject, 'has-tour-grab': tourGrabVisible }"
       >
+        <!-- capture phase: WWT's canvas handlers stop pointermove (while a button or finger is down) and wheel
+             events from propagating, so listeners in the bubble phase here never see a drag or a scroll -->
         <WorldWideTelescope
           :wwt-namespace="wwtNamespace"
-          @pointerdown="visitorMovedCamera = true"
-          @wheel="visitorMovedCamera = true"
-          @pointermove="() => {
+          @pointerdown.capture="visitorMovedCamera = true"
+          @wheel.capture="visitorMovedCamera = true"
+          @pointermove.capture="() => {
             if (pointerDown) cancelMove();
           }"
         ></WorldWideTelescope>

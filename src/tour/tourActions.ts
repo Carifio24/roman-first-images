@@ -193,7 +193,8 @@ function moveCamera(view: View, instant: boolean, duration?: number): Promise<bo
     .then(
       () => true,
       (error) => {
-        if (error !== "superseded") {
+        // "superseded": another move took over; "cancelled": the visitor dragged the sky (cancelMove in RomanFirstLook.vue)
+        if (error !== "superseded" && error !== "cancelled") {
           console.error(error);
         }
         return false;
