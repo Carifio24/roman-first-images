@@ -1340,7 +1340,19 @@ function onMove() {
   if (Number.isNaN(raRad.value) || Number.isNaN(decRad.value)) {
     return;
   }
-  const index = topLevelPlaces.findIndex((place) => itemInView(place));
+  // of the images in view, the main one is the one whose center is nearest the center of the view
+  let index = -1;
+  let nearest = Infinity;
+  topLevelPlaces.forEach((place, i) => {
+    if (!itemInView(place)) {
+      return;
+    }
+    const dist = distanceFromCenter(place);
+    if (dist < nearest) {
+      index = i;
+      nearest = dist;
+    }
+  });
   if (index !== -1) {
     mode.value = index;
     mainImageInView.value = true;
@@ -1367,6 +1379,8 @@ function onZoomChange(newZoom: number, oldZoom: number) {
 watch(raRad, (_ra: number) => onMove());
 watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
+// zooming changes which images are in view (and so the main one) as much as panning does
+watch(zoomDeg, () => onMove());
 watch(showCircle, (_show: boolean) => updateCircle(currentItem.value));
 watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
@@ -1439,8 +1453,11 @@ window.addEventListener("keydown", (event) => {
 watch(() => currentTour.value?.stepIndex.value, () => {
   visitorMovedCamera.value = false;
 });
-watch(mainImageInView, (inView: boolean) => {
-  if (!inView && visitorMovedCamera.value) {
+// "Out of view" means the tour's image is no longer the main one: either no image is in view, or another image
+// is now nearer the center (mode changed). Checking only for no image in view missed panning across to a
+// neighboring image, where both are in view along the way and the open card switched to the neighbor's tour.
+watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
+  if (visitorMovedCamera.value && (!inView || newMode !== oldMode)) {
     showTour.value = false;
   }
 });
