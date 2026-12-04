@@ -21,6 +21,8 @@
       >
         <WorldWideTelescope
           :wwt-namespace="wwtNamespace"
+          @pointerdown="visitorMovedCamera = true"
+          @wheel="visitorMovedCamera = true"
           @pointermove="() => {
             if (pointerDown) cancelMove();
           }"
@@ -703,7 +705,7 @@ const store = engineStore();
 
 const { raRad, decRad, zoomDeg } = storeToRefs(store);
 
-useWWTKeyboardControls(store);
+const keyboardControls = useWWTKeyboardControls(store);
 
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
@@ -1420,8 +1422,25 @@ const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ??
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
 const resetBeforeNext = ref(false);
+// The visitor moving the image out of view closes the tour; a tour step's own camera move never does, even one
+// that looks away from the image. So this tracks who moved the camera last: set when the visitor presses or
+// scrolls on the sky (on the WorldWideTelescope element) or presses one of WWT's keyboard pan/zoom keys, cleared
+// whenever a tour step runs. Not "is the pointer down": WWT keeps easing the view after a drag is released (in a
+// quick flick, about 40% of the pan came after mouse-up), so the image often leaves the view only once the
+// button is already up.
+const visitorMovedCamera = ref(false);
+// the same keys useWWTKeyboardControls listens for (on window), read from its settings so they can't drift apart
+window.addEventListener("keydown", (event) => {
+  const moves = keyboardControls.actionTypes.some((action) => keyboardControls[action].some((key) => key.matches(event)));
+  if (moves) {
+    visitorMovedCamera.value = true;
+  }
+});
+watch(() => currentTour.value?.stepIndex.value, () => {
+  visitorMovedCamera.value = false;
+});
 watch(mainImageInView, (inView: boolean) => {
-  if (!inView) {
+  if (!inView && visitorMovedCamera.value) {
     showTour.value = false;
   }
 });
@@ -1463,6 +1482,7 @@ watch(showTour, (open) => {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
+      visitorMovedCamera.value = false;
       currentTour.value?.goToStep(currentTour.value.stepIndex.value, {
         force: true,
         // step 0 opens the tour, so it plays out; any later step snaps to where it ends
@@ -1679,20 +1699,14 @@ function pickImage(index: number) {
   showImagePicker.value = false;
   selectedObject.value = null;
   sheetComparison.value = null;
-  setMainImage(index);
+  // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
+  // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
+  showTour.value = false;
+  const place = topLevelPlaces[index];
+  if (place) {
+    handleSelection(place, "click");
+  }
   mode.value = index;
-  const tour = tours[index];
-  if (!tour) {
-    return;
-  }
-  // start the picked image's tour from step 0. If the tour is closed, opening it runs the current step (the
-  // watch on showTour), so it only needs to be put on step 0 first
-  if (showTour.value) {
-    tour.goToStep(0, { force: true });
-  } else {
-    tour.stepIndex.value = 0;
-    showTour.value = true;
-  }
 }
 
 const pointerDown = ref(false);
