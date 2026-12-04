@@ -48,7 +48,7 @@
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
           :offset-radius="(object.radius ?? (object.view.zoomDeg / 12))"
-          :offset-theta="30"
+          :offset-theta="-30"
           :name="object.name"
           :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"

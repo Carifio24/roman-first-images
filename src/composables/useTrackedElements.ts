@@ -321,15 +321,6 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
       screen.x += offset.offsetX;
       screen.y += offset.offsetY;
     }
-    if (offset && "offsetTheta" in offset) {
-      const angle = store.rollRad;
-      const s = Math.sin(-angle);
-      const c = Math.cos(-angle);
-      const baseScreen = store.findScreenPointForRADec({ ra: el.trackedData.ra, dec: el.trackedData.dec });
-      const deltaX = screen.x - baseScreen.x;
-      const deltaY = screen.y - baseScreen.y;
-      return { x: baseScreen.x + c * deltaX - s * deltaY, y: baseScreen.y + s * deltaX + c * deltaY };
-    }
     return screen;
   }
 
