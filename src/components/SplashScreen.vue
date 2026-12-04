@@ -3,7 +3,8 @@
     id="splash-overlay"
     :model-value="showSplashScreen"
     absolute
-    opacity="0.6"
+    opacity="0.95"
+    scrim="background-darker-navy"
     :style="cssVars"
   >
     <focus-trap>
@@ -24,31 +25,20 @@
             id="splash-screen-text"
             class="mb-2"
           >
-            <p>See</p>
-            <p class="highlight">
-              {{ title }}!
-            </p>
+            <img
+              id="splash-preview"
+              class="mb-4"
+              :src="previewSrc"
+              :alt="title"
+            />
+            <p>in an interactive "night sky" view.</p>
           </div>
-        </div>
-
-        <div>
-          <v-btn
-            class="splash-get-started"
-            color="secondary"
-            :density="$vuetify.display.xs ? 'compact' : 'default'"
-            :size="$vuetify.display.width < 250 ? 'large' : 'x-large'"
-            variant="elevated"
-            rounded="lg"
-            @click="closeSplashScreen"
-            @keyup.enter="closeSplashScreen"
-          >
-            Get Started
-          </v-btn>
         </div>
 
         <div id="splash-screen-acknowledgements">
           <div id="splash-screen-logos">
             <a
+              id="roman-logo-link"
               href="https://science.nasa.gov/mission/roman-space-telescope/"
               target="_blank"
               rel="noopener noreferrer"
@@ -59,45 +49,51 @@
                 src="@/assets/Roman-insignia-white.png"
               />
             </a>
-            <credit-logos
+            <v-btn
+              class="splash-get-started"
+              :density="$vuetify.display.xs ? 'compact' : 'default'"
+              :size="$vuetify.display.xs ? 'large' : 'x-large'"
+              variant="elevated"
+              rounded="lg"
+              @click="closeSplashScreen"
+              @keyup.enter="closeSplashScreen"
+            >
+              Let's go!
+            </v-btn>
+            <!-- <credit-logos
               id="splash-screen-credit-logos"
               logo-size="2rem"
               :default-logos="['cosmicds', 'wwt', 'nasa']"
               :extra-logos="cfaExtraLogo"
-            />
+            /> -->
           </div>
 
           <span>
             Brought to you by
-            <a 
-              href="https://nasa.gov" 
-              target="_blank" 
+            <a
+              href="https://nasa.gov"
+              target="_blank"
               rel="noopener noreferrer"
             >
               NASA
             </a>,
             <a
-              href="https://www.cfa.harvard.edu"
-              target="_blank"
-              rel="noopener noreferrer"
-            >Center for Astrophysics | Harvard & Smithsonian</a>,
-            <a
               href="https://www.cosmicds.cfa.harvard.edu/"
               target="_blank"
               rel="noopener noreferrer"
-            >Cosmic Data Stories</a>
+            >Cosmic Data Stories</a>,
             and
             <a
               href="https://www.worldwidetelescope.org/home/"
               target="_blank"
               rel="noopener noreferrer"
             >WorldWide Telescope</a>
-            using the first images from the
+            using First Images from the
             <a
               href="https://science.nasa.gov/mission/roman-space-telescope"
               target="_blank"
               rel="noopener noreferrer"
-            >Roman Space Telescope</a>.
+            >Nancy Grace Roman Space Telescope</a>.
           </span>
         </div>
       </div>
@@ -109,7 +105,11 @@
 import { computed } from "vue";
 import { FocusTrap } from "focus-trap-vue";
 
-const cfaExtraLogo = [
+// in public/ (index.html's og:image uses it too); bound as a string so Vite doesn't
+// resolve it relative to this file, as it would a literal src="./preview.jpg"
+const previewSrc = "./preview.jpg";
+
+const _cfaExtraLogo = [
   {
     src: "./CfA_Logo_Vertical_Reverse.png",
     href: "https://www.cfa.harvard.edu/",
@@ -156,7 +156,7 @@ function closeSplashScreen() {
 #splash-overlay {
   align-items: center;
   justify-content: center;
-  font-size: min(8vw, 5vh);
+  font-size: min(5vw, 3vh);
   transition:
     width 0.5s,
     height 0.5s;
@@ -223,13 +223,19 @@ function closeSplashScreen() {
     right: 20px;
     text-align: end;
     color: white;
-    font-size: min(5vw, 4vh);
+    font-size: min(20px, 5vw, 4vh);
     padding: 0.25rem;
     margin: -0.25rem;
 
     &:hover {
       cursor: pointer;
     }
+  }
+
+  #splash-preview {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   #splash-screen-text {
@@ -240,8 +246,10 @@ function closeSplashScreen() {
   }
 
   .splash-get-started {
-    border: 2px solid rgb(var(--v-theme-roman-accent-red));
-    font-size: calc(1.8 * var(--default-font-size));
+    border: 2px solid rgb(var(--v-theme-roman-secondary-blue));
+    background-color: rgb(var(--v-theme-background-darker-navy));
+    color: rgb(var(--v-theme-roman-light-cyan));
+    font-size: calc(1.1 * var(--default-font-size));
     font-weight: bold !important;
   }
 
@@ -273,8 +281,81 @@ function closeSplashScreen() {
     }
   }
 
-  #splash-screen-credit-logos {
+  // logo and "Let's go!" button side by side; wraps to stacked on narrow screens
+  #splash-screen-logos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.5rem;
     margin-bottom: 1rem;
+
+    .splash-get-started {
+      margin-top: 0;
+    }
+
+    // small screens: logo and button as a centered pair. The row is widened from the 80%-wide
+    // acknowledgements block to the splash's content edge (12.5% each side) so the pair fits on one line.
+    // The gap is a grid column that is 2rem when there's room and shrinks toward 0 instead of wrapping.
+    @media (max-width: 599px) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 2rem) max-content;
+      justify-content: center;
+      column-gap: 0;
+      margin-inline: -12.5%;
+
+      #roman-logo-link {
+        grid-column: 1;
+      }
+
+      .splash-get-started {
+        grid-column: 3;
+        padding-inline: 10px;
+        font-size: var(--default-font-size);
+        // the logo PNG has transparent padding along its bottom (15 of its 178px rows), so centering on
+        // the image box leaves the button low; raise it by half that strip at the 90px logo height
+        translate: 0 -4px;
+      }
+    }
+
+    // large screens: logo stays centered, button is centered between the logo and the splash border.
+    @media (min-width: 600px) {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      column-gap: 0;
+      // stretch the row from the 80%-wide acknowledgements block out to the splash border:
+      // 12.5% of 80% is the 10% on each side, plus the splash's 2rem padding-inline
+      margin-inline: calc(-12.5% - 2rem);
+
+      #roman-logo-link {
+        grid-column: 2;
+      }
+
+      .splash-get-started {
+        grid-column: 3;
+        justify-self: center;
+        // the logo PNG has ~7px of transparent padding on its right at 150px tall; shift the button
+        // half of that left so it's centered on the visible artwork, not the image box
+        margin-left: -7px;
+        // same for the transparent strip along the logo's bottom (see small screens), at 150px tall
+        translate: 0 -6px;
+      }
+    }
+  }
+
+  #splash-screen-credit-logos {
+    margin-bottom: 1.5rem;
+
+    // a wrapping row, so row-gap adds space only when the logos wrap onto a second line
+    #icons-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      row-gap: 1.5em;
+    }
+
     img {
       height: 2.5rem;
       vertical-align: middle;
@@ -323,14 +404,26 @@ function closeSplashScreen() {
     width: 50vw;
     padding-block: 10px;
   }
-  #splash-screen-acknowledgements {
+  // keep the button, which now lives in the acknowledgements block
+  #roman-logo-link,
+  #splash-screen-acknowledgements > span {
     display: none;
+  }
+  // with the logo hidden, drop the grid so the button is centered on its own
+  #splash-screen #splash-screen-logos {
+    display: flex;
+    margin-inline: auto;
+
+    .splash-get-started {
+      margin-left: 0;
+      translate: none;
+    }
   }
 }
 
 #roman-large-logo {
-  height: 100px;
-  margin-bottom: 1rem;
+  display: block;
+  height: 90px;
 }
 
 @media (min-width: 600px) {
