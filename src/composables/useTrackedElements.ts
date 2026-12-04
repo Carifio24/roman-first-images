@@ -2,6 +2,7 @@ import { ref, watch, onUnmounted, onMounted, type Ref, computed, toValue, toRef 
 import { WWTControl } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { ImageSetType } from "@wwtelescope/engine-types";
+import { D2R } from "@cosmicds/vue-toolkit";
 interface WWTEngineStore extends ReturnType<typeof engineStore> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   $wwt?: any;
@@ -11,6 +12,16 @@ export interface ScreenLoc {
   x: number;
   y: number;
 }
+
+export interface WorldPosition {
+  ra: number;
+  dec: number;
+}
+
+export type Offset =
+  { offsetX: number; offsetY: number } |
+  { offsetRadius: number; offsetTheta: number } |
+  { offsetRA: number; offsetDec: number };
 
 export function checkPointContainedByDiv(point: { x: number; y: number }, divRect: DOMRect | null = null): boolean {
   if (divRect) {
@@ -54,7 +65,7 @@ export interface ScreenPosition {
   y: number;
 }
 
-export type TrackedElementData = LocationDegrees & Record<string, string | number> & { ra: Degree; dec: Degree };
+export type TrackedElementData = LocationDegrees & Record<string, string | number> & { offset?: Offset };
 
 export interface TrackedHTMLElement extends HTMLElement {
   trackedData: TrackedElementData;
@@ -87,7 +98,7 @@ async function waitForWWTReady(store: WWTEngineStore): Promise<void> {
   });
 }
 
-export function useTrackedPosition(_ra: Ref<Degree> | Degree, _dec: Ref<Degree> | Degree, store: WWTEngineStore) {
+export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degree> | Degree, offset: Offset, store: WWTEngineStore) {
   const ready = ref(false);
   const resizeObserver = ref<ResizeObserver | null>(null);
 
@@ -114,11 +125,14 @@ export function useTrackedPosition(_ra: Ref<Degree> | Degree, _dec: Ref<Degree> 
     resizeObserver.value?.disconnect();
   });
 
-  const ra = toRef(_ra) as Ref<Degree>;
-  const dec = toRef(_dec) as Ref<Degree>;
+  const ra = toRef(raDeg) as Ref<Degree>;
+  const dec = toRef(decDeg) as Ref<Degree>;
 
   const worldPoint = computed(() => {
-    return { ra: toValue(ra) as Degree, dec: toValue(dec) as Degree };
+    const pt = { ra: toValue(ra), dec: toValue(dec) };
+    if ("x" in
+    return {
+      ra: toValue(ra) as Degree, dec: toValue(dec) as Degree };
   });
 
   const toRad = ({ ra, dec }: LocationDegrees): { ra: Radian; dec: Radian } => {
@@ -209,11 +223,16 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
 
   /**
    * Places an HTML element at a specified RA/Dec location.
-   * @param _el {HTMLElement | string | null} The ID for the element (or the element itself).
+   * @param elt {HTMLElement | string | null} The ID for the element (or the element itself).
    * @param pt {ra: Degree, dec: Degree, ....} Other values will be added to the elements trackedData attribute
    */
-  function placeElement(_el: HTMLElement | string | null, pt: LocationDegrees, name: string): TrackedHTMLElement {
-    const el = resolveElement(_el) as TrackedHTMLElement;
+  function placeElement(
+    elt: HTMLElement | string | null,
+    pt: LocationDegrees,
+    name: string,
+    offset?: Offset,
+  ): TrackedHTMLElement {
+    const el = resolveElement(elt) as TrackedHTMLElement;
     if (el === null) {
       console.warn("Element is null, cannot place it.");
       return null as unknown as TrackedHTMLElement;
@@ -223,6 +242,9 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
 
     el.classList.add("tracked-element");
     el.trackedData = pt as TrackedElementData;
+    if (offset) {
+      el.trackedData.offset = offset;
+    }
     el.dataset.name = name;
     el.dataset.originalRa = pt.ra.toString();
     el.dataset.originalDe = pt.dec.toString();
@@ -275,11 +297,42 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     el.dataset.screenY = screenPos.y.toString();
   }
 
+  function getWorldPosition(el: TrackedHTMLElement): WorldPosition {
+    const pt: WorldPosition = { ra: el.trackedData.ra, el.trackedData.dec };
+    const offset = el.trackedData.offset;
+    if ("offsetRA" in offset) {
+      return { ra: pt.ra + offset.offsetRA, dec: pt.dec + offset.offsetDec };
+    } else if ("offsetRadius" in offset) {
+      const x = pt.ra + offset.offsetRadius * Math.cos(offset.offsetTheta * D2R);
+      const y = pt.dec + offset.offsetRadius * Math.sin(offset.offsetTheta * D2R);
+      const angle = store.rollRad;
+      const s = Math.sin(angle);
+      const c = Math.cos(angle);
+      return {
+        ra: c * x - s * y,
+        dec: s * x + c * y,
+      };
+    } else {
+      return pt;
+    }
+  }
+
+  function getScreenPosition(el: TrackedHTMLElement): ScreenPosition {
+    const world = getWorldPosition(el);
+    const screen = store.findScreenPointForRADec(world);
+    const offset = el.trackedData.offset;
+    if ("offsetX" in offset) {
+      screen.x += offset.offsetX;
+      screen.y += offset.offsetY;
+    }
+    return screen;
+  }
+
   /**
    * Checks if a tracked element is visible on the screen and returns its screen position.
    */
   function getScreenPositionAndVisibility(el: TrackedHTMLElement): [ScreenPosition, boolean] {
-    const screen = store.findScreenPointForRADec({ ra: el.trackedData.ra, dec: el.trackedData.dec });
+    const screen = getScreenPosition(el);
     const visible = checkPointContainedByDiv(screen, parentElementRect.value);
     return [screen, visible];
   }
