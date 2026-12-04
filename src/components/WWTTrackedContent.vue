@@ -12,7 +12,7 @@ type Degree = number;
 // type Radian = number;
 type HourAngle = number;
 // type Pixel = number;
-const D2R = Math.PI / 180;
+const D2R = Math.PI / 180;WWTT
 // const R2D = 180 / Math.PI;
 interface WWTTrackedContentProps {
   containerID?: string;
@@ -20,7 +20,7 @@ interface WWTTrackedContentProps {
   dec?: Degree;
   name?: string;
   place?: Place; // Optional place object, if needed
-  offsetRa?: Degree;
+  offsetRA?: Degree;
   offsetDec?: Degree;
   offsetRadius?: number;
   offsetTheta?: Degree;
@@ -118,8 +118,8 @@ function makeOffset(props: WWTTrackedContentProps): Offset | null {
   let offset: Offset | null;
   if (props.offsetX != undefined && props.offsetY != undefined) {
     offset = { offsetX: props.offsetX, offsetY: props.offsetY };
-  } else if (props.offsetRa != undefined && props.offsetDec != undefined) {
-    offset = { offsetRA: props.offsetRa, offsetDec: props.offsetDec };
+  } else if (props.offsetRA != undefined && props.offsetDec != undefined) {
+    offset = { offsetRA: props.offsetRA, offsetDec: props.offsetDec };
   } else if (props.offsetRadius != undefined && props.offsetTheta != undefined) {
     offset = { offsetRadius: props.offsetRadius, offsetTheta: props.offsetTheta };
   } else {
@@ -188,12 +188,16 @@ function updateVisibility(visible: boolean) {
 watch(() => props.visible, updateVisibility);
 
 watch(
-  () => [props.ra, props.dec, offsetRA.value, offsetDec.value],
-  ([newRa, newDec, newOffsetRA, newOffsetDec]) => {
+  () => [
+    props.ra, props.dec,
+    props.offsetRA, props.offsetDec,
+    props.offsetRadius, props.offsetTheta,
+    props.offsetX, props.offsetY],
+  ([newRa, newDec, ..._rest]) => {
     if (!trackedElement.value) return;
     trackedElement.value.move({
-      ra: (newRa ?? ra.value) + (newOffsetRA ?? offsetRA.value),
-      dec: (newDec ?? dec.value) + (newOffsetDec ?? offsetDec.value),
+      ra: (newRa ?? ra.value),
+      dec: (newDec ?? dec.value),
     });
     if (ready.value && ute.value) {
       ute.value.updateElements();

@@ -80,7 +80,7 @@ export interface UseTrackedElementsReturn {
   addTrackedElement: (element: TrackedHTMLElement) => void;
   updateOffScreenElements: Ref<boolean>;
   getScreenPositionAndVisibility: (el: TrackedHTMLElement) => [ScreenPosition, boolean];
-  placeElement: (_el: HTMLElement | string | null, pt: LocationDegrees, name: string, offset?: Offset) => TrackedHTMLElement;
+  placeElement: (_el: HTMLElement | string | null, pt: LocationDegrees, name: string, offset?: Offset | null) => TrackedHTMLElement;
   getMarkerLayer: () => HTMLElement | null;
   hideElementByName: (name: string) => void;
   showElementByName: (name: string) => void;
