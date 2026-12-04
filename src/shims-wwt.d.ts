@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
 import "@wwtelescope/engine"; // we include top-level import so that it merges with existing engine declarations
+import { Vector3d } from "@wwtelescope/engine";
 
 /**
  * learn more about declaration files here
@@ -38,7 +39,7 @@ declare module "@wwtelescope/engine" {
     function parseDec(dec: string): number;
     function raDecTo3dAu(ra: number, dec: number, au: number): Vector3d;
   }
-  
+
   namespace Vector3d {
     function create(x: number, y: number, z: number): Vector3d;
   }
@@ -59,7 +60,7 @@ declare module "@wwtelescope/engine" {
         view?: Matrix3d,
         projection?: Matrix3d,
       },
-      callable: CallableFunction, 
+      callable: CallableFunction,
     );
   }
 
@@ -123,7 +124,18 @@ declare module "@wwtelescope/engine" {
     static _planetSprite: Sprite2d;
   }
 
-  
-  
-  
+  class Tile {
+    static deepestLevel: number;
+
+    level: number;
+    topLeft: Vector3d;
+    _topLeftScreen: Vector3d;
+    topRight: Vector3d;
+    _topRightScreen: Vector3d;
+    bottomLeft: Vector3d;
+    _bottomLeftScreen: Vector3d;
+    bottomRight: Vector3d;
+    _bottomRightScreen: Vector3d;
+  }
+
 }
