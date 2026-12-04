@@ -6,6 +6,142 @@
     @pointerup="pointerDown = false"
     @pointerdown="pointerDown = true"
   >
+    <!-- the controls, defined once and shown in one of three places (see optionsDocked): floating under the
+         buttons, at the top of the bottom drawer, or on the docked tour card between its text and Back/Next -->
+    <define-controls>
+      <div
+        id="options-content"
+      >
+        <!-- the panel closes itself, floating or in the drawer (where that's apart from the tour) -->
+        <v-tooltip
+          text="Hide controls"
+          location="start"
+        >
+          <template #activator="{ props: tooltipProps }">
+            <v-icon
+              v-bind="tooltipProps"
+              class="options-close"
+              icon="mdi-close"
+              role="button"
+              aria-label="Hide controls"
+              tabindex="0"
+              @click="showOptions = false"
+              @keyup.enter="showOptions = false"
+            />
+          </template>
+        </v-tooltip>
+        <!-- grouped in the order the tour introduces them -->
+        <div
+          role="group"
+          aria-labelledby="options-views-heading"
+        >
+          <div
+            id="options-views-heading"
+            class="options-heading"
+          >
+            Camera Views
+          </div>
+          <v-checkbox
+            v-model="roman.show"
+            class="options-roman"
+            label="Roman View"
+            :color="roman.color"
+            hide-details
+            density="compact"
+          ></v-checkbox>
+          <!-- stacked rather than side by side, as that row would be the widest in the box -->
+          <div
+            class="options-compare"
+            role="group"
+            aria-labelledby="options-compare-caption"
+          >
+            <div
+              id="options-compare-caption"
+              class="options-caption"
+            >
+              Compare
+            </div>
+            <v-checkbox
+              v-model="jwst.show"
+              label="Webb"
+              :color="jwst.color"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+            <v-checkbox
+              v-model="hubble.show"
+              label="Hubble"
+              :color="hubble.color"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+          </div>
+        </div>
+        <v-divider class="options-divider"></v-divider>
+        <div
+          role="group"
+          aria-labelledby="options-labels-heading"
+        >
+          <div
+            id="options-labels-heading"
+            class="options-heading"
+          >
+            Labels
+          </div>
+          <v-checkbox
+            v-model="showLabels"
+            class="options-poi"
+            label="Points of Interest"
+            :color="accentColor2"
+            hide-details
+            density="compact"
+          ></v-checkbox>
+          <v-checkbox
+            v-model="showCircle"
+            class="options-circle"
+            label="Region Circle"
+            :color="accentColor2"
+            hide-details
+            density="compact"
+          ></v-checkbox>
+        </div>
+        <v-divider class="options-divider"></v-divider>
+        <v-checkbox
+          v-model="showSlider"
+          class="options-opacity"
+          label="Opacity"
+          :color="accentColor2"
+          hide-details
+          density="compact"
+        ></v-checkbox>
+        <v-divider class="options-divider"></v-divider>
+        <v-checkbox
+          v-model="showScalebar"
+          class="options-scalebar"
+          label="Scale Bar"
+          :color="accentColor2"
+          hide-details
+          density="compact"
+        ></v-checkbox>
+        <v-checkbox
+          v-if="false"
+          v-model="showConstellations"
+          label="Constellations"
+          :color="accentColor2"
+          hide-details
+          density="compact"
+        ></v-checkbox>
+        <v-checkbox
+          v-if="false"
+          v-model="showMoon"
+          label="Show Moon"
+          :color="accentColor2"
+          hide-details
+          density="compact"
+        ></v-checkbox>
+      </div>
+    </define-controls>
+
     <webgl-test @webgl2-disabled="showWebGL2Warning = true" />
 
     <VideoWrapper
@@ -180,7 +316,7 @@
                   :key="index"
                   :title="place.get_name()"
                   :active="index === mode"
-                  @click="gotoMainImage(index)"
+                  @click="gotoMainImage(index, true)"
                 >
                   <template #prepend>
                     <imageset-preview
@@ -205,6 +341,21 @@
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
+            <!-- first on the right, as the tour's is on the left. Open, it keeps its icon and shows as pressed (the
+                 sheet-toggle active style), as on phones, rather than turning into an X -->
+            <icon-button
+              v-if="!hideUI"
+              id="options-toggle"
+              v-model="showOptions"
+              class="sheet-toggle"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="start"
+              size="1x"
+            />
             <icon-button
               v-if="!hideUI"
               v-model="showImagePicker"
@@ -217,129 +368,9 @@
               tooltip-location="start"
               size="1x"
             />
-            <icon-button
-              v-if="!hideUI"
-              id="options-toggle"
-              v-model="showOptions"
-              class="sheet-toggle"
-              :icon="showOptions ? 'xmark' : 'sliders'"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
-              tooltip-location="start"
-              size="1x"
-            />
-            <!-- opens below the whole column, as voyager-light-day's controls panel does -->
-            <div
-              v-if="showOptions && !hideUI"
-              id="options-content"
-            >
-              <!-- grouped in the order the tour introduces them -->
-              <div
-                role="group"
-                aria-labelledby="options-views-heading"
-              >
-                <div
-                  id="options-views-heading"
-                  class="options-heading"
-                >
-                  Camera Views
-                </div>
-                <v-checkbox
-                  v-model="roman.show"
-                  label="Roman View"
-                  :color="roman.color"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-                <!-- stacked rather than side by side, as that row would be the widest in the box -->
-                <div
-                  class="options-compare"
-                  role="group"
-                  aria-labelledby="options-compare-caption"
-                >
-                  <div
-                    id="options-compare-caption"
-                    class="options-caption"
-                  >
-                    Compare
-                  </div>
-                  <v-checkbox
-                    v-model="jwst.show"
-                    label="Webb"
-                    :color="jwst.color"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                  <v-checkbox
-                    v-model="hubble.show"
-                    label="Hubble"
-                    :color="hubble.color"
-                    hide-details
-                    density="compact"
-                  ></v-checkbox>
-                </div>
-              </div>
-              <v-divider class="options-divider"></v-divider>
-              <div
-                role="group"
-                aria-labelledby="options-labels-heading"
-              >
-                <div
-                  id="options-labels-heading"
-                  class="options-heading"
-                >
-                  Labels
-                </div>
-                <v-checkbox
-                  v-model="showLabels"
-                  label="Points of Interest"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-                <v-checkbox
-                  v-model="showCircle"
-                  label="Region Circle"
-                  :color="accentColor2"
-                  hide-details
-                  density="compact"
-                ></v-checkbox>
-              </div>
-              <v-divider class="options-divider"></v-divider>
-              <v-checkbox
-                v-model="showSlider"
-                label="Opacity"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-divider class="options-divider"></v-divider>
-              <v-checkbox
-                v-model="showScalebar"
-                label="Scale Bar"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-if="false"
-                v-model="showConstellations"
-                label="Constellations"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-if="false"
-                v-model="showMoon"
-                label="Show Moon"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-            </div>
+            <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
+                 it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
+            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
           </div>
         </div>
 
@@ -455,10 +486,10 @@
               <tour-sheet
                 :key="mode"
                 :tour="currentTour"
-                :class="selectedObject ? 'object-selected' : 'tour-step-selected'"
+                :class="[selectedObject ? 'object-selected' : 'tour-step-selected', { 'controls-beside-text': controlsBesideText }]"
                 :show-breadcrumbs="!selectedObject && !sheetComparison"
                 :hide-next="onPage && !tellMeMoreNext"
-                :hide-previous="onPage && !pageBack"
+                :hide-previous="onPage"
                 :show-controls="showTourControls"
                 :small-size="smallSize"
                 :accent-color="`rgb(var(--v-theme-secondary))`"
@@ -467,13 +498,16 @@
                 :text-color="`rgb(var(--v-theme-primary))`"
                 :font-size="`var(--default-font-size)`"
                 show-close
-                :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
+                :swipe-to-close="tourNotFloating && !sidePanel"
                 :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
                 :reset-before-next="resetBeforeNext"
                 @reset-before-next="resetBeforeNext = false"
                 @close="closeSheet"
               >
+                <template #before-controls>
+                  <reuse-controls v-if="optionsInDrawer && tourNotFloating" />
+                </template>
                 <template #default="{ step }">
                   <tour-content
                     :step="step"
@@ -488,16 +522,6 @@
                       <div class="selected-object-card">
                         <h3>{{ selectedObject.name }}</h3>
                         <p>{{ selectedObject.description }}</p>
-                      </div>
-                      <div v-if="selectedObjectComparisons.length">
-                        <v-btn
-                          v-for="key in selectedObjectComparisons"
-                          :key="key"
-                          density="compact"
-                          @click="compareWith(key)"
-                        >
-                          {{ comparisons[key]?.shortName ?? key }}
-                        </v-btn>
                       </div>
                     </template>
                     <template
@@ -515,19 +539,32 @@
                     </template>
                   </tour-content>
                 </template>
-                <!-- a page over a tour step goes back to it with its X (closeSheet); the only Back is a comparison's,
-                     to the object it was opened from. Only a comparison from Tell Me More has a Next -->
+                <!-- an object's card: which image to show over it, Roman or one of its comparisons, switched in place,
+                     in the row a tour step uses for Back/Next, so the card is the same height either way -->
                 <template
-                  v-if="pageBack"
-                  #back="{ buttonProps }"
+                  v-if="objectCompareRow"
+                  #controls
                 >
-                  <v-btn
-                    v-bind="buttonProps"
-                    @click="back"
+                  <div
+                    class="object-compare-row"
+                    role="group"
+                    aria-label="Image to show"
                   >
-                    Back
-                  </v-btn>
+                    <v-btn
+                      v-for="option in objectCompareOptions"
+                      :key="option.key ?? 'roman'"
+                      variant="outlined"
+                      rounded="pill"
+                      :class="{ 'object-compare-active': option.key === shownComparison }"
+                      :aria-pressed="option.key === shownComparison"
+                      @click="showComparison(option.key, true)"
+                    >
+                      {{ option.label }}
+                    </v-btn>
+                  </div>
                 </template>
+                <!-- a page over a tour step goes back to it with its X (closeSheet). Only a comparison from Tell Me More
+                     has a Next -->
                 <template
                   v-if="tellMeMoreNext"
                   #next="{ buttonProps }"
@@ -617,6 +654,10 @@
       :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
       :temporary="false"
     >
+      <!-- the controls with the tour closed; with it open, they're on the tour card instead (its #before-controls slot) -->
+      <div id="options-dock">
+        <reuse-controls v-if="optionsInDrawer && !tourNotFloating" />
+      </div>
       <div id="tour-dock"></div>
       <tabbed-sheet
         v-show="showTextSheet"
@@ -667,10 +708,11 @@
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
 import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
+import { createReusableTemplate } from "@vueuse/core";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
 import { Circle, Folder, Imageset, Place, Tile, WWTControl } from "@wwtelescope/engine";
-import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
+import { Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
   blurActiveElement,
@@ -979,7 +1021,7 @@ let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(false);
 const showLabels = ref(true);
-const showScalebar = ref(!smallSize.value);
+const showScalebar = ref(false);
 const showSlider = ref(false);
 const showConstellations = ref(false);
 const highlightPlaceFromZoom = computed(() => zoomDeg.value < INFOBOX_ZOOM_CUTOFF);
@@ -1251,27 +1293,72 @@ const ready = computed(() => layersLoaded.value && positionSet.value);
 const isLoading = computed(() => !ready.value);
 
 const infoFraction = 34;
-const tourDockedHeightFraction = 25;
 
 import { useAppLayout } from "./composables/useAppLayout";
 const { sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFraction) / 100));
-const drawerHeightFraction = computed(() => {
+// Where the drawer runs along the bottom, it's built from fixed pieces: the tour card (a step's text or an object's
+// card) and the controls, on the card or alone. Each piece is a fixed height, so the drawer never changes with what
+// a step says, only with which pieces are open. The card holds a set number of lines of text (a step that runs
+// over scrolls, which is the cue to cut it): 3 for a tour step, and 4 for an object's card, its title and three
+// lines of description. On phones an object's card also keeps the controls' room while they're closed, so its
+// description runs on into it and the card stays the same height either way.
+// On phones the controls go between the text and the bottom row. From CONTROLS_BESIDE_TEXT_MIN_WIDTH they go beside
+// the text and its bottom row instead, which keeps its lines short: wide enough there that the text column keeps at
+// least the width it has on a 360px phone beside the panel's ~340px. There they take no height of their own: the
+// card (at least 141px) is always taller than the panel (at most ~116px).
+// Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
+const optionsDocked = computed(() => !sidePanel.value);
+const [defineControls, reuseControls] = createReusableTemplate();
+const optionsInDrawer = computed(() => optionsDocked.value && showOptions.value && !hideUI.value);
+const CONTROLS_BESIDE_TEXT_MIN_WIDTH = 720;
+const controlsBesideText = computed(() => viewportWidth.value >= CONTROLS_BESIDE_TEXT_MIN_WIDTH);
+const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
+const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
+const cardTextLines = computed(() => (objectCardOpen.value ? 4 : 3));
+// the text is 1.5 lines per font size, plus its 2px bottom padding
+const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
+// the framed 2 x 3 controls: each checkbox row is 2 font sizes tall, plus 4px padding and a 1px border, top and bottom
+const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
+const drawerHeight = computed(() => {
+  const controlsOnCard = optionsInDrawer.value && tourNotFloating.value;
+  // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap, 28px Back/Next row and 12px
+  // bottom padding
+  const cardHeight = 26 + textHeight.value + 8 + 28 + 12;
+  let height = 0;
   if (showTextSheet.value) {
-    return infoFraction;
+    height = (viewportHeight.value * infoFraction) / 100;
+  } else if (tourNotFloating.value) {
+    height = cardHeight;
   }
-  return tourDockedHeightFraction;
+  if ((controlsOnCard || (tourNotFloating.value && objectCardOpen.value)) && !controlsBesideText.value) {
+    // under the text, with the 8px gap above it (or, on an object's card, kept for the text while they're closed)
+    height += controlsHeight.value + 8;
+  } else if (optionsInDrawer.value && !controlsOnCard) {
+    // in a strip of its own under a 2px edge, with 8px above and below
+    height += 2 + controlsHeight.value + 16;
+  }
+  // With nothing in it the drawer is closed, but it still mustn't be given 0: Vuetify then sets no height at all, the
+  // drawer falls back to its CSS height: 100%, and since Vuetify also animates height, it balloons to the full screen
+  // as it slides away and shrinks back from it as it slides in -- a bounce on every close and reopen. So it keeps the
+  // tour card's height, the size it most often opens at; closed, it takes no room, so this only sets its size as it
+  // slides.
+  if (height === 0) {
+    height = cardHeight;
+  }
+  // rounded up, so the sub-pixel heights inside always fit
+  return Math.ceil(height);
 });
-const drawerHeight = computed(() => Math.round((viewportHeight.value * drawerHeightFraction.value) / 100));
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
-  get: () => !showSplashScreen.value && (showTextSheet.value || tourNotFloating.value),
+  get: () => !showSplashScreen.value && (showTextSheet.value || tourNotFloating.value || optionsInDrawer.value),
+  // Vuetify's swipe-to-close on the drawer closes the tour (or the info sheet), never the controls, which have
+  // their own X. (A swipe down the tour's grab bar closes the tour itself first, then reaches here too, so "close
+  // the controls if they're all that's left" would close both.)
   set: (open: boolean) => {
     if (!open) {
-      if (showTextSheet.value) {
-        showTextSheet.value = false;
-      }
+      showTextSheet.value = false;
       showTour.value = false;
     }
   },
@@ -1284,7 +1371,7 @@ const cssVars = computed(() => {
     "--accent-color-2": accentColor2.value,
     "--thumbnail-color": thumbnailColor.value,
     "--tour-width": `${infoFraction}vw`,
-    "--drawer-bottom-height": `${drawerHeightFraction.value}svh`,
+    "--drawer-bottom-height": `${drawerHeight.value}px`,
     "--tour-max-width": "500px",
   };
 });
@@ -1486,9 +1573,10 @@ const tourNotFloating = computed(
     !isRoomyLandscape.value,
 );
 // the tour is closed, in the layout where it would dock along the bottom
+// (not over the controls alone in the drawer: a swipe there should be about the tour, so it's left to the tour)
 const tourGrabVisible = computed(
   () => !showTour.value && !showTextSheet.value && !isRoomyLandscape.value && !sidePanel.value &&
-    !showSplashScreen.value && !hideUI.value,
+    !showSplashScreen.value && !hideUI.value && !optionsInDrawer.value,
 );
 function openTour() {
   showTour.value = true;
@@ -1564,8 +1652,13 @@ function selectObject(object: ObjectOfInterest) {
 
 // the sheet is showing a page over the tour step: an object's card or a comparison
 const onPage = computed(() => !!selectedObject.value || !!sheetComparison.value);
-// a comparison opened from an object's card has a Back, to the card
-const pageBack = computed(() => !!selectedObject.value && !!sheetComparison.value);
+
+// an object's card offers its comparisons as a toggle in its bottom row: Roman, or one comparison over it
+const objectCompareRow = computed(() => !!selectedObject.value && !sheetComparison.value && selectedObjectComparisons.value.length > 0);
+const objectCompareOptions = computed(() => [
+  { key: null, label: "Roman" },
+  ...selectedObjectComparisons.value.map((key) => ({ key, label: comparisons[key]?.shortName ?? key })),
+]);
 
 // up one level: a comparison to the object it was opened from, otherwise to the tour step, set up again
 function back() {
@@ -1612,6 +1705,10 @@ function dismissSelectedObject() {
     sheetComparison.value = null;
     showComparison(null);
   }
+  // a comparison picked on the card's toggle goes with the card (one from Tell Me More is a sheetComparison, and stays)
+  if (!sheetComparison.value) {
+    showComparison(null);
+  }
   selectedObject.value = null;
 }
 
@@ -1629,8 +1726,8 @@ function closeSheet() {
   showTour.value = false;
 }
 
-// on a page over the step the controls row only has something in it for a comparison's Back or Tell Me More's Next
-const showTourControls = computed(() => !onPage.value || pageBack.value || tellMeMoreNext.value);
+// on a page over the step the bottom row only has something in it for an object's comparisons or Tell Me More's Next
+const showTourControls = computed(() => !onPage.value || objectCompareRow.value || tellMeMoreNext.value);
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
@@ -2569,6 +2666,208 @@ h4 {
   display: contents;
 }
 
+#options-dock {
+  flex: none;
+}
+
+// The controls in the bottom drawer: a panel of their own (a rounded secondary-blue frame, with its own X), on the
+// tour card or alone in the drawer, so it's clear they open and close apart from the tour. A plain grid of
+// checkboxes, without the headings, 2 x 3 (the drawer's height counts on these three rows: controlsHeight):
+//   Roman View          Points of Interest
+//     Webb  Hubble      Region Circle
+//   Opacity             Scale Bar
+// The two groups are flattened (display: contents) so their checkboxes are grid items; the headings and the
+// Compare caption are only hidden visually, so screen readers still announce each group by them.
+#drawer #options-content {
+  // relative, for its X; and none of the floating box's offsets, which would shift it now it's relative
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-height: none;
+  // a safety net: at phone widths it all fits (checked down to 360px wide), but anything narrower scrolls rather
+  // than being cut off
+  overflow-y: auto;
+  // the right padding keeps the checkboxes clear of the X
+  padding: 4px 28px 4px 8px;
+  background-color: transparent;
+  border: 1px solid rgb(var(--v-theme-secondary));
+  border-radius: 8px;
+  display: grid;
+  // columns sized to their content, so the wider one (Webb and Hubble side by side) gets the room it needs
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  column-gap: 8px;
+  align-content: start;
+
+  > [role="group"] {
+    display: contents;
+  }
+
+  .options-heading,
+  .options-caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // grid-row and grid-column rather than grid-area: Less reads "1 / 2" as a division
+  .options-roman { grid-row: 1; grid-column: 1; }
+  .options-poi { grid-row: 1; grid-column: 2; }
+  .options-circle { grid-row: 2; grid-column: 2; }
+  .options-opacity { grid-row: 3; grid-column: 1; }
+  .options-scalebar { grid-row: 3; grid-column: 2; }
+
+  // Webb and Hubble side by side in row 2, indented under Roman View (their caption is hidden, above)
+  .options-compare {
+    grid-row: 2;
+    grid-column: 1;
+    display: flex;
+    column-gap: 4px;
+    padding-left: 20px;
+
+    .v-input {
+      flex: none;
+    }
+  }
+
+  > .options-divider {
+    display: none;
+  }
+
+  // labels on one line, so each column is as wide as its longest label rather than squeezed
+  .v-label {
+    white-space: nowrap;
+  }
+}
+
+// with the controls above it, the docked tour takes what's left of the drawer rather than all of it
+#drawer #tour-location.tour-docked {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+#options-content .options-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: rgb(var(--v-theme-secondary));
+}
+
+// With the tour closed, the panel alone in the drawer, inset like it is on the card (the dock's padding), and on wider
+// screens kept to about the width it has on a large phone, centred, rather than stretched across. The light-cyan
+// top edge is the docked tour card's, so the drawer's edge looks the same with or without the tour.
+// No bottom margin: the drawer's leftover height falls below the panel, for about the same gap there as above.
+// Leftover rather than an exact fit, so a panel a pixel or two taller (other fonts, sub-pixel rounding) doesn't
+// overflow the drawer and give it a scrollbar.
+#options-dock {
+  padding: 0 16px;
+}
+
+#options-dock:has(#options-content) {
+  border-top: 2px solid rgb(var(--v-theme-primary));
+}
+
+#options-dock #options-content {
+  max-width: 400px;
+  margin: 8px auto 0;
+}
+
+// With the tour open, on the card between the step's text and Back/Next, inside the card's own padding; capped and
+// centred like the panel alone in the drawer, so it stays put across the screen as the tour opens and closes.
+// The width: 100% is so the cap applies: auto side margins on a flex item would otherwise shrink it to its content.
+#drawer .tour-sheet #options-content {
+  width: 100%;
+  max-width: 400px;
+  margin: 8px auto 0;
+  // never squeezed by long text: the text is what scrolls (a scrolling flex item would otherwise shrink to fit)
+  flex: none;
+}
+
+// On an object's card with comparisons, the panel goes below the comparison buttons, at the bottom of the card, so
+// the buttons stay with the object's text. (TourSheet puts its before-controls slot ahead of the bottom row; order
+// moves it after. The side-by-side layout places the panel itself.)
+#drawer .tour-sheet:has(> .object-compare-row) > #options-content {
+  order: 1;
+}
+
+// From CONTROLS_BESIDE_TEXT_MIN_WIDTH (controlsBesideText), beside the text instead: the text with its bottom row
+// under it on the left, and the panel on the right at its natural width, centred on the card's whole height; the
+// grab strip across the top. Explicit rows, so with a mouse (no grab strip) the first row is just empty.
+#drawer .tour-sheet.controls-beside-text:has(> #options-content) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 16px;
+
+  // both lines, not "span 2": the panel takes row 1 of the second column too, so a span would be placed past it,
+  // in a third column of its own. (Separately, since Less would divide "1 / 3")
+  > .tour-sheet-grab { grid-row: 1; grid-column-start: 1; grid-column-end: 3; }
+  > .selected-info-scroll { grid-row: 2; grid-column: 1; }
+  > .tour-text-controls,
+  > .object-compare-row { grid-row: 3; grid-column: 1; }
+
+  > #options-content {
+    grid-column: 2;
+    // all three rows (start and end, since Less would divide "1 / 4")
+    grid-row-start: 1;
+    grid-row-end: 4;
+    align-self: center;
+    // its natural width, as sized by the grid column, rather than the stacked layout's capped full width
+    width: auto;
+    max-width: none;
+    // centred on the card rather than on the grid inside its padding: the negative margins reach out through the
+    // card's top and bottom padding (TourSheet's), which differ
+    margin: calc(-1 * var(--pad-top)) 0 calc(-1 * var(--pad-bottom));
+  }
+}
+
+// the panel's own light-cyan edge (above) in place of Vuetify's faint one
+#drawer:has(#options-dock #options-content) {
+  border-width: 0;
+}
+
+
+// An object's comparison toggle, in the row a tour step's Back/Next use: buttons in their style (TourSheet's scoped
+// styles don't reach slotted buttons, so the size is repeated here), the image showing filled in. More than fit (an
+// object with many comparisons, on a phone) scroll sideways rather than wrapping onto a second row, which would
+// make the card taller; the auto margins centre them when they fit and let them start at the left edge when not.
+.object-compare-row {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin-top: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  > :first-child {
+    margin-left: auto;
+  }
+
+  > :last-child {
+    margin-right: auto;
+  }
+
+  .v-btn {
+    --v-btn-height: 28px;
+    flex: none;
+    min-width: 50px;
+    padding: 0 12px;
+    font-size: 0.75rem;
+    border-color: rgb(var(--v-theme-secondary));
+    background-color: rgb(var(--v-theme-background-darker-navy));
+    color: rgb(var(--v-theme-roman-light-cyan));
+  }
+
+  .v-btn.object-compare-active {
+    background-color: rgb(var(--v-theme-secondary));
+    color: rgb(var(--v-theme-background-darker-navy));
+  }
+}
+
 // Back and Next: the why-roman look in Roman colours -- a dark fill with a bright edge (the
 // accent-color border, from TourSheet). The fill is darker than the box's own navy, which a
 // dark-navy fill would just blend into.
@@ -2609,6 +2908,50 @@ h4 {
   }
 }
 
+// Along the bottom the card is a fixed height (drawerHeight), so its text is centred top to bottom in the room it
+// has, rather than leaving a short step's spare lines all below it; and kept to a comfortable line length, so with
+// the controls closed on a wide screen it's a block in the middle rather than one or two lines right across. The
+// content is the text area's one child (a step's card, an object's card or a comparison's description); auto
+// margins centre it, and drop to 0 when it overflows, so a long step still scrolls from its top.
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet {
+  // about 67 characters a line
+  --tour-text-max-width: calc(36 * var(--default-font-size));
+
+  // the bottom row (Back, the dots and Next, or an object's comparisons) the same width as the text, under it
+  > .tour-text-controls,
+  > .object-compare-row {
+    width: 100%;
+    max-width: var(--tour-text-max-width);
+    margin-inline: auto;
+  }
+}
+
+#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet .selected-info-scroll {
+  display: flex;
+  flex-direction: column;
+
+  > :first-child {
+    margin-top: auto;
+  }
+
+  // a title is one line of the card's text budget (drawerHeight), so it takes the body's line height rather than
+  // its own taller one, which would push a title and two lines a few px past three and raise a scrollbar with
+  // everything visible
+  h3 {
+    line-height: calc(1.5 * var(--default-font-size));
+  }
+
+  > :last-child {
+    margin-bottom: auto;
+  }
+
+  > * {
+    width: 100%;
+    max-width: var(--tour-text-max-width);
+    margin-inline: auto;
+  }
+}
+
 #drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
   border-left: 2px solid rgb(var(--v-theme-primary));
   // with no top border the text would start 4px down; the floating box's top padding instead
@@ -2624,12 +2967,6 @@ h4 {
 #drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
   border-left: none;
   border-top-color: rgb(var(--v-theme-highlight));
-}
-
-// an object's card along the bottom starts its text as low as a tour step's does there: 1rem, the room the
-// step's swipe strip takes (TourSheet), on touchscreens and off
-#drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
-  --pad-top: 1rem;
 }
 
 // Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it
