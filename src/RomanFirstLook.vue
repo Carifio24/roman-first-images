@@ -19,9 +19,13 @@
         ref="mainContent"
         :class="{ 'has-selection': selectedObject, 'has-tour-grab': tourGrabVisible }"
       >
+        <!-- capture phase: WWT's canvas handlers stop pointermove (while a button or finger is down) and wheel
+             events from propagating, so listeners in the bubble phase here never see a drag or a scroll -->
         <WorldWideTelescope
           :wwt-namespace="wwtNamespace"
-          @pointermove="() => {
+          @pointerdown.capture="visitorMovedCamera = true"
+          @wheel.capture="visitorMovedCamera = true"
+          @pointermove.capture="() => {
             if (pointerDown) cancelMove();
           }"
         ></WorldWideTelescope>
@@ -154,9 +158,11 @@
             id="center-buttons"
             v-hide="hideUI"
           >
-            <!-- the current image's name; click it for the list of images -->
+            <!-- the current image's name; click it for the list of images. Hidden while the labels show the images'
+                 own names on the sky (Points of Interest on, zoomed out past the objects' labels), so the name
+                 isn't shown twice -->
             <v-menu
-              v-if="mainImageInView && topLevelPlaces[mode]"
+              v-if="mainImageInView && topLevelPlaces[mode] && !(showLabels && atTopLevel)"
               location="bottom center"
             >
               <template #activator="{ props: menuProps }">
@@ -229,30 +235,90 @@
               v-if="showOptions && !hideUI"
               id="options-content"
             >
+              <!-- grouped in the order the tour introduces them -->
+              <div
+                role="group"
+                aria-labelledby="options-views-heading"
+              >
+                <div
+                  id="options-views-heading"
+                  class="options-heading"
+                >
+                  Camera Views
+                </div>
+                <v-checkbox
+                  v-model="roman.show"
+                  label="Roman View"
+                  :color="roman.color"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+                <!-- stacked rather than side by side, as that row would be the widest in the box -->
+                <div
+                  class="options-compare"
+                  role="group"
+                  aria-labelledby="options-compare-caption"
+                >
+                  <div
+                    id="options-compare-caption"
+                    class="options-caption"
+                  >
+                    Compare
+                  </div>
+                  <v-checkbox
+                    v-model="jwst.show"
+                    label="Webb"
+                    :color="jwst.color"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="hubble.show"
+                    label="Hubble"
+                    :color="hubble.color"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                </div>
+              </div>
+              <v-divider class="options-divider"></v-divider>
+              <div
+                role="group"
+                aria-labelledby="options-labels-heading"
+              >
+                <div
+                  id="options-labels-heading"
+                  class="options-heading"
+                >
+                  Labels
+                </div>
+                <v-checkbox
+                  v-model="showLabels"
+                  label="Points of Interest"
+                  :color="accentColor2"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="showCircle"
+                  label="Region Circle"
+                  :color="accentColor2"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+              </div>
+              <v-divider class="options-divider"></v-divider>
               <v-checkbox
-                v-model="showLabels"
-                label="Object Labels"
+                v-model="showSlider"
+                label="Opacity"
                 :color="accentColor2"
                 hide-details
                 density="compact"
               ></v-checkbox>
-              <v-checkbox
-                v-model="showCircle"
-                label="Region Circle"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
+              <v-divider class="options-divider"></v-divider>
               <v-checkbox
                 v-model="showScalebar"
                 label="Scale Bar"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="showSlider"
-                label="Opacity Slider"
                 :color="accentColor2"
                 hide-details
                 density="compact"
@@ -270,27 +336,6 @@
                 v-model="showMoon"
                 label="Show Moon"
                 :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="roman.show"
-                label="Roman View"
-                :color="roman.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="jwst.show"
-                label="JWST View"
-                :color="jwst.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="hubble.show"
-                label="Hubble View"
-                :color="hubble.color"
                 hide-details
                 density="compact"
               ></v-checkbox>
@@ -363,7 +408,7 @@
             >
               <credit-logos
                 logo-size="2rem"
-                :default-logos="['cosmicds', 'wwt', 'nasa']"
+                :default-logos="[]"
                 :extra-logos="extraLogos"
               />
             </div>
@@ -639,8 +684,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
-
-import { isTileBigEnough } from "./wwt-hacks";
+import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
@@ -653,6 +697,7 @@ export interface RomanFirstLookProps {
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 Tile.prototype.isTileBigEnough = isTileBigEnough;
+patchSlewMover();
 
 const searchParams = new URLSearchParams(window.location.search);
 const kiosk = searchParams.get("kiosk")?.toLowerCase() === "true";
@@ -661,9 +706,10 @@ if (kiosk) {
 }
 
 const store = engineStore();
+
 const { raRad, decRad, zoomDeg } = storeToRefs(store);
 
-useWWTKeyboardControls(store);
+const keyboardControls = useWWTKeyboardControls(store);
 
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
@@ -1293,7 +1339,24 @@ function selectSheet(sheetType: SheetType | null) {
 }
 
 function onMove() {
-  const index = topLevelPlaces.findIndex((place) => itemInView(place));
+  // a NaN camera says nothing about where the view is, so leave things as they were rather than count every
+  // image as out of view (which closes the tour). See patchSlewMover in wwt-hacks.ts for how WWT produced one
+  if (Number.isNaN(raRad.value) || Number.isNaN(decRad.value)) {
+    return;
+  }
+  // of the images in view, the main one is the one whose center is nearest the center of the view
+  let index = -1;
+  let nearest = Infinity;
+  topLevelPlaces.forEach((place, i) => {
+    if (!itemInView(place)) {
+      return;
+    }
+    const dist = distanceFromCenter(place);
+    if (dist < nearest) {
+      index = i;
+      nearest = dist;
+    }
+  });
   if (index !== -1) {
     mode.value = index;
     mainImageInView.value = true;
@@ -1320,6 +1383,8 @@ function onZoomChange(newZoom: number, oldZoom: number) {
 watch(raRad, (_ra: number) => onMove());
 watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
+// zooming changes which images are in view (and so the main one) as much as panning does
+watch(zoomDeg, () => onMove());
 watch(showCircle, (_show: boolean) => updateCircle(currentItem.value));
 watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
@@ -1375,8 +1440,32 @@ const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ??
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
 const resetBeforeNext = ref(false);
-watch(mainImageInView, (inView: boolean) => {
-  if (!inView) {
+// The visitor moving the image out of view closes the tour; a tour step's own camera move never does, even one
+// that looks away from the image. So this tracks who moved the camera last: set when the visitor presses or
+// scrolls on the sky (on the WorldWideTelescope element) or presses one of WWT's keyboard pan/zoom keys, cleared
+// whenever a tour step runs. Not "is the pointer down": WWT keeps easing the view after a drag is released (in a
+// quick flick, about 40% of the pan came after mouse-up), so the image often leaves the view only once the
+// button is already up.
+const visitorMovedCamera = ref(false);
+// the same keys useWWTKeyboardControls listens for (on window), read from its settings so they can't drift apart
+window.addEventListener("keydown", (event) => {
+  const moves = keyboardControls.actionTypes.some((action) => keyboardControls[action].some((key) => key.matches(event)));
+  if (moves) {
+    visitorMovedCamera.value = true;
+  }
+});
+// only a step of the same tour running counts; when the main image changes, currentTour switches to another tour
+// whose step index may differ, and that's the visitor's move, not a tour's
+watch(() => [currentTour.value, currentTour.value?.stepIndex.value] as const, ([tour], [oldTour]) => {
+  if (tour === oldTour) {
+    visitorMovedCamera.value = false;
+  }
+});
+// "Out of view" means the tour's image is no longer the main one: either no image is in view, or another image
+// is now nearer the center (mode changed). Checking only for no image in view missed panning across to a
+// neighboring image, where both are in view along the way and the open card switched to the neighbor's tour.
+watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
+  if (visitorMovedCamera.value && (!inView || newMode !== oldMode)) {
     showTour.value = false;
   }
 });
@@ -1418,7 +1507,12 @@ watch(showTour, (open) => {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
-      currentTour.value?.goToStep(currentTour.value.stepIndex.value, { force: true, instant: true });
+      visitorMovedCamera.value = false;
+      currentTour.value?.goToStep(currentTour.value.stepIndex.value, {
+        force: true,
+        // step 0 opens the tour, so it plays out; any later step snaps to where it ends
+        instant: currentTour.value.stepIndex.value !== 0,
+      });
     }
     return;
   }
@@ -1541,7 +1635,8 @@ const showTourControls = computed(() => !onPage.value || pageBack.value || tellM
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
-// a step can set the labels and slider checkboxes as it starts (see TourSetup); a step that doesn't say leaves them as they are
+// a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
+// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
 watch(
   () => currentTour.value?.stepContent.value,
   (step) => {
@@ -1550,6 +1645,18 @@ watch(
     }
     if (step?.showSlider !== undefined) {
       showSlider.value = step.showSlider;
+    }
+    if (step?.showOptions !== undefined) {
+      showOptions.value = step.showOptions;
+    }
+    if (step?.showRomanView !== undefined) {
+      roman.show = step.showRomanView;
+    }
+    if (step?.showWebbView !== undefined) {
+      jwst.show = step.showWebbView;
+    }
+    if (step?.showHubbleView !== undefined) {
+      hubble.show = step.showHubbleView;
     }
   },
   { immediate: true },
@@ -1617,10 +1724,14 @@ function pickImage(index: number) {
   showImagePicker.value = false;
   selectedObject.value = null;
   sheetComparison.value = null;
-  setMainImage(index);
+  // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
+  // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
+  showTour.value = false;
+  const place = topLevelPlaces[index];
+  if (place) {
+    handleSelection(place, "click");
+  }
   mode.value = index;
-  tours[index]?.goToStep(0, true);
-  showTour.value = true;
 }
 
 const pointerDown = ref(false);
@@ -2062,10 +2173,16 @@ button:focus-visible,
   outline-offset: 3px;
 }
 
+// the images' own labels (zoomed out) look like #current-image-label, which shows the same name and which they
+// replace while they're up; points of interest keep the pill
 .tracked-places.top-level-place {
   font-size: 1em;
+  font-weight: bold;
   padding: 0.5em 1em;
-  color: rgb(var(--v-theme-color-tone-1));
+  color: rgb(var(--v-theme-roman-light-cyan));
+  background: rgba(var(--v-theme-roman-dark-navy), 0.9);
+  border: 2px solid rgb(var(--v-theme-roman-light-cyan));
+  border-radius: 5px;
   transform: translate(-50%, -100%);
 }
 
@@ -2092,6 +2209,10 @@ button:focus-visible,
   right: 0;
   // the column is only a button wide, so size to the checkboxes instead
   width: max-content;
+  // on short screens (landscape phones) it would run off the bottom, so it scrolls instead. It opens
+  // about 116px down, below the button column, so this leaves a ~12px gap at the bottom
+  max-height: calc(100dvh - 128px);
+  overflow-y: auto;
   padding: 8px;
   pointer-events: auto;
   background-color: rgba(0, 0, 0, 0.8);
@@ -2109,6 +2230,28 @@ button:focus-visible,
 
   input[type="checkbox"] {
     color: rgb(var(--v-theme-color-tone-1));
+  }
+
+  .options-heading {
+    padding: 2px 4px;
+    font-size: 0.75em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--v-theme-roman-secondary-blue));
+  }
+
+  // indented by one checkbox (28px at compact density), so these line up with Roman View's label
+  .options-compare {
+    padding-left: 28px;
+  }
+
+  .options-caption {
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+
+  .options-divider {
+    margin: 6px 4px;
   }
 }
 
@@ -2203,6 +2346,8 @@ button:focus-visible,
   padding: 4px 12px;
   background-color: rgba(var(--v-theme-surface), 0.8);
   color: rgb(var(--v-theme-roman-light-cyan));
+  // the same border as the images' labels on the sky (.top-level-place), which show the same name
+  border: 2px solid rgb(var(--v-theme-roman-light-cyan));
   border-radius: 5px;
   font-family: inherit;
   font-size: min(18px, 4.5vw);
