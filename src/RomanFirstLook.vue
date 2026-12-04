@@ -229,30 +229,90 @@
               v-if="showOptions && !hideUI"
               id="options-content"
             >
+              <!-- grouped in the order the tour introduces them -->
+              <div
+                role="group"
+                aria-labelledby="options-views-heading"
+              >
+                <div
+                  id="options-views-heading"
+                  class="options-heading"
+                >
+                  Camera Views
+                </div>
+                <v-checkbox
+                  v-model="roman.show"
+                  label="Roman View"
+                  :color="roman.color"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+                <!-- stacked rather than side by side, as that row would be the widest in the box -->
+                <div
+                  class="options-compare"
+                  role="group"
+                  aria-labelledby="options-compare-caption"
+                >
+                  <div
+                    id="options-compare-caption"
+                    class="options-caption"
+                  >
+                    Compare
+                  </div>
+                  <v-checkbox
+                    v-model="jwst.show"
+                    label="Webb"
+                    :color="jwst.color"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="hubble.show"
+                    label="Hubble"
+                    :color="hubble.color"
+                    hide-details
+                    density="compact"
+                  ></v-checkbox>
+                </div>
+              </div>
+              <v-divider class="options-divider"></v-divider>
+              <div
+                role="group"
+                aria-labelledby="options-labels-heading"
+              >
+                <div
+                  id="options-labels-heading"
+                  class="options-heading"
+                >
+                  Labels
+                </div>
+                <v-checkbox
+                  v-model="showLabels"
+                  label="Points of Interest"
+                  :color="accentColor2"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="showCircle"
+                  label="Region Circle"
+                  :color="accentColor2"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+              </div>
+              <v-divider class="options-divider"></v-divider>
               <v-checkbox
-                v-model="showLabels"
-                label="Object Labels"
+                v-model="showSlider"
+                label="Opacity"
                 :color="accentColor2"
                 hide-details
                 density="compact"
               ></v-checkbox>
-              <v-checkbox
-                v-model="showCircle"
-                label="Region Circle"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
+              <v-divider class="options-divider"></v-divider>
               <v-checkbox
                 v-model="showScalebar"
                 label="Scale Bar"
-                :color="accentColor2"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="showSlider"
-                label="Opacity Slider"
                 :color="accentColor2"
                 hide-details
                 density="compact"
@@ -273,27 +333,6 @@
                 hide-details
                 density="compact"
               ></v-checkbox>
-              <v-checkbox
-                v-model="roman.show"
-                label="Roman View"
-                :color="roman.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="jwst.show"
-                label="JWST View"
-                :color="jwst.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
-              <v-checkbox
-                v-model="hubble.show"
-                label="Hubble View"
-                :color="hubble.color"
-                hide-details
-                density="compact"
-              ></v-checkbox>
             </div>
           </div>
         </div>
@@ -306,15 +345,24 @@
         <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
 
         <!-- with the tour closed in the layout where it docks along the bottom, a grab bar along the bottom of the
-             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip -->
-        <button
+             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip.
+             Labelled like the tour (signpost) button, which does the same -->
+        <v-tooltip
           v-if="tourGrabVisible"
-          id="tour-grab"
-          v-touch="{ up: openTour }"
-          type="button"
-          aria-label="Show tour"
-          @click="openTour"
-        ></button>
+          text="Show tour"
+          location="top"
+        >
+          <template #activator="{ props: tooltipProps }">
+            <button
+              v-bind="tooltipProps"
+              id="tour-grab"
+              v-touch="{ up: openTour }"
+              type="button"
+              aria-label="Show tour"
+              @click="openTour"
+            ></button>
+          </template>
+        </v-tooltip>
 
         <div
           id="bottom-content"
@@ -354,7 +402,7 @@
             >
               <credit-logos
                 logo-size="2rem"
-                :default-logos="['cosmicds', 'wwt', 'nasa']"
+                :default-logos="[]"
                 :extra-logos="extraLogos"
               />
             </div>
@@ -414,6 +462,7 @@
                 :font-size="`var(--default-font-size)`"
                 show-close
                 :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
+                :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
                 :reset-before-next="resetBeforeNext"
                 @reset-before-next="resetBeforeNext = false"
@@ -1306,8 +1355,13 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationLabels", show]);
 });
 watch(currentItem, updateCircle);
-watch(mode, (_newMode: Mode) => {
+watch(mode, (newMode: Mode) => {
   opacity.value = 100;
+  const place = topLevelPlaces[newMode];
+  const iset = place.get_studyImageset();
+  if (iset) {
+    store.setForegroundImageByName(iset.get_name());
+  }
 });
 watch(opacity, store.setForegroundOpacity);
 
@@ -1516,7 +1570,8 @@ const showTourControls = computed(() => !onPage.value || pageBack.value || tellM
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
-// a step can set the labels and slider checkboxes as it starts (see TourSetup); a step that doesn't say leaves them as they are
+// a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
+// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
 watch(
   () => currentTour.value?.stepContent.value,
   (step) => {
@@ -1525,6 +1580,18 @@ watch(
     }
     if (step?.showSlider !== undefined) {
       showSlider.value = step.showSlider;
+    }
+    if (step?.showOptions !== undefined) {
+      showOptions.value = step.showOptions;
+    }
+    if (step?.showRomanView !== undefined) {
+      roman.show = step.showRomanView;
+    }
+    if (step?.showWebbView !== undefined) {
+      jwst.show = step.showWebbView;
+    }
+    if (step?.showHubbleView !== undefined) {
+      hubble.show = step.showHubbleView;
     }
   },
   { immediate: true },
@@ -1778,7 +1845,9 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5rem;
+  // taller than the open sheet's strip, as a bigger target for the swipe up; the bar keeps the same distance
+  // below the top edge
+  height: 2.25rem;
   padding: 0;
   // drawn as the docked tour drawer peeking up from the bottom: its navy at 0.8 and its one light-cyan edge
   // (see #tour-location.tour-docked). Only the background is see-through; the bar stays fully opaque
@@ -1810,7 +1879,7 @@ body {
 
   // the slider row sits just above the band rather than under it
   #main-content.has-tour-grab #bottom-content {
-    bottom: 1.5rem;
+    bottom: 2.25rem;
   }
 }
 
@@ -2065,6 +2134,10 @@ button:focus-visible,
   right: 0;
   // the column is only a button wide, so size to the checkboxes instead
   width: max-content;
+  // on short screens (landscape phones) it would run off the bottom, so it scrolls instead. It opens
+  // about 116px down, below the button column, so this leaves a ~12px gap at the bottom
+  max-height: calc(100dvh - 128px);
+  overflow-y: auto;
   padding: 8px;
   pointer-events: auto;
   background-color: rgba(0, 0, 0, 0.8);
@@ -2082,6 +2155,28 @@ button:focus-visible,
 
   input[type="checkbox"] {
     color: rgb(var(--v-theme-color-tone-1));
+  }
+
+  .options-heading {
+    padding: 2px 4px;
+    font-size: 0.75em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--v-theme-roman-secondary-blue));
+  }
+
+  // indented by one checkbox (28px at compact density), so these line up with Roman View's label
+  .options-compare {
+    padding-left: 28px;
+  }
+
+  .options-caption {
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+
+  .options-divider {
+    margin: 6px 4px;
   }
 }
 
