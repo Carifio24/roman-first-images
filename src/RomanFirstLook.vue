@@ -47,7 +47,7 @@
           :key="`${mode}-${index}`"
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
-          :offset-radius="(object.radius ?? (object.view.zoomDeg / 12))"
+          :offset-radius="1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
           :offset-theta="-30"
           :name="object.name"
           :visible="showLabels && !atTopLevel"

@@ -298,28 +298,25 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   function getWorldPosition(el: TrackedHTMLElement): WorldPosition {
     const pt: WorldPosition = { ra: el.trackedData.ra, dec: el.trackedData.dec };
     const offset = el.trackedData.offset;
-    if (!offset) {
-      return pt;
-    }
-    if ("offsetRA" in offset) {
+    if (offset && ("offsetRA" in offset)) {
       return { ra: pt.ra + offset.offsetRA, dec: pt.dec + offset.offsetDec };
-    } else if ("offsetRadius" in offset) {
-      const ra = pt.ra + offset.offsetRadius * Math.cos(offset.offsetTheta * D2R);
-      const dec = pt.dec + offset.offsetRadius * Math.sin(offset.offsetTheta * D2R);
-      return { ra, dec };
-    } else {
-      return pt;
     }
+    return pt;
   }
 
   function getScreenPosition(el: TrackedHTMLElement): ScreenPosition {
-    console.log("Getting screen position");
     const world = getWorldPosition(el);
     let screen = store.findScreenPointForRADec(world);
     const offset = el.trackedData.offset;
     if (offset && "offsetX" in offset) {
       screen.x += offset.offsetX;
       screen.y += offset.offsetY;
+    }
+    if (offset && "offsetTheta" in offset) {
+      const angle = -offset.offsetTheta * D2R;
+      const fov = store.zoomDeg / 6;
+      const adjustedRadius = (offset.offsetRadius / fov) * WWTControl.singleton.renderContext.height / 2;
+      screen = { x: screen.x + adjustedRadius * Math.cos(angle), y: screen.y + adjustedRadius * Math.sin(angle) };
     }
     return screen;
   }
