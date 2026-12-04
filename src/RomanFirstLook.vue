@@ -1454,8 +1454,12 @@ window.addEventListener("keydown", (event) => {
     visitorMovedCamera.value = true;
   }
 });
-watch(() => currentTour.value?.stepIndex.value, () => {
-  visitorMovedCamera.value = false;
+// only a step of the same tour running counts; when the main image changes, currentTour switches to another tour
+// whose step index may differ, and that's the visitor's move, not a tour's
+watch(() => [currentTour.value, currentTour.value?.stepIndex.value] as const, ([tour], [oldTour]) => {
+  if (tour === oldTour) {
+    visitorMovedCamera.value = false;
+  }
 });
 // "Out of view" means the tour's image is no longer the main one: either no image is in view, or another image
 // is now nearer the center (mode changed). Checking only for no image in view missed panning across to a
