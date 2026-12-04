@@ -128,6 +128,7 @@ function makeOffset(props: WWTTrackedContentProps): Offset | null {
   return offset;
 }
 
+const offset = makeOffset(props);
 
 
 // If we want it maintain the same orientation relative to the Screen we need to use this

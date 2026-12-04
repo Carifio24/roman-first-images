@@ -80,7 +80,7 @@ export interface UseTrackedElementsReturn {
   addTrackedElement: (element: TrackedHTMLElement) => void;
   updateOffScreenElements: Ref<boolean>;
   getScreenPositionAndVisibility: (el: TrackedHTMLElement) => [ScreenPosition, boolean];
-  placeElement: (_el: HTMLElement | string | null, pt: LocationDegrees, name: string) => TrackedHTMLElement;
+  placeElement: (_el: HTMLElement | string | null, pt: LocationDegrees, name: string, offset?: Offset) => TrackedHTMLElement;
   getMarkerLayer: () => HTMLElement | null;
   hideElementByName: (name: string) => void;
   showElementByName: (name: string) => void;
@@ -129,8 +129,6 @@ export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degr
   const dec = toRef(decDeg) as Ref<Degree>;
 
   const worldPoint = computed(() => {
-    const pt = { ra: toValue(ra), dec: toValue(dec) };
-    if ("x" in
     return {
       ra: toValue(ra) as Degree, dec: toValue(dec) as Degree };
   });
@@ -216,7 +214,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
       }
       el.trackedData.ra = pt.ra;
       el.trackedData.dec = pt.dec;
-      const screenPos = store.findScreenPointForRADec(pt);
+      const screenPos = getScreenPosition(el);
       updateElementScreenPosition(el as TrackedHTMLElement, screenPos);
     };
   }
@@ -298,8 +296,11 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   }
 
   function getWorldPosition(el: TrackedHTMLElement): WorldPosition {
-    const pt: WorldPosition = { ra: el.trackedData.ra, el.trackedData.dec };
+    const pt: WorldPosition = { ra: el.trackedData.ra, dec: el.trackedData.dec };
     const offset = el.trackedData.offset;
+    if (!offset) {
+      return pt;
+    }
     if ("offsetRA" in offset) {
       return { ra: pt.ra + offset.offsetRA, dec: pt.dec + offset.offsetDec };
     } else if ("offsetRadius" in offset) {
@@ -321,7 +322,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     const world = getWorldPosition(el);
     const screen = store.findScreenPointForRADec(world);
     const offset = el.trackedData.offset;
-    if ("offsetX" in offset) {
+    if (offset && "offsetX" in offset) {
       screen.x += offset.offsetX;
       screen.y += offset.offsetY;
     }
