@@ -632,7 +632,7 @@ import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 
 import { isTileBigEnough } from "./wwt-hacks";
-import { type ComparisonOption, type ItemSelectionType, type TourSetup } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -1328,7 +1328,7 @@ watch(mode, (newMode: Mode) => {
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
-import { useTour } from "@cosmicds/vue-toolkit";
+import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 
@@ -1357,7 +1357,7 @@ setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.s
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 const tours = orderedTourNames.map((name, index) =>
-  useTour<TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
+  useTour<TourStepOptions, TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
 );
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
@@ -1365,6 +1365,11 @@ const currentTourName = computed(() => orderedTourNames[mode.value]);
 const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
+watch(mainImageInView, (inView: boolean) => {
+  if (!inView) {
+    showTour.value = false;
+  }
+});
 
 const isPortrait = computed(() => height.value >= width.value);
 const ROOMY_LANDSCAPE_MIN_HEIGHT = 600;
@@ -1403,7 +1408,7 @@ watch(showTour, (open) => {
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
-      currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+      currentTour.value?.goToStep(currentTour.value.stepIndex.value, { force: true, instant: true });
     }
     return;
   }

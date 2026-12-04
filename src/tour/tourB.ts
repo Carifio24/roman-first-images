@@ -15,11 +15,11 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "intro",
       title: "",
       text: tourBText["intro"].text,
-      setup: async () => {
+      setup: async (_step, _oldStep, options) => {
         showComparison(null);
-        goToView(tourBText["initialPosition"]);
-        hubbleB.show=true;
-        jwstB.show=true;
+        goToView(tourBText["initialPosition"], options?.instant ?? false);
+        hubbleB.show = true;
+        jwstB.show = true;
       },
       showSlider: false,
     },
@@ -28,15 +28,18 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-out",
       title: "",
       text: tourBText["zoom-out"].text,
-      setup: async () => {
+      setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
-        hubbleB.show=false;
-        jwstB.show=false;
-        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
-        flyThrough(
-          [tourBText["fullImageIPRotation"], 15],
-          [tourBText["fullImageStraight"], { pan: 2 , roll: 4 }],
-        );
+        hubbleB.show = false;
+        jwstB.show = false;
+        if (options?.instant ?? false) {
+          goToView(tourBText['fullImageStraight'], true);
+        } else {
+          flyThrough(
+            [tourBText["fullImageIPRotation"], 15],
+            [tourBText["fullImageStraight"], { pan: 2 , roll: 4 }],
+          );
+        }
       },
     },
     {
@@ -45,8 +48,9 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourBText["zoom-in"].text,
       comparisons: ["tourB-1-hst"],
-      setup: async () => {
-        flyToAndFadeComparison("tourB-1-hst", 5);
+      setup: async (_oldStep, _newStep, options) => {
+        const instant = options?.instant ?? false;
+        flyToAndFadeComparison("tourB-1-hst", instant ? 5 : 0);
       },
     },
     {
@@ -56,9 +60,10 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["explore"].text,
       comparisons: ["tourB-1-hst", "tourB-1-jwst"],
       objects: true,
-      setup: async () => {
+      setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
-        flyToMainImage(wtml, 5);
+        const instant = options?.instant ?? false;
+        flyToMainImage(wtml, instant ? 5 : 0);
       },
     },
     {
