@@ -663,8 +663,8 @@ import { storeToRefs } from "pinia";
 import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
-import { Circle, Folder, Imageset, Place, WWTControl } from "@wwtelescope/engine";
-import { Thumbnail } from "@wwtelescope/engine-types";
+import { Circle, Folder, Imageset, Place, Tile, WWTControl } from "@wwtelescope/engine";
+import { ImageSetType, Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
   blurActiveElement,
@@ -678,6 +678,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
+import { isTileBigEnough } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup } from "./types";
 
 type SheetType = "text" | "video";
@@ -686,6 +687,10 @@ export interface RomanFirstLookProps {
   wwtNamespace?: string;
   initialCameraParams?: CameraParams;
 }
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+Tile.prototype.isTileBigEnough = isTileBigEnough;
 
 const searchParams = new URLSearchParams(window.location.search);
 const kiosk = searchParams.get("kiosk")?.toLowerCase() === "true";
@@ -843,7 +848,11 @@ const infoSheetTab = ref("");
 import { useWtml } from "./composables/useWtmlLoader";
 import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName } from "./disembargo";
 
-const wtmls = orderedTourNames.map((name) => useWtml(tourParts[name].wtmlFile, { addLayers: false }));
+const wtmls = orderedTourNames.map((name) => {
+  return useWtml(tourParts[name].wtmlFile, {
+    addLayers: false,
+  });
+});
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";

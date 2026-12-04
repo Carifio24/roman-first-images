@@ -1,4 +1,4 @@
-import { Place, CameraParameters, WWTControl } from "@wwtelescope/engine";
+import { Place, CameraParameters, RenderContext, Tile, WWTControl } from "@wwtelescope/engine";
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R, R2D } from "@wwtelescope/astro";
@@ -87,4 +87,45 @@ export function copyPlace(originalPlace: Place): Place {
   copiedPlace.set_opacity(originalPlace.get_opacity());
 
   return copiedPlace;
+}
+
+const featuredImagesets: Set<string> = new Set();
+
+export function addFeaturedImageset(name: string) {
+  console.log(`Adding ${name} to featured imagesets`);
+  featuredImagesets.add(name);
+}
+
+export function isTileBigEnough(this: Tile, renderContext: RenderContext, levelsDeeper=1) {
+  if (this.level > 1) {
+    // Test for tile scale in view.
+    var wvp = renderContext.WVP;
+    wvp._transformTo(this.topLeft, this._topLeftScreen);
+    wvp._transformTo(this.bottomRight, this._bottomRightScreen);
+    wvp._transformTo(this.topRight, this._topRightScreen);
+    wvp._transformTo(this.bottomLeft, this._bottomLeftScreen);
+    var top = this._topLeftScreen;
+    top.subtract(this._topRightScreen);
+    var topLength = top.length();
+    var bottom = this._bottomLeftScreen;
+    bottom.subtract(this._bottomRightScreen);
+    var bottomLength = bottom.length();
+    var left = this._bottomLeftScreen;
+    left.subtract(this._topLeftScreen);
+    var leftLength = left.length();
+    var right = this._bottomRightScreen;
+    right.subtract(this._topRightScreen);
+    var rightLength = right.length();
+    var lengthMax = Math.max(Math.max(rightLength, leftLength), Math.max(bottomLength, topLength));
+    if (featuredImagesets.has(this.dataset.get_name())) {
+      lengthMax *= (Math.pow(2, levelsDeeper));
+    }
+    if (lengthMax < 300) {  // was 220
+        return false;
+    }
+    else {
+        Tile.deepestLevel = (this.level > Tile.deepestLevel) ? this.level : Tile.deepestLevel;
+    }
+  }
+  return true;
 }

@@ -2,9 +2,12 @@ import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, showComparison, flyThrough, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourBText } from "../embargo/tourText-embargo";
+import { featuredImagesetsSetup } from "./utils";
 import { hubbleB, jwstB } from "@/footprintObjects";
 
+
 export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
+  featuredImagesetsSetup(wtml);
 
   return [
     {
