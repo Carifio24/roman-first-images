@@ -1322,13 +1322,14 @@ const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
 const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
 const drawerHeight = computed(() => {
   const controlsOnCard = optionsInDrawer.value && tourNotFloating.value;
+  // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap, 28px Back/Next row and 12px
+  // bottom padding
+  const cardHeight = 26 + textHeight.value + 8 + 28 + 12;
   let height = 0;
   if (showTextSheet.value) {
     height = (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
-    // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap, 28px Back/Next row and 12px
-    // bottom padding
-    height = 26 + textHeight.value + 8 + 28 + 12;
+    height = cardHeight;
   }
   if ((controlsOnCard || (tourNotFloating.value && objectCardOpen.value)) && !controlsBesideText.value) {
     // under the text, with the 8px gap above it (or, on an object's card, kept for the text while they're closed)
@@ -1336,6 +1337,14 @@ const drawerHeight = computed(() => {
   } else if (optionsInDrawer.value && !controlsOnCard) {
     // in a strip of its own under a 2px edge, with 8px above and below
     height += 2 + controlsHeight.value + 16;
+  }
+  // With nothing in it the drawer is closed, but it still mustn't be given 0: Vuetify then sets no height at all, the
+  // drawer falls back to its CSS height: 100%, and since Vuetify also animates height, it balloons to the full screen
+  // as it slides away and shrinks back from it as it slides in -- a bounce on every close and reopen. So it keeps the
+  // tour card's height, the size it most often opens at; closed, it takes no room, so this only sets its size as it
+  // slides.
+  if (height === 0) {
+    height = cardHeight;
   }
   // rounded up, so the sub-pixel heights inside always fit
   return Math.ceil(height);
