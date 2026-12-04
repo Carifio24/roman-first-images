@@ -12,9 +12,8 @@
       <div
         id="options-content"
       >
-        <!-- in the drawer, the panel closes itself, apart from the tour; floating, the toggle button just above does -->
+        <!-- the panel closes itself, floating or in the drawer (where that's apart from the tour) -->
         <v-tooltip
-          v-if="optionsDocked"
           text="Hide controls"
           location="start"
         >
@@ -342,6 +341,21 @@
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
+            <!-- first on the right, as the tour's is on the left. Open, it keeps its icon and shows as pressed (the
+                 sheet-toggle active style), as on phones, rather than turning into an X -->
+            <icon-button
+              v-if="!hideUI"
+              id="options-toggle"
+              v-model="showOptions"
+              class="sheet-toggle"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="start"
+              size="1x"
+            />
             <icon-button
               v-if="!hideUI"
               v-model="showImagePicker"
@@ -351,19 +365,6 @@
               :color="accentColor2"
               :focus-color="accentColor2"
               tooltip-text="Pick an image"
-              tooltip-location="start"
-              size="1x"
-            />
-            <icon-button
-              v-if="!hideUI"
-              id="options-toggle"
-              v-model="showOptions"
-              class="sheet-toggle"
-              :icon="showOptions && !optionsDocked ? 'xmark' : 'sliders'"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
               tooltip-location="start"
               size="1x"
             />
@@ -2740,7 +2741,7 @@ h4 {
   min-height: 0;
 }
 
-#drawer #options-content .options-close {
+#options-content .options-close {
   position: absolute;
   top: 4px;
   right: 4px;
