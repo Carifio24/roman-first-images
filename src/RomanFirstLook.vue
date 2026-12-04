@@ -316,7 +316,7 @@
                   :key="index"
                   :title="place.get_name()"
                   :active="index === mode"
-                  @click="gotoMainImage(index)"
+                  @click="gotoMainImage(index, true)"
                 >
                   <template #prepend>
                     <imageset-preview
