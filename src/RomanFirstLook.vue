@@ -156,9 +156,11 @@
             id="center-buttons"
             v-hide="hideUI"
           >
-            <!-- the current image's name; click it for the list of images -->
+            <!-- the current image's name; click it for the list of images. Hidden while the labels show the images'
+                 own names on the sky (Points of Interest on, zoomed out past the objects' labels), so the name
+                 isn't shown twice -->
             <v-menu
-              v-if="mainImageInView && topLevelPlaces[mode]"
+              v-if="mainImageInView && topLevelPlaces[mode] && !(showLabels && atTopLevel)"
               location="bottom center"
             >
               <template #activator="{ props: menuProps }">
