@@ -6,7 +6,7 @@ import { objectsOfInterestRubinA, objectsOfInterestRubinB } from "./objectsOfInt
 import { imageInfoRubinA, imageInfoRubinB } from "./imageInfo-rubin";
 
 /** the public example tours, built on the two Rubin First Look images; same exports as tourIndex.ts */
-export type TourName = 'tourRubinA' | 'tourRubinB';
+export type TourName = `tourRubin${'A' | 'B'}`;
 
 export const tourOrder = new Map<TourName, number>([
   ['tourRubinA', 0],

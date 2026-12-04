@@ -2,8 +2,12 @@ import type { TourSetup } from "../types";
 import { goToView, flyToMainImage, flySequence, showComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourAText } from "../embargo/tourText-embargo";
+import { featuredImagesetsSetup } from "./utils";
+
 
 export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
+  featuredImagesetsSetup(wtml);
+
   return [
     {
       // opening shot, zoomed in close

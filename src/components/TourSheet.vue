@@ -1,5 +1,6 @@
 <template>
   <div
+    v-touch="stepSwipe"
     :style="cssVars"
     :class="[
       'tour-sheet',
@@ -7,17 +8,19 @@
       'selected-info',
       smallSize ? 'selected-info-tall' : '',
       'info-box',
-      swipeToClose ? 'tour-sheet-swipe' : ''
+      swipeToClose ? 'tour-sheet-swipe' : '',
+      swipeSteps ? 'tour-sheet-swipe-steps' : ''
     ]"
   >
-    <!-- swipe down to close, in place of the X, on touchscreens (CSS below). Not a button:
-         the caller should have another way to close it that's a plain tap -->
-    <div
+    <!-- swipe down, or tap, to close, in place of the X, on touchscreens (CSS below) -->
+    <button
       v-if="swipeToClose"
       v-touch="{ down: () => emit('close') }"
+      type="button"
       class="tour-sheet-grab"
-      aria-hidden="true"
-    ></div>
+      :aria-label="closeLabel"
+      @click="emit('close')"
+    ></button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
     <v-tooltip
@@ -121,7 +124,9 @@ import {  simpleMarkdownParse } from '@cosmicds/vue-toolkit';
 import { BaseTourStepContent, type BaseTourStepOptions, type TourSheetProps } from '@/composables/useTour';
 
 export interface ModifiedProps<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> extends TourSheetProps<O, S> {
-  /** on touchscreens, a grab bar along the top that closes the sheet when swiped down, instead of the X */
+  /** a swipe left or right across the sheet goes to the next or previous step, wherever Next or Back could */
+  swipeSteps?: boolean;
+  /** on touchscreens, a grab bar along the top that closes the sheet when swiped down or tapped, instead of the X */
   swipeToClose?: boolean;
   /** the close X's tooltip and accessible name, for when closing does something more specific than close */
   closeLabel?: string;
@@ -153,6 +158,7 @@ const props = withDefaults(defineProps<ModifiedProps<O,S>>(), {
   backgroundColor: "rgba(10, 5, 21, 0.7)",
   textColor: "white",
   fontSize: "1 rem",
+  swipeSteps: false,
   swipeToClose: false,
   closeLabel: "Close",
   hidePrevious: false,
@@ -213,6 +219,21 @@ function previous() {
   props.tour.previous();
   emit("previous");
 }
+
+// swipe left for the next step, right for the previous one, as with a carousel; each only where its button
+// would work (the buttons' own conditions, less showNextOnLastStep, since there's no step after the last)
+const stepSwipe = {
+  left: () => {
+    if (props.swipeSteps && !props.hideNext && !props.disableNext && stepIndex.value < steps.length - 1) {
+      next();
+    }
+  },
+  right: () => {
+    if (props.swipeSteps && !props.hidePrevious && !props.disablePrevious && stepIndex.value > 0) {
+      previous();
+    }
+  },
+};
 
 </script>
 
@@ -278,6 +299,12 @@ p {
   position: relative;
 }
 
+// v-touch listens passively; this leaves vertical scrolling (and zoom) to the browser but keeps it from taking
+// a sideways swipe for itself (iOS's back-swipe, say), so the step swipe gets it
+.tour-sheet-swipe-steps {
+  touch-action: pan-y pinch-zoom;
+}
+
 // The swipe strip: a thin band across the top holding a grab bar, reaching up through
 // the box's top padding to its inner edge and out through the side padding. It stays in
 // flow rather than lying over the text, so a touch on the first line isn't a swipe.
@@ -286,6 +313,10 @@ p {
   flex: none;
   position: relative;
   height: 1.5rem;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
   margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) 0;
   // v-touch listens passively, so without this the browser also gets the swipe (pull-to-refresh on Android)
   touch-action: none;
