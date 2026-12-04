@@ -2173,10 +2173,16 @@ button:focus-visible,
   outline-offset: 3px;
 }
 
+// the images' own labels (zoomed out) look like #current-image-label, which shows the same name and which they
+// replace while they're up; points of interest keep the pill
 .tracked-places.top-level-place {
   font-size: 1em;
+  font-weight: bold;
   padding: 0.5em 1em;
-  color: rgb(var(--v-theme-color-tone-1));
+  color: rgb(var(--v-theme-roman-light-cyan));
+  background: rgba(var(--v-theme-roman-dark-navy), 0.9);
+  border: 2px solid rgb(var(--v-theme-roman-light-cyan));
+  border-radius: 5px;
   transform: translate(-50%, -100%);
 }
 
@@ -2340,6 +2346,8 @@ button:focus-visible,
   padding: 4px 12px;
   background-color: rgba(var(--v-theme-surface), 0.8);
   color: rgb(var(--v-theme-roman-light-cyan));
+  // the same border as the images' labels on the sky (.top-level-place), which show the same name
+  border: 2px solid rgb(var(--v-theme-roman-light-cyan));
   border-radius: 5px;
   font-family: inherit;
   font-size: min(18px, 4.5vw);
