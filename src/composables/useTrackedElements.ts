@@ -304,27 +304,31 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     if ("offsetRA" in offset) {
       return { ra: pt.ra + offset.offsetRA, dec: pt.dec + offset.offsetDec };
     } else if ("offsetRadius" in offset) {
-      const x = pt.ra + offset.offsetRadius * Math.cos(offset.offsetTheta * D2R);
-      const y = pt.dec + offset.offsetRadius * Math.sin(offset.offsetTheta * D2R);
-      const angle = store.rollRad;
-      const s = Math.sin(angle);
-      const c = Math.cos(angle);
-      return {
-        ra: c * x - s * y,
-        dec: s * x + c * y,
-      };
+      const ra = pt.ra + offset.offsetRadius * Math.cos(offset.offsetTheta * D2R);
+      const dec = pt.dec + offset.offsetRadius * Math.sin(offset.offsetTheta * D2R);
+      return { ra, dec };
     } else {
       return pt;
     }
   }
 
   function getScreenPosition(el: TrackedHTMLElement): ScreenPosition {
+    console.log("Getting screen position");
     const world = getWorldPosition(el);
-    const screen = store.findScreenPointForRADec(world);
+    let screen = store.findScreenPointForRADec(world);
     const offset = el.trackedData.offset;
     if (offset && "offsetX" in offset) {
       screen.x += offset.offsetX;
       screen.y += offset.offsetY;
+    }
+    if (offset && "offsetTheta" in offset) {
+      const angle = store.rollRad;
+      const s = Math.sin(-angle);
+      const c = Math.cos(-angle);
+      const baseScreen = store.findScreenPointForRADec({ ra: el.trackedData.ra, dec: el.trackedData.dec });
+      const deltaX = screen.x - baseScreen.x;
+      const deltaY = screen.y - baseScreen.y;
+      return { x: baseScreen.x + c * deltaX - s * deltaY, y: baseScreen.y + s * deltaX + c * deltaY };
     }
     return screen;
   }

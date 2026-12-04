@@ -12,7 +12,7 @@ type Degree = number;
 // type Radian = number;
 type HourAngle = number;
 // type Pixel = number;
-const D2R = Math.PI / 180;WWTT
+const D2R = Math.PI / 180;
 // const R2D = 180 / Math.PI;
 interface WWTTrackedContentProps {
   containerID?: string;
