@@ -14,9 +14,9 @@ export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "intro",
       title: "",
       text: tourAText["intro"].text,
-      setup: async () => {
+      setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
-        goToView(tourAText["initialPosition"]);
+        goToView(tourAText["initialPosition"], options?.instant ?? false);
       },
     },
     {
@@ -24,9 +24,10 @@ export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-out",
       title: "",
       text: tourAText["zoom-out"].text,
-      setup: async () => {
+      setup: async (_oldStep, _newStep, options) => {
+        const instant = options?.instant ?? false;
         showComparison(null);
-        flyToMainImage(wtml, 10);
+        flyToMainImage(wtml, instant ? 0 : 10);
       },
     },
     {
@@ -34,9 +35,13 @@ export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "zoom-in",
       title: "",
       text: tourAText["zoom-in"].text,
-      setup: async () => {
-        showComparison(null);
-        flySequence([tourAText["initialPosition"]], 5);
+      setup: async (_oldStep, _newStep, options) => {
+        if (options?.instant ?? false) {
+          goToView(tourAText["initialPosition"], true);
+        } else {
+          showComparison(null);
+          flySequence([tourAText["initialPosition"]], 5);
+        }
       },
     },
     {
@@ -45,9 +50,10 @@ export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourAText["explore"].text,
       objects: true,
-      setup: async () => {
+      setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
-        flyToMainImage(wtml, 5);
+        const instant = options?.instant ?? false;
+        flyToMainImage(wtml, instant ? 0 : 5);
       },
     },
     {

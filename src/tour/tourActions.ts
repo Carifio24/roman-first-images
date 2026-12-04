@@ -260,7 +260,7 @@ export function goToView(view: View, instant = true, duration?: number | StageDu
 }
 
 export function flyToView(view: View, duration: number | StageDurations) {
-  return goToView(view, false, duration);
+  return goToView(view, duration === 0, duration);
 }
 
 /**

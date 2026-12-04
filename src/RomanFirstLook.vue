@@ -3,6 +3,8 @@
     id="app"
     :style="cssVars"
     :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '']"
+    @pointerup="pointerDown = false"
+    @pointerdown="pointerDown = true"
   >
     <webgl-test @webgl2-disabled="showWebGL2Warning = true" />
 
@@ -17,7 +19,12 @@
         ref="mainContent"
         :class="{ 'has-selection': selectedObject, 'has-tour-grab': tourGrabVisible }"
       >
-        <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
+        <WorldWideTelescope
+          :wwt-namespace="wwtNamespace"
+          @pointermove="() => {
+            if (pointerDown) cancelMove();
+          }"
+        ></WorldWideTelescope>
 
         <wwt-tracked-content
           v-for="(place, index) in topLevelPlaces"
@@ -418,6 +425,8 @@
                 :swipe-to-close="tourNotFloating && !sidePanel && !onPage"
                 :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
+                :reset-before-next="resetBeforeNext"
+                @reset-before-next="resetBeforeNext = false"
                 @close="closeSheet"
               >
                 <template #default="{ step }">
@@ -1365,6 +1374,7 @@ const currentTourName = computed(() => orderedTourNames[mode.value]);
 const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
+const resetBeforeNext = ref(false);
 watch(mainImageInView, (inView: boolean) => {
   if (!inView) {
     showTour.value = false;
@@ -1474,7 +1484,8 @@ function back() {
     }
   }
   selectedObject.value = null;
-  currentTour.value?.goToStep(currentTour.value.stepIndex.value, true);
+  currentTour.value?.goToStep(currentTour.value.stepIndex.value);
+  resetBeforeNext.value = true;
 }
 
 
@@ -1610,6 +1621,17 @@ function pickImage(index: number) {
   mode.value = index;
   tours[index]?.goToStep(0, true);
   showTour.value = true;
+}
+
+const pointerDown = ref(false);
+function cancelMove() {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  if (WWTControl.singleton.get__mover() != null) WWTControl.singleton.set__mover(null);
+
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  store.$wwt.inst.arrivePromises.forEach((p: Promise<void>) => p.reject("cancelled"));
 }
 </script>
 
