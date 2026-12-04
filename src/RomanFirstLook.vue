@@ -1020,7 +1020,7 @@ let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(false);
 const showLabels = ref(true);
-const showScalebar = ref(!smallSize.value);
+const showScalebar = ref(false);
 const showSlider = ref(false);
 const showConstellations = ref(false);
 const highlightPlaceFromZoom = computed(() => zoomDeg.value < INFOBOX_ZOOM_CUTOFF);
