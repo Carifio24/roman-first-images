@@ -19,7 +19,6 @@
       >
         <WorldWideTelescope :wwt-namespace="wwtNamespace"></WorldWideTelescope>
 
-        <!--
         <wwt-tracked-content
           v-for="(place, index) in topLevelPlaces"
           :key="index"
@@ -35,7 +34,6 @@
             {{ place.get_name() }}
           </span>
         </wwt-tracked-content>
-         -->
 
         <wwt-tracked-content
           v-for="(object, index) in currentObjectsOfInterest"
@@ -1172,10 +1170,6 @@ function itemInView(item: Item, fraction = 0.0): boolean {
 function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
   if (item instanceof Imageset) {
     store.setForegroundImageByName(item.get_name());
-    const type = item.get_dataSetType();
-    if (type === ImageSetType.planet) {
-      store.setBackgroundImageByName(item.get_name());
-    }
   } else if (item instanceof Place) {
     const index = topLevelPlaces.indexOf(item);
     if (index !== -1) {
