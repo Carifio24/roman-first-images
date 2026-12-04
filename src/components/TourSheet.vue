@@ -12,19 +12,20 @@
       swipeSteps ? 'tour-sheet-swipe-steps' : ''
     ]"
   >
-    <!-- swipe down, or tap, to close, in place of the X, on touchscreens (CSS below) -->
+    <!-- swipe down (on a touchscreen), or tap or click, to close, in place of the X -->
     <button
       v-if="swipeToClose"
       v-touch="{ down: () => emit('close') }"
       type="button"
       class="tour-sheet-grab"
       :aria-label="closeLabel"
+      :title="closeLabel"
       @click="emit('close')"
     ></button>
     <!-- outside .selected-info-scroll so it stays in the corner rather than
          scrolling away with the step's text -->
     <v-tooltip
-      v-if="showClose"
+      v-if="showClose && !swipeToClose"
       :text="closeLabel"
       location="start"
     >
@@ -62,6 +63,9 @@
         </div>
       </slot>
     </div>
+    <!-- between the scrolling content and Back/Next: for something that belongs on the card but shouldn't scroll
+         away with the step's text (RomanFirstLook puts the controls here on phones) -->
+    <slot name="before-controls"></slot>
     <template v-if="showControls">
       <slot
         name="controls"
@@ -105,9 +109,10 @@
             name="next"
             :button-props="nextButtonProps"
           >
+            <!-- hidden rather than removed on the last step, like Back on the first, so the dots stay centred -->
             <v-btn
-              v-if="stepIndex < steps.length - (showNextOnLastStep ? 0 : 1)"
               v-bind="nextButtonProps"
+              :class="{ 'tour-next-button-hidden': stepIndex >= steps.length - (showNextOnLastStep ? 0 : 1) }"
               :disabled="disableNext"
               @click="next"
             >
@@ -126,7 +131,8 @@ import { BaseTourStepContent, type BaseTourStepOptions, type TourSheetProps } fr
 export interface ModifiedProps<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> extends TourSheetProps<O, S> {
   /** a swipe left or right across the sheet goes to the next or previous step, wherever Next or Back could */
   swipeSteps?: boolean;
-  /** on touchscreens, a grab bar along the top that closes the sheet when swiped down or tapped, instead of the X */
+  /** a grab bar along the top that closes the sheet when swiped down (on a touchscreen) or tapped or clicked, in
+   *  place of the X */
   swipeToClose?: boolean;
   /** the close X's tooltip and accessible name, for when closing does something more specific than close */
   closeLabel?: string;
@@ -308,8 +314,9 @@ p {
 // The swipe strip: a thin band across the top holding a grab bar, reaching up through
 // the box's top padding to its inner edge and out through the side padding. It stays in
 // flow rather than lying over the text, so a touch on the first line isn't a swipe.
+// It's the sheet's close control with any pointer (a mouse clicks it), so with it there's no X.
 .tour-sheet-grab {
-  display: none;
+  display: block;
   flex: none;
   position: relative;
   height: 1.5rem;
@@ -332,31 +339,6 @@ p {
     border-radius: 100px;
     // the accent colour, as on Back/Next, so it reads as something to use
     background: var(--accent-color);
-  }
-}
-
-// Without a touchscreen the strip is hidden and the X stays, so the text keeps the room the
-// strip would have taken: 1.5rem above it rather than the usual top padding.
-@media not all and (pointer: coarse) {
-  .tour-sheet.tour-sheet-swipe {
-    --pad-top: 1.5rem;
-  }
-}
-
-// Swiping needs a touchscreen, so only there does the strip replace the X; keyed on the
-// primary pointer, so a mouse (a narrow desktop window, a touchscreen laptop) keeps the X.
-// The X and the room kept for it (the float below) go together.
-// The :has() matches the rules that make the room, so these outrank them.
-@media (pointer: coarse) {
-  .tour-sheet-swipe > .tour-sheet-grab {
-    display: block;
-  }
-
-  .tour-sheet.tour-sheet-swipe:has(> .tour-sheet-close) {
-    > .tour-sheet-close,
-    .selected-info-scroll::before {
-      display: none;
-    }
   }
 }
 
@@ -410,7 +392,8 @@ p {
     border: 1px solid var(--accent-color);
   }
 
-  .tour-back-button-hidden {
+  .tour-back-button-hidden,
+  .tour-next-button-hidden {
     visibility: hidden;
     pointer-events: none;
   }
