@@ -13,12 +13,36 @@ declare global {
   }
 }
 
-/** The current WWT view, in degrees. Run getView() in the browser console: it logs a "view" ready to paste into an object of interest. */
-export function getView(): View {
+/** a view in a WTML Place's units: RA in hours, as its RA; roll in radians, as its Rotation */
+export interface WtmlView {
+  raHour: number;
+  decDeg: number;
+  zoomDeg: number;
+  rollRad: number;
+}
+
+/**
+ * The current WWT view. Run getView() in the browser console: it logs a "view", in degrees, ready to paste into an
+ * object of interest. getView(true) gives it in a WTML Place's units instead (WtmlView): RA in hours and roll in
+ * radians.
+ */
+export function getView(wtml?: false): View;
+export function getView(wtml: true): WtmlView;
+export function getView(wtml = false): View | WtmlView {
   const store = engineStore();
   const { width, height } = WWTControl.singleton.renderContext;
   // RA comes back in hours (-12 to 12), Dec in degrees
   const point = WWTControl.singleton.getCoordinatesForScreenPoint(width / 2, height / 2);
+  if (wtml) {
+    const view: WtmlView = {
+      raHour: (point.x + 24) % 24,
+      decDeg: point.y,
+      zoomDeg: store.zoomDeg,
+      rollRad: store.rollRad,
+    };
+    console.log(`"view": { "raHour": ${view.raHour}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollRad": ${view.rollRad} },`);
+    return view;
+  }
   const view: View = {
     raDeg: (point.x * 15 + 360) % 360,
     decDeg: point.y,
