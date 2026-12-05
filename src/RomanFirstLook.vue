@@ -2917,6 +2917,7 @@ h4 {
 // barHeight tall
 #drawer-bar {
   flex: none;
+  margin-block-start: auto;
   height: var(--bar-height);
   display: flex;
   justify-content: space-around;
