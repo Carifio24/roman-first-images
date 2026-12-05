@@ -1720,6 +1720,8 @@ function cleanupTour() {
   showComparison(null);
   selectedObject.value = null;
   sheetComparison.value = null;
+  jwstB.show = false;
+  hubbleB.show = false;
 }
 
 watch(showTour, (open) => {
