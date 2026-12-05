@@ -4,7 +4,7 @@
     class="gesture-preview-overlay"
     :content-class="['gesture-preview', smallScreen ? 'small' : '']"
     rounded="large"
-    :timeout="6000000"
+    :timeout="8000"
     location="bottom left"
     attach="#main-content"
     contained
@@ -129,7 +129,7 @@ onUnmounted(() => {
 .v-overlay__content.v-snackbar__wrapper.v-snackbar--variant-elevated.gesture-preview {
   border: 1px solid var(--accent-color);
   padding-inline: 0.75em;
-  background-color: rgba(var(--v-theme-surface), 0.8);
+  background-color: rgba(var(--v-theme-surface), 0.6);
   color: white;
 }
 .gesture-preview.small {

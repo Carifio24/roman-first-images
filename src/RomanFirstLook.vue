@@ -8,12 +8,47 @@
   >
     <!-- the controls, defined once and shown in one of three places (see optionsDocked): floating under the
          buttons, at the top of the bottom drawer, or on the docked tour card between its text and Back/Next -->
+    <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
+         sheet, or the phone and tablet overlay (infoOverlay) -->
+    <define-info-pages>
+      <tab-page
+        title="Roman's Science"
+        value="science"
+      >
+        <button
+          type="button"
+          class="info-sheet-page-link"
+          @click="infoSheetTab = 'user-guide'"
+        >
+          New here? How to use this app ›
+        </button>
+        <science-info :images-loaded="imagesLoaded" />
+      </tab-page>
+      <tab-page
+        title="User Guide"
+        value="user-guide"
+      >
+        <button
+          type="button"
+          class="info-sheet-page-link"
+          @click="infoSheetTab = 'science'"
+        >
+          ‹ Back to Roman's science
+        </button>
+        <user-guide
+          :images-loaded="imagesLoaded"
+          :top-level-places="topLevelPlaces"
+          :mode="mode"
+        />
+      </tab-page>
+    </define-info-pages>
     <define-controls>
       <div
         id="options-content"
       >
-        <!-- the panel closes itself, floating or in the drawer (where that's apart from the tour) -->
+        <!-- the floating panel closes itself; on phones and tablets the bar's Controls button does it (barLayout) -->
         <v-tooltip
+          v-if="!barLayout"
           text="Hide controls"
           location="start"
           :open-on-focus="!isiOS"
@@ -156,7 +191,7 @@
       <div
         id="main-content"
         ref="mainContent"
-        :class="{ 'has-selection': selectedObject, 'has-tour-grab': tourGrabVisible }"
+        :class="{ 'has-selection': selectedObject }"
       >
         <!-- capture phase: WWT's canvas handlers stop pointermove (while a button or finger is down) and wheel
              events from propagating, so listeners in the bubble phase here never see a drag or a scroll -->
@@ -174,8 +209,8 @@
           :key="index"
           :place="place"
           :name="place.get_name()"
-          :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
-          :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
+          :offset-radius="1.75 * (place.get_zoomLevel() / 12)"
+          :offset-theta="90"
           :visible="showLabels && atTopLevel"
           @click="handleSelection(place, 'click')"
           @dblclick="handleSelection(place, 'dblclick')"
@@ -190,6 +225,8 @@
           :key="`${mode}-${index}`"
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
+          :offset-radius="1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
+          :offset-theta="-30"
           :name="object.name"
           :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"
@@ -224,10 +261,13 @@
             id="left-buttons"
             v-hide="hideUI"
           >
+            <!-- in the dock's order (Tour, Controls, About this image, Information, Pick an image); on phones and tablets
+                 they're in the drawer's bar instead (barLayout) -->
             <icon-button
-              v-if="!hideUI"
+              v-if="!hideUI && !barLayout"
               :model-value="showTour && !showTextSheet"
               class="sheet-toggle"
+              :disabled="buttonDisabled('tour')"
               icon="signs-post"
               aria-label="Show tour"
               :color="accentColor2"
@@ -240,11 +280,42 @@
               size="1x"
               @update:model-value="toggleTour"
             />
+            <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
+                 turning into an X -->
             <icon-button
-              v-if="!hideUI"
-              id="info-icon"
-              v-model="showTextSheet"
+              v-if="!hideUI && !barLayout"
+              id="options-toggle"
+              v-model="showOptions"
               class="sheet-toggle"
+              :disabled="buttonDisabled('controls')"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="end"
+              size="1x"
+            />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              :model-value="tellMeMoreOpen"
+              class="sheet-toggle"
+              :disabled="buttonDisabled('about-image')"
+              icon="lightbulb"
+              aria-label="About this image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="About this image"
+              tooltip-location="end"
+              size="1x"
+              @update:model-value="toggleTellMeMore"
+            />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              id="info-icon"
+              :model-value="generalInfoOpen"
+              class="sheet-toggle"
+              :disabled="buttonDisabled('info')"
               icon="info"
               aria-label="Show information"
               :color="accentColor2"
@@ -255,7 +326,24 @@
               :tooltip-on-hover="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
+              @update:model-value="toggleGeneralInfo"
             />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              v-model="showImagePicker"
+              class="sheet-toggle"
+              :disabled="buttonDisabled('images')"
+              icon="images"
+              aria-label="Pick an image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Pick an image"
+              tooltip-location="end"
+              size="1x"
+            />
+            <!-- the controls panel, floating by the column; on phones and tablets it goes in the bottom drawer
+                 instead, where it doesn't cover the sky -->
+            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
             <!-- <icon-button
               v-if="!(hideUI || kiosk)"
               v-model="showVideoSheet"
@@ -325,7 +413,7 @@
                   :key="index"
                   :title="place.get_name()"
                   :active="index === mode"
-                  @click="gotoMainImage(index, true)"
+                  @click="goToImageFromMenu(index)"
                 >
                   <template #prepend>
                     <imageset-preview
@@ -389,6 +477,7 @@
             <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
                  it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
             <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
+
           </div>
         </div>
 
@@ -399,25 +488,6 @@
 
         <!-- This block contains the elements (e.g. the project icons) displayed along the bottom of the screen -->
 
-        <!-- with the tour closed in the layout where it docks along the bottom, a grab bar along the bottom of the
-             sky: swipe it up, or tap it, to bring the tour back. Touchscreens only (CSS), like the sheet's own strip.
-             Labelled like the tour (signpost) button, which does the same -->
-        <v-tooltip
-          v-if="tourGrabVisible"
-          text="Show tour"
-          location="top"
-        >
-          <template #activator="{ props: tooltipProps }">
-            <button
-              v-bind="tooltipProps"
-              id="tour-grab"
-              v-touch="{ up: openTour }"
-              type="button"
-              aria-label="Show tour"
-              @click="openTour"
-            ></button>
-          </template>
-        </v-tooltip>
 
         <div
           id="bottom-content"
@@ -450,7 +520,7 @@
                   v-model="sliderBottom"
                   v-model:open="bottomPickerOpen"
                   :options="sliderBottomOptions"
-                  :persistent="stepOpensPickers"
+                  :persistent="pickersOpenedByStep"
                   aria-label="Underneath"
                 />
               </template>
@@ -459,7 +529,7 @@
                   v-model="sliderTop"
                   v-model:open="topPickerOpen"
                   :options="sliderTopOptions"
-                  :persistent="stepOpensPickers"
+                  :persistent="pickersOpenedByStep"
                   aria-label="On top"
                 />
               </template>
@@ -531,8 +601,8 @@
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'"
                 :text-color="`rgb(var(--v-theme-primary))`"
                 :font-size="`var(--default-font-size)`"
-                show-close
-                :swipe-to-close="tourNotFloating && !sidePanel"
+                :show-close="!barLayout || onPage"
+                :swipe-to-close="tourNotFloating && !sidePanel && !barLayout"
                 :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
                 :reset-before-next="resetBeforeNext"
@@ -571,17 +641,26 @@
                     </template>
                   </tour-content>
                 </template>
-                <!-- a page over a tour step goes back to it with its X (closeSheet). Only a comparison from Tell Me More
-                     has a Next -->
+                <!-- In Next's place: on the tour's last step, Close, which turns the tour off; and on a comparison opened
+                     from Tell Me More, its way back there. (A page over a tour step otherwise goes back to it with its
+                     X, closeSheet) -->
                 <template
-                  v-if="tellMeMoreNext"
+                  v-if="tellMeMoreNext || onLastTourStep"
                   #next="{ buttonProps }"
                 >
                   <v-btn
+                    v-if="tellMeMoreNext"
                     v-bind="buttonProps"
                     @click="handleTourAction('tell-me-more')"
                   >
                     Tell me more
+                  </v-btn>
+                  <v-btn
+                    v-else
+                    v-bind="buttonProps"
+                    @click="handleTourAction('close')"
+                  >
+                    Close
                   </v-btn>
                 </template>
               </tour-sheet>
@@ -594,21 +673,67 @@
           :fullscreen="smAndDown"
           :max-width="smAndDown ? undefined : '600px'"
         > -->
+        <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
+             for the same reasons: no X, and the bar's buttons close or switch it). Tell Me More stays in the drawer -->
+        <v-dialog
+          v-if="barLayout"
+          :model-value="infoOverlay"
+          fullscreen
+          :scrim="false"
+          persistent
+          no-click-animation
+          :retain-focus="false"
+          content-class="above-bar"
+          :content-props="overlayContentProps(() => { sheet = null; })"
+        >
+          <div
+            v-if="infoOverlay"
+            class="overlay-box"
+          >
+            <tabbed-sheet
+              v-model:tab="infoSheetTab"
+              class="info-sheet info-overlay"
+              tab-color="rgb(var(--v-theme-secondary))"
+              slider-color="rgb(var(--v-theme-color-tone-2))"
+              align-tabs="start"
+              hide-tabs
+              only-show-one
+              :closable="false"
+            >
+              <reuse-info-pages />
+            </tabbed-sheet>
+          </div>
+        </v-dialog>
+
+        <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (so
+             no X, and no closing on a click elsewhere, which would race that button's own toggle), and the other
+             buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard -->
         <v-dialog
           v-model="showImagePicker"
           fullscreen
+          :scrim="!barLayout"
+          :persistent="barLayout"
+          :no-click-animation="barLayout"
+          :retain-focus="!barLayout"
+          :content-class="barLayout ? 'above-bar' : undefined"
+          :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
         >
-          <image-picker
-            :labels="topLevelPlaces.map((place) => place.get_name())"
-            :image-urls="tourThumbnails"
-            :current="mode"
-            @select="pickImage"
-            @close="showImagePicker = false"
-          />
+          <!-- a box to size: ImagePicker's root is two elements (its heading and its grid) -->
+          <div class="overlay-box">
+            <image-picker
+              :labels="topLevelPlaces.map((place) => place.get_name())"
+              :image-urls="tourThumbnails"
+              :current="mode"
+              :closable="!barLayout"
+              @select="pickImage"
+              @close="showImagePicker = false"
+            />
+          </div>
         </v-dialog>
 
         <splash-gesture
           v-if="showTour && stepShowsGesture"
+          v-model="gestureShown"
           :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
@@ -656,50 +781,139 @@
       v-model="drawerOpen"
       tag="aside"
       aria-label="Information"
-      :location="sidePanel ? 'end' : 'bottom'"
+      :location="sidePanel ? 'start' : 'bottom'"
       :width="sidePanel ? drawerWidth : drawerHeight"
       :mobile-breakpoint="0"
-      :class="sidePanel ? 'drawer-side' : 'drawer-bottom'"
+      :class="[sidePanel ? 'drawer-side' : 'drawer-bottom', { 'drawer-bar': barLayout, 'drawer-object': barLayout && objectCardOpen && tourNotFloating }]"
       :temporary="false"
+      :touchless="barLayout"
     >
-      <!-- the controls with the tour closed; with it open, they're on the tour card instead (its #before-controls slot) -->
-      <div id="options-dock">
-        <reuse-controls v-if="optionsInDrawer && !tourNotFloating" />
-      </div>
-      <div id="tour-dock"></div>
-      <tabbed-sheet
-        v-show="showTextSheet"
-        v-model:tab="infoSheetTab"
-        class="info-sheet"
-        tab-color="rgb(var(--v-theme-secondary))"
-        slider-color="rgb(var(--v-theme-color-tone-2))"
-        align-tabs="start"
-        :only-show-one="infoSheetTab === 'tell-me-more'"
-        @close="showTextSheet = false"
+      <!-- phones and tablets: the drawer's swipe strip, always at its top. Swipe down (or tap) to collapse the drawer
+           to its bar, keeping what's on; swipe up (or tap) to bring it back -->
+      <button
+        v-if="barLayout"
+        id="drawer-grab"
+        v-touch="{ up: expandDrawer, down: collapseDrawer }"
+        type="button"
+        :aria-label="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
+        :title="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
+        @click="toggleDrawerCollapsed"
+      ></button>
+      <div
+        v-show="!(barLayout && drawerCollapsed)"
+        id="drawer-panels"
       >
-        <tab-page title="Roman's Science">
-          <science-info :images-loaded="imagesLoaded" />
-        </tab-page>
-        <tab-page
-          v-if="infoSheetTab === 'tell-me-more'"
-          title="Tell Me More"
+        <!-- the controls with the tour closed; with it open, they're on the tour card instead (its #before-controls slot) -->
+        <div id="options-dock">
+          <reuse-controls v-if="optionsInDrawer && !tourNotFloating" />
+        </div>
+        <div id="tour-dock"></div>
+        <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
+             "i" pages opening as a full-screen overlay instead (infoOverlay, below the drawer) -->
+        <tabbed-sheet
+          v-show="showTextSheet && !infoOverlay"
+          :tab="barLayout ? 'tell-me-more' : infoSheetTab"
+          class="info-sheet"
+          tab-color="rgb(var(--v-theme-secondary))"
+          slider-color="rgb(var(--v-theme-color-tone-2))"
+          align-tabs="start"
+          hide-tabs
+          only-show-one
+          :closable="!barLayout"
+          @update:tab="(tab: string) => { if (!barLayout) infoSheetTab = tab; }"
+          @close="showTextSheet = false"
         >
-          <tell-me-more
-            v-model:selected="tellMeMoreComparison"
-            v-model:comparison-opacity="comparisonOpacity"
-            :title="currentTourTitle"
-            :place="topLevelPlaces[mode]"
-            :comparisons="tellMeMoreComparisons"
-          />
-        </tab-page>
-        <tab-page title="User Guide">
-          <user-guide
-            :images-loaded="imagesLoaded"
-            :top-level-places="topLevelPlaces"
-            :mode="mode"
-          />
-        </tab-page>
-      </tabbed-sheet>
+          <!-- One page at a time, no tab bar: the "i" opens Roman's science, which links to the user guide (and the
+               guide back); the lightbulb opens Tell Me More (see generalInfoOpen) -->
+          <reuse-info-pages v-if="!barLayout" />
+          <tab-page
+            v-if="barLayout || infoSheetTab === 'tell-me-more'"
+            title="Tell Me More"
+            value="tell-me-more"
+          >
+            <tell-me-more
+              v-model:selected="tellMeMoreComparison"
+              v-model:comparison-opacity="comparisonOpacity"
+              :title="currentTourTitle"
+              :place="topLevelPlaces[mode]"
+              :comparisons="tellMeMoreComparisons"
+            />
+          </tab-page>
+        </tabbed-sheet>
+      </div>
+      <!-- phones and tablets: the bar along the bottom, always there. Each button turns its panel on or off (Tour and
+           Controls can both be on; Info takes the drawer to itself), and with the drawer collapsed brings it back with
+           its panel on. Images opens the image picker, as the button up top does on larger screens -->
+      <nav
+        v-if="barLayout"
+        id="drawer-bar"
+        aria-label="Panels"
+      >
+        <icon-button
+          :model-value="showTour && !showTextSheet"
+          class="sheet-toggle"
+          :disabled="buttonDisabled('tour')"
+          icon="signs-post"
+          aria-label="Tour"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Tour"
+          tooltip-location="top"
+          size="1x"
+          @update:model-value="barTour"
+        />
+        <icon-button
+          :model-value="showOptions && !showTextSheet"
+          class="sheet-toggle"
+          :disabled="buttonDisabled('controls')"
+          icon="sliders"
+          aria-label="Controls"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Controls"
+          tooltip-location="top"
+          size="1x"
+          @update:model-value="barControls"
+        />
+        <icon-button
+          :model-value="tellMeMoreOpen"
+          class="sheet-toggle"
+          :disabled="buttonDisabled('about-image')"
+          icon="lightbulb"
+          aria-label="About this image"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="About this image"
+          tooltip-location="top"
+          size="1x"
+          @update:model-value="barTellMeMore"
+        />
+        <icon-button
+          :model-value="generalInfoOpen"
+          class="sheet-toggle"
+          :disabled="buttonDisabled('info')"
+          icon="info"
+          aria-label="Information"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Information"
+          tooltip-location="top"
+          size="1x"
+          @update:model-value="barInfo"
+        />
+        <icon-button
+          v-model="showImagePicker"
+          class="sheet-toggle"
+          :disabled="buttonDisabled('images')"
+          icon="images"
+          aria-label="Pick an image"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Pick an image"
+          tooltip-location="top"
+          size="1x"
+        />
+      </nav>
     </v-navigation-drawer>
 
     <v-slide-y-transition>
@@ -735,7 +949,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
-import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -1193,7 +1407,7 @@ function updateCircle(item: Item | null) {
     circle = new Circle();
     circle.set_id("infobox");
     circle.set_lineWidth(3);
-    circle.set_lineColor("#ffffff");
+    circle.set_lineColor(THEME_COLORS["roman-accent-red"]);
     circle.set_skyRelative(true);
     store.addAnnotation(circle);
   }
@@ -1212,6 +1426,13 @@ function updateCircle(item: Item | null) {
 }
 
 import { copyPlace } from "./wwt-hacks";
+// the title bar's image menu: the visitor sending the camera to an image, so an open tour closes if it's another
+// image's (see visitorMovedCamera)
+function goToImageFromMenu(index: Mode) {
+  visitorMovedCamera.value = true;
+  gotoMainImage(index, true);
+}
+
 function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
   item.set_zoomLevel(zoomLevelForPlace(item) * 1.2);
@@ -1283,6 +1504,9 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
 
     const instant = selection === "dblclick";
     if (selection !== "folder") {
+      // the visitor sending the camera to an image (clicking its label on the sky), so an open tour closes if it's
+      // another image's (see visitorMovedCamera)
+      visitorMovedCamera.value = true;
       store.gotoTarget({
         place: item,
         noZoom: false,
@@ -1309,65 +1533,152 @@ const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFractio
 // card) and the controls, on the card or alone. Each piece is a fixed height, so the drawer never changes with what
 // a step says, only with which pieces are open. The card holds a set number of lines of text (a step that runs
 // over scrolls, which is the cue to cut it): 3 for a tour step, and 4 for an object's card, its title and three
-// lines of description. On phones an object's card also keeps the controls' room while they're closed, so its
-// description runs on into it and the card stays the same height either way.
+// lines of description. An object's card has no Back/Next row, so no room for one.
 // On phones the controls go between the text and the bottom row. From CONTROLS_BESIDE_TEXT_MIN_WIDTH they go beside
 // the text and its bottom row instead, which keeps its lines short: wide enough there that the text column keeps at
 // least the width it has on a 360px phone beside the panel's ~340px. There they take no height of their own: the
-// card (at least 141px) is always taller than the panel (at most ~116px).
+// card (at least ~102px, an object's at the smallest font) is taller than the panel (at most ~116px at the largest
+// font, where an object's card is ~120px).
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
-const optionsInDrawer = computed(() => optionsDocked.value && showOptions.value && !hideUI.value);
+const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
+// (in the bar layout, the info sheet has the drawer to itself, so the controls make way for it)
+const optionsInDrawer = computed(
+  () => optionsDocked.value && showOptions.value && !hideUI.value && !(barLayout.value && showTextSheet.value),
+);
 const CONTROLS_BESIDE_TEXT_MIN_WIDTH = 720;
 const controlsBesideText = computed(() => viewportWidth.value >= CONTROLS_BESIDE_TEXT_MIN_WIDTH);
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
 const cardTextLines = computed(() => (objectCardOpen.value ? 4 : 3));
-// a tour step's card gets this much room beyond its 3 lines; an object's card doesn't
-const TOUR_STEP_EXTRA_HEIGHT = 12;
 // the text is 1.5 lines per font size, plus its 2px bottom padding
-const textHeight = computed(
-  () => cardTextLines.value * 1.5 * fontPx.value + 2 + (objectCardOpen.value ? 0 : TOUR_STEP_EXTRA_HEIGHT),
-);
+const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
 // the framed 2 x 3 controls: each checkbox row is 2 font sizes tall, plus 4px padding and a 1px border, top and bottom
 const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
-const drawerHeight = computed(() => {
+// The panels' height: the info sheet, or the tour card and the controls on it or alone
+const panelsHeight = computed(() => {
   const controlsOnCard = optionsInDrawer.value && tourNotFloating.value;
-  // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap, 28px Back/Next row and 12px
-  // bottom padding
-  const cardHeight = 26 + textHeight.value + 8 + 28 + 12;
+  // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap and 28px Back/Next row, where
+  // there is one (showTourControls); and 12px bottom padding. In the bar layout the strip is the drawer's own
+  // (DRAWER_TOP), above the card
+  const cardHeight = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
   let height = 0;
   if (showTextSheet.value) {
-    height = (viewportHeight.value * infoFraction) / 100;
+    // nothing in the drawer while the "i" pages are up as an overlay over it (infoOverlay)
+    height = infoOverlay.value ? 0 : (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
     height = cardHeight;
   }
-  if ((controlsOnCard || (tourNotFloating.value && objectCardOpen.value)) && !controlsBesideText.value) {
-    // under the text, with the 8px gap above it (or, on an object's card, kept for the text while they're closed)
+  if (controlsOnCard && !controlsBesideText.value) {
+    // under the text, with the 8px gap above it
     height += controlsHeight.value + 8;
   } else if (optionsInDrawer.value && !controlsOnCard) {
-    // in a strip of its own under a 2px edge, with 8px above and below
-    height += 2 + controlsHeight.value + 16;
+    // in a strip of its own under a 2px edge (the drawer's own, in the bar layout), with 8px above and below
+    height += (barLayout.value ? 0 : 2) + controlsHeight.value + 16;
   }
   // With nothing in it the drawer is closed, but it still mustn't be given 0: Vuetify then sets no height at all, the
   // drawer falls back to its CSS height: 100%, and since Vuetify also animates height, it balloons to the full screen
   // as it slides away and shrinks back from it as it slides in -- a bounce on every close and reopen. So it keeps the
   // tour card's height, the size it most often opens at; closed, it takes no room, so this only sets its size as it
-  // slides.
-  if (height === 0) {
+  // slides. (Not in the bar layout, where the drawer never closes and empty panels are just 0: the strip and the
+  // bar are still there.)
+  if (height === 0 && !barLayout.value) {
     height = cardHeight;
   }
-  // rounded up, so the sub-pixel heights inside always fit
-  return Math.ceil(height);
+  return height;
 });
+// In the bar layout the drawer is always there: its 2px edge and 24px swipe strip, the panels unless it's collapsed,
+// and the bar. Rounded up, so the sub-pixel heights inside always fit.
+const DRAWER_TOP = 2 + 24;
+// The bar fits its buttons with a few px above and below: 38px for the 28px buttons on phones (up to 600px wide, the
+// CSS breakpoint where they shrink), 48px for the 40px ones wider. Passed to the CSS as --bar-height
+const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 : 48));
+const drawerHeight = computed(() => {
+  if (!barLayout.value) {
+    return Math.ceil(panelsHeight.value);
+  }
+  return Math.ceil(DRAWER_TOP + (drawerCollapsed.value ? 0 : panelsHeight.value) + barHeight.value);
+});
+
+// Phones and tablets, where the drawer runs along the bottom: it's always there, with a swipe strip at its top and a
+// bar of buttons at its bottom that turn its panels on and off (barTour, barControls, barInfo). Swiping down
+// collapses it to the strip and the bar and keeps what's on, so swiping up brings that back; with nothing on, it
+// brings up the tour. In place of the X's on the card, the controls and the info sheet.
+const barLayout = computed(() => !sidePanel.value && !hideUI.value);
+const drawerCollapsed = ref(false);
+const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.value || optionsInDrawer.value);
+function expandDrawer() {
+  drawerCollapsed.value = false;
+  if (!drawerHasPanels.value) {
+    showTour.value = true;
+  }
+}
+function collapseDrawer() {
+  if (drawerHasPanels.value) {
+    drawerCollapsed.value = true;
+  }
+}
+function toggleDrawerCollapsed() {
+  if (drawerCollapsed.value || !drawerHasPanels.value) {
+    expandDrawer();
+  } else {
+    collapseDrawer();
+  }
+}
+// Tour: shows the tour, or with it showing turns it off. Over an object's card it goes back to the tour's step.
+function barTour() {
+  const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && showTour.value;
+  showImagePicker.value = false;
+  drawerCollapsed.value = false;
+  sheet.value = null;
+  if (selectedObject.value) {
+    exploring.value = false;
+    back();
+    showTour.value = true;
+    return;
+  }
+  showTour.value = !showing;
+}
+// Controls: shows the controls (alongside the tour, if it's on), or with them showing turns them off
+function barControls() {
+  const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && showOptions.value;
+  showImagePicker.value = false;
+  drawerCollapsed.value = false;
+  sheet.value = null;
+  showOptions.value = !showing;
+}
+// Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
+function barInfo() {
+  const showing = !drawerCollapsed.value && !showImagePicker.value && generalInfoOpen.value;
+  showImagePicker.value = false;
+  drawerCollapsed.value = false;
+  if (showing) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("");
+  }
+}
+// About this image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
+function barTellMeMore() {
+  const showing = !drawerCollapsed.value && !showImagePicker.value && tellMeMoreOpen.value;
+  showImagePicker.value = false;
+  drawerCollapsed.value = false;
+  if (showing) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("tell-me-more");
+  }
+}
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
-  get: () => !showSplashScreen.value && (showTextSheet.value || tourNotFloating.value || optionsInDrawer.value),
+  get: () =>
+    !showSplashScreen.value && (barLayout.value || showTextSheet.value || tourNotFloating.value || optionsInDrawer.value),
   // Vuetify's swipe-to-close on the drawer closes the tour (or the info sheet), never the controls, which have
   // their own X. (A swipe down the tour's grab bar closes the tour itself first, then reaches here too, so "close
-  // the controls if they're all that's left" would close both.)
+  // the controls if they're all that's left" would close both.) In the bar layout the drawer has no swipe of its own
+  // (touchless): its strip collapses it instead.
   set: (open: boolean) => {
     if (!open) {
       showTextSheet.value = false;
@@ -1384,6 +1695,7 @@ const cssVars = computed(() => {
     "--thumbnail-color": thumbnailColor.value,
     "--tour-width": `${infoFraction}vw`,
     "--drawer-bottom-height": `${drawerHeight.value}px`,
+    "--bar-height": `${barHeight.value}px`,
     "--tour-max-width": "500px",
   };
 });
@@ -1468,7 +1780,6 @@ function onMove() {
 function onZoomChange(newZoom: number, oldZoom: number) {
   zooming.value = Math.abs((newZoom - oldZoom) / oldZoom) > 0.01;
   updateClosestPlace();
-  updateCircle(currentItem.value);
   if (zooming.value) {
     zoomTimeout = setTimeout(() => {
       zooming.value = false;
@@ -1484,12 +1795,13 @@ watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
 // zooming changes which images are in view (and so the main one) as much as panning does
 watch(zoomDeg, () => onMove());
-watch(showCircle, (_show: boolean) => updateCircle(currentItem.value));
+watch(showCircle, (_show: boolean) => {
+  updateCircle(selectedObject.value);
+});
 watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
   store.applySetting(["showConstellationLabels", show]);
 });
-watch(currentItem, updateCircle);
 watch(mode, (newMode: Mode) => {
   opacity.value = 100;
   const place = topLevelPlaces[newMode];
@@ -1536,8 +1848,9 @@ const { height, width, smAndDown } = useDisplay();
 const resetBeforeNext = ref(false);
 // The visitor moving the image out of view closes the tour; a tour step's own camera move never does, even one
 // that looks away from the image. So this tracks who moved the camera last: set when the visitor presses or
-// scrolls on the sky (on the WorldWideTelescope element) or presses one of WWT's keyboard pan/zoom keys, cleared
-// whenever a tour step runs. Not "is the pointer down": WWT keeps easing the view after a drag is released (in a
+// scrolls on the sky (on the WorldWideTelescope element), presses one of WWT's keyboard pan/zoom keys, or sends the
+// camera to an image themselves (its label on the sky, or the title bar's menu), cleared whenever a tour step runs.
+// Another image's tour never opens by itself: the tour closes, and the tour button opens the new one. Not "is the pointer down": WWT keeps easing the view after a drag is released (in a
 // quick flick, about 40% of the pan came after mouse-up), so the image often leaves the view only once the
 // button is already up.
 const visitorMovedCamera = ref(false);
@@ -1565,7 +1878,11 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
 });
 
 const isPortrait = computed(() => height.value >= width.value);
-const ROOMY_LANDSCAPE_MIN_HEIGHT = 600;
+// Below this the tour docks in the side drawer rather than floating at the bottom left, where it would run into the
+// controls panel under the button column. Measured with the smallest font (below ~847px tall): the panel ends at
+// y = 583 and the tallest floating card (a tour's last step) is 163px plus a 13px margin, so they meet at 759px tall;
+// this leaves a 16px gap. Taller tour text would need it raised.
+const ROOMY_LANDSCAPE_MIN_HEIGHT = 776;
 const shortViewport = computed(() => height.value < ROOMY_LANDSCAPE_MIN_HEIGHT);
 const isRoomyLandscape = computed(
   () =>
@@ -1579,15 +1896,6 @@ const tourNotFloating = computed(
     showTour.value && !showTextSheet.value &&
     !isRoomyLandscape.value,
 );
-// the tour is closed, in the layout where it would dock along the bottom
-// (not over the controls alone in the drawer: a swipe there should be about the tour, so it's left to the tour)
-const tourGrabVisible = computed(
-  () => !showTour.value && !showTextSheet.value && !isRoomyLandscape.value && !sidePanel.value &&
-    !showSplashScreen.value && !hideUI.value && !optionsInDrawer.value,
-);
-function openTour() {
-  showTour.value = true;
-}
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
 
 // closing the tour takes down whatever it put up
@@ -1595,6 +1903,8 @@ function cleanupTour() {
   showComparison(null);
   selectedObject.value = null;
   sheetComparison.value = null;
+  jwstB.show = false;
+  hubbleB.show = false;
 }
 
 watch(showTour, (open) => {
@@ -1609,9 +1919,10 @@ watch(showTour, (open) => {
         instant: currentTour.value.stepIndex.value !== 0,
       });
     }
-    return;
+  } else {
+    cleanupTour();
+    cancelMove();
   }
-  cleanupTour();
 });
 
 // the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
@@ -1632,6 +1943,7 @@ function objectComparisons(object: ObjectOfInterest | null) {
   return Array.isArray(keys) ? keys : [keys];
 }
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
+watch(selectedObject, updateCircle);
 
 
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
@@ -1639,6 +1951,7 @@ const exploring = ref(false);
 
 function selectObject(object: ObjectOfInterest) {
   showComparison(null);
+  drawerCollapsed.value = false;
   selectedObject.value = object;
   sheetComparison.value = null;
   flyToView(object.view, 2);
@@ -1719,6 +2032,12 @@ function closeSheet() {
   }
   showTour.value = false;
 }
+
+// the tour's last step (not a page over it): Close takes Next's place
+const onLastTourStep = computed(() => {
+  const tour = currentTour.value;
+  return !!tour && !onPage.value && tour.stepIndex.value === tour.steps.length - 1;
+});
 
 // on a page over the step the bottom row only has something in it for Tell Me More's Next
 const showTourControls = computed(() => !onPage.value || tellMeMoreNext.value);
@@ -1835,25 +2154,74 @@ watch(shownComparison, (key, oldKey) => {
   }
 });
 
+// Hints a step brings up (the gesture hint, the slider's pickers opened for it) are shown until they've been seen
+// once, and that's remembered in this browser under a key for each, so a step that calls for one later (or on another
+// visit) leaves it out. Storage can be unavailable (private browsing, blocked site data), and then it's remembered for
+// this visit only.
+function seenBefore(key: string) {
+  try {
+    return window.localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+function rememberSeen(key: string) {
+  try {
+    window.localStorage.setItem(key, "true");
+  } catch {
+    // not stored: remembered for this visit only, by the caller's own state
+  }
+}
+
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
-// until each is used or the step ends.
+// until each is used, SliderEndPicker's 8 seconds run out, or the step ends. Seen means one of them closed while the
+// step is still up (picked from, timed out, or clicked shut); leaving the step while they're open doesn't count.
+const PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
+let pickersSeen = seenBefore(PICKERS_SEEN_KEY);
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
 );
+const pickersOpenedByStep = ref(false);
 const bottomPickerOpen = ref(false);
 const topPickerOpen = ref(false);
-watch(stepOpensPickers, (open) => {
-  bottomPickerOpen.value = open;
-  topPickerOpen.value = open;
+watch(stepOpensPickers, (opens) => {
+  pickersOpenedByStep.value = opens && !pickersSeen;
+  bottomPickerOpen.value = pickersOpenedByStep.value;
+  topPickerOpen.value = pickersOpenedByStep.value;
+});
+watch([bottomPickerOpen, topPickerOpen], ([bottom, top], [wasBottom, wasTop]) => {
+  const closed = (wasBottom && !bottom) || (wasTop && !top);
+  if (closed && pickersOpenedByStep.value && stepOpensPickers.value) {
+    pickersSeen = true;
+    rememberSeen(PICKERS_SEEN_KEY);
+  }
+  // once both are shut, opening one again by hand is an ordinary menu, which a click elsewhere closes
+  if (!bottom && !top) {
+    pickersOpenedByStep.value = false;
+  }
 });
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
+// The gesture hint is seen (seenBefore) once it's closed with its X, clicked, or gone after its 8 seconds. Leaving the
+// step while it's still up doesn't count: it's only hidden then, so it shows again
+const GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
+const gestureShown = ref(!seenBefore(GESTURE_SEEN_KEY));
+watch(gestureShown, (shown) => {
+  if (!shown) {
+    rememberSeen(GESTURE_SEEN_KEY);
+  }
+});
+
 // a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
-// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
+// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are.
+// Only while the tour is running: currentTour also changes when panning brings another image to the middle, and its
+// step's settings then would change the controls under someone exploring (turning the labels off, say, until they
+// tick them again). Not while an object's card is open with the tour otherwise closed (exploring) either: that
+// opens the sheet, not the tour, and a step's labels off would close the card at once. Opening the tour applies them.
 watch(
-  () => currentTour.value?.stepContent.value,
+  () => (showTour.value && !exploring.value ? currentTour.value?.stepContent.value : undefined),
   (step) => {
     if (step?.showLabels !== undefined) {
       showLabels.value = step.showLabels;
@@ -1888,26 +2256,69 @@ function handleTourAction(action: string) {
     return;
   }
   if (action === "tell-me-more") {
-    infoSheetTab.value = "tell-me-more";
-    showTextSheet.value = true;
-    return;
-  }
-  if (action === "show-another") {
-    showImagePicker.value = true;
+    openInfoSheet("tell-me-more");
     return;
   }
   console.warn(`Unhandled tour action: ${action}`);
 }
 
-// Tell Me More is only reached from the tour, so the info button reopens the sheet on its usual tabs
+// The info sheet shows one page at a time, with no tab bar. Two buttons open it: the "i" on Roman's science (which
+// links to the user guide, and the guide back to it), and the lightbulb on Tell Me More about the image in view. A
+// button switches the sheet to its page, or closes the sheet if its page (or, for the "i", the guide) is already up.
+// The tab "" is the first page, Roman's science (TabbedSheet's default).
+const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value !== "tell-me-more");
+// the buttons the current step disables (TourSetup.disabledButtons), only while the tour's running
+const disabledButtons = computed<DockButton[]>(() =>
+  showTour.value && !exploring.value ? (currentTour.value?.stepContent.value.disabledButtons ?? []) : [],
+);
+function buttonDisabled(button: DockButton) {
+  return disabledButtons.value.includes(button);
+}
+
+// on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
+const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
+
+// The bar layout's overlays (the image picker and the "i" pages): the bar's height for their CSS (--bar-height), and
+// a tap on the scrim around the box (the dialog's content element itself, not anything in the box) closes them. The
+// bar is outside the dialog, so its buttons' own toggles aren't affected.
+function overlayContentProps(close: () => void) {
+  return {
+    style: { "--bar-height": `${barHeight.value}px` },
+    onClick: (event: MouseEvent) => {
+      if (event.target === event.currentTarget) {
+        close();
+      }
+    },
+  };
+}
+// Tell Me More has its own comparison slider, so the one over the sky steps aside
+const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
+// (sets the sheet directly: showTextSheet's setter toggles it, which would close a sheet already open on the other face)
+function openInfoSheet(tab: "" | "tell-me-more") {
+  infoSheetTab.value = tab;
+  sheet.value = "text";
+}
+function toggleGeneralInfo() {
+  if (generalInfoOpen.value) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("");
+  }
+}
+function toggleTellMeMore() {
+  if (tellMeMoreOpen.value) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("tell-me-more");
+  }
+}
+
+// closed on Tell Me More, the sheet reopens (from anywhere that just opens it) on its general face
 watch(showTextSheet, (open) => {
   if (!open && infoSheetTab.value === "tell-me-more") {
     infoSheetTab.value = "";
   }
 });
-
-// Tell Me More has its own comparison slider, so the one over the sky steps aside
-const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
 
 // the comparisons the current tour's image offers in Tell Me More
 const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
@@ -2055,6 +2466,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  // so #options-content can open by the column
+  position: relative;
 }
 
 .svg-inline--fa {
@@ -2067,11 +2480,10 @@ body {
   gap: 10px;
   align-items: flex-end;
   height: auto;
-  // so #options-content can open below the whole column
-  position: relative;
 }
 
-#top-content .icon-wrapper {
+#top-content .icon-wrapper,
+#drawer-bar .icon-wrapper {
   // hack so that non-square icons don't look like ovals
   border-radius: 99999px !important;
   aspect-ratio: 1/1;
@@ -2097,8 +2509,22 @@ body {
   }
 }
 
+// on phones the bar's buttons are about 20% smaller than the top ones there: 28px across rather than 34
+@media (width <= 600px) {
+  #drawer-bar .icon-wrapper {
+    padding: 5px !important;
+
+    > .v-icon {
+      font-size: 14px !important;
+      width: 14px !important;
+      height: 14px !important;
+    }
+  }
+}
+
 // pressed state, as in voyager-light-day: filled with the button color, icon in the dark navy
-#top-content .icon-wrapper.sheet-toggle.active {
+#top-content .icon-wrapper.sheet-toggle.active,
+#drawer-bar .icon-wrapper.sheet-toggle.active {
   background-color: rgb(var(--v-theme-secondary));
   border-color: rgb(var(--v-theme-secondary));
   color: rgb(var(--v-theme-roman-dark-navy));
@@ -2121,51 +2547,6 @@ body {
   }
 }
 
-// a band along the bottom of the sky with a grab bar in the middle, mirroring the strip along the top of the
-// docked tour sheet; the whole band takes the swipe or tap
-#tour-grab {
-  display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  // taller than the open sheet's strip, as a bigger target for the swipe up; the bar keeps the same distance
-  // below the top edge
-  height: 2.25rem;
-  padding: 0;
-  // drawn as the docked tour drawer peeking up from the bottom: its navy at 0.8 and its one light-cyan edge
-  // (see #tour-location.tour-docked). Only the background is see-through; the bar stays fully opaque
-  background: rgba(var(--v-theme-surface), 0.8);
-  border: none;
-  border-top: 2px solid rgb(var(--v-theme-primary));
-  // v-touch listens passively, so without this the browser also gets the swipe
-  touch-action: none;
-
-  &::before {
-    content: "";
-    position: absolute;
-    // the same distance below the top edge as the bar on the open sheet, so it stays put as the sheet opens
-    top: calc(0.5rem - 1.5px);
-    left: 42.5%;
-    width: 15%;
-    height: 3px;
-    border-radius: 100px;
-    // matches the grab bar on the open tour sheet (TourSheet's .tour-sheet-grab, in its accent colour), and the
-    // buttons, so it reads as something to use
-    background: rgb(var(--v-theme-secondary));
-  }
-}
-
-@media (pointer: coarse) {
-  #tour-grab {
-    display: block;
-  }
-
-  // the slider row sits just above the band rather than under it
-  #main-content.has-tour-grab #bottom-content {
-    bottom: 2.25rem;
-  }
-}
 
 #body-logos {
   align-self: flex-end;
@@ -2420,17 +2801,20 @@ button:focus-visible,
 // the panel the control button opens, styled like voyager-light-day's #frame-controls
 #options-content {
   position: absolute;
+  // under the whole button column, its left edge in line with the buttons
   top: calc(100% + 10px);
-  right: 0;
+  left: 0;
   // the column is only a button wide, so size to the checkboxes instead
   width: max-content;
-  // on short screens (landscape phones) it would run off the bottom, so it scrolls instead. It opens
-  // about 116px down, below the button column, so this leaves a ~12px gap at the bottom
-  max-height: calc(100dvh - 128px);
+  // It opens 266px down: #top-content's 16px, the five 40px buttons and their four 10px gaps (240px), and this 10px.
+  // Leaving 16px at the bottom, a short screen scrolls it rather than running it off the bottom (a landscape phone,
+  // 390px tall, gets a ~108px window onto it)
+  max-height: calc(100dvh - 282px);
   overflow-y: auto;
   padding: 8px;
   pointer-events: auto;
-  background-color: rgba(0, 0, 0, 0.8);
+  // the floating tour card's background (TourSheet's background-color in the template), so the two match
+  background-color: rgba(var(--v-theme-surface), 0.8);
   border: 1px solid rgb(var(--v-theme-secondary));
   border-radius: 5px;
   font-size: var(--default-font-size);
@@ -2788,6 +3172,171 @@ h4 {
   flex: none;
 }
 
+// The bar layout (barLayout): the drawer is the swipe strip, the panels, and the bar of buttons, top to bottom. The
+// strip carries the drawer's light-cyan top edge (red with an object's card up, as the card's edge is elsewhere), in
+// place of the card's and the controls' own, so the edge stays put as the panels change and as the drawer collapses.
+#drawer.drawer-bar {
+  border-width: 0;
+}
+
+// the info sheet's one line linking Roman's science and the user guide (in place of a tab bar)
+.info-sheet-page-link {
+  display: block;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.25rem 0;
+  color: rgb(var(--v-theme-secondary));
+  font-size: var(--default-font-size);
+  font-weight: bold;
+  text-align: left;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+#drawer-panels {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+#drawer-grab {
+  display: block;
+  flex: none;
+  position: relative;
+  height: calc(2px + 1.5rem);
+  padding: 0;
+  background: none;
+  border: none;
+  border-top: 2px solid rgb(var(--v-theme-primary));
+  cursor: pointer;
+  // v-touch listens passively, so without this the browser also gets the swipe (pull-to-refresh on Android)
+  touch-action: none;
+
+  // the same bar as the tour sheet's own strip (TourSheet's .tour-sheet-grab)
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(0.5rem - 1.5px);
+    left: 42.5%;
+    width: 15%;
+    height: 3px;
+    border-radius: 100px;
+    background: rgb(var(--v-theme-secondary));
+  }
+}
+
+#drawer.drawer-object #drawer-grab {
+  border-top-color: rgb(var(--v-theme-highlight));
+}
+
+// barHeight tall
+#drawer-bar {
+  flex: none;
+  margin-block-start: auto;
+  height: var(--bar-height);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: rgb(var(--v-theme-background-darker-navy));
+}
+
+// the card and the controls go without their own top edge and the space it took (the strip has the edge). The extra
+// .drawer-bottom outranks the docked card's edge rules further down (#drawer.drawer-bottom ... .info-box)
+#drawer.drawer-bottom.drawer-bar #tour-location.tour-docked .tour-sheet.info-box {
+  border-top: none;
+  --pad-top: 0px;
+}
+
+#drawer.drawer-bar #options-dock {
+  border-top: none;
+}
+
+// An object's card's X (TourSheet's; the bar layout's only X) sits across the card's top edge, half in the drawer's
+// swipe strip (below), so it's above the text. So the card lets it show past that edge, and TourSheet's float for it
+// (its ::before, which in this flex-column text area would be a 28px item above the text, pushing it off centre) goes.
+// A title that starts at the very top (a card full of text) keeps clear of the X's lower half (22px wide).
+#drawer.drawer-bar #tour-location.tour-docked .tour-sheet:has(> .tour-sheet-close) {
+  overflow: visible;
+
+  .selected-info-scroll::before {
+    content: none;
+  }
+
+  .selected-object-card h3 {
+    padding-right: 1.75rem;
+  }
+}
+
+// With the controls beside the card, the X goes at the top right of the text's column rather than the card's corner,
+// which is over the panel. (An absolutely placed grid item is placed in the grid area it names: row 1 of the first
+// column. Start and end lines both, since Less would divide "1 / 2".)
+#drawer.drawer-bar #tour-location .tour-sheet.controls-beside-text:has(> #options-content) > .tour-sheet-close {
+  grid-row-start: 1;
+  grid-row-end: 2;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  // at the text's right edge within the column, as below (the column's own edge where the text fills it)
+  right: ~"max(0px, calc((100% - var(--tour-text-max-width)) / 2))";
+}
+
+// The X at the right end of the text rather than the card's corner, where the text is kept narrower than the card (a
+// wide screen with the controls closed): the text is centred at --tour-text-max-width, so its right edge is half the
+// leftover width in from the card's edge. Where the text fills the card (phones), its edge is the card's side padding
+// (TourSheet's --pad-side) in. (Escaped, so Less leaves max() and the division to the browser.)
+// Across the card's top edge: the 22px X starts 10px up into the 24px strip, about 4px below its grab bar (which ends
+// 0.5rem + 1.5px down the strip), so it never overlaps the bar, wherever it sits across. (.drawer-bottom outranks the
+// docked card's own X rule further down.)
+#drawer.drawer-bottom.drawer-bar #tour-location.tour-docked .tour-sheet.info-box > .tour-sheet-close {
+  top: -10px;
+  right: ~"max(var(--pad-side), calc((100% - var(--tour-text-max-width)) / 2))";
+}
+
+// The scrim around the overlays in the bar layout (the image picker and the "i" pages): the image picker's own dimmed,
+// blurred look. Defined here only; on :root because Vuetify puts dialogs outside #app.
+:root {
+  --overlay-scrim: rgba(0, 0, 0, 0.6);
+  --overlay-scrim-blur: 5px;
+}
+
+// The overlays in the bar layout cover the screen down to the bar (barHeight), so the bar stays in view and usable,
+// with the scrim; the overlay itself is a box 90% of that each way, in the middle.
+// (--bar-height is passed on their content-props: Vuetify puts dialogs outside #app, where cssVars don't reach)
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar {
+  height: calc(100% - var(--bar-height));
+  max-height: calc(100% - var(--bar-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--overlay-scrim);
+  backdrop-filter: blur(var(--overlay-scrim-blur));
+
+  > .overlay-box {
+    width: 90%;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  // the "i" pages' sheet fills its box, and scrolls inside it
+  .overlay-box > .info-overlay {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // ImagePicker sizes its grid to the viewport (100svh less its 3rem heading); in the box it takes what's left of the
+  // box instead. (The extra classes outrank its scoped rule.)
+  .overlay-box .image-picker {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+  }
+}
+
 // The controls in the bottom drawer: a panel of their own (a rounded secondary-blue frame, with its own X), on the
 // tour card or alone in the drawer, so it's clear they open and close apart from the tour. A plain grid of
 // checkboxes, without the headings, 2 x 3 (the drawer's height counts on these three rows: controlsHeight):
@@ -3025,8 +3574,9 @@ h4 {
   }
 }
 
+// the side drawer opens on the left, beside the buttons that open it, so its sky-facing edge is its right one
 #drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
-  border-left: 2px solid rgb(var(--v-theme-primary));
+  border-right: 2px solid rgb(var(--v-theme-primary));
   // with no top border the text would start 4px down; the floating box's top padding instead
   --pad-top: 0.75rem;
 }
@@ -3040,6 +3590,12 @@ h4 {
 #drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
   border-left: none;
   border-top-color: rgb(var(--v-theme-highlight));
+}
+
+// and in the side drawer (on the left), on its sky-facing right edge, in place of the cyan
+#drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: none;
+  border-right: 3px solid rgb(var(--v-theme-highlight));
 }
 
 // Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it

@@ -23,6 +23,7 @@
     <v-list
       class="slider-end-picker-list"
       density="compact"
+      bg-color="background-darker-navy"
     >
       <v-list-item
         v-for="option in options"
@@ -47,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onUnmounted, watch } from "vue";
 
 export interface SliderEndOption {
   value: string;
@@ -74,6 +75,20 @@ const open = defineModel<boolean>("open", { default: false });
 
 const current = computed(() => props.options.find((option) => option.value === modelValue.value));
 const colorStyle = computed(() => ({ color: current.value?.color, borderColor: current.value?.borderColor }));
+
+// An open menu closes by itself after 8 seconds if nothing is picked, as the gesture hint (SplashGesture) does,
+// however it was opened: by a click, or by a step (openSliderPickers)
+const OPEN_TIMEOUT_MS = 8000;
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+watch(open, (isOpen) => {
+  clearTimeout(closeTimer);
+  if (isOpen) {
+    closeTimer = setTimeout(() => {
+      open.value = false;
+    }, OPEN_TIMEOUT_MS);
+  }
+}, { immediate: true });
+onUnmounted(() => clearTimeout(closeTimer));
 </script>
 
 <style scoped lang="less">
@@ -113,5 +128,16 @@ button.slider-end-picker:hover {
   flex: none;
   font-size: 0.75em;
   color: #bbb;
+}
+
+// the picked one stands out from the rest: a lighter navy fill and bold light-cyan text, in place of Vuetify's faint
+// active tint
+.slider-end-picker-list .v-list-item--active {
+  background: rgb(var(--v-theme-roman-dark-navy));
+  color: rgb(var(--v-theme-roman-light-cyan)) !important;
+
+  :deep(.v-list-item__overlay) {
+    opacity: 0;
+  }
 }
 </style>
