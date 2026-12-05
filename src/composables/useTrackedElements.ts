@@ -326,8 +326,19 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
    */
   function getScreenPositionAndVisibility(el: TrackedHTMLElement): [ScreenPosition, boolean] {
     const screen = getScreenPosition(el);
-    const visible = checkPointContainedByDiv(screen, parentElementRect.value);
+    const visible = inFrontOfCamera(getWorldPosition(el)) && checkPointContainedByDiv(screen, parentElementRect.value);
     return [screen, visible];
+  }
+
+  /**
+   * Whether a point on the sky is within 90 degrees of the view's center, i.e. in front of the camera. WWT's
+   * findScreenPointForRADec also projects points behind the camera onto the screen, mirrored through its center, so
+   * without this an element for something on the far side of the sky shows up as a ghost when looking the other way.
+   */
+  function inFrontOfCamera(world: WorldPosition): boolean {
+    const ra = world.ra * D2R;
+    const dec = world.dec * D2R;
+    return Math.sin(dec) * Math.sin(store.decRad) + Math.cos(dec) * Math.cos(store.decRad) * Math.cos(ra - store.raRad) > 0;
   }
 
   /**
