@@ -8,11 +8,12 @@ Nothing in this repo enforces this for you. The original setup used Claude Code 
 
 ### What is embargoed
 
-Every file named `*-embargo.*` is embargoed. They are git-ignored, so they're never committed, and they may not exist in your copy at all.
+Every file named `*-embargo.*`, and everything in `src/embargo/`, is embargoed. Since Dec 5, 2026 the team commits them to the private GitHub repo (they used to be git-ignored), so they're in your checkout and in the git history. That changes where they're stored, not who may read them: every rule below still applies until Dec 7, 2026.
 
 - `src/embargo/comparisons-embargo.ts`: comparison imagesets (names) for the real tours.
 - `src/embargo/objectsOfInterest-embargo.ts`: objects of interest (names, coordinates).
 - `src/embargo/tourText-embargo.ts`: the real tour titles, text and starting views.
+- `src/embargo/imageInfo-embargo.ts` and `src/embargo/footprints/`: Tell Me More write-ups and footprints for the real images.
 - `public/image?-embargo.wtml` and `public/comparisons-embargo.wtml`: the real image WTMLs.
 
 Treat these as sensitive too, even though they're committed:
@@ -29,10 +30,12 @@ Treat these as sensitive too, even though they're committed:
 ### Your responsibilities
 
 - **Don't read embargoed files**, and don't print them, `grep` them, `cat` them or diff them. That includes broad searches such as `grep -r src` or `git diff` that would show their contents. Exclude them explicitly.
+- **Git shows them now that they're committed.** Plain `git diff`, `git show`, `git log -p`, `git grep`, `git stash show -p` and merge or conflict output all include these files. Always exclude them with pathspecs, for example `git diff -- . ':!src/embargo' ':!*-embargo.*' ':!src/tourIndex.ts' ':!src/tour/tour[A-F].ts'`.
+- **Merge conflicts in embargoed or sensitive files** are the user's to resolve. Alternatively, fix them blind with a script that prints only counts.
 - **If you must change one, do it blind.** Use a script that matches known structure and prints only counts, never values. Alternatively, write the script and ask the user to run it.
-- **Never put embargoed content** into tracked files, commit messages, notes, PR descriptions or your replies.
+- **Never put embargoed content** into files that aren't embargoed, commit messages, notes, PR descriptions or your replies.
 - **Don't look at the running app with a screenshot or page text** while the embargo set is selected in `src/disembargo.ts`, because the sky shows the images and the labels show the names. With the Rubin set selected, the app shows only public data.
-- **Before any commit,** check that no `*-embargo.*` file is staged, and that nothing embargoed has leaked into a tracked file.
+- **Before any commit,** check that nothing embargoed has leaked into a file that isn't embargoed, a commit message or a PR description. Committing the embargoed files themselves is fine, but only to the private repo. Never push them to a public remote or fork before Dec 7, 2026.
 - When you're unsure whether something is embargoed, treat it as embargoed and ask.
 
 ### Optional: tooling
