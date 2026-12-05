@@ -1059,7 +1059,6 @@ const zooming = ref(false);
 const opacity = ref(100);
 
 let zoomTimeout: ReturnType<typeof setTimeout> | null = null;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const backgroundColor = computed(() => theme.global.current.value.colors.surface);
 const accentColor = computed(() => theme.global.current.value.colors.primary);
 const accentColor2 = computed(() => theme.global.current.value.colors.secondary);

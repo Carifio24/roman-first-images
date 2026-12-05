@@ -21,6 +21,7 @@ export type Prettify<T> = {
   [K in keyof T]: T[K];
 } & {};
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface TourStepOptions extends BaseTourStepOptions {}
 
 /** the dock's buttons (the desktop column has the same ones): Tour, Controls, About this image (the lightbulb),
