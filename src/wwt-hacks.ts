@@ -147,6 +147,11 @@ interface SlewMover {
  * the end view instead, which is what WWT returns from the next frame on.
  *
  * ViewMoverSlew isn't exported, so its prototype is patched the first time WWT starts one.
+ *
+ * It also leaves the foreground image's opacity alone. WWT counts opacity as part of the camera: a move takes the
+ * opacity there was as it started, as its start and its end, and every frame replaces the camera with the move's,
+ * opacity and all. So opacity set during a move (the slider, or Roman put back to full strength under a comparison
+ * picked as an object's card flies in) was undone on the next frame. Each frame now keeps the opacity there is.
  */
 export function patchSlewMover() {
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -159,11 +164,12 @@ export function patchSlewMover() {
       const slew = Object.getPrototypeOf(mover) as SlewMover;
       const getPosition = slew.get_currentPosition;
       slew.get_currentPosition = function (this: SlewMover) {
-        const position = getPosition.call(this);
+        let position = getPosition.call(this);
         if (Number.isNaN(position.zoom)) {
           this._complete = true;
-          return this._to.copy();
+          position = this._to.copy();
         }
+        position.opacity = WWTControl.singleton.renderContext.viewCamera.opacity;
         return position;
       };
     }
