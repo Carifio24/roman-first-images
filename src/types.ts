@@ -52,7 +52,6 @@ export interface TourSetup extends BaseTourStepContent <TourStepOptions> {
   disabledButtons?: DockButton[];
   /** show the objects of interest on the sky */
   objects?: boolean;
-  final?: boolean;
   /** show the splash gesture (the "drag/zoom" hint) while this step is up */
   showGesture?: boolean;
   /** show labels for Objects of interest on this step */

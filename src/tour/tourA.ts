@@ -62,7 +62,6 @@ export function createTourA(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourAText["where-next"].text,
       objects: true,
-      final: true,
       setup: async () => {
         showComparison(null);
       },

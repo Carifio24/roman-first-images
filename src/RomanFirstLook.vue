@@ -592,17 +592,26 @@
                     </template>
                   </tour-content>
                 </template>
-                <!-- a page over a tour step goes back to it with its X (closeSheet). Only a comparison from Tell Me More
-                     has a Next -->
+                <!-- In Next's place: on the tour's last step, Close, which turns the tour off; and on a comparison opened
+                     from Tell Me More, its way back there. (A page over a tour step otherwise goes back to it with its
+                     X, closeSheet) -->
                 <template
-                  v-if="tellMeMoreNext"
+                  v-if="tellMeMoreNext || onLastTourStep"
                   #next="{ buttonProps }"
                 >
                   <v-btn
+                    v-if="tellMeMoreNext"
                     v-bind="buttonProps"
                     @click="handleTourAction('tell-me-more')"
                   >
                     Tell me more
+                  </v-btn>
+                  <v-btn
+                    v-else
+                    v-bind="buttonProps"
+                    @click="handleTourAction('close')"
+                  >
+                    Close
                   </v-btn>
                 </template>
               </tour-sheet>
@@ -1973,6 +1982,12 @@ function closeSheet() {
   showTour.value = false;
 }
 
+// the tour's last step (not a page over it): Close takes Next's place
+const onLastTourStep = computed(() => {
+  const tour = currentTour.value;
+  return !!tour && !onPage.value && tour.stepIndex.value === tour.steps.length - 1;
+});
+
 // on a page over the step the bottom row only has something in it for Tell Me More's Next
 const showTourControls = computed(() => !onPage.value || tellMeMoreNext.value);
 
@@ -2191,10 +2206,6 @@ function handleTourAction(action: string) {
   }
   if (action === "tell-me-more") {
     openInfoSheet("tell-me-more");
-    return;
-  }
-  if (action === "show-another") {
-    showImagePicker.value = true;
     return;
   }
   console.warn(`Unhandled tour action: ${action}`);

@@ -57,7 +57,6 @@ export function createTourRubinA(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourRubinAText["where-next"].text,
       objects: true,
-      final: true,
       setup: async () => {
         showComparison(null);
       },
