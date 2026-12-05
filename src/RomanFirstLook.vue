@@ -496,7 +496,7 @@
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'"
                 :text-color="`rgb(var(--v-theme-primary))`"
                 :font-size="`var(--default-font-size)`"
-                :show-close="!barLayout"
+                :show-close="!barLayout || onPage"
                 :swipe-to-close="tourNotFloating && !sidePanel && !barLayout"
                 :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
@@ -1357,12 +1357,12 @@ const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFractio
 // card) and the controls, on the card or alone. Each piece is a fixed height, so the drawer never changes with what
 // a step says, only with which pieces are open. The card holds a set number of lines of text (a step that runs
 // over scrolls, which is the cue to cut it): 3 for a tour step, and 4 for an object's card, its title and three
-// lines of description. On phones an object's card also keeps the controls' room while they're closed, so its
-// description runs on into it and the card stays the same height either way.
+// lines of description. An object's card has no Back/Next row, so no room for one.
 // On phones the controls go between the text and the bottom row. From CONTROLS_BESIDE_TEXT_MIN_WIDTH they go beside
 // the text and its bottom row instead, which keeps its lines short: wide enough there that the text column keeps at
 // least the width it has on a 360px phone beside the panel's ~340px. There they take no height of their own: the
-// card (at least 141px) is always taller than the panel (at most ~116px).
+// card (at least ~102px, an object's at the smallest font) is taller than the panel (at most ~116px at the largest
+// font, where an object's card is ~120px).
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
@@ -1376,11 +1376,8 @@ const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(vie
 const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
 const cardTextLines = computed(() => (objectCardOpen.value ? 4 : 3));
 // a tour step's card gets this much room beyond its 3 lines; an object's card doesn't
-const TOUR_STEP_EXTRA_HEIGHT = 12;
 // the text is 1.5 lines per font size, plus its 2px bottom padding
-const textHeight = computed(
-  () => cardTextLines.value * 1.5 * fontPx.value + 2 + (objectCardOpen.value ? 0 : TOUR_STEP_EXTRA_HEIGHT),
-);
+const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
 // the framed 2 x 3 controls: each checkbox row is 2 font sizes tall, plus 4px padding and a 1px border, top and bottom
 const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
 // The panels' height: the info sheet, or the tour card and the controls on it or alone
@@ -1390,12 +1387,13 @@ const panelsHeight = computed(() => {
   if (showTextSheet.value) {
     height = (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
-    // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap, 28px Back/Next row and 12px
-    // bottom padding. In the bar layout the strip is the drawer's own (DRAWER_TOP), above the card
-    height = (barLayout.value ? 0 : 26) + textHeight.value + 8 + 28 + 12;
+    // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap and 28px Back/Next row, where
+    // there is one (showTourControls); and 12px bottom padding. In the bar layout the strip is the drawer's own
+    // (DRAWER_TOP), above the card
+    height = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
   }
-  if ((controlsOnCard || (tourNotFloating.value && objectCardOpen.value)) && !controlsBesideText.value) {
-    // under the text, with the 8px gap above it (or, on an object's card, kept for the text while they're closed)
+  if (controlsOnCard && !controlsBesideText.value) {
+    // under the text, with the 8px gap above it
     height += controlsHeight.value + 8;
   } else if (optionsInDrawer.value && !controlsOnCard) {
     // in a strip of its own under a 2px edge (the drawer's own, in the bar layout), with 8px above and below
@@ -2909,6 +2907,30 @@ h4 {
 
 #drawer.drawer-bar #options-dock {
   border-top: none;
+}
+
+// An object's card's X (TourSheet's; the bar layout's only X). The text area is a flex column here, where TourSheet's
+// float for the X (its ::before) would be a 28px item above the text, pushing it off centre; so it goes, and the
+// title keeps clear of the X itself (22px wide, 6px in).
+#drawer.drawer-bar #tour-location.tour-docked .tour-sheet:has(> .tour-sheet-close) {
+  .selected-info-scroll::before {
+    content: none;
+  }
+
+  .selected-object-card h3 {
+    padding-right: 1.75rem;
+  }
+}
+
+// With the controls beside the card, the X goes at the top right of the text's column rather than the card's corner,
+// which is over the panel. (An absolutely placed grid item is placed in the grid area it names: row 1 of the first
+// column. Start and end lines both, since Less would divide "1 / 2".)
+#drawer.drawer-bar #tour-location .tour-sheet.controls-beside-text:has(> #options-content) > .tour-sheet-close {
+  grid-row-start: 1;
+  grid-row-end: 2;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  right: 0;
 }
 
 // the image picker in the bar layout: full screen down to the bar (BAR_HEIGHT), so the bar stays in view and usable
