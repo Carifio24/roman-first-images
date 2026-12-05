@@ -320,7 +320,7 @@
                   :key="index"
                   :title="place.get_name()"
                   :active="index === mode"
-                  @click="gotoMainImage(index, true)"
+                  @click="goToImageFromMenu(index)"
                 >
                   <template #prepend>
                     <imageset-preview
@@ -1264,6 +1264,13 @@ function updateCircle(item: Item | null) {
 }
 
 import { copyPlace } from "./wwt-hacks";
+// the title bar's image menu: the visitor sending the camera to an image, so an open tour closes if it's another
+// image's (see visitorMovedCamera)
+function goToImageFromMenu(index: Mode) {
+  visitorMovedCamera.value = true;
+  gotoMainImage(index, true);
+}
+
 function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
   item.set_zoomLevel(zoomLevelForPlace(item) * 1.2);
@@ -1335,6 +1342,9 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
 
     const instant = selection === "dblclick";
     if (selection !== "folder") {
+      // the visitor sending the camera to an image (clicking its label on the sky), so an open tour closes if it's
+      // another image's (see visitorMovedCamera)
+      visitorMovedCamera.value = true;
       store.gotoTarget({
         place: item,
         noZoom: false,
@@ -1659,8 +1669,9 @@ const { height, width, smAndDown } = useDisplay();
 const resetBeforeNext = ref(false);
 // The visitor moving the image out of view closes the tour; a tour step's own camera move never does, even one
 // that looks away from the image. So this tracks who moved the camera last: set when the visitor presses or
-// scrolls on the sky (on the WorldWideTelescope element) or presses one of WWT's keyboard pan/zoom keys, cleared
-// whenever a tour step runs. Not "is the pointer down": WWT keeps easing the view after a drag is released (in a
+// scrolls on the sky (on the WorldWideTelescope element), presses one of WWT's keyboard pan/zoom keys, or sends the
+// camera to an image themselves (its label on the sky, or the title bar's menu), cleared whenever a tour step runs.
+// Another image's tour never opens by itself: the tour closes, and the tour button opens the new one. Not "is the pointer down": WWT keeps easing the view after a drag is released (in a
 // quick flick, about 40% of the pan came after mouse-up), so the image often leaves the view only once the
 // button is already up.
 const visitorMovedCamera = ref(false);
@@ -2013,9 +2024,13 @@ watch(gestureShown, (shown) => {
 });
 
 // a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
-// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
+// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are.
+// Only while the tour is running: currentTour also changes when panning brings another image to the middle, and its
+// step's settings then would change the controls under someone exploring (turning the labels off, say, until they
+// tick them again). Not while an object's card is open with the tour otherwise closed (exploring) either: that
+// opens the sheet, not the tour, and a step's labels off would close the card at once. Opening the tour applies them.
 watch(
-  () => currentTour.value?.stepContent.value,
+  () => (showTour.value && !exploring.value ? currentTour.value?.stepContent.value : undefined),
   (step) => {
     if (step?.showLabels !== undefined) {
       showLabels.value = step.showLabels;
