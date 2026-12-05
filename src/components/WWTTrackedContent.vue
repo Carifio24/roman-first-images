@@ -1,7 +1,7 @@
 <script setup lang="ts">
 //  eslint-disable @typescript-eslint/no-unused-vars
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
-import { useTrackedElements, UseTrackedElementsReturn, TrackedHTMLElement } from "@/composables/useTrackedElements";
+import { useTrackedElements, UseTrackedElementsReturn, TrackedHTMLElement, Offset } from "@/composables/useTrackedElements";
 
 import { Place } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
@@ -20,8 +20,10 @@ interface WWTTrackedContentProps {
   dec?: Degree;
   name?: string;
   place?: Place; // Optional place object, if needed
-  offsetRa?: Degree;
+  offsetRA?: Degree;
   offsetDec?: Degree;
+  offsetRadius?: number;
+  offsetTheta?: Degree;
   offsetX?: Degree; // Degree offset in the screen X direction
   offsetY?: Degree; // Degree offset in the screen Y direction
   visible?: boolean;
@@ -112,25 +114,22 @@ function onDoubleClick(event: MouseEvent) {
 
 const ute = ref<UseTrackedElementsReturn | null>(null);
 
-const _rot = computed(() => {
-  return { sin: Math.sin(store.rollRad), cos: Math.cos(store.rollRad) };
-});
-
-if (props.offsetX !== undefined && props.offsetY !== undefined) {
-  console.error(
-    "While supported, I am not sure the he simple 2D rotation transforms for offsetX and offsetY are correct.",
-  );
+function makeOffset(props: WWTTrackedContentProps): Offset | null {
+  let offset: Offset | null;
+  if (props.offsetX != undefined && props.offsetY != undefined) {
+    offset = { offsetX: props.offsetX, offsetY: props.offsetY };
+  } else if (props.offsetRA != undefined && props.offsetDec != undefined) {
+    offset = { offsetRA: props.offsetRA, offsetDec: props.offsetDec };
+  } else if (props.offsetRadius != undefined && props.offsetTheta != undefined) {
+    offset = { offsetRadius: props.offsetRadius, offsetTheta: props.offsetTheta };
+  } else {
+    offset = null;
+  }
+  return offset;
 }
 
-// This will get
-const offsetRA = ref<Degree>(props.offsetRa ?? 0);
-const offsetDec = ref<Degree>(props.offsetDec ?? 0);
+const offset = makeOffset(props);
 
-if (props.offsetX !== undefined && props.offsetY !== undefined) {
-  // throw and error and return if offsetX and offsetY are provided
-  console.error("offsetX and offsetY ARE not setup. Rotate the coordinates before passing them to the component.");
-  throw new Error("offsetX and offsetY are not supported yet. Please use offsetRa and offsetDec instead.");
-}
 
 // If we want it maintain the same orientation relative to the Screen we need to use this
 // const offsetRA = computed(() => {
@@ -159,10 +158,11 @@ onMounted(() => {
       trackedElement.value = ute.value.placeElement(
         parent.value as HTMLElement | null,
         {
-          ra: ra.value + offsetRA.value,
-          dec: dec.value + offsetDec.value,
+          ra: ra.value,
+          dec: dec.value,
         },
         name.value,
+        offset,
       );
       updateVisibility(props.visible);
     })
@@ -188,12 +188,16 @@ function updateVisibility(visible: boolean) {
 watch(() => props.visible, updateVisibility);
 
 watch(
-  () => [props.ra, props.dec, offsetRA.value, offsetDec.value],
-  ([newRa, newDec, newOffsetRA, newOffsetDec]) => {
+  () => [
+    props.ra, props.dec,
+    props.offsetRA, props.offsetDec,
+    props.offsetRadius, props.offsetTheta,
+    props.offsetX, props.offsetY],
+  ([newRa, newDec, ..._rest]) => {
     if (!trackedElement.value) return;
     trackedElement.value.move({
-      ra: (newRa ?? ra.value) + (newOffsetRA ?? offsetRA.value),
-      dec: (newDec ?? dec.value) + (newOffsetDec ?? offsetDec.value),
+      ra: (newRa ?? ra.value),
+      dec: (newDec ?? dec.value),
     });
     if (ready.value && ute.value) {
       ute.value.updateElements();
