@@ -17,7 +17,7 @@
           text="Hide controls"
           location="start"
           :open-on-focus="!isiOS"
-          :open-on-hover="true"
+          :open-on-hover="!isiOS"
           :open-on-click="!isMobile"
         >
           <template #activator="{ props: tooltipProps }">
@@ -235,6 +235,7 @@
               tooltip-text="Show tour"
               tooltip-location="end"
               :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleTour"
@@ -251,6 +252,7 @@
               tooltip-text="Show information"
               tooltip-location="end"
               :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
             />
@@ -346,6 +348,7 @@
               :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
               tooltip-location="start"
               :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
               @activate="fullscreen = !fullscreen"
@@ -364,6 +367,7 @@
               :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
               tooltip-location="start"
               :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
             />
@@ -378,6 +382,7 @@
               tooltip-text="Pick an image"
               tooltip-location="start"
               :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
             />
