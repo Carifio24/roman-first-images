@@ -79,9 +79,31 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showHubbleView: false,
     },
     {
+      id: "roman-explore",
+      title: "",
+      text: tourBText["roman-explore"].text,
+      showGesture: true,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+    },
+    {
       id: "roman-fov",
       title: "",
       text: tourBText["roman-fov"].text,
+      showGesture: false,
       setup: async () => {
         showComparison(null);
         hubbleB.show=false;
@@ -115,6 +137,42 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showWebbView: false,
     },
     {
+      // zoom back in and pan over to other locations
+      id: "hubble-slide",
+      title: "",
+      text: tourBText["hubble-slide"].text,
+      comparisons: ["tourB-1-hst"],
+      setup: async (_step, _oldStep, options) => {
+        const instant = options?.instant ?? false;
+        flyToAndFadeComparison("tourB-1-hst", instant ? 0 : 5);
+        // goToView(tourBText["hubblePosition"]);
+      },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+    },
+    {
+      // compare with other telescopes
+      id: "explore",
+      title: "",
+      text: tourBText["explore"].text,
+      comparisons: ["tourB-1-hst", "tourB-1-jwst"],
+      objects: true,
+      setup: async (_oldStep, _newStep, options) => {
+        showComparison(null);
+        goToView(tourBText["hubbleWebbZoomPosition"], options?.instant ?? false);
+      },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+    },
+    {
       id: "objects",
       title: "",
       text: tourBText["objects"].text,
@@ -134,30 +192,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showWebbView: false,
       showLabels: true,
     },
-    {
-      // zoom back in and pan over to other locations
-      id: "zoom-in",
-      title: "",
-      text: tourBText["zoom-in"].text,
-      comparisons: ["tourB-1-hst"],
-      setup: async (_step, _oldStep, options) => {
-        const instant = options?.instant ?? false;
-        flyToAndFadeComparison("tourB-1-hst", instant ? 0 : 5);
-        // goToView(tourBText["hubblePosition"]);
-      },
-    },
-    {
-      // compare with other telescopes
-      id: "explore",
-      title: "",
-      text: tourBText["explore"].text,
-      comparisons: ["tourB-1-hst", "tourB-1-jwst"],
-      objects: true,
-      setup: async (_oldStep, _newStep, options) => {
-        showComparison(null);
-        goToView(tourBText["hubbleWebbZoomPosition"], options?.instant ?? false);
-      },
-    },
+
     {
       // where to next
       id: "where-next",
@@ -168,6 +203,12 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async () => {
         showComparison(null);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
     },
   ];
 }
