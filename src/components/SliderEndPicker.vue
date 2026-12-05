@@ -23,6 +23,7 @@
     <v-list
       class="slider-end-picker-list"
       density="compact"
+      bg-color="background-darker-navy"
     >
       <v-list-item
         v-for="option in options"
@@ -113,5 +114,16 @@ button.slider-end-picker:hover {
   flex: none;
   font-size: 0.75em;
   color: #bbb;
+}
+
+// the picked one stands out from the rest: a lighter navy fill and bold light-cyan text, in place of Vuetify's faint
+// active tint
+.slider-end-picker-list .v-list-item--active {
+  background: rgb(var(--v-theme-roman-dark-navy));
+  color: rgb(var(--v-theme-roman-light-cyan)) !important;
+
+  :deep(.v-list-item__overlay) {
+    opacity: 0;
+  }
 }
 </style>

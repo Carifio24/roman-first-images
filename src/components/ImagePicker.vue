@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { CloseButton } from "@cosmicds/vue-toolkit";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   labels: string[];
   imageUrls?: string[];
   /** index of the image being shown now; it stays in colour while the others are greyed */
   current?: number;
-}>();
+  /** show the X; without it, the caller closes the picker some other way (or on a choice). Default: true */
+  closable?: boolean;
+}>(), {
+  imageUrls: undefined,
+  current: undefined,
+  closable: true,
+});
 
 const emit = defineEmits<{
   select: [index: number];
@@ -27,6 +33,7 @@ function getUrl(index: number) {
   <h2 class="image-picker-heading">
     Pick an image to explore
     <CloseButton
+      v-if="closable"
       class="image-picker-close"
       label="Close image picker"
       @click="emit('close')"
