@@ -44,9 +44,9 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
     },
     {
       // zoom back in and pan over to other locations
-      id: "zoom-in",
+      id: "hubble-slide",
       title: "",
-      text: tourBText["zoom-in"].text,
+      text: tourBText["hubble-slide"].text,
       comparisons: ["tourB-1-hst"],
       setup: async (_oldStep, _newStep, options) => {
         const instant = options?.instant ?? false;
@@ -55,9 +55,14 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
     },
     {
       // compare with other telescopes
-      id: "explore",
       title: "",
+
+      //comment lines depending on which version of tourText-embargo.ts you are using
+      id: "explore",
       text: tourBText["explore"].text,
+      // id: "compare",
+      // text: tourBText["compare"].text,
+
       comparisons: ["tourB-1-hst", "tourB-1-jwst"],
       objects: true,
       setup: async (_oldStep, _newStep, options) => {
