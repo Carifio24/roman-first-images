@@ -1375,7 +1375,6 @@ const controlsBesideText = computed(() => viewportWidth.value >= CONTROLS_BESIDE
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
 const cardTextLines = computed(() => (objectCardOpen.value ? 4 : 3));
-// a tour step's card gets this much room beyond its 3 lines; an object's card doesn't
 // the text is 1.5 lines per font size, plus its 2px bottom padding
 const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
 // the framed 2 x 3 controls: each checkbox row is 2 font sizes tall, plus 4px padding and a 1px border, top and bottom
@@ -1383,14 +1382,15 @@ const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
 // The panels' height: the info sheet, or the tour card and the controls on it or alone
 const panelsHeight = computed(() => {
   const controlsOnCard = optionsInDrawer.value && tourNotFloating.value;
+  // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap and 28px Back/Next row, where
+  // there is one (showTourControls); and 12px bottom padding. In the bar layout the strip is the drawer's own
+  // (DRAWER_TOP), above the card
+  const cardHeight = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
   let height = 0;
   if (showTextSheet.value) {
     height = (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
-    // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap and 28px Back/Next row, where
-    // there is one (showTourControls); and 12px bottom padding. In the bar layout the strip is the drawer's own
-    // (DRAWER_TOP), above the card
-    height = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
+    height = cardHeight;
   }
   if (controlsOnCard && !controlsBesideText.value) {
     // under the text, with the 8px gap above it
@@ -1398,6 +1398,15 @@ const panelsHeight = computed(() => {
   } else if (optionsInDrawer.value && !controlsOnCard) {
     // in a strip of its own under a 2px edge (the drawer's own, in the bar layout), with 8px above and below
     height += (barLayout.value ? 0 : 2) + controlsHeight.value + 16;
+  }
+  // With nothing in it the drawer is closed, but it still mustn't be given 0: Vuetify then sets no height at all, the
+  // drawer falls back to its CSS height: 100%, and since Vuetify also animates height, it balloons to the full screen
+  // as it slides away and shrinks back from it as it slides in -- a bounce on every close and reopen. So it keeps the
+  // tour card's height, the size it most often opens at; closed, it takes no room, so this only sets its size as it
+  // slides. (Not in the bar layout, where the drawer never closes and empty panels are just 0: the strip and the
+  // bar are still there.)
+  if (height === 0 && !barLayout.value) {
+    height = cardHeight;
   }
   return height;
 });
