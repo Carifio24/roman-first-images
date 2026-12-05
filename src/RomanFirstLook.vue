@@ -417,7 +417,7 @@
                   v-model="sliderBottom"
                   v-model:open="bottomPickerOpen"
                   :options="sliderBottomOptions"
-                  :persistent="stepOpensPickers"
+                  :persistent="pickersOpenedByStep"
                   aria-label="Underneath"
                 />
               </template>
@@ -426,7 +426,7 @@
                   v-model="sliderTop"
                   v-model:open="topPickerOpen"
                   :options="sliderTopOptions"
-                  :persistent="stepOpensPickers"
+                  :persistent="pickersOpenedByStep"
                   aria-label="On top"
                 />
               </template>
@@ -586,6 +586,7 @@
 
         <splash-gesture
           v-if="showTour && stepShowsGesture"
+          v-model="gestureShown"
           :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
@@ -1951,20 +1952,65 @@ watch(shownComparison, (key, oldKey) => {
   }
 });
 
+// Hints a step brings up (the gesture hint, the slider's pickers opened for it) are shown until they've been seen
+// once, and that's remembered in this browser under a key for each, so a step that calls for one later (or on another
+// visit) leaves it out. Storage can be unavailable (private browsing, blocked site data), and then it's remembered for
+// this visit only.
+function seenBefore(key: string) {
+  try {
+    return window.localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+function rememberSeen(key: string) {
+  try {
+    window.localStorage.setItem(key, "true");
+  } catch {
+    // not stored: remembered for this visit only, by the caller's own state
+  }
+}
+
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
-// until each is used or the step ends.
+// until each is used, SliderEndPicker's 8 seconds run out, or the step ends. Seen means one of them closed while the
+// step is still up (picked from, timed out, or clicked shut); leaving the step while they're open doesn't count.
+const PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
+let pickersSeen = seenBefore(PICKERS_SEEN_KEY);
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
 );
+const pickersOpenedByStep = ref(false);
 const bottomPickerOpen = ref(false);
 const topPickerOpen = ref(false);
-watch(stepOpensPickers, (open) => {
-  bottomPickerOpen.value = open;
-  topPickerOpen.value = open;
+watch(stepOpensPickers, (opens) => {
+  pickersOpenedByStep.value = opens && !pickersSeen;
+  bottomPickerOpen.value = pickersOpenedByStep.value;
+  topPickerOpen.value = pickersOpenedByStep.value;
+});
+watch([bottomPickerOpen, topPickerOpen], ([bottom, top], [wasBottom, wasTop]) => {
+  const closed = (wasBottom && !bottom) || (wasTop && !top);
+  if (closed && pickersOpenedByStep.value && stepOpensPickers.value) {
+    pickersSeen = true;
+    rememberSeen(PICKERS_SEEN_KEY);
+  }
+  // once both are shut, opening one again by hand is an ordinary menu, which a click elsewhere closes
+  if (!bottom && !top) {
+    pickersOpenedByStep.value = false;
+  }
 });
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
+
+// The gesture hint is seen (seenBefore) once it's closed with its X, clicked, or gone after its 8 seconds. Leaving the
+// step while it's still up doesn't count: it's only hidden then, so it shows again
+const GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
+const gestureShown = ref(!seenBefore(GESTURE_SEEN_KEY));
+watch(gestureShown, (shown) => {
+  if (!shown) {
+    rememberSeen(GESTURE_SEEN_KEY);
+  }
+});
 
 // a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
 // itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
@@ -2940,10 +2986,13 @@ h4 {
   border-top: none;
 }
 
-// An object's card's X (TourSheet's; the bar layout's only X). The text area is a flex column here, where TourSheet's
-// float for the X (its ::before) would be a 28px item above the text, pushing it off centre; so it goes, and the
-// title keeps clear of the X itself (22px wide, 6px in).
+// An object's card's X (TourSheet's; the bar layout's only X) sits across the card's top edge, half in the drawer's
+// swipe strip (below), so it's above the text. So the card lets it show past that edge, and TourSheet's float for it
+// (its ::before, which in this flex-column text area would be a 28px item above the text, pushing it off centre) goes.
+// A title that starts at the very top (a card full of text) keeps clear of the X's lower half (22px wide).
 #drawer.drawer-bar #tour-location.tour-docked .tour-sheet:has(> .tour-sheet-close) {
+  overflow: visible;
+
   .selected-info-scroll::before {
     content: none;
   }
@@ -2961,7 +3010,20 @@ h4 {
   grid-row-end: 2;
   grid-column-start: 1;
   grid-column-end: 2;
-  right: 0;
+  // at the text's right edge within the column, as below (the column's own edge where the text fills it)
+  right: ~"max(0px, calc((100% - var(--tour-text-max-width)) / 2))";
+}
+
+// The X at the right end of the text rather than the card's corner, where the text is kept narrower than the card (a
+// wide screen with the controls closed): the text is centred at --tour-text-max-width, so its right edge is half the
+// leftover width in from the card's edge. Where the text fills the card (phones), its edge is the card's side padding
+// (TourSheet's --pad-side) in. (Escaped, so Less leaves max() and the division to the browser.)
+// Across the card's top edge: the 22px X starts 10px up into the 24px strip, about 4px below its grab bar (which ends
+// 0.5rem + 1.5px down the strip), so it never overlaps the bar, wherever it sits across. (.drawer-bottom outranks the
+// docked card's own X rule further down.)
+#drawer.drawer-bottom.drawer-bar #tour-location.tour-docked .tour-sheet.info-box > .tour-sheet-close {
+  top: -10px;
+  right: ~"max(var(--pad-side), calc((100% - var(--tour-text-max-width)) / 2))";
 }
 
 // the image picker in the bar layout: full screen down to the bar (barHeight), so the bar stays in view and usable.
