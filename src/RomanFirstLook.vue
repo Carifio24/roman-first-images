@@ -1765,7 +1765,11 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
 });
 
 const isPortrait = computed(() => height.value >= width.value);
-const ROOMY_LANDSCAPE_MIN_HEIGHT = 600;
+// Below this the tour docks in the side drawer rather than floating at the bottom left, where it would run into the
+// controls panel under the button column. Measured with the smallest font (below ~847px tall): the panel ends at
+// y = 583 and the tallest floating card (a tour's last step) is 163px plus a 13px margin, so they meet at 759px tall;
+// this leaves a 16px gap. Taller tour text would need it raised.
+const ROOMY_LANDSCAPE_MIN_HEIGHT = 776;
 const shortViewport = computed(() => height.value < ROOMY_LANDSCAPE_MIN_HEIGHT);
 const isRoomyLandscape = computed(
   () =>
