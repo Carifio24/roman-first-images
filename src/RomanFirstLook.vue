@@ -584,6 +584,7 @@
 
         <splash-gesture
           v-if="showTour && stepShowsGesture"
+          v-model="gestureShown"
           :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
@@ -1961,6 +1962,29 @@ watch(stepOpensPickers, (open) => {
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
+
+// The gesture hint is shown until it's been seen once: closed with its X, clicked, or gone after its 8 seconds. That's
+// remembered in this browser, so a step that calls for it later (or on another visit) leaves it out. Leaving the
+// step while it's still up doesn't count. Storage can be unavailable (private browsing, blocked site data), and then
+// it's remembered for this visit only.
+const GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
+function gestureSeenBefore() {
+  try {
+    return window.localStorage.getItem(GESTURE_SEEN_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+const gestureShown = ref(!gestureSeenBefore());
+watch(gestureShown, (shown) => {
+  if (!shown) {
+    try {
+      window.localStorage.setItem(GESTURE_SEEN_KEY, "true");
+    } catch {
+      // not stored; gestureShown still keeps it hidden for the rest of this visit
+    }
+  }
+});
 
 // a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
 // itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
