@@ -1244,7 +1244,7 @@ function updateCircle(item: Item | null) {
     circle = new Circle();
     circle.set_id("infobox");
     circle.set_lineWidth(3);
-    circle.set_lineColor("#ffffff");
+    circle.set_lineColor(THEME_COLORS["roman-accent-red"]);
     circle.set_skyRelative(true);
     store.addAnnotation(circle);
   }
@@ -1590,7 +1590,6 @@ function onMove() {
 function onZoomChange(newZoom: number, oldZoom: number) {
   zooming.value = Math.abs((newZoom - oldZoom) / oldZoom) > 0.01;
   updateClosestPlace();
-  updateCircle(currentItem.value);
   if (zooming.value) {
     zoomTimeout = setTimeout(() => {
       zooming.value = false;
@@ -1606,12 +1605,13 @@ watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
 // zooming changes which images are in view (and so the main one) as much as panning does
 watch(zoomDeg, () => onMove());
-watch(showCircle, (_show: boolean) => updateCircle(currentItem.value));
+watch(showCircle, (_show: boolean) => {
+  updateCircle(selectedObject.value);
+});
 watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
   store.applySetting(["showConstellationLabels", show]);
 });
-watch(currentItem, updateCircle);
 watch(mode, (newMode: Mode) => {
   opacity.value = 100;
   const place = topLevelPlaces[newMode];
@@ -1746,6 +1746,7 @@ function objectComparisons(object: ObjectOfInterest | null) {
   return Array.isArray(keys) ? keys : [keys];
 }
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
+watch(selectedObject, updateCircle);
 
 
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
