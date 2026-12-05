@@ -570,6 +570,7 @@
           :no-click-animation="barLayout"
           :retain-focus="!barLayout"
           :content-class="barLayout ? 'image-picker-above-bar' : undefined"
+          :content-props="barLayout ? { style: { '--bar-height': `${barHeight}px` } } : undefined"
         >
           <image-picker
             :labels="topLevelPlaces.map((place) => place.get_name())"
@@ -1413,12 +1414,14 @@ const panelsHeight = computed(() => {
 // In the bar layout the drawer is always there: its 2px edge and 24px swipe strip, the panels unless it's collapsed,
 // and the bar. Rounded up, so the sub-pixel heights inside always fit.
 const DRAWER_TOP = 2 + 24;
-const BAR_HEIGHT = 48;
+// The bar fits its buttons with a few px above and below: 38px for the 28px buttons on phones (up to 600px wide, the
+// CSS breakpoint where they shrink), 48px for the 40px ones wider. Passed to the CSS as --bar-height
+const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 : 48));
 const drawerHeight = computed(() => {
   if (!barLayout.value) {
     return Math.ceil(panelsHeight.value);
   }
-  return Math.ceil(DRAWER_TOP + (drawerCollapsed.value ? 0 : panelsHeight.value) + BAR_HEIGHT);
+  return Math.ceil(DRAWER_TOP + (drawerCollapsed.value ? 0 : panelsHeight.value) + barHeight.value);
 });
 
 // Phones and tablets, where the drawer runs along the bottom: it's always there, with a swipe strip at its top and a
@@ -1500,6 +1503,7 @@ const cssVars = computed(() => {
     "--thumbnail-color": thumbnailColor.value,
     "--tour-width": `${infoFraction}vw`,
     "--drawer-bottom-height": `${drawerHeight.value}px`,
+    "--bar-height": `${barHeight.value}px`,
     "--tour-max-width": "500px",
   };
 });
@@ -2206,6 +2210,19 @@ body {
   }
 }
 
+// on phones the bar's buttons are about 20% smaller than the top ones there: 28px across rather than 34
+@media (width <= 600px) {
+  #drawer-bar .icon-wrapper {
+    padding: 5px !important;
+
+    > .v-icon {
+      font-size: 14px !important;
+      width: 14px !important;
+      height: 14px !important;
+    }
+  }
+}
+
 // pressed state, as in voyager-light-day: filled with the button color, icon in the dark navy
 #top-content .icon-wrapper.sheet-toggle.active,
 #drawer-bar .icon-wrapper.sheet-toggle.active {
@@ -2897,10 +2914,10 @@ h4 {
   border-top-color: rgb(var(--v-theme-highlight));
 }
 
-// BAR_HEIGHT tall
+// barHeight tall
 #drawer-bar {
   flex: none;
-  height: 48px;
+  height: var(--bar-height);
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -2942,10 +2959,11 @@ h4 {
   right: 0;
 }
 
-// the image picker in the bar layout: full screen down to the bar (BAR_HEIGHT), so the bar stays in view and usable
+// the image picker in the bar layout: full screen down to the bar (barHeight), so the bar stays in view and usable.
+// (--bar-height is passed on its content-props: Vuetify puts the dialog outside #app, where cssVars don't reach)
 .v-dialog.v-dialog--fullscreen > .v-overlay__content.image-picker-above-bar {
-  height: calc(100% - 48px);
-  max-height: calc(100% - 48px);
+  height: calc(100% - var(--bar-height));
+  max-height: calc(100% - var(--bar-height));
 }
 
 // The controls in the bottom drawer: a panel of their own (a rounded secondary-blue frame, with its own X), on the
