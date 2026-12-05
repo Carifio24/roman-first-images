@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onUnmounted, watch } from "vue";
 
 export interface SliderEndOption {
   value: string;
@@ -75,6 +75,20 @@ const open = defineModel<boolean>("open", { default: false });
 
 const current = computed(() => props.options.find((option) => option.value === modelValue.value));
 const colorStyle = computed(() => ({ color: current.value?.color, borderColor: current.value?.borderColor }));
+
+// An open menu closes by itself after 8 seconds if nothing is picked, as the gesture hint (SplashGesture) does,
+// however it was opened: by a click, or by a step (openSliderPickers)
+const OPEN_TIMEOUT_MS = 8000;
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+watch(open, (isOpen) => {
+  clearTimeout(closeTimer);
+  if (isOpen) {
+    closeTimer = setTimeout(() => {
+      open.value = false;
+    }, OPEN_TIMEOUT_MS);
+  }
+}, { immediate: true });
+onUnmounted(() => clearTimeout(closeTimer));
 </script>
 
 <style scoped lang="less">

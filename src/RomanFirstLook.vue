@@ -415,7 +415,7 @@
                   v-model="sliderBottom"
                   v-model:open="bottomPickerOpen"
                   :options="sliderBottomOptions"
-                  :persistent="stepOpensPickers"
+                  :persistent="pickersOpenedByStep"
                   aria-label="Underneath"
                 />
               </template>
@@ -424,7 +424,7 @@
                   v-model="sliderTop"
                   v-model:open="topPickerOpen"
                   :options="sliderTopOptions"
-                  :persistent="stepOpensPickers"
+                  :persistent="pickersOpenedByStep"
                   aria-label="On top"
                 />
               </template>
@@ -1948,41 +1948,63 @@ watch(shownComparison, (key, oldKey) => {
   }
 });
 
+// Hints a step brings up (the gesture hint, the slider's pickers opened for it) are shown until they've been seen
+// once, and that's remembered in this browser under a key for each, so a step that calls for one later (or on another
+// visit) leaves it out. Storage can be unavailable (private browsing, blocked site data), and then it's remembered for
+// this visit only.
+function seenBefore(key: string) {
+  try {
+    return window.localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+function rememberSeen(key: string) {
+  try {
+    window.localStorage.setItem(key, "true");
+  } catch {
+    // not stored: remembered for this visit only, by the caller's own state
+  }
+}
+
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
-// until each is used or the step ends.
+// until each is used, SliderEndPicker's 8 seconds run out, or the step ends. Seen means one of them closed while the
+// step is still up (picked from, timed out, or clicked shut); leaving the step while they're open doesn't count.
+const PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
+let pickersSeen = seenBefore(PICKERS_SEEN_KEY);
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
 );
+const pickersOpenedByStep = ref(false);
 const bottomPickerOpen = ref(false);
 const topPickerOpen = ref(false);
-watch(stepOpensPickers, (open) => {
-  bottomPickerOpen.value = open;
-  topPickerOpen.value = open;
+watch(stepOpensPickers, (opens) => {
+  pickersOpenedByStep.value = opens && !pickersSeen;
+  bottomPickerOpen.value = pickersOpenedByStep.value;
+  topPickerOpen.value = pickersOpenedByStep.value;
+});
+watch([bottomPickerOpen, topPickerOpen], ([bottom, top], [wasBottom, wasTop]) => {
+  const closed = (wasBottom && !bottom) || (wasTop && !top);
+  if (closed && pickersOpenedByStep.value && stepOpensPickers.value) {
+    pickersSeen = true;
+    rememberSeen(PICKERS_SEEN_KEY);
+  }
+  // once both are shut, opening one again by hand is an ordinary menu, which a click elsewhere closes
+  if (!bottom && !top) {
+    pickersOpenedByStep.value = false;
+  }
 });
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
-// The gesture hint is shown until it's been seen once: closed with its X, clicked, or gone after its 8 seconds. That's
-// remembered in this browser, so a step that calls for it later (or on another visit) leaves it out. Leaving the
-// step while it's still up doesn't count. Storage can be unavailable (private browsing, blocked site data), and then
-// it's remembered for this visit only.
+// The gesture hint is seen (seenBefore) once it's closed with its X, clicked, or gone after its 8 seconds. Leaving the
+// step while it's still up doesn't count: it's only hidden then, so it shows again
 const GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
-function gestureSeenBefore() {
-  try {
-    return window.localStorage.getItem(GESTURE_SEEN_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-const gestureShown = ref(!gestureSeenBefore());
+const gestureShown = ref(!seenBefore(GESTURE_SEEN_KEY));
 watch(gestureShown, (shown) => {
   if (!shown) {
-    try {
-      window.localStorage.setItem(GESTURE_SEEN_KEY, "true");
-    } catch {
-      // not stored; gestureShown still keeps it hidden for the rest of this visit
-    }
+    rememberSeen(GESTURE_SEEN_KEY);
   }
 });
 
