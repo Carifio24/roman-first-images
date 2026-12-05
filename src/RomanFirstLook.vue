@@ -1833,9 +1833,13 @@ watch(stepOpensPickers, (open) => {
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
 
 // a step can set the controls box's checkboxes (labels, slider, the three telescope views) and open or close the box
-// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are
+// itself, as it starts (see TourSetup); a step that doesn't say leaves them as they are.
+// Only while the tour is running: currentTour also changes when panning brings another image to the middle, and its
+// step's settings then would change the controls under someone exploring (turning the labels off, say, until they
+// tick them again). Not while an object's card is open with the tour otherwise closed (exploring) either: that
+// opens the sheet, not the tour, and a step's labels off would close the card at once. Opening the tour applies them.
 watch(
-  () => currentTour.value?.stepContent.value,
+  () => (showTour.value && !exploring.value ? currentTour.value?.stepContent.value : undefined),
   (step) => {
     if (step?.showLabels !== undefined) {
       showLabels.value = step.showLabels;
