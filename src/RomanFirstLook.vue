@@ -224,7 +224,8 @@
             id="left-buttons"
             v-hide="hideUI"
           >
-            <!-- on phones and tablets these four are in the drawer's bar instead (barLayout) -->
+            <!-- in the dock's order (Tour, Controls, About this image, Information, Pick an image); on phones and tablets
+                 they're in the drawer's bar instead (barLayout) -->
             <icon-button
               v-if="!hideUI && !barLayout"
               :model-value="showTour && !showTextSheet"
@@ -237,6 +238,34 @@
               tooltip-location="end"
               size="1x"
               @update:model-value="toggleTour"
+            />
+            <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
+                 turning into an X -->
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              id="options-toggle"
+              v-model="showOptions"
+              class="sheet-toggle"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="end"
+              size="1x"
+            />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              :model-value="tellMeMoreOpen"
+              class="sheet-toggle"
+              icon="lightbulb"
+              aria-label="About this image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="About this image"
+              tooltip-location="end"
+              size="1x"
+              @update:model-value="toggleTellMeMore"
             />
             <icon-button
               v-if="!hideUI && !barLayout"
@@ -254,17 +283,19 @@
             />
             <icon-button
               v-if="!hideUI && !barLayout"
-              :model-value="tellMeMoreOpen"
+              v-model="showImagePicker"
               class="sheet-toggle"
-              icon="lightbulb"
-              aria-label="About this image"
+              icon="images"
+              aria-label="Pick an image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="About this image"
+              tooltip-text="Pick an image"
               tooltip-location="end"
               size="1x"
-              @update:model-value="toggleTellMeMore"
             />
+            <!-- the controls panel, floating by the column; on phones and tablets it goes in the bottom drawer
+                 instead, where it doesn't cover the sky -->
+            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
             <!-- <icon-button
               v-if="!(hideUI || kiosk)"
               v-model="showVideoSheet"
@@ -359,36 +390,6 @@
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
-            <!-- first on the right, as the tour's is on the left. Open, it keeps its icon and shows as pressed (the
-                 sheet-toggle active style), as on phones, rather than turning into an X -->
-            <icon-button
-              v-if="!hideUI && !barLayout"
-              id="options-toggle"
-              v-model="showOptions"
-              class="sheet-toggle"
-              icon="sliders"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
-              tooltip-location="start"
-              size="1x"
-            />
-            <icon-button
-              v-if="!hideUI && !barLayout"
-              v-model="showImagePicker"
-              class="sheet-toggle"
-              icon="images"
-              aria-label="Pick an image"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              tooltip-text="Pick an image"
-              tooltip-location="start"
-              size="1x"
-            />
-            <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
-                 it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
-            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
           </div>
         </div>
 
@@ -648,7 +649,7 @@
       v-model="drawerOpen"
       tag="aside"
       aria-label="Information"
-      :location="sidePanel ? 'end' : 'bottom'"
+      :location="sidePanel ? 'start' : 'bottom'"
       :width="sidePanel ? drawerWidth : drawerHeight"
       :mobile-breakpoint="0"
       :class="[sidePanel ? 'drawer-side' : 'drawer-bottom', { 'drawer-bar': barLayout, 'drawer-object': barLayout && objectCardOpen && tourNotFloating }]"
@@ -2320,6 +2321,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  // so #options-content can open by the column
+  position: relative;
 }
 
 .svg-inline--fa {
@@ -2332,8 +2335,6 @@ body {
   gap: 10px;
   align-items: flex-end;
   height: auto;
-  // so #options-content can open below the whole column
-  position: relative;
 }
 
 #top-content .icon-wrapper,
@@ -2655,17 +2656,20 @@ button:focus-visible,
 // the panel the control button opens, styled like voyager-light-day's #frame-controls
 #options-content {
   position: absolute;
+  // under the whole button column, its left edge in line with the buttons
   top: calc(100% + 10px);
-  right: 0;
+  left: 0;
   // the column is only a button wide, so size to the checkboxes instead
   width: max-content;
-  // on short screens (landscape phones) it would run off the bottom, so it scrolls instead. It opens
-  // about 116px down, below the button column, so this leaves a ~12px gap at the bottom
-  max-height: calc(100dvh - 128px);
+  // It opens 266px down: #top-content's 16px, the five 40px buttons and their four 10px gaps (240px), and this 10px.
+  // Leaving 16px at the bottom, a short screen scrolls it rather than running it off the bottom (a landscape phone,
+  // 390px tall, gets a ~108px window onto it)
+  max-height: calc(100dvh - 282px);
   overflow-y: auto;
   padding: 8px;
   pointer-events: auto;
-  background-color: rgba(0, 0, 0, 0.8);
+  // the floating tour card's background (TourSheet's background-color in the template), so the two match
+  background-color: rgba(var(--v-theme-surface), 0.8);
   border: 1px solid rgb(var(--v-theme-secondary));
   border-radius: 5px;
   font-size: var(--default-font-size);
@@ -3388,8 +3392,9 @@ h4 {
   }
 }
 
+// the side drawer opens on the left, beside the buttons that open it, so its sky-facing edge is its right one
 #drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
-  border-left: 2px solid rgb(var(--v-theme-primary));
+  border-right: 2px solid rgb(var(--v-theme-primary));
   // with no top border the text would start 4px down; the floating box's top padding instead
   --pad-top: 0.75rem;
 }
@@ -3403,6 +3408,12 @@ h4 {
 #drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
   border-left: none;
   border-top-color: rgb(var(--v-theme-highlight));
+}
+
+// and in the side drawer (on the left), on its sky-facing right edge, in place of the cyan
+#drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: none;
+  border-right: 3px solid rgb(var(--v-theme-highlight));
 }
 
 // Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it
