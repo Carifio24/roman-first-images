@@ -8,6 +8,40 @@
   >
     <!-- the controls, defined once and shown in one of three places (see optionsDocked): floating under the
          buttons, at the top of the bottom drawer, or on the docked tour card between its text and Back/Next -->
+    <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
+         sheet, or the phone and tablet overlay (infoOverlay) -->
+    <define-info-pages>
+      <tab-page
+        title="Roman's Science"
+        value="science"
+      >
+        <button
+          type="button"
+          class="info-sheet-page-link"
+          @click="infoSheetTab = 'user-guide'"
+        >
+          New here? How to use this app ›
+        </button>
+        <science-info :images-loaded="imagesLoaded" />
+      </tab-page>
+      <tab-page
+        title="User Guide"
+        value="user-guide"
+      >
+        <button
+          type="button"
+          class="info-sheet-page-link"
+          @click="infoSheetTab = 'science'"
+        >
+          ‹ Back to Roman's science
+        </button>
+        <user-guide
+          :images-loaded="imagesLoaded"
+          :top-level-places="topLevelPlaces"
+          :mode="mode"
+        />
+      </tab-page>
+    </define-info-pages>
     <define-controls>
       <div
         id="options-content"
@@ -224,11 +258,13 @@
             id="left-buttons"
             v-hide="hideUI"
           >
-            <!-- on phones and tablets these four are in the drawer's bar instead (barLayout) -->
+            <!-- in the dock's order (Tour, Controls, About this image, Information, Pick an image); on phones and tablets
+                 they're in the drawer's bar instead (barLayout) -->
             <icon-button
               v-if="!hideUI && !barLayout"
               :model-value="showTour && !showTextSheet"
               class="sheet-toggle"
+              :disabled="buttonDisabled('tour')"
               icon="signs-post"
               aria-label="Show tour"
               :color="accentColor2"
@@ -238,11 +274,42 @@
               size="1x"
               @update:model-value="toggleTour"
             />
+            <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
+                 turning into an X -->
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              id="options-toggle"
+              v-model="showOptions"
+              class="sheet-toggle"
+              :disabled="buttonDisabled('controls')"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="end"
+              size="1x"
+            />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              :model-value="tellMeMoreOpen"
+              class="sheet-toggle"
+              :disabled="buttonDisabled('about-image')"
+              icon="lightbulb"
+              aria-label="About this image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="About this image"
+              tooltip-location="end"
+              size="1x"
+              @update:model-value="toggleTellMeMore"
+            />
             <icon-button
               v-if="!hideUI && !barLayout"
               id="info-icon"
-              v-model="showTextSheet"
+              :model-value="generalInfoOpen"
               class="sheet-toggle"
+              :disabled="buttonDisabled('info')"
               icon="info"
               aria-label="Show information"
               :color="accentColor2"
@@ -250,7 +317,24 @@
               tooltip-text="Show information"
               tooltip-location="end"
               size="1x"
+              @update:model-value="toggleGeneralInfo"
             />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              v-model="showImagePicker"
+              class="sheet-toggle"
+              :disabled="buttonDisabled('images')"
+              icon="images"
+              aria-label="Pick an image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Pick an image"
+              tooltip-location="end"
+              size="1x"
+            />
+            <!-- the controls panel, floating by the column; on phones and tablets it goes in the bottom drawer
+                 instead, where it doesn't cover the sky -->
+            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
             <!-- <icon-button
               v-if="!(hideUI || kiosk)"
               v-model="showVideoSheet"
@@ -345,36 +429,6 @@
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
-            <!-- first on the right, as the tour's is on the left. Open, it keeps its icon and shows as pressed (the
-                 sheet-toggle active style), as on phones, rather than turning into an X -->
-            <icon-button
-              v-if="!hideUI && !barLayout"
-              id="options-toggle"
-              v-model="showOptions"
-              class="sheet-toggle"
-              icon="sliders"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
-              tooltip-location="start"
-              size="1x"
-            />
-            <icon-button
-              v-if="!hideUI && !barLayout"
-              v-model="showImagePicker"
-              class="sheet-toggle"
-              icon="images"
-              aria-label="Pick an image"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              tooltip-text="Pick an image"
-              tooltip-location="start"
-              size="1x"
-            />
-            <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
-                 it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
-            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
           </div>
         </div>
 
@@ -538,17 +592,26 @@
                     </template>
                   </tour-content>
                 </template>
-                <!-- a page over a tour step goes back to it with its X (closeSheet). Only a comparison from Tell Me More
-                     has a Next -->
+                <!-- In Next's place: on the tour's last step, Close, which turns the tour off; and on a comparison opened
+                     from Tell Me More, its way back there. (A page over a tour step otherwise goes back to it with its
+                     X, closeSheet) -->
                 <template
-                  v-if="tellMeMoreNext"
+                  v-if="tellMeMoreNext || onLastTourStep"
                   #next="{ buttonProps }"
                 >
                   <v-btn
+                    v-if="tellMeMoreNext"
                     v-bind="buttonProps"
                     @click="handleTourAction('tell-me-more')"
                   >
                     Tell me more
+                  </v-btn>
+                  <v-btn
+                    v-else
+                    v-bind="buttonProps"
+                    @click="handleTourAction('close')"
+                  >
+                    Close
                   </v-btn>
                 </template>
               </tour-sheet>
@@ -561,6 +624,38 @@
           :fullscreen="smAndDown"
           :max-width="smAndDown ? undefined : '600px'"
         > -->
+        <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
+             for the same reasons: no X, and the bar's buttons close or switch it). Tell Me More stays in the drawer -->
+        <v-dialog
+          v-if="barLayout"
+          :model-value="infoOverlay"
+          fullscreen
+          :scrim="false"
+          persistent
+          no-click-animation
+          :retain-focus="false"
+          content-class="above-bar"
+          :content-props="overlayContentProps(() => { sheet = null; })"
+        >
+          <div
+            v-if="infoOverlay"
+            class="overlay-box"
+          >
+            <tabbed-sheet
+              v-model:tab="infoSheetTab"
+              class="info-sheet info-overlay"
+              tab-color="rgb(var(--v-theme-secondary))"
+              slider-color="rgb(var(--v-theme-color-tone-2))"
+              align-tabs="start"
+              hide-tabs
+              only-show-one
+              :closable="false"
+            >
+              <reuse-info-pages />
+            </tabbed-sheet>
+          </div>
+        </v-dialog>
+
         <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (so
              no X, and no closing on a click elsewhere, which would race that button's own toggle), and the other
              buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard -->
@@ -571,17 +666,20 @@
           :persistent="barLayout"
           :no-click-animation="barLayout"
           :retain-focus="!barLayout"
-          :content-class="barLayout ? 'image-picker-above-bar' : undefined"
-          :content-props="barLayout ? { style: { '--bar-height': `${barHeight}px` } } : undefined"
+          :content-class="barLayout ? 'above-bar' : undefined"
+          :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
         >
-          <image-picker
-            :labels="topLevelPlaces.map((place) => place.get_name())"
-            :image-urls="tourThumbnails"
-            :current="mode"
-            :closable="!barLayout"
-            @select="pickImage"
-            @close="showImagePicker = false"
-          />
+          <!-- a box to size: ImagePicker's root is two elements (its heading and its grid) -->
+          <div class="overlay-box">
+            <image-picker
+              :labels="topLevelPlaces.map((place) => place.get_name())"
+              :image-urls="tourThumbnails"
+              :current="mode"
+              :closable="!barLayout"
+              @select="pickImage"
+              @close="showImagePicker = false"
+            />
+          </div>
         </v-dialog>
 
         <splash-gesture
@@ -634,7 +732,7 @@
       v-model="drawerOpen"
       tag="aside"
       aria-label="Information"
-      :location="sidePanel ? 'end' : 'bottom'"
+      :location="sidePanel ? 'start' : 'bottom'"
       :width="sidePanel ? drawerWidth : drawerHeight"
       :mobile-breakpoint="0"
       :class="[sidePanel ? 'drawer-side' : 'drawer-bottom', { 'drawer-bar': barLayout, 'drawer-object': barLayout && objectCardOpen && tourNotFloating }]"
@@ -661,23 +759,28 @@
           <reuse-controls v-if="optionsInDrawer && !tourNotFloating" />
         </div>
         <div id="tour-dock"></div>
+        <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
+             "i" pages opening as a full-screen overlay instead (infoOverlay, below the drawer) -->
         <tabbed-sheet
-          v-show="showTextSheet"
-          v-model:tab="infoSheetTab"
+          v-show="showTextSheet && !infoOverlay"
+          :tab="barLayout ? 'tell-me-more' : infoSheetTab"
           class="info-sheet"
           tab-color="rgb(var(--v-theme-secondary))"
           slider-color="rgb(var(--v-theme-color-tone-2))"
           align-tabs="start"
-          :only-show-one="infoSheetTab === 'tell-me-more'"
+          hide-tabs
+          only-show-one
           :closable="!barLayout"
+          @update:tab="(tab: string) => { if (!barLayout) infoSheetTab = tab; }"
           @close="showTextSheet = false"
         >
-          <tab-page title="Roman's Science">
-            <science-info :images-loaded="imagesLoaded" />
-          </tab-page>
+          <!-- One page at a time, no tab bar: the "i" opens Roman's science, which links to the user guide (and the
+               guide back); the lightbulb opens Tell Me More (see generalInfoOpen) -->
+          <reuse-info-pages v-if="!barLayout" />
           <tab-page
-            v-if="infoSheetTab === 'tell-me-more'"
+            v-if="barLayout || infoSheetTab === 'tell-me-more'"
             title="Tell Me More"
+            value="tell-me-more"
           >
             <tell-me-more
               v-model:selected="tellMeMoreComparison"
@@ -685,13 +788,6 @@
               :title="currentTourTitle"
               :place="topLevelPlaces[mode]"
               :comparisons="tellMeMoreComparisons"
-            />
-          </tab-page>
-          <tab-page title="User Guide">
-            <user-guide
-              :images-loaded="imagesLoaded"
-              :top-level-places="topLevelPlaces"
-              :mode="mode"
             />
           </tab-page>
         </tabbed-sheet>
@@ -707,6 +803,7 @@
         <icon-button
           :model-value="showTour && !showTextSheet"
           class="sheet-toggle"
+          :disabled="buttonDisabled('tour')"
           icon="signs-post"
           aria-label="Tour"
           :color="accentColor2"
@@ -719,6 +816,7 @@
         <icon-button
           :model-value="showOptions && !showTextSheet"
           class="sheet-toggle"
+          :disabled="buttonDisabled('controls')"
           icon="sliders"
           aria-label="Controls"
           :color="accentColor2"
@@ -729,19 +827,22 @@
           @update:model-value="barControls"
         />
         <icon-button
-          v-model="showImagePicker"
+          :model-value="tellMeMoreOpen"
           class="sheet-toggle"
-          icon="images"
-          aria-label="Pick an image"
+          :disabled="buttonDisabled('about-image')"
+          icon="lightbulb"
+          aria-label="About this image"
           :color="accentColor2"
           :focus-color="accentColor2"
-          tooltip-text="Pick an image"
+          tooltip-text="About this image"
           tooltip-location="top"
           size="1x"
+          @update:model-value="barTellMeMore"
         />
         <icon-button
-          :model-value="showTextSheet"
+          :model-value="generalInfoOpen"
           class="sheet-toggle"
+          :disabled="buttonDisabled('info')"
           icon="info"
           aria-label="Information"
           :color="accentColor2"
@@ -750,6 +851,18 @@
           tooltip-location="top"
           size="1x"
           @update:model-value="barInfo"
+        />
+        <icon-button
+          v-model="showImagePicker"
+          class="sheet-toggle"
+          :disabled="buttonDisabled('images')"
+          icon="images"
+          aria-label="Pick an image"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Pick an image"
+          tooltip-location="top"
+          size="1x"
         />
       </nav>
     </v-navigation-drawer>
@@ -787,7 +900,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
-import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -1380,6 +1493,7 @@ const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFractio
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
+const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
 // (in the bar layout, the info sheet has the drawer to itself, so the controls make way for it)
 const optionsInDrawer = computed(
   () => optionsDocked.value && showOptions.value && !hideUI.value && !(barLayout.value && showTextSheet.value),
@@ -1402,7 +1516,8 @@ const panelsHeight = computed(() => {
   const cardHeight = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
   let height = 0;
   if (showTextSheet.value) {
-    height = (viewportHeight.value * infoFraction) / 100;
+    // nothing in the drawer while the "i" pages are up as an overlay over it (infoOverlay)
+    height = infoOverlay.value ? 0 : (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
     height = cardHeight;
   }
@@ -1486,10 +1601,25 @@ function barControls() {
 }
 // Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
 function barInfo() {
-  const showing = !drawerCollapsed.value && !showImagePicker.value && showTextSheet.value;
+  const showing = !drawerCollapsed.value && !showImagePicker.value && generalInfoOpen.value;
   showImagePicker.value = false;
   drawerCollapsed.value = false;
-  sheet.value = showing ? null : "text";
+  if (showing) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("");
+  }
+}
+// About this image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
+function barTellMeMore() {
+  const showing = !drawerCollapsed.value && !showImagePicker.value && tellMeMoreOpen.value;
+  showImagePicker.value = false;
+  drawerCollapsed.value = false;
+  if (showing) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("tell-me-more");
+  }
 }
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
@@ -1699,7 +1829,11 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
 });
 
 const isPortrait = computed(() => height.value >= width.value);
-const ROOMY_LANDSCAPE_MIN_HEIGHT = 600;
+// Below this the tour docks in the side drawer rather than floating at the bottom left, where it would run into the
+// controls panel under the button column. Measured with the smallest font (below ~847px tall): the panel ends at
+// y = 583 and the tallest floating card (a tour's last step) is 163px plus a 13px margin, so they meet at 759px tall;
+// this leaves a 16px gap. Taller tour text would need it raised.
+const ROOMY_LANDSCAPE_MIN_HEIGHT = 776;
 const shortViewport = computed(() => height.value < ROOMY_LANDSCAPE_MIN_HEIGHT);
 const isRoomyLandscape = computed(
   () =>
@@ -1847,6 +1981,12 @@ function closeSheet() {
   }
   showTour.value = false;
 }
+
+// the tour's last step (not a page over it): Close takes Next's place
+const onLastTourStep = computed(() => {
+  const tour = currentTour.value;
+  return !!tour && !onPage.value && tour.stepIndex.value === tour.steps.length - 1;
+});
 
 // on a page over the step the bottom row only has something in it for Tell Me More's Next
 const showTourControls = computed(() => !onPage.value || tellMeMoreNext.value);
@@ -2065,26 +2205,69 @@ function handleTourAction(action: string) {
     return;
   }
   if (action === "tell-me-more") {
-    infoSheetTab.value = "tell-me-more";
-    showTextSheet.value = true;
-    return;
-  }
-  if (action === "show-another") {
-    showImagePicker.value = true;
+    openInfoSheet("tell-me-more");
     return;
   }
   console.warn(`Unhandled tour action: ${action}`);
 }
 
-// Tell Me More is only reached from the tour, so the info button reopens the sheet on its usual tabs
+// The info sheet shows one page at a time, with no tab bar. Two buttons open it: the "i" on Roman's science (which
+// links to the user guide, and the guide back to it), and the lightbulb on Tell Me More about the image in view. A
+// button switches the sheet to its page, or closes the sheet if its page (or, for the "i", the guide) is already up.
+// The tab "" is the first page, Roman's science (TabbedSheet's default).
+const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value !== "tell-me-more");
+// the buttons the current step disables (TourSetup.disabledButtons), only while the tour's running
+const disabledButtons = computed<DockButton[]>(() =>
+  showTour.value && !exploring.value ? (currentTour.value?.stepContent.value.disabledButtons ?? []) : [],
+);
+function buttonDisabled(button: DockButton) {
+  return disabledButtons.value.includes(button);
+}
+
+// on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
+const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
+
+// The bar layout's overlays (the image picker and the "i" pages): the bar's height for their CSS (--bar-height), and
+// a tap on the scrim around the box (the dialog's content element itself, not anything in the box) closes them. The
+// bar is outside the dialog, so its buttons' own toggles aren't affected.
+function overlayContentProps(close: () => void) {
+  return {
+    style: { "--bar-height": `${barHeight.value}px` },
+    onClick: (event: MouseEvent) => {
+      if (event.target === event.currentTarget) {
+        close();
+      }
+    },
+  };
+}
+// Tell Me More has its own comparison slider, so the one over the sky steps aside
+const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
+// (sets the sheet directly: showTextSheet's setter toggles it, which would close a sheet already open on the other face)
+function openInfoSheet(tab: "" | "tell-me-more") {
+  infoSheetTab.value = tab;
+  sheet.value = "text";
+}
+function toggleGeneralInfo() {
+  if (generalInfoOpen.value) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("");
+  }
+}
+function toggleTellMeMore() {
+  if (tellMeMoreOpen.value) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("tell-me-more");
+  }
+}
+
+// closed on Tell Me More, the sheet reopens (from anywhere that just opens it) on its general face
 watch(showTextSheet, (open) => {
   if (!open && infoSheetTab.value === "tell-me-more") {
     infoSheetTab.value = "";
   }
 });
-
-// Tell Me More has its own comparison slider, so the one over the sky steps aside
-const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
 
 // the comparisons the current tour's image offers in Tell Me More
 const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
@@ -2232,6 +2415,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  // so #options-content can open by the column
+  position: relative;
 }
 
 .svg-inline--fa {
@@ -2244,8 +2429,6 @@ body {
   gap: 10px;
   align-items: flex-end;
   height: auto;
-  // so #options-content can open below the whole column
-  position: relative;
 }
 
 #top-content .icon-wrapper,
@@ -2567,17 +2750,20 @@ button:focus-visible,
 // the panel the control button opens, styled like voyager-light-day's #frame-controls
 #options-content {
   position: absolute;
+  // under the whole button column, its left edge in line with the buttons
   top: calc(100% + 10px);
-  right: 0;
+  left: 0;
   // the column is only a button wide, so size to the checkboxes instead
   width: max-content;
-  // on short screens (landscape phones) it would run off the bottom, so it scrolls instead. It opens
-  // about 116px down, below the button column, so this leaves a ~12px gap at the bottom
-  max-height: calc(100dvh - 128px);
+  // It opens 266px down: #top-content's 16px, the five 40px buttons and their four 10px gaps (240px), and this 10px.
+  // Leaving 16px at the bottom, a short screen scrolls it rather than running it off the bottom (a landscape phone,
+  // 390px tall, gets a ~108px window onto it)
+  max-height: calc(100dvh - 282px);
   overflow-y: auto;
   padding: 8px;
   pointer-events: auto;
-  background-color: rgba(0, 0, 0, 0.8);
+  // the floating tour card's background (TourSheet's background-color in the template), so the two match
+  background-color: rgba(var(--v-theme-surface), 0.8);
   border: 1px solid rgb(var(--v-theme-secondary));
   border-radius: 5px;
   font-size: var(--default-font-size);
@@ -2942,6 +3128,21 @@ h4 {
   border-width: 0;
 }
 
+// the info sheet's one line linking Roman's science and the user guide (in place of a tab bar)
+.info-sheet-page-link {
+  display: block;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.25rem 0;
+  color: rgb(var(--v-theme-secondary));
+  font-size: var(--default-font-size);
+  font-weight: bold;
+  text-align: left;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 #drawer-panels {
   display: flex;
   flex-direction: column;
@@ -3041,11 +3242,48 @@ h4 {
   right: ~"max(var(--pad-side), calc((100% - var(--tour-text-max-width)) / 2))";
 }
 
-// the image picker in the bar layout: full screen down to the bar (barHeight), so the bar stays in view and usable.
-// (--bar-height is passed on its content-props: Vuetify puts the dialog outside #app, where cssVars don't reach)
-.v-dialog.v-dialog--fullscreen > .v-overlay__content.image-picker-above-bar {
+// The scrim around the overlays in the bar layout (the image picker and the "i" pages): the image picker's own dimmed,
+// blurred look. Defined here only; on :root because Vuetify puts dialogs outside #app.
+:root {
+  --overlay-scrim: rgba(0, 0, 0, 0.6);
+  --overlay-scrim-blur: 5px;
+}
+
+// The overlays in the bar layout cover the screen down to the bar (barHeight), so the bar stays in view and usable,
+// with the scrim; the overlay itself is a box 90% of that each way, in the middle.
+// (--bar-height is passed on their content-props: Vuetify puts dialogs outside #app, where cssVars don't reach)
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar {
   height: calc(100% - var(--bar-height));
   max-height: calc(100% - var(--bar-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--overlay-scrim);
+  backdrop-filter: blur(var(--overlay-scrim-blur));
+
+  > .overlay-box {
+    width: 90%;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  // the "i" pages' sheet fills its box, and scrolls inside it
+  .overlay-box > .info-overlay {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // ImagePicker sizes its grid to the viewport (100svh less its 3rem heading); in the box it takes what's left of the
+  // box instead. (The extra classes outrank its scoped rule.)
+  .overlay-box .image-picker {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+  }
 }
 
 // The controls in the bottom drawer: a panel of their own (a rounded secondary-blue frame, with its own X), on the
@@ -3285,8 +3523,9 @@ h4 {
   }
 }
 
+// the side drawer opens on the left, beside the buttons that open it, so its sky-facing edge is its right one
 #drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
-  border-left: 2px solid rgb(var(--v-theme-primary));
+  border-right: 2px solid rgb(var(--v-theme-primary));
   // with no top border the text would start 4px down; the floating box's top padding instead
   --pad-top: 0.75rem;
 }
@@ -3300,6 +3539,12 @@ h4 {
 #drawer.drawer-bottom #tour-location.tour-docked .tour-sheet.info-box.object-selected {
   border-left: none;
   border-top-color: rgb(var(--v-theme-highlight));
+}
+
+// and in the side drawer (on the left), on its sky-facing right edge, in place of the cyan
+#drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box.object-selected {
+  border-left: none;
+  border-right: 3px solid rgb(var(--v-theme-highlight));
 }
 
 // Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it

@@ -57,7 +57,6 @@ export function createTourC(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourCText["where-next"].text,
       objects: true,
-      final: true,
       setup: async () => {
         showComparison(null);
       },

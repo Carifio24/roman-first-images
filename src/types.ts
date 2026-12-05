@@ -23,6 +23,10 @@ export type Prettify<T> = {
 
 export interface TourStepOptions extends BaseTourStepOptions {}
 
+/** the dock's buttons (the desktop column has the same ones): Tour, Controls, About this image (the lightbulb),
+ *  Information (the "i") and Pick an image */
+export type DockButton = "tour" | "controls" | "about-image" | "info" | "images";
+
 /** what the slider's left picker (underneath) can show: the all-sky background, or Roman */
 export type SliderLeftChoice = "all-sky" | "roman";
 /** what the slider's right picker (fading in on top) can show: Roman, or a comparison */
@@ -43,9 +47,11 @@ export interface TourSetup extends BaseTourStepContent <TourStepOptions> {
   sliderRight?: SliderRightChoice[];
   /** open both of the slider's pickers as this step starts, to show what they do; each stays open until it's used */
   openSliderPickers?: boolean;
+  /** buttons to disable (greyed out, can't be pressed) while this step is up, in the dock on phones and tablets and
+   *  the button column on desktop. Default: none, all active */
+  disabledButtons?: DockButton[];
   /** show the objects of interest on the sky */
   objects?: boolean;
-  final?: boolean;
   /** show the splash gesture (the "drag/zoom" hint) while this step is up */
   showGesture?: boolean;
   /** show labels for Objects of interest on this step */

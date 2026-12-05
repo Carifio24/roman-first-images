@@ -34,6 +34,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showWebbView: false,
       showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
       // Zoom in to famous image region
@@ -52,6 +53,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showWebbView: false,
       showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
       // slow zoom and pan out to the image center
@@ -77,6 +79,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showWebbView: false,
       showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
       id: "roman-explore",
@@ -98,6 +101,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showWebbView: false,
       showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
       id: "roman-fov",
@@ -116,6 +120,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showLabels: false,
       showOptions: true,
       showRomanView: true,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
       id: "slider",
@@ -135,6 +140,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showHubbleView: false,
       showWebbView: false,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
       // zoom back in and pan over to other locations
@@ -155,6 +161,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showLabels: false,
       sliderLeft: ["roman"],
       sliderRight: ["tourB-1-hst"],
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
       // compare with other telescopes
@@ -179,6 +186,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showHubbleView: false,
       showWebbView: false,
       showLabels: false,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
       id: "objects",
@@ -199,6 +207,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showHubbleView: false,
       showWebbView: false,
       showLabels: true,
+      disabledButtons: ["about-image", "info", "images"],
     },
 
     {
@@ -207,7 +216,6 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourBText["where-next"].text,
       objects: true,
-      final: true,
       setup: async () => {
         showComparison(null);
       },

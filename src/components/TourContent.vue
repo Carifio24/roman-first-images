@@ -10,18 +10,15 @@
         :key="i"
       >
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <span v-html="simpleMarkdownParse(paragraph)" />
+        <span v-html="withIcons(simpleMarkdownParse(paragraph))" />
       </p>
     </div>
-    <tour-choices
-      v-if="step.final"
-      @action="(action: string) => $emit('action', action)"
-    />
   </slot>
 </template>
 
 <script setup lang="ts">
 import { simpleMarkdownParse } from "@cosmicds/vue-toolkit";
+import { icon, type IconName } from "@fortawesome/fontawesome-svg-core";
 import type { TourSetup } from "../types";
 
 defineProps<{
@@ -32,4 +29,12 @@ defineEmits<{
   action: [stepId: string];
 }>();
 
+// "{icon:lightbulb}" in a step's text becomes that Font Awesome icon (solid, and registered in main.ts), inline and
+// sized to the text. After the markdown, so the SVG isn't escaped. A name that isn't registered stays as written,
+// which shows it up on the card.
+function withIcons(html: string) {
+  return html.replace(/\{icon:([a-z0-9-]+)\}/g, (token, name: string) =>
+    icon({ prefix: "fas", iconName: name as IconName })?.html[0] ?? token,
+  );
+}
 </script>
