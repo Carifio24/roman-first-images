@@ -16,7 +16,7 @@
         <v-tooltip
           text="Hide controls"
           location="start"
-          :open-on-focus="true"
+          :open-on-focus="!isiOS"
           :open-on-hover="true"
           :open-on-click="!isMobile"
         >
@@ -234,7 +234,7 @@
               :focus-color="accentColor2"
               tooltip-text="Show tour"
               tooltip-location="end"
-              :tooltip-on-focus="true"
+              :tooltip-on-focus="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleTour"
@@ -250,7 +250,7 @@
               :focus-color="accentColor2"
               tooltip-text="Show information"
               tooltip-location="end"
-              :tooltip-on-focus="true"
+              :tooltip-on-focus="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
             />
@@ -345,7 +345,7 @@
               :focus-color="accentColor2"
               :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
               tooltip-location="start"
-              :tooltip-on-focus="true"
+              :tooltip-on-focus="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
               @activate="fullscreen = !fullscreen"
@@ -363,7 +363,7 @@
               :focus-color="accentColor2"
               :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
               tooltip-location="start"
-              :tooltip-on-focus="true"
+              :tooltip-on-focus="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
             />
@@ -377,7 +377,7 @@
               :focus-color="accentColor2"
               tooltip-text="Pick an image"
               tooltip-location="start"
-              :tooltip-on-focus="true"
+              :tooltip-on-focus="!isiOS"
               :tooltip-on-click="!isMobile"
               size="1x"
             />
@@ -1298,7 +1298,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { isMobile, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFraction) / 100));
 // Where the drawer runs along the bottom, it's built from fixed pieces: the tour card (a step's text or an object's
 // card) and the controls, on the card or alone. Each piece is a fixed height, so the drawer never changes with what
