@@ -1,29 +1,35 @@
 <template>
   <div class="step-control">
     <div class="opacity-slider-row">
-      <!-- the left button shows the min label, or the max label when reversed; the Roman look follows Roman's label -->
-      <button
-        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === (reverse ? 'max' : 'min') }]"
-        @click="opacity = reverse ? 1 : 0"
-      >
-        {{ reverse ? maxLabel : minLabel }}
-      </button>
+      <!-- the left button shows the min label, or the max label when reversed; the Roman look follows Roman's label.
+           The left and right slots replace the end buttons (the main slider puts image pickers there) -->
+      <slot name="left">
+        <button
+          :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === (reverse ? 'max' : 'min') }]"
+          @click="opacity = reverse ? 1 : 0"
+        >
+          {{ reverse ? maxLabel : minLabel }}
+        </button>
+      </slot>
       <v-slider
         v-model="opacity"
         :min="0"
         :max="1"
         :step="0.01"
         :reverse="reverse"
-        :color="color"
+        :color="disabled ? 'grey' : color"
+        :disabled="disabled"
         density="compact"
         hide-details
       />
-      <button
-        :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === (reverse ? 'min' : 'max') }]"
-        @click="opacity = reverse ? 0 : 1"
-      >
-        {{ reverse ? minLabel : maxLabel }}
-      </button>
+      <slot name="right">
+        <button
+          :class="['opacity-slider-label', { 'opacity-slider-label--roman': romanEnd === (reverse ? 'min' : 'max') }]"
+          @click="opacity = reverse ? 0 : 1"
+        >
+          {{ reverse ? minLabel : maxLabel }}
+        </button>
+      </slot>
     </div>
   </div>
 </template>
@@ -32,15 +38,21 @@
 const opacity = defineModel<number>({ required: true });
 
 withDefaults(defineProps<{
-  minLabel: string;
-  maxLabel: string;
+  /** the end buttons' labels; unused where the left and right slots replace the buttons */
+  minLabel?: string;
+  maxLabel?: string;
   /** the slider's color: a theme color name or any CSS color */
   color?: string;
   /** which end's button is Roman; it gets the Roman look so it stands out wherever it is */
   romanEnd?: "min" | "max";
   /** run max to min, left to right: the max label sits on the left */
   reverse?: boolean;
+  /** greyed out and can't be moved (the end buttons or slots stay usable) */
+  disabled?: boolean;
 }>(), {
+  disabled: false,
+  minLabel: "",
+  maxLabel: "",
   color: "grey",
   romanEnd: undefined,
   reverse: false,

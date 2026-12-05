@@ -13,11 +13,6 @@
         <span v-html="simpleMarkdownParse(paragraph)" />
       </p>
     </div>
-    <!-- the explore step's comparisons, switched in place over Roman, with the step's text still up -->
-    <compare-toggle
-      v-if="step.id === 'explore' && step.comparisons?.length"
-      :keys="step.comparisons"
-    />
     <tour-choices
       v-if="step.final"
       @action="(action: string) => $emit('action', action)"

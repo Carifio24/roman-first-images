@@ -415,21 +415,37 @@
           <!-- the opacity slider, then the image credit, sit to the left of the logos -->
           <div id="credit-row">
             <!--
-              One slider: Roman over the all-sky background, or the comparison a tour step or object put up over Roman.
-              The layer that fades in on top is always on the right, so Roman is on the right against the background and
-              on the left against a comparison; its button keeps the Roman look at either end.
-              A comparison always gets the slider, even with "Opacity Slider" unticked, except while Tell Me More is open:
-              that has its own comparison slider, so this one steps aside.
+              One slider, fading the image picked on the right in over the one picked on the left (see sliderBottom and
+              sliderTop). Where there are comparisons on offer (an object's card or a tour step that lists them) the
+              slider is up even with "Opacity Slider" unticked, since its pickers are the way to them; except while
+              Tell Me More is open: that has its own comparison slider, so this one steps aside.
             -->
             <crossfade-slider
-              v-if="mainImageInView && (shownComparison ? !tellMeMoreOpen : showSlider)"
+              v-if="mainImageInView && (shownComparison || offeredComparisons.length ? !tellMeMoreOpen : showSlider)"
               v-model="sliderTowardTopLayer"
               class="opacity-slider"
               color="secondary"
-              :min-label="shownComparison ? 'Roman' : 'All-Sky'"
-              :max-label="shownComparison ? (comparisons[shownComparison]?.shortName ?? shownComparison) : 'Roman'"
-              :roman-end="shownComparison ? 'min' : 'max'"
-            />
+              :disabled="sliderComparesNothing"
+            >
+              <template #left>
+                <slider-end-picker
+                  v-model="sliderBottom"
+                  v-model:open="bottomPickerOpen"
+                  :options="sliderBottomOptions"
+                  :persistent="stepOpensPickers"
+                  aria-label="Underneath"
+                />
+              </template>
+              <template #right>
+                <slider-end-picker
+                  v-model="sliderTop"
+                  v-model:open="topPickerOpen"
+                  :options="sliderTopOptions"
+                  :persistent="stepOpensPickers"
+                  aria-label="On top"
+                />
+              </template>
+            </crossfade-slider>
             <!-- <div class="perma-credit">
               Image Credit: Roman Space Telescope/NASA
             </div> -->
@@ -536,17 +552,6 @@
                       </div>
                     </template>
                   </tour-content>
-                </template>
-                <!-- an object's card: which image to show over it, Roman or one of its comparisons, switched in place,
-                     in the row a tour step uses for Back/Next, so the card is the same height either way -->
-                <template
-                  v-if="objectCompareRow"
-                  #controls
-                >
-                  <compare-toggle
-                    class="object-compare-row"
-                    :keys="selectedObjectComparisons"
-                  />
                 </template>
                 <!-- a page over a tour step goes back to it with its X (closeSheet). Only a comparison from Tell Me More
                      has a Next -->
@@ -712,7 +717,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
-import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -1472,6 +1477,7 @@ watch(opacity, store.setForegroundOpacity);
 import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 
 // The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
 // the comparison over Roman (comparisonOpacity), otherwise Roman over the all-sky background (opacity, 0-100).
@@ -1486,12 +1492,6 @@ const sliderTowardTopLayer = computed({
   },
 });
 
-// a comparison takes the slider over, so put the background fade back to full Roman rather than leave it set with no control
-watch(shownComparison, (key) => {
-  if (key) {
-    opacity.value = 100;
-  }
-});
 
 setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
 
@@ -1626,8 +1626,6 @@ function selectObject(object: ObjectOfInterest) {
 // the sheet is showing a page over the tour step: an object's card or a comparison
 const onPage = computed(() => !!selectedObject.value || !!sheetComparison.value);
 
-// an object's card offers its comparisons as a toggle in its bottom row: Roman, or one comparison over it
-const objectCompareRow = computed(() => !!selectedObject.value && !sheetComparison.value && selectedObjectComparisons.value.length > 0);
 
 // up one level: a comparison to the object it was opened from, otherwise to the tour step, set up again
 function back() {
@@ -1695,8 +1693,132 @@ function closeSheet() {
   showTour.value = false;
 }
 
-// on a page over the step the bottom row only has something in it for an object's comparisons or Tell Me More's Next
-const showTourControls = computed(() => !onPage.value || objectCompareRow.value || tellMeMoreNext.value);
+// on a page over the step the bottom row only has something in it for Tell Me More's Next
+const showTourControls = computed(() => !onPage.value || tellMeMoreNext.value);
+
+// The slider's two pickers: on the left what's underneath, on the right what fades in over it. A tour step can say
+// what each offers (sliderLeft, sliderRight); otherwise the left offers the all-sky background and Roman, and the
+// right Roman and the comparisons on offer. Neither list changes with what's picked at the other end. Roman at both
+// ends compares nothing, so the slider is greyed out until one end changes.
+// (Only the all-sky background so far: another would also need the background imageset switched when it's picked.)
+const ALL_SKY = "all-sky";
+const ROMAN = "roman";
+
+// the step whose slider settings apply: the tour's current one, unless a page (an object's card, a comparison) is over it
+const sliderStep = computed(() => (showTour.value && !onPage.value ? currentTour.value?.stepContent.value : undefined));
+const objectCardComparisons = computed(() => (selectedObject.value && !sheetComparison.value ? selectedObjectComparisons.value : null));
+
+// with only Roman on the right, Roman on the left would compare nothing, so the left offers just the background
+const sliderLeftChoices = computed<SliderLeftChoice[]>(
+  () => sliderStep.value?.sliderLeft ?? (offeredComparisons.value.length ? [ALL_SKY, ROMAN] : [ALL_SKY]),
+);
+// an open object's card offers Roman and its comparisons
+const sliderRightChoices = computed<SliderRightChoice[]>(() => {
+  if (objectCardComparisons.value) {
+    return [ROMAN, ...objectCardComparisons.value];
+  }
+  return sliderStep.value?.sliderRight ?? [ROMAN, ...(sliderStep.value?.comparisons ?? [])];
+});
+// the comparisons the right offers
+const contextComparisons = computed(() => sliderRightChoices.value.filter((choice): choice is ComparisonKey => choice !== ROMAN));
+// any comparison on offer, or already up from elsewhere (a step's setup or Tell Me More can put one up)
+const offeredComparisons = computed<ComparisonKey[]>(() => {
+  const keys = contextComparisons.value;
+  const shown = shownComparison.value;
+  return shown && !keys.includes(shown) ? [...keys, shown] : keys;
+});
+
+// A comparison's footprint color, by the telescope its names mention. (Its key's tag isn't a reliable guide: not
+// every key ends in -hst or -jwst.) Other telescopes have no footprint, so no color.
+function comparisonColor(key: ComparisonKey): string | undefined {
+  const comparison = comparisons[key];
+  const names = `${comparison?.name ?? ""} ${comparison?.shortName ?? ""}`.toLowerCase();
+  if (names.includes("hubble")) {
+    return FOOTPRINT_COLORS.hubble;
+  }
+  if (names.includes("webb") || names.includes("jwst")) {
+    return FOOTPRINT_COLORS.jwst;
+  }
+  return undefined;
+}
+
+// a choice as a picker option; the label on the slider has its text in the telescope's footprint color (gray without
+// one) and a gray border, except Roman's, which is blue like its text
+function sliderOption(choice: SliderLeftChoice | SliderRightChoice): SliderEndOption {
+  if (choice === ALL_SKY) {
+    return { value: ALL_SKY, label: "All-Sky" };
+  }
+  if (choice === ROMAN) {
+    return { value: ROMAN, label: "Roman", color: THEME_COLORS["roman-secondary-blue"], borderColor: THEME_COLORS["roman-secondary-blue"] };
+  }
+  return { value: choice, label: comparisons[choice]?.shortName ?? choice, color: comparisonColor(choice) };
+}
+
+// each list, plus whatever its end is on if that isn't in it (so the end always has a label)
+const sliderBottomOptions = computed<SliderEndOption[]>(() => {
+  const choices = sliderLeftChoices.value;
+  return (choices.includes(sliderBottom.value) ? choices : [...choices, sliderBottom.value]).map(sliderOption);
+});
+const sliderTopOptions = computed<SliderEndOption[]>(() => {
+  const choices = sliderRightChoices.value;
+  const shown = shownComparison.value;
+  return (shown && !choices.includes(shown) ? [...choices, shown] : choices).map(sliderOption);
+});
+
+// on the right: Roman, or the comparison that's up. A comparison picked here comes up fully shown.
+const sliderTop = computed({
+  get: () => shownComparison.value ?? ROMAN,
+  set: (value: string) => showComparison(value === ROMAN ? null : (value as ComparisonKey), true),
+});
+// on the left
+const sliderBottom = ref<SliderLeftChoice>(ALL_SKY);
+const sliderComparesNothing = computed(() => sliderBottom.value === ROMAN && sliderTop.value === ROMAN);
+
+// Roman's strength follows the two ends: under a comparison, full with Roman on the left and hidden with the
+// background there (the comparison fades over the background alone); on top, the slider sets it, starting full; at
+// both ends, full.
+watch([sliderBottom, shownComparison], ([bottom, key]) => {
+  opacity.value = key && bottom !== ROMAN ? 0 : 100;
+});
+
+// Where each end starts, whenever what's on offer changes. A step's own lists start on their first choice. Otherwise
+// the right starts on the first comparison on offer (or Roman, with none), and the left on Roman under a comparison,
+// the background under Roman. A comparison it starts on comes up faded out, so the view doesn't change until the
+// slider moves; one already up (a step's setup put it there) stays.
+const sliderLeftStart = computed<SliderLeftChoice>(() => sliderStep.value?.sliderLeft?.[0] ?? ALL_SKY);
+watch(
+  () => JSON.stringify([sliderLeftChoices.value, sliderRightChoices.value]),
+  () => {
+    const ownLists = objectCardComparisons.value ? undefined : sliderStep.value;
+    const rightStart = ownLists?.sliderRight?.[0] ?? contextComparisons.value[0] ?? ROMAN;
+    if (!shownComparison.value && rightStart !== ROMAN) {
+      showComparison(rightStart);
+    }
+    const top = shownComparison.value ?? ROMAN;
+    sliderBottom.value = ownLists?.sliderLeft?.[0] ?? (top === ROMAN ? ALL_SKY : ROMAN);
+  },
+);
+// A comparison put up from elsewhere (a step's setup or Tell Me More) goes over Roman, and once it's gone with
+// nothing else on offer, the left goes back to where it starts.
+watch(shownComparison, (key, oldKey) => {
+  if (key && !oldKey && !contextComparisons.value.includes(key)) {
+    sliderBottom.value = ROMAN;
+  } else if (!key && !contextComparisons.value.length) {
+    sliderBottom.value = sliderLeftStart.value;
+  }
+});
+
+// A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
+// until each is used or the step ends.
+const stepOpensPickers = computed(
+  () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
+);
+const bottomPickerOpen = ref(false);
+const topPickerOpen = ref(false);
+watch(stepOpensPickers, (open) => {
+  bottomPickerOpen.value = open;
+  topPickerOpen.value = open;
+});
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
@@ -2756,12 +2878,6 @@ h4 {
   flex: none;
 }
 
-// On an object's card with comparisons, the panel goes below the comparison buttons, at the bottom of the card, so
-// the buttons stay with the object's text. (TourSheet puts its before-controls slot ahead of the bottom row; order
-// moves it after. The side-by-side layout places the panel itself.)
-#drawer .tour-sheet:has(> .object-compare-row) > #options-content {
-  order: 1;
-}
 
 // From CONTROLS_BESIDE_TEXT_MIN_WIDTH (controlsBesideText), beside the text instead: the text with its bottom row
 // under it on the left, and the panel on the right at its natural width, centred on the card's whole height; the
@@ -2776,8 +2892,7 @@ h4 {
   // in a third column of its own. (Separately, since Less would divide "1 / 3")
   > .tour-sheet-grab { grid-row: 1; grid-column-start: 1; grid-column-end: 3; }
   > .selected-info-scroll { grid-row: 2; grid-column: 1; }
-  > .tour-text-controls,
-  > .object-compare-row { grid-row: 3; grid-column: 1; }
+  > .tour-text-controls { grid-row: 3; grid-column: 1; }
 
   > #options-content {
     grid-column: 2;
@@ -2849,9 +2964,8 @@ h4 {
   // about 67 characters a line
   --tour-text-max-width: calc(36 * var(--default-font-size));
 
-  // the bottom row (Back, the dots and Next, or an object's comparisons) the same width as the text, under it
-  > .tour-text-controls,
-  > .object-compare-row {
+  // the bottom row (Back, the dots and Next) the same width as the text, under it
+  > .tour-text-controls {
     width: 100%;
     max-width: var(--tour-text-max-width);
     margin-inline: auto;

@@ -23,10 +23,26 @@ export type Prettify<T> = {
 
 export interface TourStepOptions extends BaseTourStepOptions {}
 
+/** what the slider's left picker (underneath) can show: the all-sky background, or Roman */
+export type SliderLeftChoice = "all-sky" | "roman";
+/** what the slider's right picker (fading in on top) can show: Roman, or a comparison */
+export type SliderRightChoice = "roman" | ComparisonKey;
+
 export interface TourSetup extends BaseTourStepContent <TourStepOptions> {
-  /** comparison keys (see comparisons.ts) this step offers; the explore step shows them as a toggle (CompareToggle),
-   *  switched in place over Roman */
+  /** comparison keys (see comparisons.ts) this step offers, in the slider's right picker (unless sliderRight says) */
   comparisons?: ComparisonKey[];
+  /**
+   * the slider's left picker's choices, in order; it starts on the first. Default: All-Sky and Roman, starting on
+   * Roman if the right starts on a comparison, otherwise All-Sky
+   */
+  sliderLeft?: SliderLeftChoice[];
+  /**
+   * the slider's right picker's choices, in order; it starts on the first (a comparison faded out, so the view
+   * doesn't change until the slider moves). Default: Roman and the step's comparisons, starting on the first comparison
+   */
+  sliderRight?: SliderRightChoice[];
+  /** open both of the slider's pickers as this step starts, to show what they do; each stays open until it's used */
+  openSliderPickers?: boolean;
   /** show the objects of interest on the sky */
   objects?: boolean;
   final?: boolean;

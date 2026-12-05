@@ -12,7 +12,6 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AttentionHook: typeof import('./src/components/AttentionHook.vue')['default']
-    CompareToggle: typeof import('./src/components/CompareToggle.vue')['default']
     CrossfadeSlider: typeof import('./src/components/CrossfadeSlider.vue')['default']
     ExpansionWrapper: typeof import('./src/components/ExpansionWrapper.vue')['default']
     FolderView: typeof import('./src/components/FolderView.vue')['default']
@@ -22,6 +21,7 @@ declare module 'vue' {
     Loader: typeof import('./src/components/Loader.vue')['default']
     Scalebar: typeof import('./src/components/Scalebar.vue')['default']
     ScienceInfo: typeof import('./src/components/ScienceInfo.vue')['default']
+    SliderEndPicker: typeof import('./src/components/SliderEndPicker.vue')['default']
     SplashGesture: typeof import('./src/components/SplashGesture.vue')['default']
     SplashScreen: typeof import('./src/components/SplashScreen.vue')['default']
     TabbedSheet: typeof import('./src/components/TabbedSheet.vue')['default']
