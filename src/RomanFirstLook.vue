@@ -31,7 +31,7 @@
           :key="index"
           :place="place"
           :name="place.get_name()"
-          :offset-radius="1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
+          :offset-radius="1.25 * (place.angularSize)"
           :offset-theta="-30"
           :visible="showLabels && atTopLevel"
           @click="handleSelection(place, 'click')"
