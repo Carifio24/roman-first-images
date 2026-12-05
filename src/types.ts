@@ -32,7 +32,7 @@ export type SliderLeftChoice = "all-sky" | "roman";
 /** what the slider's right picker (fading in on top) can show: Roman, or a comparison */
 export type SliderRightChoice = "roman" | ComparisonKey;
 
-export interface TourSetup extends BaseTourStepContent <TourStepOptions> {
+export interface TourSetup extends BaseTourStepContent<TourStepOptions> {
   /** comparison keys (see comparisons.ts) this step offers, in the slider's right picker (unless sliderRight says) */
   comparisons?: ComparisonKey[];
   /**
