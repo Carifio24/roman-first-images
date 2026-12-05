@@ -264,6 +264,7 @@
               v-if="!hideUI && !barLayout"
               :model-value="showTour && !showTextSheet"
               class="sheet-toggle"
+              :disabled="buttonDisabled('tour')"
               icon="signs-post"
               aria-label="Show tour"
               :color="accentColor2"
@@ -280,6 +281,7 @@
               id="options-toggle"
               v-model="showOptions"
               class="sheet-toggle"
+              :disabled="buttonDisabled('controls')"
               icon="sliders"
               :aria-label="showOptions ? 'Hide controls' : 'View controls'"
               :color="accentColor2"
@@ -292,6 +294,7 @@
               v-if="!hideUI && !barLayout"
               :model-value="tellMeMoreOpen"
               class="sheet-toggle"
+              :disabled="buttonDisabled('about-image')"
               icon="lightbulb"
               aria-label="About this image"
               :color="accentColor2"
@@ -306,6 +309,7 @@
               id="info-icon"
               :model-value="generalInfoOpen"
               class="sheet-toggle"
+              :disabled="buttonDisabled('info')"
               icon="info"
               aria-label="Show information"
               :color="accentColor2"
@@ -319,6 +323,7 @@
               v-if="!hideUI && !barLayout"
               v-model="showImagePicker"
               class="sheet-toggle"
+              :disabled="buttonDisabled('images')"
               icon="images"
               aria-label="Pick an image"
               :color="accentColor2"
@@ -789,6 +794,7 @@
         <icon-button
           :model-value="showTour && !showTextSheet"
           class="sheet-toggle"
+          :disabled="buttonDisabled('tour')"
           icon="signs-post"
           aria-label="Tour"
           :color="accentColor2"
@@ -801,6 +807,7 @@
         <icon-button
           :model-value="showOptions && !showTextSheet"
           class="sheet-toggle"
+          :disabled="buttonDisabled('controls')"
           icon="sliders"
           aria-label="Controls"
           :color="accentColor2"
@@ -813,6 +820,7 @@
         <icon-button
           :model-value="tellMeMoreOpen"
           class="sheet-toggle"
+          :disabled="buttonDisabled('about-image')"
           icon="lightbulb"
           aria-label="About this image"
           :color="accentColor2"
@@ -825,6 +833,7 @@
         <icon-button
           :model-value="generalInfoOpen"
           class="sheet-toggle"
+          :disabled="buttonDisabled('info')"
           icon="info"
           aria-label="Information"
           :color="accentColor2"
@@ -837,6 +846,7 @@
         <icon-button
           v-model="showImagePicker"
           class="sheet-toggle"
+          :disabled="buttonDisabled('images')"
           icon="images"
           aria-label="Pick an image"
           :color="accentColor2"
@@ -881,7 +891,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
-import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice } from "./types";
+import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
 type SheetType = "text" | "video";
 type CameraParams = Omit<GotoRADecZoomParams, "instant">;
@@ -2195,6 +2205,14 @@ function handleTourAction(action: string) {
 // button switches the sheet to its page, or closes the sheet if its page (or, for the "i", the guide) is already up.
 // The tab "" is the first page, Roman's science (TabbedSheet's default).
 const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value !== "tell-me-more");
+// the buttons the current step disables (TourSetup.disabledButtons), only while the tour's running
+const disabledButtons = computed<DockButton[]>(() =>
+  showTour.value && !exploring.value ? (currentTour.value?.stepContent.value.disabledButtons ?? []) : [],
+);
+function buttonDisabled(button: DockButton) {
+  return disabledButtons.value.includes(button);
+}
+
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
 
