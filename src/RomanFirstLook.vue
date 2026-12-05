@@ -172,8 +172,8 @@
           :key="index"
           :place="place"
           :name="place.get_name()"
-          :offset-ra="offsets[place.get_name()]?.raOff ?? 0"
-          :offset-dec="offsets[place.get_name()]?.decOff ?? 0"
+          :offset-radius="1.75 * (place.get_zoomLevel() / 12)"
+          :offset-theta="90"
           :visible="showLabels && atTopLevel"
           @click="handleSelection(place, 'click')"
           @dblclick="handleSelection(place, 'dblclick')"
@@ -188,6 +188,8 @@
           :key="`${mode}-${index}`"
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
+          :offset-radius="1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
+          :offset-theta="-30"
           :name="object.name"
           :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"
@@ -1243,7 +1245,7 @@ function updateCircle(item: Item | null) {
     circle = new Circle();
     circle.set_id("infobox");
     circle.set_lineWidth(3);
-    circle.set_lineColor("#ffffff");
+    circle.set_lineColor(THEME_COLORS["roman-accent-red"]);
     circle.set_skyRelative(true);
     store.addAnnotation(circle);
   }
@@ -1589,7 +1591,6 @@ function onMove() {
 function onZoomChange(newZoom: number, oldZoom: number) {
   zooming.value = Math.abs((newZoom - oldZoom) / oldZoom) > 0.01;
   updateClosestPlace();
-  updateCircle(currentItem.value);
   if (zooming.value) {
     zoomTimeout = setTimeout(() => {
       zooming.value = false;
@@ -1605,12 +1606,13 @@ watch(decRad, (_dec: number) => onMove());
 watch(zoomDeg, onZoomChange);
 // zooming changes which images are in view (and so the main one) as much as panning does
 watch(zoomDeg, () => onMove());
-watch(showCircle, (_show: boolean) => updateCircle(currentItem.value));
+watch(showCircle, (_show: boolean) => {
+  updateCircle(selectedObject.value);
+});
 watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
   store.applySetting(["showConstellationLabels", show]);
 });
-watch(currentItem, updateCircle);
 watch(mode, (newMode: Mode) => {
   opacity.value = 100;
   const place = topLevelPlaces[newMode];
@@ -1721,9 +1723,10 @@ watch(showTour, (open) => {
         instant: currentTour.value.stepIndex.value !== 0,
       });
     }
-    return;
+  } else {
+    cleanupTour();
+    cancelMove();
   }
-  cleanupTour();
 });
 
 // the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
@@ -1744,6 +1747,7 @@ function objectComparisons(object: ObjectOfInterest | null) {
   return Array.isArray(keys) ? keys : [keys];
 }
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
+watch(selectedObject, updateCircle);
 
 
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
@@ -2963,6 +2967,7 @@ h4 {
 // barHeight tall
 #drawer-bar {
   flex: none;
+  margin-block-start: auto;
   height: var(--bar-height);
   display: flex;
   justify-content: space-around;
