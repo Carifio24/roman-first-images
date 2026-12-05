@@ -449,7 +449,7 @@
             <!-- <div class="perma-credit">
               Image Credit: Roman Space Telescope/NASA
             </div> -->
-            <div
+            <!-- <div
               v-if="!smallSize"
               id="body-logos"
             >
@@ -458,7 +458,7 @@
                 :default-logos="[]"
                 :extra-logos="extraLogos"
               />
-            </div>
+            </div> -->
           </div>
         </div>
 
