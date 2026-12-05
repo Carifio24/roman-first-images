@@ -98,6 +98,7 @@ async function waitForWWTReady(store: WWTEngineStore): Promise<void> {
   });
 }
 
+
 export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degree> | Degree, offset: Offset, store: WWTEngineStore) {
   const ready = ref(false);
   const resizeObserver = ref<ResizeObserver | null>(null);
@@ -228,7 +229,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     elt: HTMLElement | string | null,
     pt: LocationDegrees,
     name: string,
-    offset?: Offset,
+    offset?: Offset | null,
   ): TrackedHTMLElement {
     const el = resolveElement(elt) as TrackedHTMLElement;
     if (el === null) {
@@ -461,5 +462,5 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
     moveElementByName,
   };
 
-  return instance;
+  return instance as UseTrackedElementsReturn;
 }

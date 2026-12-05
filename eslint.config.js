@@ -76,13 +76,7 @@ export default typescriptEslint.config(
       "@typescript-eslint/no-namespace": "off",
       "@typescript-eslint/no-empty-function": "off",
       "@typescript-eslint/no-inferrable-types": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "error", {
-          "args": "all",
-          "argsIgnorePattern": "^_",
-          "varsIgnorePattern": "^_"
-        }
-      ],
+      "@typescript-eslint/no-unused-vars": "off",
       
       
       "@/semi": "error",

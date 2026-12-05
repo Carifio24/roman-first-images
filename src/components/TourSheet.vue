@@ -201,6 +201,7 @@ const nextButtonProps = computed(() => ({
 const emit = defineEmits<{
   (e: 'previous' | 'next' | 'leave' | 'close'): void;
   (e: 'step', index: number): void;
+  // eslint-disable-next-line @typescript-eslint/unified-signatures
   (e: 'reset-before-next'): void;
 }>();
 

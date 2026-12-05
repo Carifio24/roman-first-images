@@ -206,14 +206,14 @@ watch(
   { immediate: true },
 );
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const slots = defineSlots<{
   default: {
     ra: number;
     dec: number;
     _name: string;
-    offsetDec: Degree;
-    offsetRa: Degree;
+    offsetDec?: Degree;
+    offsetRa?: Degree;
   };
 }>();
 </script>

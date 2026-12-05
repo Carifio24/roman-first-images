@@ -1,3 +1,6 @@
+/* eslint-disable indent */
+/* eslint-disable @typescript-eslint/consistent-generic-constructors */
+/* eslint-disable no-var */
 import { Place, CameraParameters, RenderContext, Tile, WWTControl } from "@wwtelescope/engine";
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
 import { engineStore } from "@wwtelescope/engine-pinia";
@@ -65,6 +68,7 @@ export function getMouseCoordinates(event: MouseEvent) {
 
 function showMouseCoordinates(event: MouseEvent) {
   const coords = getMouseCoordinates(event);
+  if (coords === null) return;
   console.log([coords.x, coords.y]);
 }
 

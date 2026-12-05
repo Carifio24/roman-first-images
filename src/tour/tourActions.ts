@@ -68,6 +68,7 @@ export function goToImageset(
 
 /** a labelled point on the sky, in degrees */
 export interface ObjectOfInterest {
+  id?: string;
   name: string;
   /** where to look at it, roll included */
   view: View;

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
 import "@wwtelescope/engine"; // we include top-level import so that it merges with existing engine declarations
-import { Vector3d } from "@wwtelescope/engine";
 
 /**
  * learn more about declaration files here
@@ -44,7 +43,16 @@ declare module "@wwtelescope/engine" {
     function create(x: number, y: number, z: number): Vector3d;
   }
 
+  interface Vector3d {
+    subtract(v: Vector3d): void;
+  }
+
+  interface Matrix3d {
+    _transformTo(input: Vector3d, output: Vector3d): void;
+  }
+
   interface RenderContext {
+    WVP: Matrix3d;
     makeFrustum(): void;
     set_projection(mat: Matrix3d): void;
     set_view(mat: Matrix3d): void;
@@ -128,6 +136,7 @@ declare module "@wwtelescope/engine" {
     static deepestLevel: number;
 
     level: number;
+    dataset: Imageset;
     topLeft: Vector3d;
     _topLeftScreen: Vector3d;
     topRight: Vector3d;

@@ -1,0 +1,97 @@
+import type { TourText } from "../types";
+
+export const tourFText = {
+  "title": "Milky Way Center",
+  "initialPosition": { "raDeg": 266.4135403320895, "decDeg": -29.008908814578778, "zoomDeg": 0.11789737310886025, "rollDeg": 0 },
+  "intro": { "text": ["The center of our galaxy is a treasure trove of stars."] },
+  "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
+  "zoom-in": { "text": ["Use the slider to compare Hubble's view with Roman's."] },
+  "explore": { "text": ["Click on an object to learn more and see other image comparisons."] },
+  "where-next": { "text": ["Where to next?"] },
+} satisfies TourText;
+
+export const tourBText = {
+  "title": "Carina's Cosmic Landscape",
+
+  "intro": { "text": ["This is the Carina Nebula, as seen by the Nancy Grace Roman Space Telescope."]},
+  
+  "famousImage": { "text": [`New stars are being born in these iconic "Cosmic Cliffs," made famous by the Hubble & Webb Space Telescopes.`] },
+  
+  "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
+  
+  "roman-explore": { "text": ["Pan around this interactive view.", "Zoom in and out to see all the details Roman captured!"] },
+  
+  "roman-fov": { "text": [`Press the second button to open this Control Box. Check "Roman View" to see how much sky Roman can cover in one pointing. Compare it with Hubble and Webb's Views.`]},
+  
+  "slider": { "text": [`Use the opacity slider to compare Roman's visible and infrared view with a visible "night sky" background.`]},
+  
+  "hubble-slide": { "text": ["Some regions have images from other telescopes that you can compare with Roman's, like this view from Hubble of the Cosmic Cliffs."] },
+
+  "compare": { "text": ["Points of Interest with multiple comparison images let you decide what to look at."] },
+
+  "objects": { "text": [`Click labels of Points of Interest to learn more.`, `Regions with comparison images from other telescopes show an image icon.`]},
+  
+  "where-next": { "text": ["{icon:lightbulb}: Learn more about this image", "{icon:info}: Roman Science / User Guide", "{icon:images}: Pick another image.  Happy Exploring!"] },
+  
+  "initialPosition":
+    { "raDeg": 159.4401863025994, 
+      "decDeg": -58.621900737823374, "zoomDeg": 2.656857872491982, "rollDeg": 103.24699468257447 },
+
+  "hubbleWebbZoomPosition": 
+    { "raDeg": 159.21118560745913, "decDeg": -58.61926542598763, "zoomDeg": 0.8465567964523185, "rollDeg": 103.24699468257447 },
+
+  "fullImageIPRotation": 
+    { "raDeg": 159.21118560745913, "decDeg": -58.61926542598762, "zoomDeg": 9.30995263798593, "rollDeg": 103.24699468257447 },
+
+  "fullImageStraightPortrait": 
+    { "raDeg": 159.50926645185723, "decDeg": -58.58425623145685, "zoomDeg": 13.030154166662722, "rollDeg": 79.98490820026296 },
+
+  "fullImageStraight":
+    { "raDeg": 159.56370572196488, "decDeg": -58.582559643596305, "zoomDeg": 9.30995263798593, "rollDeg": 169.82469047677625 },
+
+  "hubblePosition":
+     { "raDeg": 159.23586360000002, "decDeg": -58.63687349999999, "zoomDeg": 0.7740399110467737, "rollDeg": 99.86654369130252 },
+
+  "webbPosition":
+    { "raDeg": 159.2130372989585, "decDeg": -58.62016759655854, "zoomDeg": 0.955011115890414, "rollDeg": 103.36158624160043 },
+} satisfies TourText;
+
+export const tourCText = {
+  "title": "A Nearby Galacy",
+  "initialPosition": { "raDeg": 79.66163135413808, "decDeg": -69.27106115561129, "zoomDeg": 0.08733536371531969, "rollDeg": 0 },
+  "intro": { "text": ["The Large Magellanic Cloud is the nearest galaxy to the Milky Way and orbits us. Our nearest neighbor...."] },
+  "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
+  "zoom-in": { "text": ["Use the slider to compare Hubble's view with Roman's."] },
+  "explore": { "text": ["Click on an object to learn more and see other image comparisons."] },
+  "where-next": { "text": ["Where to next?"] },
+} satisfies TourText;
+
+export const tourDText = {
+  "title": "Great Orion Nebula",
+  "initialPosition": { "raDeg": 83.7968905430414, "decDeg": -5.406438604945742, "zoomDeg": 0.028654926691249284, "rollDeg": 0 },
+  "intro": { "text": ["SO MANY new stars are being born in this cloud of gas and dust. "] },
+  "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
+  "zoom-in": { "text": ["Use the slider to compare Hubble's view with Roman's."] },
+  "explore": { "text": ["Click on an object to learn more and see other image comparisons."] },
+  "where-next": { "text": ["Where to next?"] },
+} satisfies TourText;
+
+export const tourEText = {
+  "title": "A Distant Galaxy",
+  "initialPosition": { "raDeg": 50.67626086792143, "decDeg": -37.20534601413754, "zoomDeg": 0.32349727009402635, "rollDeg": 0 },
+  "intro": { "text": ["Roman will enable to precise study of distant galaxies and the stars around them. This galaxy, Fornax A is......"] },
+  "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
+  "zoom-in": { "text": ["Use the slider to compare Hubble's view with Roman's."] },
+  "explore": { "text": ["Click on an object to learn more."] },
+  "where-next": { "text": ["Where to next?"] },
+} satisfies TourText;
+
+export const tourAText = {
+  "title": "A Galaxy Cluster",
+  "initialPosition": { "raDeg": 55.87898995813816, "decDeg": -53.67842944889599, "zoomDeg": 0.047070515652726234, "rollDeg": 0 },
+  "intro": { "text": ["Abell 3128 is an extremeley rich clusters of galaxies 800 million light years away. Roman illumintates the stars in the distant outskirts of the galaxies and you can see individual stars bright stars"] },
+  "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
+  "zoom-in": { "text": ["Look at the clarity and detail in this image"] },
+  "explore": { "text": ["Click on an object to learn more."] },
+  "where-next": { "text": ["Where to next?"] },
+} satisfies TourText;

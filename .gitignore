@@ -33,5 +33,8 @@ agents/
 *.swo
 *~
 
+# NEVER commit WTML files with embargo in their name.
+*embargo*.wtml
 
-*embargo*
+# ignore my clutter
+src/embargo/stash/*
