@@ -2981,10 +2981,13 @@ h4 {
   border-top: none;
 }
 
-// An object's card's X (TourSheet's; the bar layout's only X). The text area is a flex column here, where TourSheet's
-// float for the X (its ::before) would be a 28px item above the text, pushing it off centre; so it goes, and the
-// title keeps clear of the X itself (22px wide, 6px in).
+// An object's card's X (TourSheet's; the bar layout's only X) sits across the card's top edge, half in the drawer's
+// swipe strip (below), so it's above the text. So the card lets it show past that edge, and TourSheet's float for it
+// (its ::before, which in this flex-column text area would be a 28px item above the text, pushing it off centre) goes.
+// A title that starts at the very top (a card full of text) keeps clear of the X's lower half (22px wide).
 #drawer.drawer-bar #tour-location.tour-docked .tour-sheet:has(> .tour-sheet-close) {
+  overflow: visible;
+
   .selected-info-scroll::before {
     content: none;
   }
@@ -3002,7 +3005,20 @@ h4 {
   grid-row-end: 2;
   grid-column-start: 1;
   grid-column-end: 2;
-  right: 0;
+  // at the text's right edge within the column, as below (the column's own edge where the text fills it)
+  right: ~"max(0px, calc((100% - var(--tour-text-max-width)) / 2))";
+}
+
+// The X at the right end of the text rather than the card's corner, where the text is kept narrower than the card (a
+// wide screen with the controls closed): the text is centred at --tour-text-max-width, so its right edge is half the
+// leftover width in from the card's edge. Where the text fills the card (phones), its edge is the card's side padding
+// (TourSheet's --pad-side) in. (Escaped, so Less leaves max() and the division to the browser.)
+// Across the card's top edge: the 22px X starts 10px up into the 24px strip, about 4px below its grab bar (which ends
+// 0.5rem + 1.5px down the strip), so it never overlaps the bar, wherever it sits across. (.drawer-bottom outranks the
+// docked card's own X rule further down.)
+#drawer.drawer-bottom.drawer-bar #tour-location.tour-docked .tour-sheet.info-box > .tour-sheet-close {
+  top: -10px;
+  right: ~"max(var(--pad-side), calc((100% - var(--tour-text-max-width)) / 2))";
 }
 
 // the image picker in the bar layout: full screen down to the bar (barHeight), so the bar stays in view and usable.
