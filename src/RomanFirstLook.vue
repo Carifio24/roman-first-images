@@ -8,6 +8,40 @@
   >
     <!-- the controls, defined once and shown in one of three places (see optionsDocked): floating under the
          buttons, at the top of the bottom drawer, or on the docked tour card between its text and Back/Next -->
+    <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
+         sheet, or the phone and tablet overlay (infoOverlay) -->
+    <define-info-pages>
+      <tab-page
+        title="Roman's Science"
+        value="science"
+      >
+        <button
+          type="button"
+          class="info-sheet-page-link"
+          @click="infoSheetTab = 'user-guide'"
+        >
+          New here? How to use this app ›
+        </button>
+        <science-info :images-loaded="imagesLoaded" />
+      </tab-page>
+      <tab-page
+        title="User Guide"
+        value="user-guide"
+      >
+        <button
+          type="button"
+          class="info-sheet-page-link"
+          @click="infoSheetTab = 'science'"
+        >
+          ‹ Back to Roman's science
+        </button>
+        <user-guide
+          :images-loaded="imagesLoaded"
+          :top-level-places="topLevelPlaces"
+          :mode="mode"
+        />
+      </tab-page>
+    </define-info-pages>
     <define-controls>
       <div
         id="options-content"
@@ -576,6 +610,38 @@
           :fullscreen="smAndDown"
           :max-width="smAndDown ? undefined : '600px'"
         > -->
+        <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
+             for the same reasons: no X, and the bar's buttons close or switch it). Tell Me More stays in the drawer -->
+        <v-dialog
+          v-if="barLayout"
+          :model-value="infoOverlay"
+          fullscreen
+          :scrim="false"
+          persistent
+          no-click-animation
+          :retain-focus="false"
+          content-class="above-bar"
+          :content-props="overlayContentProps(() => { sheet = null; })"
+        >
+          <div
+            v-if="infoOverlay"
+            class="overlay-box"
+          >
+            <tabbed-sheet
+              v-model:tab="infoSheetTab"
+              class="info-sheet info-overlay"
+              tab-color="rgb(var(--v-theme-secondary))"
+              slider-color="rgb(var(--v-theme-color-tone-2))"
+              align-tabs="start"
+              hide-tabs
+              only-show-one
+              :closable="false"
+            >
+              <reuse-info-pages />
+            </tabbed-sheet>
+          </div>
+        </v-dialog>
+
         <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (so
              no X, and no closing on a click elsewhere, which would race that button's own toggle), and the other
              buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard -->
@@ -586,17 +652,20 @@
           :persistent="barLayout"
           :no-click-animation="barLayout"
           :retain-focus="!barLayout"
-          :content-class="barLayout ? 'image-picker-above-bar' : undefined"
-          :content-props="barLayout ? { style: { '--bar-height': `${barHeight}px` } } : undefined"
+          :content-class="barLayout ? 'above-bar' : undefined"
+          :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
         >
-          <image-picker
-            :labels="topLevelPlaces.map((place) => place.get_name())"
-            :image-urls="tourThumbnails"
-            :current="mode"
-            :closable="!barLayout"
-            @select="pickImage"
-            @close="showImagePicker = false"
-          />
+          <!-- a box to size: ImagePicker's root is two elements (its heading and its grid) -->
+          <div class="overlay-box">
+            <image-picker
+              :labels="topLevelPlaces.map((place) => place.get_name())"
+              :image-urls="tourThumbnails"
+              :current="mode"
+              :closable="!barLayout"
+              @select="pickImage"
+              @close="showImagePicker = false"
+            />
+          </div>
         </v-dialog>
 
         <splash-gesture
@@ -676,9 +745,11 @@
           <reuse-controls v-if="optionsInDrawer && !tourNotFloating" />
         </div>
         <div id="tour-dock"></div>
+        <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
+             "i" pages opening as a full-screen overlay instead (infoOverlay, below the drawer) -->
         <tabbed-sheet
-          v-show="showTextSheet"
-          v-model:tab="infoSheetTab"
+          v-show="showTextSheet && !infoOverlay"
+          :tab="barLayout ? 'tell-me-more' : infoSheetTab"
           class="info-sheet"
           tab-color="rgb(var(--v-theme-secondary))"
           slider-color="rgb(var(--v-theme-color-tone-2))"
@@ -686,25 +757,14 @@
           hide-tabs
           only-show-one
           :closable="!barLayout"
+          @update:tab="(tab: string) => { if (!barLayout) infoSheetTab = tab; }"
           @close="showTextSheet = false"
         >
           <!-- One page at a time, no tab bar: the "i" opens Roman's science, which links to the user guide (and the
                guide back); the lightbulb opens Tell Me More (see generalInfoOpen) -->
+          <reuse-info-pages v-if="!barLayout" />
           <tab-page
-            title="Roman's Science"
-            value="science"
-          >
-            <button
-              type="button"
-              class="info-sheet-page-link"
-              @click="infoSheetTab = 'user-guide'"
-            >
-              New here? How to use this app ›
-            </button>
-            <science-info :images-loaded="imagesLoaded" />
-          </tab-page>
-          <tab-page
-            v-if="infoSheetTab === 'tell-me-more'"
+            v-if="barLayout || infoSheetTab === 'tell-me-more'"
             title="Tell Me More"
             value="tell-me-more"
           >
@@ -714,23 +774,6 @@
               :title="currentTourTitle"
               :place="topLevelPlaces[mode]"
               :comparisons="tellMeMoreComparisons"
-            />
-          </tab-page>
-          <tab-page
-            title="User Guide"
-            value="user-guide"
-          >
-            <button
-              type="button"
-              class="info-sheet-page-link"
-              @click="infoSheetTab = 'science'"
-            >
-              ‹ Back to Roman's science
-            </button>
-            <user-guide
-              :images-loaded="imagesLoaded"
-              :top-level-places="topLevelPlaces"
-              :mode="mode"
             />
           </tab-page>
         </tabbed-sheet>
@@ -1431,6 +1474,7 @@ const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFractio
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
+const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
 // (in the bar layout, the info sheet has the drawer to itself, so the controls make way for it)
 const optionsInDrawer = computed(
   () => optionsDocked.value && showOptions.value && !hideUI.value && !(barLayout.value && showTextSheet.value),
@@ -1453,7 +1497,8 @@ const panelsHeight = computed(() => {
   const cardHeight = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
   let height = 0;
   if (showTextSheet.value) {
-    height = (viewportHeight.value * infoFraction) / 100;
+    // nothing in the drawer while the "i" pages are up as an overlay over it (infoOverlay)
+    height = infoOverlay.value ? 0 : (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
     height = cardHeight;
   }
@@ -2150,6 +2195,22 @@ function handleTourAction(action: string) {
 // button switches the sheet to its page, or closes the sheet if its page (or, for the "i", the guide) is already up.
 // The tab "" is the first page, Roman's science (TabbedSheet's default).
 const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value !== "tell-me-more");
+// on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
+const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
+
+// The bar layout's overlays (the image picker and the "i" pages): the bar's height for their CSS (--bar-height), and
+// a tap on the scrim around the box (the dialog's content element itself, not anything in the box) closes them. The
+// bar is outside the dialog, so its buttons' own toggles aren't affected.
+function overlayContentProps(close: () => void) {
+  return {
+    style: { "--bar-height": `${barHeight.value}px` },
+    onClick: (event: MouseEvent) => {
+      if (event.target === event.currentTarget) {
+        close();
+      }
+    },
+  };
+}
 // Tell Me More has its own comparison slider, so the one over the sky steps aside
 const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
 // (sets the sheet directly: showTextSheet's setter toggles it, which would close a sheet already open on the other face)
@@ -3152,11 +3213,48 @@ h4 {
   right: ~"max(var(--pad-side), calc((100% - var(--tour-text-max-width)) / 2))";
 }
 
-// the image picker in the bar layout: full screen down to the bar (barHeight), so the bar stays in view and usable.
-// (--bar-height is passed on its content-props: Vuetify puts the dialog outside #app, where cssVars don't reach)
-.v-dialog.v-dialog--fullscreen > .v-overlay__content.image-picker-above-bar {
+// The scrim around the overlays in the bar layout (the image picker and the "i" pages): the image picker's own dimmed,
+// blurred look. Defined here only; on :root because Vuetify puts dialogs outside #app.
+:root {
+  --overlay-scrim: rgba(0, 0, 0, 0.6);
+  --overlay-scrim-blur: 5px;
+}
+
+// The overlays in the bar layout cover the screen down to the bar (barHeight), so the bar stays in view and usable,
+// with the scrim; the overlay itself is a box 90% of that each way, in the middle.
+// (--bar-height is passed on their content-props: Vuetify puts dialogs outside #app, where cssVars don't reach)
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar {
   height: calc(100% - var(--bar-height));
   max-height: calc(100% - var(--bar-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--overlay-scrim);
+  backdrop-filter: blur(var(--overlay-scrim-blur));
+
+  > .overlay-box {
+    width: 90%;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  // the "i" pages' sheet fills its box, and scrolls inside it
+  .overlay-box > .info-overlay {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // ImagePicker sizes its grid to the viewport (100svh less its 3rem heading); in the box it takes what's left of the
+  // box instead. (The extra classes outrank its scoped rule.)
+  .overlay-box .image-picker {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+  }
 }
 
 // The controls in the bottom drawer: a panel of their own (a rounded secondary-blue frame, with its own X), on the
