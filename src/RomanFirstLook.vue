@@ -109,7 +109,7 @@
         <v-checkbox
           v-model="showSlider"
           class="options-opacity"
-          label="Opacity"
+          label="Opacity Slider"
           :color="accentColor2"
           hide-details
           density="compact"
@@ -511,9 +511,7 @@
                 <template #default="{ step }">
                   <tour-content
                     :step="step"
-                    :comparisons="comparisons"
                     @action="handleTourAction"
-                    @compare="compareWith"
                   >
                     <template
                       v-if="selectedObject && !sheetComparison"
@@ -545,23 +543,10 @@
                   v-if="objectCompareRow"
                   #controls
                 >
-                  <div
+                  <compare-toggle
                     class="object-compare-row"
-                    role="group"
-                    aria-label="Image to show"
-                  >
-                    <v-btn
-                      v-for="option in objectCompareOptions"
-                      :key="option.key ?? 'roman'"
-                      variant="outlined"
-                      rounded="pill"
-                      :class="{ 'object-compare-active': option.key === shownComparison }"
-                      :aria-pressed="option.key === shownComparison"
-                      @click="showComparison(option.key, true)"
-                    >
-                      {{ option.label }}
-                    </v-btn>
-                  </div>
+                    :keys="selectedObjectComparisons"
+                  />
                 </template>
                 <!-- a page over a tour step goes back to it with its X (closeSheet). Only a comparison from Tell Me More
                      has a Next -->
@@ -1316,8 +1301,12 @@ const controlsBesideText = computed(() => viewportWidth.value >= CONTROLS_BESIDE
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
 const cardTextLines = computed(() => (objectCardOpen.value ? 4 : 3));
+// a tour step's card gets this much room beyond its 3 lines; an object's card doesn't
+const TOUR_STEP_EXTRA_HEIGHT = 12;
 // the text is 1.5 lines per font size, plus its 2px bottom padding
-const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
+const textHeight = computed(
+  () => cardTextLines.value * 1.5 * fontPx.value + 2 + (objectCardOpen.value ? 0 : TOUR_STEP_EXTRA_HEIGHT),
+);
 // the framed 2 x 3 controls: each checkbox row is 2 font sizes tall, plus 4px padding and a 1px border, top and bottom
 const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
 const drawerHeight = computed(() => {
@@ -1617,13 +1606,6 @@ function objectComparisons(object: ObjectOfInterest | null) {
 }
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
 
-// a comparison button in the tour sheet shows that comparison, zooms in on it, and opens its page on top of the sheet
-function compareWith(key: ComparisonKey) {
-  showComparison(key, true);
-  sheetComparison.value = key;
-  sheetComparisonFromTellMeMore.value = false;
-  flyToComparison(key, 3);
-}
 
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
 const exploring = ref(false);
@@ -1646,10 +1628,6 @@ const onPage = computed(() => !!selectedObject.value || !!sheetComparison.value)
 
 // an object's card offers its comparisons as a toggle in its bottom row: Roman, or one comparison over it
 const objectCompareRow = computed(() => !!selectedObject.value && !sheetComparison.value && selectedObjectComparisons.value.length > 0);
-const objectCompareOptions = computed(() => [
-  { key: null, label: "Roman" },
-  ...selectedObjectComparisons.value.map((key) => ({ key, label: comparisons[key]?.shortName ?? key })),
-]);
 
 // up one level: a comparison to the object it was opened from, otherwise to the tour step, set up again
 function back() {
@@ -2821,43 +2799,6 @@ h4 {
   border-width: 0;
 }
 
-
-// An object's comparison toggle, in the row a tour step's Back/Next use: buttons in their style (TourSheet's scoped
-// styles don't reach slotted buttons, so the size is repeated here), the image showing filled in. More than fit (an
-// object with many comparisons, on a phone) scroll sideways rather than wrapping onto a second row, which would
-// make the card taller; the auto margins centre them when they fit and let them start at the left edge when not.
-.object-compare-row {
-  flex: none;
-  display: flex;
-  gap: 8px;
-  margin-top: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-
-  > :first-child {
-    margin-left: auto;
-  }
-
-  > :last-child {
-    margin-right: auto;
-  }
-
-  .v-btn {
-    --v-btn-height: 28px;
-    flex: none;
-    min-width: 50px;
-    padding: 0 12px;
-    font-size: 0.75rem;
-    border-color: rgb(var(--v-theme-secondary));
-    background-color: rgb(var(--v-theme-background-darker-navy));
-    color: rgb(var(--v-theme-roman-light-cyan));
-  }
-
-  .v-btn.object-compare-active {
-    background-color: rgb(var(--v-theme-secondary));
-    color: rgb(var(--v-theme-background-darker-navy));
-  }
-}
 
 // Back and Next: the why-roman look in Roman colours -- a dark fill with a bright edge (the
 // accent-color border, from TourSheet). The fill is darker than the box's own navy, which a

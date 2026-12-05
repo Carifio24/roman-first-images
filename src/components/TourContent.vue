@@ -13,16 +13,11 @@
         <span v-html="simpleMarkdownParse(paragraph)" />
       </p>
     </div>
-    <div v-if="step.id === 'explore'">
-      <v-btn
-        v-for="(comparison, i) in step.comparisons"
-        :key="i"
-        density="compact"
-        @click="$emit('compare', comparison)"
-      >
-        {{ comparisons[comparison]?.shortName }}
-      </v-btn>
-    </div>
+    <!-- the explore step's comparisons, switched in place over Roman, with the step's text still up -->
+    <compare-toggle
+      v-if="step.id === 'explore' && step.comparisons?.length"
+      :keys="step.comparisons"
+    />
     <tour-choices
       v-if="step.final"
       @action="(action: string) => $emit('action', action)"
@@ -33,16 +28,13 @@
 <script setup lang="ts">
 import { simpleMarkdownParse } from "@cosmicds/vue-toolkit";
 import type { TourSetup } from "../types";
-import type { Comparison, ComparisonKey } from "../disembargo";
 
 defineProps<{
   step: TourSetup;
-  comparisons: Partial<Record<ComparisonKey, Comparison>>;
 }>();
 
 defineEmits<{
   action: [stepId: string];
-  compare: [key: ComparisonKey];
 }>();
 
 </script>
