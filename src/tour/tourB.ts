@@ -152,16 +152,16 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showHubbleView: false,
       showWebbView: false,
-      showLabels: true,
+      showLabels: false,
       sliderLeft: ["roman"],
       sliderRight: ["tourB-1-hst"],
     },
     {
       // compare with other telescopes
-      id: "explore",
+      id: "compare",
       openSliderPickers: true,
       title: "",
-      text: tourBText["explore"].text,
+      text: tourBText["compare"].text,
       comparisons: ["tourB-1-hst", "tourB-1-jwst"],
       objects: true,
       setup: async (_oldStep, _newStep, options) => {
@@ -173,7 +173,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showRomanView: false,
       showHubbleView: false,
       showWebbView: false,
-      showLabels: true,
+      showLabels: false,
     },
     {
       id: "objects",
