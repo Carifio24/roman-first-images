@@ -11,17 +11,47 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
 
   return [
     {
-      // opening shot, zoomed in close
+      // Start moving camera right away
       id: "intro",
       title: "",
       text: tourBText["intro"].text,
       setup: async (_step, _oldStep, options) => {
         showComparison(null);
-        goToView(tourBText["initialPosition"], options?.instant ?? false);
-        hubbleB.show = true;
-        jwstB.show = true;
+        hubbleB.show=false;
+        jwstB.show=false;
+        if (options?.instant ?? false) {
+          goToView(tourBText["hubbleWebbZoomPosition"], true);
+        } else {
+          flyThrough(
+            [tourBText["initialPosition"], 0],
+            [tourBText["hubbleWebbZoomPosition"], 15],// change to 15
+          );
+        }
       },
       showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+    },
+    {
+      // Zoom in to famous image region
+      id: "famousImage",
+      title: "",
+      text: tourBText["famousImage"].text,
+      setup: async () => {
+        showComparison(null);
+        goToView(tourBText["hubbleWebbZoomPosition"], true);
+        hubbleB.show=true;
+        jwstB.show=true;
+      },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
     },
     {
       // slow zoom and pan out to the image center
@@ -30,17 +60,81 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["zoom-out"].text,
       setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
-        hubbleB.show = false;
-        jwstB.show = false;
+        hubbleB.show=false;
+        jwstB.show=false;
         if (options?.instant ?? false) {
-          goToView(tourBText['fullImageStraight'], true);
+          goToView(tourBText["fullImageStraight"], true);
         } else {
           flyThrough(
-            [tourBText["fullImageIPRotation"], 15],
-            [tourBText["fullImageStraight"], { pan: 2 , roll: 4 }],
+            [tourBText["fullImageIPRotation"], 10], // change to 10
+            [tourBText["fullImageStraight"], { pan: 2 , roll: 3 }],
           );
         }
       },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+    },
+    {
+      id: "roman-explore",
+      title: "",
+      text: tourBText["roman-explore"].text,
+      showGesture: true,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+    },
+    {
+      id: "roman-fov",
+      title: "",
+      text: tourBText["roman-fov"].text,
+      showGesture: false,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showLabels: false,
+      showOptions: true,
+      showRomanView: true,
+    },
+    {
+      id: "slider",
+      title: "",
+      text: tourBText["slider"].text,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showOptions: true,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
     },
     {
       // zoom back in and pan over to other locations
@@ -48,13 +142,24 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourBText["hubble-slide"].text,
       comparisons: ["tourB-1-hst"],
-      setup: async (_oldStep, _newStep, options) => {
+      setup: async (_step, _oldStep, options) => {
         const instant = options?.instant ?? false;
         flyToAndFadeComparison("tourB-1-hst", instant ? 0 : 5);
+        // goToView(tourBText["hubblePosition"]);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+      sliderLeft: ["roman"],
+      sliderRight: ["tourB-1-hst"],
     },
     {
       // compare with other telescopes
+      id: "explore",
+      openSliderPickers: true,
       title: "",
 
       //comment lines depending on which version of tourText-embargo.ts you are using
@@ -67,10 +172,36 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       objects: true,
       setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
-        const instant = options?.instant ?? false;
-        flyToMainImage(wtml, instant ? 0 : 5);
+        goToView(tourBText["hubbleWebbZoomPosition"], options?.instant ?? false);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
     },
+    {
+      id: "objects",
+      title: "",
+      text: tourBText["objects"].text,
+      setup: async () => {
+        showComparison(null);
+        hubbleB.show=false;
+        jwstB.show=false;
+        // goToView(tourBText["fullImage"], false, { zoom: 5, pan: 3, roll: 4 });
+        flyThrough(
+          [tourBText["fullImageStraight"], 0],
+        );
+      },
+      showOptions: true,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+    },
+
     {
       // where to next
       id: "where-next",
@@ -81,6 +212,12 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async () => {
         showComparison(null);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
     },
   ];
 }

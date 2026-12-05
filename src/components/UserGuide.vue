@@ -126,22 +126,26 @@
         </ul>
         <h4 class="user-guide-header mt-5">Controls</h4>
         <ul class="text-list mx-5">
-          <li><strong>Object Labels</strong>: Display or hide the names of objects in the view.</li>
           <li>
-            <strong>Region Markers</strong>: Display or hide the boxes that roughly delineate the
-            labeled objects.
+            <strong>Roman View</strong>: Display or hide the outline of Roman's field of view, the area of
+            sky it sees at once.
+          </li>
+          <li>
+            <strong>Compare: Webb, Hubble</strong>: Display or hide outlines of the Webb and Hubble
+            telescopes' fields of view, for comparison with Roman's.
+          </li>
+          <li><strong>Points of Interest</strong>: Display or hide the labels that mark points of interest in the view.</li>
+          <li>
+            <strong>Region Circle</strong>: When you are zoomed in, display or hide a circle around the
+            point of interest nearest the center of the view.
+          </li>
+          <li>
+            <strong>Opacity</strong>: Display or hide the opacity slider that lets you compare
+            the new Roman imagery with a background sky from NOIRLab and the Digitized Sky Survey.
           </li>
           <li>
             <strong>Scale Bar</strong>: Display or hide the scale bar that contextualizes how much of
             the sky you are seeing.
-          </li>
-          <li>
-            <strong>Opacity Slider</strong>: Display or hide the opacity slider that lets you compare
-            the new Roman imagery with a background sky from NOIRLab and the Digitized Sky Survey.
-          </li>
-          <li>
-            <strong>Constellations</strong>: Display or hide the constellation lines and labels to
-            orient yourself in the sky.
           </li>
         </ul>
       </v-col>

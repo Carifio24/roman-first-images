@@ -52,7 +52,6 @@ export interface BaseTourStepContent<O extends BaseTourStepOptions & Partial<O>>
   text: string[];
   instaText?: string;
   setup?: TourStepSetupFunction<O>;
-  awaitSetup?: boolean;
 }
 
 export interface UseTourOptions<O extends BaseTourStepOptions & Partial<O>, S extends BaseTourStepContent<O>> {
@@ -99,51 +98,63 @@ export function useTour<O extends BaseTourStepOptions & Partial<O>, S extends Ba
     }
   });
 
-  async function goToStep(newStep: number | string, options?: O) {
-    console.log("gotostep", newStep);
-    if (typeof newStep === "number") {
-      return updateStep(newStep, stepIndex.value, options);
-    } else {
-      const index = steps.findIndex(s => s.id === newStep);
-      if (index > -1) {
-        return updateStep(index, stepIndex.value, options);
-      }
-      console.warn(`No step found with ID ${newStep}`);
-    }
-  }
-
-  async function updateStep(newStep: number, oldStep?: number, options?: O) {
-    const clampedNew = clamp(newStep, 0, steps.length - 1);
-    if (clampedNew === oldStep && !options?.force) {
+  // Every change of step runs the new step's setup here, once: Next and Back, the dots, goToStep, and code that
+  // sets stepIndex or stepID. goToStep passes its options through pendingOptions. The watch is synchronous so
+  // they're picked up by the change they belong to.
+  let pendingOptions: O | undefined;
+  watch(stepIndex, (newStep: number, oldStep: number) => {
+    const options = pendingOptions;
+    pendingOptions = undefined;
+    if (newStep < 0 || newStep >= steps.length) {
+      console.warn(`No step ${newStep}`);
       return;
     }
+    runSetup(newStep, oldStep, options);
+  }, { flush: "sync" });
 
-    const newStepContent = steps[clampedNew];
-    const setup = newStepContent.setup;
-    if (setup) {
-      if (newStepContent.awaitSetup ?? true) {
-        await setup(clampedNew, oldStep, options);
-      } else {
-        setup(clampedNew, oldStep, options);
-      }
+  // A step's camera move is written to start where the step before it ends, so it only plays when advancing by
+  // one (Next). Arriving any other way (Back, the dots, a jump) snaps to where the step ends. A caller's own
+  // `instant` wins.
+  function runSetup(step: number, oldStep: number | undefined, options?: O): Promise<void> {
+    const setup = steps[step].setup;
+    if (!setup) {
+      return Promise.resolve();
     }
-    stepIndex.value = newStep;
+    const instant = options?.instant ?? step !== (oldStep ?? -1) + 1;
+    return setup(step, oldStep, { ...options, instant } as O);
+  }
+
+  async function goToStep(newStep: number | string, options?: O) {
+    const index = typeof newStep === "number" ? clamp(newStep, 0, steps.length - 1) : steps.findIndex(s => s.id === newStep);
+    if (index < 0) {
+      console.warn(`No step found with ID ${newStep}`);
+      return;
+    }
+    if (index === stepIndex.value) {
+      // already there: only `force` runs the step again
+      if (options?.force) {
+        return runSetup(index, index, options);
+      }
+      return;
+    }
+    pendingOptions = options;
+    stepIndex.value = index;
   }
 
   if (options.autostart) {
-    updateStep(stepIndex.value, stepIndex.value);
+    runSetup(stepIndex.value, undefined);
   }
 
-  watch(stepIndex, (newStep: number, oldStep: number) => {
-    updateStep(newStep, oldStep);
-  });
-
   async function next() {
-    stepIndex.value += 1;
+    if (stepIndex.value < steps.length - 1) {
+      stepIndex.value += 1;
+    }
   }
 
   async function previous() {
-    stepIndex.value -= 1;
+    if (stepIndex.value > 0) {
+      stepIndex.value -= 1;
+    }
   }
 
   return {

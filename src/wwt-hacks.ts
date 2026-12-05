@@ -13,12 +13,36 @@ declare global {
   }
 }
 
-/** The current WWT view, in degrees. Run getView() in the browser console: it logs a "view" ready to paste into an object of interest. */
-export function getView(): View {
+/** a view in a WTML Place's units: RA in hours, as its RA; roll in radians, as its Rotation */
+export interface WtmlView {
+  raHour: number;
+  decDeg: number;
+  zoomDeg: number;
+  rollRad: number;
+}
+
+/**
+ * The current WWT view. Run getView() in the browser console: it logs a "view", in degrees, ready to paste into an
+ * object of interest. getView(true) gives it in a WTML Place's units instead (WtmlView): RA in hours and roll in
+ * radians.
+ */
+export function getView(wtml?: false): View;
+export function getView(wtml: true): WtmlView;
+export function getView(wtml = false): View | WtmlView {
   const store = engineStore();
   const { width, height } = WWTControl.singleton.renderContext;
   // RA comes back in hours (-12 to 12), Dec in degrees
   const point = WWTControl.singleton.getCoordinatesForScreenPoint(width / 2, height / 2);
+  if (wtml) {
+    const view: WtmlView = {
+      raHour: (point.x + 24) % 24,
+      decDeg: point.y,
+      zoomDeg: store.zoomDeg,
+      rollRad: store.rollRad,
+    };
+    console.log(`"view": { "raHour": ${view.raHour}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollRad": ${view.rollRad} },`);
+    return view;
+  }
   const view: View = {
     raDeg: (point.x * 15 + 360) % 360,
     decDeg: point.y,
@@ -128,4 +152,51 @@ export function isTileBigEnough(this: Tile, renderContext: RenderContext, levels
     }
   }
   return true;
+}
+
+interface SlewMover {
+  _complete: boolean;
+  _to: CameraParameters;
+  _toTargetTime: number;
+  // WWT's own method name
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  get_currentPosition(): CameraParameters;
+}
+
+/**
+ * WWT's slew (ViewMoverSlew, engine 7.41) can put NaN into the camera for a frame. Its last phase, the zoom back
+ * in, runs from _downTargetTime to _toTargetTime and interpolates with alpha = (elapsed - down) / (to - down).
+ * A pan short enough not to zoom out has no such phase, so down === to, and a frame landing exactly on that time
+ * gets alpha = 0/0. A NaN alpha makes the zoom, RA and Dec all NaN for that frame. Where that happens this returns
+ * the end view instead, which is what WWT returns from the next frame on.
+ *
+ * ViewMoverSlew isn't exported, so its prototype is patched the first time WWT starts one.
+ *
+ * It also leaves the foreground image's opacity alone. WWT counts opacity as part of the camera: a move takes the
+ * opacity there was as it started, as its start and its end, and every frame replaces the camera with the move's,
+ * opacity and all. So opacity set during a move (the slider, or Roman put back to full strength under a comparison
+ * picked as an object's card flies in) was undone on the next frame. Each frame now keeps the opacity there is.
+ */
+export function patchSlewMover() {
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  const control = WWTControl.prototype as unknown as { set__mover(mover: unknown): unknown };
+  const setMover = control.set__mover;
+  let patched = false;
+  control.set__mover = function (mover: unknown) {
+    if (!patched && mover !== null && typeof mover === "object" && "_toTargetTime" in mover) {
+      patched = true;
+      const slew = Object.getPrototypeOf(mover) as SlewMover;
+      const getPosition = slew.get_currentPosition;
+      slew.get_currentPosition = function (this: SlewMover) {
+        let position = getPosition.call(this);
+        if (Number.isNaN(position.zoom)) {
+          this._complete = true;
+          position = this._to.copy();
+        }
+        position.opacity = WWTControl.singleton.renderContext.viewCamera.opacity;
+        return position;
+      };
+    }
+    return setMover.call(this, mover);
+  };
 }
