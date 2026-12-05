@@ -241,7 +241,7 @@
             <icon-button
               v-if="!hideUI && !barLayout"
               id="info-icon"
-              v-model="showTextSheet"
+              :model-value="generalInfoOpen"
               class="sheet-toggle"
               icon="info"
               aria-label="Show information"
@@ -250,6 +250,20 @@
               tooltip-text="Show information"
               tooltip-location="end"
               size="1x"
+              @update:model-value="toggleGeneralInfo"
+            />
+            <icon-button
+              v-if="!hideUI && !barLayout"
+              :model-value="tellMeMoreOpen"
+              class="sheet-toggle"
+              icon="lightbulb"
+              aria-label="About this image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="About this image"
+              tooltip-location="end"
+              size="1x"
+              @update:model-value="toggleTellMeMore"
             />
             <!-- <icon-button
               v-if="!(hideUI || kiosk)"
@@ -668,16 +682,30 @@
           tab-color="rgb(var(--v-theme-secondary))"
           slider-color="rgb(var(--v-theme-color-tone-2))"
           align-tabs="start"
-          :only-show-one="infoSheetTab === 'tell-me-more'"
+          hide-tabs
+          only-show-one
           :closable="!barLayout"
           @close="showTextSheet = false"
         >
-          <tab-page title="Roman's Science">
+          <!-- One page at a time, no tab bar: the "i" opens Roman's science, which links to the user guide (and the
+               guide back); the lightbulb opens Tell Me More (see generalInfoOpen) -->
+          <tab-page
+            title="Roman's Science"
+            value="science"
+          >
+            <button
+              type="button"
+              class="info-sheet-page-link"
+              @click="infoSheetTab = 'user-guide'"
+            >
+              New here? How to use this app ›
+            </button>
             <science-info :images-loaded="imagesLoaded" />
           </tab-page>
           <tab-page
             v-if="infoSheetTab === 'tell-me-more'"
             title="Tell Me More"
+            value="tell-me-more"
           >
             <tell-me-more
               v-model:selected="tellMeMoreComparison"
@@ -687,7 +715,17 @@
               :comparisons="tellMeMoreComparisons"
             />
           </tab-page>
-          <tab-page title="User Guide">
+          <tab-page
+            title="User Guide"
+            value="user-guide"
+          >
+            <button
+              type="button"
+              class="info-sheet-page-link"
+              @click="infoSheetTab = 'science'"
+            >
+              ‹ Back to Roman's science
+            </button>
             <user-guide
               :images-loaded="imagesLoaded"
               :top-level-places="topLevelPlaces"
@@ -729,18 +767,19 @@
           @update:model-value="barControls"
         />
         <icon-button
-          v-model="showImagePicker"
+          :model-value="tellMeMoreOpen"
           class="sheet-toggle"
-          icon="images"
-          aria-label="Pick an image"
+          icon="lightbulb"
+          aria-label="About this image"
           :color="accentColor2"
           :focus-color="accentColor2"
-          tooltip-text="Pick an image"
+          tooltip-text="About this image"
           tooltip-location="top"
           size="1x"
+          @update:model-value="barTellMeMore"
         />
         <icon-button
-          :model-value="showTextSheet"
+          :model-value="generalInfoOpen"
           class="sheet-toggle"
           icon="info"
           aria-label="Information"
@@ -750,6 +789,17 @@
           tooltip-location="top"
           size="1x"
           @update:model-value="barInfo"
+        />
+        <icon-button
+          v-model="showImagePicker"
+          class="sheet-toggle"
+          icon="images"
+          aria-label="Pick an image"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Pick an image"
+          tooltip-location="top"
+          size="1x"
         />
       </nav>
     </v-navigation-drawer>
@@ -1486,10 +1536,25 @@ function barControls() {
 }
 // Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
 function barInfo() {
-  const showing = !drawerCollapsed.value && !showImagePicker.value && showTextSheet.value;
+  const showing = !drawerCollapsed.value && !showImagePicker.value && generalInfoOpen.value;
   showImagePicker.value = false;
   drawerCollapsed.value = false;
-  sheet.value = showing ? null : "text";
+  if (showing) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("");
+  }
+}
+// About this image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
+function barTellMeMore() {
+  const showing = !drawerCollapsed.value && !showImagePicker.value && tellMeMoreOpen.value;
+  showImagePicker.value = false;
+  drawerCollapsed.value = false;
+  if (showing) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("tell-me-more");
+  }
 }
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
@@ -2065,8 +2130,7 @@ function handleTourAction(action: string) {
     return;
   }
   if (action === "tell-me-more") {
-    infoSheetTab.value = "tell-me-more";
-    showTextSheet.value = true;
+    openInfoSheet("tell-me-more");
     return;
   }
   if (action === "show-another") {
@@ -2076,15 +2140,39 @@ function handleTourAction(action: string) {
   console.warn(`Unhandled tour action: ${action}`);
 }
 
-// Tell Me More is only reached from the tour, so the info button reopens the sheet on its usual tabs
+// The info sheet shows one page at a time, with no tab bar. Two buttons open it: the "i" on Roman's science (which
+// links to the user guide, and the guide back to it), and the lightbulb on Tell Me More about the image in view. A
+// button switches the sheet to its page, or closes the sheet if its page (or, for the "i", the guide) is already up.
+// The tab "" is the first page, Roman's science (TabbedSheet's default).
+const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value !== "tell-me-more");
+// Tell Me More has its own comparison slider, so the one over the sky steps aside
+const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
+// (sets the sheet directly: showTextSheet's setter toggles it, which would close a sheet already open on the other face)
+function openInfoSheet(tab: "" | "tell-me-more") {
+  infoSheetTab.value = tab;
+  sheet.value = "text";
+}
+function toggleGeneralInfo() {
+  if (generalInfoOpen.value) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("");
+  }
+}
+function toggleTellMeMore() {
+  if (tellMeMoreOpen.value) {
+    sheet.value = null;
+  } else {
+    openInfoSheet("tell-me-more");
+  }
+}
+
+// closed on Tell Me More, the sheet reopens (from anywhere that just opens it) on its general face
 watch(showTextSheet, (open) => {
   if (!open && infoSheetTab.value === "tell-me-more") {
     infoSheetTab.value = "";
   }
 });
-
-// Tell Me More has its own comparison slider, so the one over the sky steps aside
-const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
 
 // the comparisons the current tour's image offers in Tell Me More
 const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
@@ -2940,6 +3028,21 @@ h4 {
 // place of the card's and the controls' own, so the edge stays put as the panels change and as the drawer collapses.
 #drawer.drawer-bar {
   border-width: 0;
+}
+
+// the info sheet's one line linking Roman's science and the user guide (in place of a tab bar)
+.info-sheet-page-link {
+  display: block;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.25rem 0;
+  color: rgb(var(--v-theme-secondary));
+  font-size: var(--default-font-size);
+  font-weight: bold;
+  text-align: left;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 #drawer-panels {
