@@ -1175,7 +1175,7 @@ function updateCircle(item: Item | null) {
     circle = new Circle();
     circle.set_id("infobox");
     circle.set_lineWidth(3);
-    circle.set_lineColor("#ffffff");
+    circle.set_lineColor(THEME_COLORS["roman-accent-red"]);
     circle.set_skyRelative(true);
     store.addAnnotation(circle);
   }
