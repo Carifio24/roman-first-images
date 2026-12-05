@@ -153,10 +153,13 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showHubbleView: false,
       showWebbView: false,
       showLabels: true,
+      sliderLeft: ["roman"],
+      sliderRight: ["tourB-1-hst"],
     },
     {
       // compare with other telescopes
       id: "explore",
+      openSliderPickers: true,
       title: "",
       text: tourBText["explore"].text,
       comparisons: ["tourB-1-hst", "tourB-1-jwst"],
