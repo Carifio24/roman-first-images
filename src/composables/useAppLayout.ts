@@ -17,6 +17,8 @@ function createAppLayout() {
   const isMobile = computed(() => xs.value);
   const touchscreen = supportsTouchscreen();
 
+  const isiOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
   return {
     viewportWidth,
     viewportHeight,
@@ -24,6 +26,7 @@ function createAppLayout() {
     isLandscape,
     sidePanel,
     isMobile,
+    isiOS,
     touchscreen,
   };
 }

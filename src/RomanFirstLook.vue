@@ -51,6 +51,9 @@
           v-if="!barLayout"
           text="Hide controls"
           location="start"
+          :open-on-focus="!isiOS"
+          :open-on-hover="!isiOS"
+          :open-on-click="!isMobile"
         >
           <template #activator="{ props: tooltipProps }">
             <v-icon
@@ -271,6 +274,9 @@
               :focus-color="accentColor2"
               tooltip-text="Show tour"
               tooltip-location="end"
+              :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
+              :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleTour"
             />
@@ -316,6 +322,9 @@
               :focus-color="accentColor2"
               tooltip-text="Show information"
               tooltip-location="end"
+              :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
+              :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleGeneralInfo"
             />
@@ -426,9 +435,49 @@
               :focus-color="accentColor2"
               :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
               tooltip-location="start"
+              :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
+              :tooltip-on-click="!isMobile"
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
+            <!-- first on the right, as the tour's is on the left. Open, it keeps its icon and shows as pressed (the
+                 sheet-toggle active style), as on phones, rather than turning into an X -->
+            <icon-button
+              v-if="!hideUI"
+              id="options-toggle"
+              v-model="showOptions"
+              class="sheet-toggle"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              tooltip-location="start"
+              :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
+              :tooltip-on-click="!isMobile"
+              size="1x"
+            />
+            <icon-button
+              v-if="!hideUI"
+              v-model="showImagePicker"
+              class="sheet-toggle"
+              icon="images"
+              aria-label="Pick an image"
+              :color="accentColor2"
+              :focus-color="accentColor2"
+              tooltip-text="Pick an image"
+              tooltip-location="start"
+              :tooltip-on-focus="!isiOS"
+              :tooltip-on-hover="!isiOS"
+              :tooltip-on-click="!isMobile"
+              size="1x"
+            />
+            <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
+                 it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
+            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
+
           </div>
         </div>
 
@@ -1478,7 +1527,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { sidePanel, viewportWidth, viewportHeight } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFraction) / 100));
 // Where the drawer runs along the bottom, it's built from fixed pieces: the tour card (a step's text or an object's
 // card) and the controls, on the card or alone. Each piece is a fixed height, so the drawer never changes with what
