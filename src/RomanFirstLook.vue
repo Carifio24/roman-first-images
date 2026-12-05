@@ -1722,9 +1722,10 @@ watch(showTour, (open) => {
         instant: currentTour.value.stepIndex.value !== 0,
       });
     }
-    return;
+  } else {
+    cleanupTour();
+    cancelMove();
   }
-  cleanupTour();
 });
 
 // the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
