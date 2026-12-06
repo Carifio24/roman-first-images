@@ -2,12 +2,12 @@
   <v-app
     id="app"
     :style="cssVars"
-    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '']"
+    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '', { 'controls-beside-slider': controlsOverlay && controlsBesideSlider }]"
     @pointerup="pointerDown = false"
     @pointerdown="pointerDown = true"
   >
-    <!-- the controls, defined once and shown in one of three places (see optionsDocked): floating under the
-         buttons, at the top of the bottom drawer, or on the docked tour card between its text and Back/Next -->
+    <!-- the controls, defined once and shown in one of two places (see optionsDocked): floating under the buttons,
+         or on phones and tablets as an overlay above the bar (controlsOverlay) -->
     <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
          sheet, or the phone and tablet overlay (infoOverlay) -->
     <define-info-pages>
@@ -46,9 +46,9 @@
       <div
         id="options-content"
       >
-        <!-- the floating panel closes itself; on phones and tablets the bar's Controls button does it (barLayout) -->
+        <!-- an X everywhere, also on phones and tablets where the bar's Controls button closes it too, for anyone who
+             doesn't think to press that again -->
         <v-tooltip
-          v-if="!barLayout"
           text="Hide controls"
           location="start"
           :open-on-focus="!isiOS"
@@ -152,15 +152,6 @@
           hide-details
           density="compact"
         ></v-checkbox>
-        <v-divider class="options-divider"></v-divider>
-        <v-checkbox
-          v-model="showScalebar"
-          class="options-scalebar"
-          label="Scale Bar"
-          :color="accentColor2"
-          hide-details
-          density="compact"
-        ></v-checkbox>
         <v-checkbox
           v-if="false"
           v-model="showConstellations"
@@ -177,6 +168,41 @@
           hide-details
           density="compact"
         ></v-checkbox>
+        <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
+        <v-divider class="options-divider"></v-divider>
+        <div class="options-adjust">
+          <div class="options-adjust-row">
+            <v-checkbox
+              v-model="showBrightnessContrast"
+              label="Adjust Image"
+              :color="accentColor2"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+            <!-- there while the sliders are, greyed out with nothing to reset. Hidden rather than removed otherwise, so
+                 its room is kept and the column doesn't widen (and the grid shift) as it appears -->
+            <v-btn
+              :class="['bc-reset', { 'bc-reset-hidden': !showBrightnessContrast }]"
+              :aria-hidden="!showBrightnessContrast"
+              :tabindex="showBrightnessContrast ? undefined : -1"
+              icon="mdi-restore"
+              size="x-small"
+              variant="text"
+              aria-label="Reset brightness and contrast"
+              title="Reset"
+              :color="accentColor2"
+              :disabled="!imageAdjusted"
+              @click="resetImageAdjustments"
+            />
+          </div>
+          <brightness-contrast
+            v-if="showBrightnessContrast"
+            v-model:brightness="wwtBrightness"
+            v-model:contrast="wwtContrast"
+            class="options-adjust-sliders"
+            :color="accentColor2"
+          />
+        </div>
       </div>
     </define-controls>
 
@@ -345,7 +371,7 @@
             />
             <!-- the controls panel, floating by the column; on phones and tablets it goes in the bottom drawer
                  instead, where it doesn't cover the sky -->
-            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
+            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked && !controlsInSideDrawer" />
             <!-- <icon-button
               v-if="!(hideUI || kiosk)"
               v-model="showVideoSheet"
@@ -443,11 +469,6 @@
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
-            <brightness-contrast
-              v-if="true"
-              v-model:brightness="wwtBrightness"
-              v-model:contrast="wwtContrast"
-            />
           </div>
         </div>
 
@@ -479,7 +500,7 @@
               Tell Me More is open: that has its own comparison slider, so this one steps aside.
             -->
             <crossfade-slider
-              v-if="mainImageInView && (shownComparison || offeredComparisons.length ? !tellMeMoreOpen : showSlider)"
+              v-if="opacitySliderShown"
               v-model="sliderTowardTopLayer"
               class="opacity-slider"
               color="secondary"
@@ -560,7 +581,7 @@
               <tour-sheet
                 :key="mode"
                 :tour="currentTour"
-                :class="[selectedObject ? 'object-selected' : 'tour-step-selected', { 'controls-beside-text': controlsBesideText }]"
+                :class="[selectedObject ? 'object-selected' : 'tour-step-selected']"
                 :show-breadcrumbs="!selectedObject && !sheetComparison"
                 :hide-next="onPage && !tellMeMoreNext"
                 :hide-previous="onPage"
@@ -570,8 +591,8 @@
                 :border-color="selectedObject ? 'transparent' : 'rgb(var(--v-theme-primary))'"
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'"
                 :text-color="`rgb(var(--v-theme-primary))`"
-                :font-size="`var(--default-font-size)`"
-                :show-close="!barLayout || onPage"
+                :font-size="sidePanel && tourNotFloating ? 'calc(1.15 * var(--default-font-size))' : 'var(--default-font-size)'"
+                :show-close="true"
                 :swipe-to-close="tourNotFloating && !sidePanel && !barLayout"
                 :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'"
@@ -579,9 +600,6 @@
                 @reset-before-next="resetBeforeNext = false"
                 @close="closeSheet"
               >
-                <template #before-controls>
-                  <reuse-controls v-if="optionsInDrawer && tourNotFloating" />
-                </template>
                 <template #default="{ step }">
                   <tour-content
                     :step="step"
@@ -644,7 +662,8 @@
           :max-width="smAndDown ? undefined : '600px'"
         > -->
         <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
-             for the same reasons: no X, and the bar's buttons close or switch it). Tell Me More stays in the drawer -->
+             for the same reasons: the bar's buttons close or switch it, as does its X). Tell Me More stays in the
+             drawer -->
         <v-dialog
           v-if="barLayout"
           :model-value="infoOverlay"
@@ -668,15 +687,32 @@
               align-tabs="start"
               hide-tabs
               only-show-one
-              :closable="false"
+              @close="sheet = null"
             >
               <reuse-info-pages />
             </tabbed-sheet>
           </div>
         </v-dialog>
 
-        <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (so
-             no X, and no closing on a click elsewhere, which would race that button's own toggle), and the other
+        <!-- Phones and tablets: the controls as an overlay above the bar, in the middle of the screen, sized to the
+             panel and smaller than the image picker. No scrim: the sky around it stays usable, so the image can be seen
+             changing as its options change. The bar's Controls button closes it -->
+        <v-dialog
+          v-if="barLayout"
+          :model-value="controlsOverlay"
+          fullscreen
+          :scrim="false"
+          persistent
+          no-click-animation
+          :retain-focus="false"
+          :content-class="['above-bar', 'controls-overlay', { 'beside-slider': controlsBesideSlider, 'no-slider': !opacitySliderShown }]"
+          :content-props="overlayContentProps(() => { showOptions = false; })"
+        >
+          <reuse-controls v-if="controlsOverlay" />
+        </v-dialog>
+
+        <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (as
+             does its X; no closing on a click elsewhere, which would race that button's own toggle), and the other
              buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard -->
         <v-dialog
           v-model="showImagePicker"
@@ -694,7 +730,6 @@
               :labels="topLevelPlaces.map((place) => place.get_name())"
               :image-urls="tourThumbnails"
               :current="mode"
-              :closable="!barLayout"
               @select="pickImage"
               @close="showImagePicker = false"
             />
@@ -752,9 +787,9 @@
       tag="aside"
       aria-label="Information"
       :location="sidePanel ? 'start' : 'bottom'"
-      :width="sidePanel ? drawerWidth : drawerHeight"
+      :width="sidePanel ? sideDrawerWidth : drawerHeight"
       :mobile-breakpoint="0"
-      :class="[sidePanel ? 'drawer-side' : 'drawer-bottom', { 'drawer-bar': barLayout, 'drawer-object': barLayout && objectCardOpen && tourNotFloating }]"
+      :class="[sidePanel ? 'drawer-side' : 'drawer-bottom', { 'drawer-bar': barLayout, 'drawer-object': barLayout && objectCardOpen && tourNotFloating, 'drawer-shut': drawerShut }]"
       :temporary="false"
       :touchless="barLayout"
     >
@@ -773,11 +808,15 @@
         v-show="!(barLayout && drawerCollapsed)"
         id="drawer-panels"
       >
-        <!-- the controls with the tour closed; with it open, they're on the tour card instead (its #before-controls slot) -->
-        <div id="options-dock">
-          <reuse-controls v-if="optionsInDrawer && !tourNotFloating" />
-        </div>
         <div id="tour-dock"></div>
+        <!-- the side drawer's controls, under its content (controlsInSideDrawer). With the tour their room is kept
+             with them closed, so its Back/Next row stays put; the info sheet takes the whole height then -->
+        <div
+          v-if="sidePanel && (tourNotFloating || controlsInSideDrawer)"
+          id="side-controls"
+        >
+          <reuse-controls v-if="controlsInSideDrawer" />
+        </div>
         <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
              "i" pages opening as a full-screen overlay instead (infoOverlay, below the drawer) -->
         <tabbed-sheet
@@ -789,7 +828,6 @@
           align-tabs="start"
           hide-tabs
           only-show-one
-          :closable="!barLayout"
           @update:tab="(tab: string) => { if (!barLayout) infoSheetTab = tab; }"
           @close="showTextSheet = false"
         >
@@ -834,7 +872,7 @@
           @update:model-value="barTour"
         />
         <icon-button
-          :model-value="showOptions && !showTextSheet"
+          :model-value="controlsOverlay"
           class="sheet-toggle"
           :disabled="buttonDisabled('controls')"
           icon="sliders"
@@ -873,7 +911,7 @@
           @update:model-value="barInfo"
         />
         <icon-button
-          v-model="showImagePicker"
+          :model-value="showImagePicker"
           class="sheet-toggle"
           :disabled="buttonDisabled('images')"
           icon="images"
@@ -883,6 +921,7 @@
           tooltip-text="Pick an image"
           tooltip-location="top"
           size="1x"
+          @update:model-value="barImages"
         />
       </nav>
     </v-navigation-drawer>
@@ -959,6 +998,19 @@ withDefaults(defineProps<RomanFirstLookProps>(), {
 });
 
 const { brightness: wwtBrightness, contrast: wwtContrast } = useBrightnessContrast('#wwtcmpt0');
+// the Brightness & Contrast checkbox. Turning it off (or its panel's X) puts the image back as it was
+const showBrightnessContrast = ref(false);
+function resetImageAdjustments() {
+  wwtBrightness.value = 1;
+  wwtContrast.value = 1;
+}
+// the Reset buttons are greyed out (rather than hidden, so nothing shifts) with nothing to reset
+const imageAdjusted = computed(() => wwtBrightness.value !== 1 || wwtContrast.value !== 1);
+watch(showBrightnessContrast, (show) => {
+  if (!show) {
+    resetImageAdjustments();
+  }
+});
 
 // If we have any A/B testing flags, put them up here so they can be added to the tracking data.
 
@@ -1506,37 +1558,31 @@ const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
 const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
-const drawerWidth = computed(() => Math.round((viewportWidth.value * infoFraction) / 100));
-// Where the drawer runs along the bottom, it's built from fixed pieces: the tour card (a step's text or an object's
-// card) and the controls, on the card or alone. Each piece is a fixed height, so the drawer never changes with what
-// a step says, only with which pieces are open. The card holds a set number of lines of text (a step that runs
-// over scrolls, which is the cue to cut it): 3 for a tour step, and 4 for an object's card, its title and three
-// lines of description. An object's card has no Back/Next row, so no room for one.
-// On phones the controls go between the text and the bottom row. From CONTROLS_BESIDE_TEXT_MIN_WIDTH they go beside
-// the text and its bottom row instead, which keeps its lines short: wide enough there that the text column keeps at
-// least the width it has on a 360px phone beside the panel's ~340px. There they take no height of their own: the
-// card (at least ~102px, an object's at the smallest font) is taller than the panel (at most ~116px at the largest
-// font, where an object's card is ~120px).
+// The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
+// (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
+// the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
+// stays put; the info sheet has nothing like that, so it takes the whole height with them closed
+const SIDE_DRAWER_FRACTION = 30;
+const sideDrawerWidth = computed(() => Math.round((viewportWidth.value * SIDE_DRAWER_FRACTION) / 100));
+const controlsInSideDrawer = computed(
+  () => sidePanel.value && (tourNotFloating.value || showTextSheet.value) && showOptions.value && !hideUI.value,
+);
+// Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
+// sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
+// never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
+// that runs over scrolls, which is the cue to cut it): 3 for a tour step, and 5 for an object's card, its title and
+// four lines of description. An object's card has no Back/Next row, so no room for one.
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
 const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
-// (in the bar layout, the info sheet has the drawer to itself, so the controls make way for it)
-const optionsInDrawer = computed(
-  () => optionsDocked.value && showOptions.value && !hideUI.value && !(barLayout.value && showTextSheet.value),
-);
-const CONTROLS_BESIDE_TEXT_MIN_WIDTH = 720;
-const controlsBesideText = computed(() => viewportWidth.value >= CONTROLS_BESIDE_TEXT_MIN_WIDTH);
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
-const cardTextLines = computed(() => (objectCardOpen.value ? 4 : 3));
+const cardTextLines = computed(() => (objectCardOpen.value ? 5 : 3));
 // the text is 1.5 lines per font size, plus its 2px bottom padding
 const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
-// the framed 2 x 3 controls: each checkbox row is 2 font sizes tall, plus 4px padding and a 1px border, top and bottom
-const controlsHeight = computed(() => 3 * 2 * fontPx.value + 10);
-// The panels' height: the info sheet, or the tour card and the controls on it or alone
+// The panels' height: the info sheet, or the tour card
 const panelsHeight = computed(() => {
-  const controlsOnCard = optionsInDrawer.value && tourNotFloating.value;
   // the grab strip (or, with a mouse, the top padding) 26px; the text; the 8px gap and 28px Back/Next row, where
   // there is one (showTourControls); and 12px bottom padding. In the bar layout the strip is the drawer's own
   // (DRAWER_TOP), above the card
@@ -1547,13 +1593,6 @@ const panelsHeight = computed(() => {
     height = infoOverlay.value ? 0 : (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
     height = cardHeight;
-  }
-  if (controlsOnCard && !controlsBesideText.value) {
-    // under the text, with the 8px gap above it
-    height += controlsHeight.value + 8;
-  } else if (optionsInDrawer.value && !controlsOnCard) {
-    // in a strip of its own under a 2px edge (the drawer's own, in the bar layout), with 8px above and below
-    height += (barLayout.value ? 0 : 2) + controlsHeight.value + 16;
   }
   // With nothing in it the drawer is closed, but it still mustn't be given 0: Vuetify then sets no height at all, the
   // drawer falls back to its CSS height: 100%, and since Vuetify also animates height, it balloons to the full screen
@@ -1566,9 +1605,11 @@ const panelsHeight = computed(() => {
   }
   return height;
 });
-// In the bar layout the drawer is always there: its 2px edge and 24px swipe strip, the panels unless it's collapsed,
-// and the bar. Rounded up, so the sub-pixel heights inside always fit.
-const DRAWER_TOP = 2 + 24;
+// In the bar layout the drawer is always there: its 2px edge and swipe strip, the panels unless it's collapsed, and
+// the bar. Rounded up, so the sub-pixel heights inside always fit. The strip is 24px with nothing showing above the
+// bar (collapsed, or no panel on: drawerShut), a target that's easy to reach from the bottom of the screen; 14px
+// with a panel open, where it's in the way of the panel (#drawer-grab, .drawer-shut)
+const DRAWER_TOP = computed(() => 2 + (drawerShut.value ? 24 : 14));
 // The bar fits its buttons with a few px above and below: 38px for the 28px buttons on phones (up to 600px wide, the
 // CSS breakpoint where they shrink), 48px for the 40px ones wider. Passed to the CSS as --bar-height
 const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 : 48));
@@ -1576,16 +1617,19 @@ const drawerHeight = computed(() => {
   if (!barLayout.value) {
     return Math.ceil(panelsHeight.value);
   }
-  return Math.ceil(DRAWER_TOP + (drawerCollapsed.value ? 0 : panelsHeight.value) + barHeight.value);
+  return Math.ceil(DRAWER_TOP.value + (drawerCollapsed.value ? 0 : panelsHeight.value) + barHeight.value);
 });
 
 // Phones and tablets, where the drawer runs along the bottom: it's always there, with a swipe strip at its top and a
 // bar of buttons at its bottom that turn its panels on and off (barTour, barControls, barInfo). Swiping down
 // collapses it to the strip and the bar and keeps what's on, so swiping up brings that back; with nothing on, it
-// brings up the tour. In place of the X's on the card, the controls and the info sheet.
+// brings up the tour. The card, the controls and the info sheet keep their X's too, for anyone who doesn't think to
+// press a button again to close what it opened.
 const barLayout = computed(() => !sidePanel.value && !hideUI.value);
 const drawerCollapsed = ref(false);
-const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.value || optionsInDrawer.value);
+const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.value);
+// nothing showing above the bar: collapsed, or with no panel on
+const drawerShut = computed(() => drawerCollapsed.value || !drawerHasPanels.value);
 function expandDrawer() {
   drawerCollapsed.value = false;
   if (!drawerHasPanels.value) {
@@ -1618,11 +1662,11 @@ function barTour() {
   }
   showTour.value = !showing;
 }
-// Controls: shows the controls (alongside the tour, if it's on), or with them showing turns them off
+// Controls: shows the controls' overlay (over the sky, with the tour still in the drawer if it's on), or with it
+// showing turns it off. It isn't in the drawer, so it leaves the drawer collapsed or not as it was
 function barControls() {
-  const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && showOptions.value;
+  const showing = controlsOverlay.value;
   showImagePicker.value = false;
-  drawerCollapsed.value = false;
   sheet.value = null;
   showOptions.value = !showing;
 }
@@ -1648,15 +1692,21 @@ function barTellMeMore() {
     openInfoSheet("tell-me-more");
   }
 }
+// Images: the image picker, or with it showing closes it. Opening it closes the info sheet, as the other buttons
+// close the picker: otherwise the "i" pages' overlay would stay open under it, and come back when it closed
+function barImages() {
+  if (!showImagePicker.value) {
+    sheet.value = null;
+  }
+  showImagePicker.value = !showImagePicker.value;
+}
 
 // the info sheet and the docked tour share the drawer; the floating tour doesn't use it
 const drawerOpen = computed({
   get: () =>
-    !showSplashScreen.value && (barLayout.value || showTextSheet.value || tourNotFloating.value || optionsInDrawer.value),
-  // Vuetify's swipe-to-close on the drawer closes the tour (or the info sheet), never the controls, which have
-  // their own X. (A swipe down the tour's grab bar closes the tour itself first, then reaches here too, so "close
-  // the controls if they're all that's left" would close both.) In the bar layout the drawer has no swipe of its own
-  // (touchless): its strip collapses it instead.
+    !showSplashScreen.value && (barLayout.value || showTextSheet.value || tourNotFloating.value),
+  // Vuetify's swipe-to-close on the drawer closes the tour (or the info sheet). In the bar layout the drawer has no
+  // swipe of its own (touchless): its strip collapses it instead.
   set: (open: boolean) => {
     if (!open) {
       showTextSheet.value = false;
@@ -1858,10 +1908,12 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
 
 const isPortrait = computed(() => height.value >= width.value);
 // Below this the tour docks in the side drawer rather than floating at the bottom left, where it would run into the
-// controls panel under the button column. Measured with the smallest font (below ~847px tall): the panel ends at
-// y = 583 and the tallest floating card (a tour's last step) is 163px plus a 13px margin, so they meet at 759px tall;
-// this leaves a 16px gap. Taller tour text would need it raised.
-const ROOMY_LANDSCAPE_MIN_HEIGHT = 776;
+// controls panel under the button column. Measured over every step of every tour, with the panel at its tallest
+// (Adjust Image's sliders open): at this height the panel ends at y = ~684 and the tallest floating card is ~172px,
+// leaving a 16px gap. The text grows with the window from ~847px tall (--default-font-size), and both with it, so
+// the gap only closes ~0.6px for each px lower. (With the sliders closed, ~819 would do.) Taller tour text, or another
+// row in the panel, would need it raised.
+const ROOMY_LANDSCAPE_MIN_HEIGHT = 882;
 const shortViewport = computed(() => height.value < ROOMY_LANDSCAPE_MIN_HEIGHT);
 const isRoomyLandscape = computed(
   () =>
@@ -1887,6 +1939,8 @@ function resetForTour() {
   if (!shownComparison.value) {
     opacity.value = 100;
   }
+  // off, which also puts brightness and contrast back to 100% (its watcher)
+  showBrightnessContrast.value = false;
 }
 
 // closing the tour takes down whatever it put up
@@ -2287,13 +2341,29 @@ function buttonDisabled(button: DockButton) {
 
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
+// and the controls as an overlay above the bar too, out of the way of the info sheet and the image picker
+const controlsOverlay = computed(
+  () => barLayout.value && showOptions.value && !showTextSheet.value && !showImagePicker.value,
+);
+// Where there's room, the controls overlay sits at the bottom left, just above the drawer, with the opacity slider's
+// row moved over to its right (.beside-slider, #app.controls-beside-slider); narrower, it sits above the slider. The
+// room: the box's 400px, the slider's 15rem minimum, and 1rem margins, ~690px
+const CONTROLS_BESIDE_SLIDER_MIN_WIDTH = 720;
+const controlsBesideSlider = computed(() => viewportWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
+// the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider)
+const opacitySliderShown = computed(
+  () =>
+    mainImageInView.value &&
+    (shownComparison.value || offeredComparisons.value.length ? !tellMeMoreOpen.value : showSlider.value),
+);
 
-// The bar layout's overlays (the image picker and the "i" pages): the bar's height for their CSS (--bar-height), and
-// a tap on the scrim around the box (the dialog's content element itself, not anything in the box) closes them. The
-// bar is outside the dialog, so its buttons' own toggles aren't affected.
+// The bar layout's overlays (the image picker, the "i" pages and the controls): the bar's and the drawer's heights for
+// their CSS (--bar-height, --drawer-bottom-height), and a tap on the scrim around the box (the dialog's content element
+// itself, not anything in the box) closes them. The bar is outside the dialog, so its buttons' own toggles aren't
+// affected.
 function overlayContentProps(close: () => void) {
   return {
-    style: { "--bar-height": `${barHeight.value}px` },
+    style: { "--bar-height": `${barHeight.value}px`, "--drawer-bottom-height": `${drawerHeight.value}px` },
     onClick: (event: MouseEvent) => {
       if (event.target === event.currentTarget) {
         close();
@@ -2695,13 +2765,6 @@ button:focus-visible,
         height: 25px;
       }
     }
-  }
-
-  &.cds-info-sheet #close-text-icon {
-    position: absolute;
-    top: calc(1.25 * 0.25em);
-    right: calc(1.25 * (3em - 0.6875em) / 3); // font-awesome-icons have width 0.6875em
-    color: white;
   }
 
   // This prevents the tabs from having some extra space to the left when the screen is small
@@ -3143,10 +3206,10 @@ h4 {
 #tour-location.tour-floating {
   position: absolute;;
   left: 1rem;
-  // The credit box's bottom is 13px up: #bottom-content's 8px, plus 5px from being centred
-  // against the taller logos in #credit-row. Less the sheet's own 0.25rem (4px) margin.
-  // Static, so it needs updating if those change.
-  bottom: 9px;
+  // Level with the opacity slider's bottom, which is 8px up: #bottom-content's 8px (the slider is the tallest thing
+  // in #credit-row, so centring doesn't raise it). Less the sheet's own 0.25rem (4px) margin. Static, so it needs
+  // updating if those change.
+  bottom: 4px;
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -3179,10 +3242,6 @@ h4 {
   display: contents;
 }
 
-#options-dock {
-  flex: none;
-}
-
 // The bar layout (barLayout): the drawer is the swipe strip, the panels, and the bar of buttons, top to bottom. The
 // strip carries the drawer's light-cyan top edge (red with an object's card up, as the card's edge is elsewhere), in
 // place of the card's and the controls' own, so the edge stays put as the panels change and as the drawer collapses.
@@ -3212,11 +3271,12 @@ h4 {
   min-height: 0;
 }
 
+// 14px under its 2px edge with a panel open, 24px (1.5rem) with the drawer shut: DRAWER_TOP. The bar is centred in it
 #drawer-grab {
   display: block;
   flex: none;
   position: relative;
-  height: calc(2px + 1.5rem);
+  height: calc(2px + 14px);
   padding: 0;
   background: none;
   border: none;
@@ -3229,12 +3289,20 @@ h4 {
   &::before {
     content: "";
     position: absolute;
-    top: calc(0.5rem - 1.5px);
+    top: calc(7px - 1.5px);
     left: 42.5%;
     width: 15%;
     height: 3px;
     border-radius: 100px;
     background: rgb(var(--v-theme-secondary));
+  }
+}
+
+#drawer.drawer-shut #drawer-grab {
+  height: calc(2px + 24px);
+
+  &::before {
+    top: calc(0.5rem - 1.5px);
   }
 }
 
@@ -3260,14 +3328,9 @@ h4 {
   --pad-top: 0px;
 }
 
-#drawer.drawer-bar #options-dock {
-  border-top: none;
-}
-
-// An object's card's X (TourSheet's; the bar layout's only X) sits across the card's top edge, half in the drawer's
-// swipe strip (below), so it's above the text. So the card lets it show past that edge, and TourSheet's float for it
-// (its ::before, which in this flex-column text area would be a 28px item above the text, pushing it off centre) goes.
-// A title that starts at the very top (a card full of text) keeps clear of the X's lower half (22px wide).
+// The card's X (TourSheet's, a tour step's or an object's) is up in the swipe strip (see below), so the card lets it
+// show past its top edge. TourSheet's float for it (its ::before, which in this flex-column text area would be a 28px
+// item above the text, pushing it off centre) goes; a title keeps clear of the X's lower part anyway.
 #drawer.drawer-bar #tour-location.tour-docked .tour-sheet:has(> .tour-sheet-close) {
   overflow: visible;
 
@@ -3275,33 +3338,19 @@ h4 {
     content: none;
   }
 
-  .selected-object-card h3 {
+  .selected-object-card h3,
+  .tour-step-card h3 {
     padding-right: 1.75rem;
   }
 }
 
-// With the controls beside the card, the X goes at the top right of the text's column rather than the card's corner,
-// which is over the panel. (An absolutely placed grid item is placed in the grid area it names: row 1 of the first
-// column. Start and end lines both, since Less would divide "1 / 2".)
-#drawer.drawer-bar #tour-location .tour-sheet.controls-beside-text:has(> #options-content) > .tour-sheet-close {
-  grid-row-start: 1;
-  grid-row-end: 2;
-  grid-column-start: 1;
-  grid-column-end: 2;
-  // at the text's right edge within the column, as below (the column's own edge where the text fills it)
-  right: ~"max(0px, calc((100% - var(--tour-text-max-width)) / 2))";
-}
-
-// The X at the right end of the text rather than the card's corner, where the text is kept narrower than the card (a
-// wide screen with the controls closed): the text is centred at --tour-text-max-width, so its right edge is half the
-// leftover width in from the card's edge. Where the text fills the card (phones), its edge is the card's side padding
-// (TourSheet's --pad-side) in. (Escaped, so Less leaves max() and the division to the browser.)
-// Across the card's top edge: the 22px X starts 10px up into the 24px strip, about 4px below its grab bar (which ends
-// 0.5rem + 1.5px down the strip), so it never overlaps the bar, wherever it sits across. (.drawer-bottom outranks the
-// docked card's own X rule further down.)
+// The edge the user sees above the card is the drawer's light-cyan line, at the top of the swipe strip, so the X is 6px
+// below that, as other X's are below their box's edge: up in the strip's right end (clear of its centred grab bar),
+// 10px above the card's own top (the line's 2px and the open strip's 14px, less 6px). The card lets it show there
+// (overflow, above); it's later in the page than the strip, so it's on top and takes its own taps.
+// Tell Me More's X does the same (#drawer.drawer-bar .info-sheet, below).
 #drawer.drawer-bottom.drawer-bar #tour-location.tour-docked .tour-sheet.info-box > .tour-sheet-close {
   top: -10px;
-  right: ~"max(var(--pad-side), calc((100% - var(--tour-text-max-width)) / 2))";
 }
 
 // The scrim around the overlays in the bar layout (the image picker and the "i" pages): the image picker's own dimmed,
@@ -3348,28 +3397,45 @@ h4 {
   }
 }
 
-// The controls in the bottom drawer: a panel of their own (a rounded secondary-blue frame, with its own X), on the
-// tour card or alone in the drawer, so it's clear they open and close apart from the tour. A plain grid of
-// checkboxes, without the headings, 2 x 3 (the drawer's height counts on these three rows: controlsHeight):
+// the docked tour takes what's left of the drawer rather than all of it
+#drawer #tour-location.tour-docked {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+#options-content .options-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  // over the first checkbox's row, whose click area runs the panel's width and comes later in the page
+  z-index: 1;
+  color: rgb(var(--v-theme-secondary));
+}
+
+// The controls as a plain grid of checkboxes, two columns, without the headings, to keep them short: the phone and
+// tablet overlay (.controls-overlay).
+//
 //   Roman View          Points of Interest
 //     Webb  Hubble      Region Circle
-//   Opacity             Scale Bar
-// The two groups are flattened (display: contents) so their checkboxes are grid items; the headings and the
-// Compare caption are only hidden visually, so screen readers still announce each group by them.
-#drawer #options-content {
-  // relative, for its X; and none of the floating box's offsets, which would shift it now it's relative
-  position: relative;
-  inset: auto;
-  width: auto;
-  max-height: none;
-  // a safety net: at phone widths it all fits (checked down to 360px wide), but anything narrower scrolls rather
-  // than being cut off
-  overflow-y: auto;
-  // the right padding keeps the checkboxes clear of the X
-  padding: 4px 28px 4px 8px;
-  background-color: transparent;
-  border: 1px solid rgb(var(--v-theme-secondary));
-  border-radius: 8px;
+//   Opacity Slider      Adjust Image (Reset)
+// with Adjust Image's sliders across the bottom. The groups are flattened (display: contents) so their checkboxes
+// are grid items; the headings and the Compare caption are only hidden visually, so screen readers still announce
+// each group by them.
+// Its X goes across the top-right corner (so whatever holds the panel leaves ~9px around it for that).
+.options-two-column() {
+  // for the X across its corner (below)
+  overflow: visible;
+
+  // Its X across the top-right corner, half outside, as the tour card's sits across its top edge, so it takes no room
+  // from the two columns; on a disc of the panel's colour, so it reads over the border and the sky
+  .options-close {
+    top: 0;
+    right: 0;
+    transform: translate(40%, -40%);
+    background-color: rgb(var(--v-theme-surface));
+    border: 1px solid rgb(var(--v-theme-secondary));
+    border-radius: 50%;
+  }
   display: grid;
   // columns sized to their content, so the wider one (Webb and Hubble side by side) gets the room it needs
   grid-template-columns: auto auto;
@@ -3377,7 +3443,8 @@ h4 {
   column-gap: 8px;
   align-content: start;
 
-  > [role="group"] {
+  > [role="group"],
+  > .options-adjust {
     display: contents;
   }
 
@@ -3392,28 +3459,32 @@ h4 {
     white-space: nowrap;
   }
 
+  > .options-divider {
+    display: none;
+  }
+
   // grid-row and grid-column rather than grid-area: Less reads "1 / 2" as a division
   .options-roman { grid-row: 1; grid-column: 1; }
   .options-poi { grid-row: 1; grid-column: 2; }
   .options-circle { grid-row: 2; grid-column: 2; }
   .options-opacity { grid-row: 3; grid-column: 1; }
-  .options-scalebar { grid-row: 3; grid-column: 2; }
+  .options-adjust-row { grid-row: 3; grid-column: 2; }
+  // no width of its own (width 0, then stretched to its area), so it doesn't widen the columns it spans, which would
+  // move the right-hand column over as it opens
+  .options-adjust-sliders { grid-row: 4; grid-column-start: 1; grid-column-end: 3; width: 0; min-width: 100%; }
 
-  // Webb and Hubble side by side in row 2, indented under Roman View (their caption is hidden, above)
+  // Webb and Hubble side by side in row 2, indented under Roman View (their caption is hidden, above). The widest
+  // row, so the indent is kept small enough for the two columns to fit a 360px phone
   .options-compare {
     grid-row: 2;
     grid-column: 1;
     display: flex;
     column-gap: 4px;
-    padding-left: 20px;
+    padding-left: 14px;
 
     .v-input {
       flex: none;
     }
-  }
-
-  > .options-divider {
-    display: none;
   }
 
   // labels on one line, so each column is as wide as its longest label rather than squeezed
@@ -3422,83 +3493,188 @@ h4 {
   }
 }
 
-// with the controls above it, the docked tour takes what's left of the drawer rather than all of it
-#drawer #tour-location.tour-docked {
-  flex: 1 1 0;
-  min-height: 0;
-}
+// Phones and tablets: the controls as an overlay over the sky (controlsOverlay), just above the drawer (open or
+// collapsed: --drawer-bottom-height, less the bar's own height, since the overlay already stops at the bar), leaving
+// room between them for the opacity slider's row, which reaches up to 50px above the drawer: 58px leaves 8px over it.
+// Centred, and capped at about a large phone's width. No scrim, and only the panel takes clicks, so the sky around it
+// can still be dragged and zoomed (to see the image change as the sliders move); the bar's Controls button closes it.
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar.controls-overlay {
+  // (Vuetify's dialog content is a column: justify-content places it top to bottom, align-items side to side)
+  justify-content: flex-end;
+  align-items: center;
+  padding: 1rem 1rem calc(var(--drawer-bottom-height) - var(--bar-height) + 58px);
+  background-color: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
 
-#options-content .options-close {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  color: rgb(var(--v-theme-secondary));
-}
-
-// With the tour closed, the panel alone in the drawer, inset like it is on the card (the dock's padding), and on wider
-// screens kept to about the width it has on a large phone, centred, rather than stretched across. The light-cyan
-// top edge is the docked tour card's, so the drawer's edge looks the same with or without the tour.
-// No bottom margin: the drawer's leftover height falls below the panel, for about the same gap there as above.
-// Leftover rather than an exact fit, so a panel a pixel or two taller (other fonts, sub-pixel rounding) doesn't
-// overflow the drawer and give it a scrollbar.
-#options-dock {
-  padding: 0 16px;
-}
-
-#options-dock:has(#options-content) {
-  border-top: 2px solid rgb(var(--v-theme-primary));
-}
-
-#options-dock #options-content {
-  max-width: 400px;
-  margin: 8px auto 0;
-}
-
-// With the tour open, on the card between the step's text and Back/Next, inside the card's own padding; capped and
-// centred like the panel alone in the drawer, so it stays put across the screen as the tour opens and closes.
-// The width: 100% is so the cap applies: auto side margins on a flex item would otherwise shrink it to its content.
-#drawer .tour-sheet #options-content {
-  width: 100%;
-  max-width: 400px;
-  margin: 8px auto 0;
-  // never squeezed by long text: the text is what scrolls (a scrolling flex item would otherwise shrink to fit)
-  flex: none;
-}
-
-
-// From CONTROLS_BESIDE_TEXT_MIN_WIDTH (controlsBesideText), beside the text instead: the text with its bottom row
-// under it on the left, and the panel on the right at its natural width, centred on the card's whole height; the
-// grab strip across the top. Explicit rows, so with a mouse (no grab strip) the first row is just empty.
-#drawer .tour-sheet.controls-beside-text:has(> #options-content) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  column-gap: 16px;
-
-  // both lines, not "span 2": the panel takes row 1 of the second column too, so a span would be placed past it,
-  // in a third column of its own. (Separately, since Less would divide "1 / 3")
-  > .tour-sheet-grab { grid-row: 1; grid-column-start: 1; grid-column-end: 3; }
-  > .selected-info-scroll { grid-row: 2; grid-column: 1; }
-  > .tour-text-controls { grid-row: 3; grid-column: 1; }
-
+  // the two-column grid (.options-two-column, above)
   > #options-content {
-    grid-column: 2;
-    // all three rows (start and end, since Less would divide "1 / 4")
-    grid-row-start: 1;
-    grid-row-end: 4;
-    align-self: center;
-    // its natural width, as sized by the grid column, rather than the stacked layout's capped full width
-    width: auto;
-    max-width: none;
-    // centred on the card rather than on the grid inside its padding: the negative margins reach out through the
-    // card's top and bottom padding (TourSheet's), which differ
-    margin: calc(-1 * var(--pad-top)) 0 calc(-1 * var(--pad-bottom));
+    // in the overlay's flow, rather than the floating panel's place under the button column
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 400px;
+    // (it doesn't scroll, for the X's sake: it's short enough for any phone held upright, and a phone on its side
+    // has the side-panel layout instead, with the floating panel)
+    max-height: 100%;
+    padding: 4px 8px;
+    pointer-events: auto;
+    .options-two-column();
   }
 }
 
-// the panel's own light-cyan edge (above) in place of Vuetify's faint one
-#drawer:has(#options-dock #options-content) {
-  border-width: 0;
+// With the opacity slider down (opacitySliderShown), in its place: 8px above the drawer
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar.controls-overlay.no-slider {
+  padding-bottom: calc(var(--drawer-bottom-height) - var(--bar-height) + 8px);
+}
+
+// Where there's room (controlsBesideSlider), at the bottom left instead, 8px above the drawer, 400px wide; the opacity
+// slider's row makes room for it on its left (the box, and 1rem either side), so the slider sits to its right
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar.controls-overlay.beside-slider {
+  align-items: flex-start;
+  padding-bottom: calc(var(--drawer-bottom-height) - var(--bar-height) + 8px);
+
+  > #options-content {
+    width: 400px;
+  }
+}
+
+#app.controls-beside-slider #credit-row {
+  padding-left: calc(400px + 2rem);
+}
+
+// On phones (the bar's breakpoint), the sliders' names and values a size smaller and their rows 20px rather than 24px
+// (still clear of the 12px thumbs), to keep the overlay short
+@media (max-width: 600px) {
+  .v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar.controls-overlay > #options-content {
+    .options-adjust-sliders {
+      font-size: 0.85em;
+      column-gap: 6px;
+      padding: 0;
+    }
+
+    .options-adjust-sliders .v-slider.v-input--horizontal .v-input__control {
+      min-height: 20px;
+    }
+  }
+}
+
+// In the bottom drawer, Tell Me More starts as close under the swipe strip as the tour card's text does: without the
+// empty 36px row TabbedSheet keeps above a sheet with hidden tabs, for its X (which is placed on its own, 6px in)
+#drawer.drawer-bar .info-sheet {
+  // its X up in the swipe strip, 6px below the drawer's light-cyan line, as the tour card's is (above); the sheet
+  // lets it show past its top edge (its pages scroll in their own window)
+  overflow: visible;
+
+  #close-text-icon {
+    top: -10px;
+  }
+
+  .cds-info-sheet-header {
+    display: none;
+  }
+
+  #info-sheet-window {
+    height: 100%;
+  }
+
+  // 12px rather than TabPage's 14px puts its first line where a tour card's is, ~11px under the strip
+  .tab-page {
+    padding-top: 12px;
+  }
+}
+
+// The side drawer's controls (controlsInSideDrawer): in its flow at the bottom, under its content and across the
+// drawer, rather than floating by the button column. A fixed height, sized to the compact panel with Adjust Image's
+// sliders open (seven checkbox rows of 2 font sizes, the two 24px slider rows, the panel's 8px padding and 1px border
+// top and bottom, 4px measured to spare, and 12px above and below it here). With the tour it's there with the
+// controls closed too, so the Back/Next row above stays put as they open and close; with the info sheet, only while
+// they're open (see its v-if). Without the headings and dividers, as in the phone overlay, to keep it short (the
+// headings only hidden visually, so screen readers still announce each group).
+#side-controls {
+  flex: none;
+  // last, under the info sheet as well as the tour (which comes before it in the page)
+  order: 1;
+  box-sizing: border-box;
+  height: calc(14 * var(--default-font-size) + 2 * 24px + 18px + 4px + 24px);
+  padding: 12px;
+
+  #options-content {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-height: 100%;
+    overflow-y: auto;
+
+    .options-heading,
+    .options-caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    > .options-divider {
+      display: none;
+    }
+  }
+}
+
+// the info sheet in the side drawer takes the room above the controls', as the tour does
+#drawer.drawer-side #drawer-panels > .info-sheet {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+// The tour's text is a size larger in the narrow side drawer (TourSheet's font-size), and its step dots smaller and
+// closer, so a long tour's row of them fits beside Back and Next
+#drawer.drawer-side #tour-location .tour-sheet .tour-dots {
+  --tour-dot-max-spacing: 1.1rem;
+
+  button.tour-dot {
+    --tour-dot-size: 0.4rem;
+  }
+}
+
+// Floating (desktop, and the side-panel layout), and in the side drawer: the two sliders one under the other, in the
+// width the checkboxes give the panel, rather than side by side widening it (width 0, then stretched, so they add no
+// width of their own)
+#left-buttons #options-content .options-adjust-sliders,
+#side-controls #options-content .options-adjust-sliders {
+  grid-template-columns: auto minmax(0, 1fr) 3ch;
+  width: 0;
+  min-width: 100%;
+
+  .bc-control + .bc-control > .bc-icon {
+    margin-inline-start: 0;
+  }
+}
+
+// the Adjust Image checkbox with its Reset to its right (the checkbox's row is taller than the Reset, so nothing moves
+// as it comes and goes)
+#options-content .options-adjust-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > .v-input {
+    flex: none;
+  }
+}
+
+// the brightness and contrast Reset: in sentence case, as the panel's other text, rather than Vuetify's spaced-out
+// capitals
+.bc-reset.v-btn {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.bc-reset.v-btn.bc-reset-hidden {
+  visibility: hidden;
 }
 
 
@@ -3585,11 +3761,20 @@ h4 {
   }
 }
 
-// the side drawer opens on the left, beside the buttons that open it, so its sky-facing edge is its right one
+// The side drawer opens on the left, beside the buttons that open it, so its sky-facing edge is its right one: down
+// the drawer's whole height, the controls' room under the card included, so it's on the panels rather than the card
 #drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box {
-  border-right: 2px solid rgb(var(--v-theme-primary));
   // with no top border the text would start 4px down; the floating box's top padding instead
   --pad-top: 0.75rem;
+}
+
+#drawer.drawer-side #drawer-panels:has(#tour-location.tour-docked) {
+  border-right: 2px solid rgb(var(--v-theme-primary));
+}
+
+// red for an object's card (the link to its label), in place of the cyan
+#drawer.drawer-side #drawer-panels:has(#tour-location.tour-docked .tour-sheet.object-selected) {
+  border-right: 3px solid rgb(var(--v-theme-highlight));
 }
 
 // an object's card keeps its red left edge, the link to its label
@@ -3603,10 +3788,9 @@ h4 {
   border-top-color: rgb(var(--v-theme-highlight));
 }
 
-// and in the side drawer (on the left), on its sky-facing right edge, in place of the cyan
+// and in the side drawer (on the left), on the drawer's sky-facing right edge instead (#drawer-panels, above)
 #drawer.drawer-side #tour-location.tour-docked .tour-sheet.info-box.object-selected {
   border-left: none;
-  border-right: 3px solid rgb(var(--v-theme-highlight));
 }
 
 // Vuetify's own faint line on the drawer's sky-facing edge would double the cyan one; the info sheet keeps it
