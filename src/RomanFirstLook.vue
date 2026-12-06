@@ -1997,6 +1997,7 @@ function back() {
     }
   }
   selectedObject.value = null;
+  showComparison(null);
   currentTour.value?.goToStep(currentTour.value.stepIndex.value);
   resetBeforeNext.value = true;
 }
