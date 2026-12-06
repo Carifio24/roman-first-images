@@ -1963,6 +1963,7 @@ function selectObject(object: ObjectOfInterest) {
   drawerCollapsed.value = false;
   selectedObject.value = object;
   sheetComparison.value = null;
+  visitorMovedCamera.value = false;
   flyToView(object.view, 2);
   // the tour sheet is hidden while the info sheet is up
   sheet.value = null;
@@ -2005,7 +2006,7 @@ function onScreen(object: ObjectOfInterest): boolean {
 }
 watch([raRad, decRad, zoomDeg, showLabels], () => {
   const object = selectedObject.value;
-  if (object && !sheetComparison.value && (!showLabels.value || atTopLevel.value || !onScreen(object))) {
+  if (object && !sheetComparison.value && (!showLabels.value || (visitorMovedCamera.value && (atTopLevel.value || !onScreen(object))))) {
     dismissSelectedObject();
   }
 });
