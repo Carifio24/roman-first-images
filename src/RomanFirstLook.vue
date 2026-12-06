@@ -263,9 +263,11 @@
           >
             <!-- in the dock's order (Tour, Controls, About this image, Information, Pick an image); on phones and tablets
                  they're in the drawer's bar instead (barLayout) -->
+            <!-- not lit for an object's card opened with the tour closed (exploring): it shares the tour's sheet but
+                 isn't the tour, and pressing the button then opens the tour -->
             <icon-button
               v-if="!hideUI && !barLayout"
-              :model-value="showTour && !showTextSheet"
+              :model-value="showTour && !showTextSheet && !exploring"
               class="sheet-toggle"
               :disabled="buttonDisabled('tour')"
               icon="signs-post"
@@ -812,8 +814,9 @@
         id="drawer-bar"
         aria-label="Panels"
       >
+        <!-- not lit while exploring, as the button up top -->
         <icon-button
-          :model-value="showTour && !showTextSheet"
+          :model-value="showTour && !showTextSheet && !exploring"
           class="sheet-toggle"
           :disabled="buttonDisabled('tour')"
           icon="signs-post"
