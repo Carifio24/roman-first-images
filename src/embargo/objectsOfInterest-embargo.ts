@@ -161,12 +161,12 @@ export const objectsOfInterestA: ObjectOfInterest[] = [
   {
     name: "Double-Ringed Barred Galaxy",
     "view": { "raDeg": 52.38620817290803, "decDeg": -52.45358887029342, "zoomDeg": 0.11689255818438382, "rollDeg": -75.00017538262472 },
-    description: "This is a lenticular galaxy with inner and outer rings, next to a another galaxy viewed from the side.",
+    description: "On the left is a lenticular galaxy with inner and outer rings, next to a another galaxy viewed from the side.",
   },
   {
-    name: "Interacting Spirals",
+    name: "Picture Perfect Spirals",
     "view": { "raDeg": 52.82682812636267, "decDeg": -52.2039588136425, "zoomDeg": 0.08084791759445212, "rollDeg": -75.00017538262472 },
-    description: "These two spiral galaxies are just starting a collision.",
+    description: "When galaxies overlap in the sky like these two, it can be hard to tell if they are actually close together or if they only look that way because they lie in the same direction. These two galaxies may collide eventually, unraveling the spiral arms and distorting their shapes, but their seemingly intact structure hints that this process has not begun yet.",
   },
   {
     name: "Galactic Chaos",
