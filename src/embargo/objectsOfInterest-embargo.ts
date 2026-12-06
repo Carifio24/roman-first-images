@@ -125,8 +125,29 @@ export const objectsOfInterestE: ObjectOfInterest[] = [
   {
     name: "Fornax A Radio Galaxy",
     view: { raDeg: 50.62522414365003, decDeg: -37.21514824668936, zoomDeg: 6.043814450790682, rollDeg: 0 },
-    description: "Lorem ipsum",
+    description: "These giant radio lobes are formed by jets powered by a black hole at the center of the host galaxy, NGC 1316. Electrons spiral around the tangled magnetic fields, glowing in radio light. This source gets its name because it is the brightest radio source in the constellation Fornax.",
     comparisons: ["tourE-radio"],
+  },
+  {
+    name: "Dusty Galaxy Center",
+    view: { "raDeg": 50.67317678014331, "decDeg": -37.20847092915316, "zoomDeg": 0.2746851969881924, "rollDeg": -57.353075292595605 },
+    description: "At the center of this galaxy, NGC 1316, lies a supermassive black hole with a mass about 150 million times our Sun. You can see lanes of dust cutting across the center, likely from galaxies that have merged into NGC 1316, contributing new fuel for the black hole. The dust lanes are especially clear in the Hubble comparison image.",
+    comparisons: ["tourE-hubble"],
+  },
+  {
+    name: "A Calm Companion",
+    view: { "raDeg": 50.688952423771525, "decDeg": -37.10184093052386, "zoomDeg": 1.0273363939621278, "rollDeg": -57.353075292595605 },
+    description: "Scientists are uncertain whether this galaxy, NGC 1317, is interacting with its larger neighbor, or if they just look close together because they both lie along the same direction. The lack of distortion in the structure of NGC 1317 seems to indicate that these galaxies are not merging yet. Further analysis of the new Roman image may help shed more light on this question.",
+  },
+  {
+    name: `Galaxy "Extras"`,
+    "view": { "raDeg": 50.91412197848172, "decDeg": -36.89508455076595, "zoomDeg": 0.3021537166870116, "rollDeg": -57.353075292595605 },
+    description: "This pretty group of background galaxies are threatening to steal the show.",
+  },
+  {
+    name: `Galaxy Mergers`,
+    "view": { "raDeg": 51.12826952013597, "decDeg": -37.01154699540281, "zoomDeg": 0.07040816439719881, "rollDeg": -57.353075292595605 },
+    description: "At least three galaxies are in the process of merging. You can see the spiral arms unfurling and leaving tails of gas behind.",
   },
 ];
 
@@ -135,24 +156,43 @@ export const objectsOfInterestE: ObjectOfInterest[] = [
 export const objectsOfInterestA: ObjectOfInterest[] = [
   {
     name: "Jellyfish Galaxy",
-    "view": { "raDeg": 52.58012010508605, "decDeg": -52.52032759569924, "zoomDeg": 0.20760297245460374, "rollDeg": -79.46924618464502 },
-    description: `The interaction of these two galaxies is causing the gas and stars to be
-      stripped away, making the galaxy look like a jellyfish.`
+    "view": { "raDeg": 52.58604592008851, "decDeg": -52.51700112148179, "zoomDeg": 0.11401127852723013, "rollDeg": -75.00017538262472 },
+    description: `The interaction of these two galaxies is causing the gas and stars to be stripped away, making the top galaxy look like a jellyfish.`
   },
   {
-    name: "Galaxy with shells",
-    "view": { "raDeg": 53.04506818032564, "decDeg": -52.53019035730644, "zoomDeg": 0.28426643797962464, "rollDeg": -69.04141431326423 },
-    description: "Galaxies produce shells when interacting with small galaxies",
+    name: "Distant Galaxy Cluster",
+    "view": { "raDeg": 52.74253744587628, "decDeg": -52.4688370329289, "zoomDeg": 0.3892692699148747, "rollDeg": -75.00017538262472 },
+    description: `Behind A3128 is a much more distant galaxy cluster, at 5 billion light years away. Its galaxies are a different color from those in A3128 due to their light getting more redshifted.`
+  },
+  {
+    name: "Gravitational Lens Arc",
+    "view": {raDeg: 52.73619449244757, decDeg: -52.47127598178642, zoomDeg: 0.04216751551390705, rollDeg: -75.00017538262472},
+    description: `A galaxy behind the Distant Galaxy Cluster appears as an arc because its light has been bent by the very strong gravity from the Distant Galaxy Cluster. This phenomenon is called "gravitational lensing."`
+  },
+  {
+    name: "Galaxy with Shells",
+    "view": { "raDeg": 53.04718581456632, "decDeg": -52.53114707887386, "zoomDeg": 0.09054561718483661, "rollDeg": -69.04141431326423 },
+    description: "Galaxies that swallow up very small neighboring galaxies can develop these layered shells when the stars of the smaller galaxy fall past the center of the larger galaxy and swing back and forth, like marbles rolling in a tall bowl.",
   },
   {
     name: "Pretty Pair of Galaxies",
-    "view": { "raDeg": 52.890268146300286, "decDeg": -52.73288089759575, "zoomDeg": 0.2279881029857282, "rollDeg": -69.04141431326423 },
-    description: "Roman will enable use to get Hubble quality images 1000 of times more galaxies than Hubble alone could",
+    "view": { "raDeg": 52.888183901288585, "decDeg": -52.732365814641824, "zoomDeg": 0.1951329756915035, "rollDeg": -69.04141431326423 },
+    description: "The galaxy on the right looks like it's wearing colorful beads on a string across its top.",
   },
   {
-    name: "REMOVE",
-    view: { raDeg: 52.7239815002, decDeg: -52.46999468603505, zoomDeg: 6.043814450790682, rollDeg: 0 },
-    description: "Lorem ipsum",
-    comparisons: ["tourA-euclid"],
+    name: "Double-Ringed Barred Galaxy",
+    "view": { "raDeg": 52.38620817290803, "decDeg": -52.45358887029342, "zoomDeg": 0.11689255818438382, "rollDeg": -75.00017538262472 },
+    description: "On the left is a lenticular galaxy with inner and outer rings, next to a another galaxy viewed from the side.",
   },
+  {
+    name: "Picture Perfect Spirals",
+    "view": { "raDeg": 52.82682812636267, "decDeg": -52.2039588136425, "zoomDeg": 0.08084791759445212, "rollDeg": -75.00017538262472 },
+    description: "When galaxies overlap in the sky like these two, it can be hard to tell if they are actually close together or if they only look that way because they lie in the same direction. These two galaxies may collide eventually, unraveling the spiral arms and distorting their shapes, but their seemingly intact structure hints that this process has not begun yet.",
+  },
+  {
+    name: "Galactic Chaos",
+    "view": { "raDeg": 52.34740474157934, "decDeg": -52.94260556088552, "zoomDeg": 0.3208464892981143, "rollDeg": -75.00017538262472 },
+    description: "So much is happening in this region. The group of colliding galaxies to the right is leaving behind a trail of gas.",
+  },
+  
 ];
