@@ -141,6 +141,7 @@
             :color="accentColor2"
             hide-details
             density="compact"
+            :disabled="!showLabels"
           ></v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
