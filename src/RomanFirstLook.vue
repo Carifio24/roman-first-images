@@ -1095,6 +1095,15 @@ const wtmls = orderedTourNames.map((name) => {
     addLayers: false,
   });
 });
+// each main image's portrait framing from its ImageInfo; widthDeg goes from degrees to ZoomLevel units (a ZoomLevel
+// is 6x the view height)
+orderedTourNames.forEach((name, index) => {
+  const info = tourParts[name].info;
+  setMainImageFit(wtmls[index], {
+    widthDeg: info?.widthDeg === undefined ? undefined : info.widthDeg * 6,
+    portraitZoomDeg: info?.portraitZoomDeg,
+  });
+});
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";
@@ -1411,7 +1420,7 @@ function goToImageFromMenu(index: Mode) {
 
 function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
-  item.set_zoomLevel(zoomLevelForPlace(item) * 1.0);
+  item.set_zoomLevel(zoomLevelForPlace(item, mainImageFit(wtmls[index])) * 1.0);
   store.gotoTarget({
     place: item,
     noZoom: false,
@@ -1474,12 +1483,17 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
       // the visitor sending the camera to an image (clicking its label on the sky), so an open tour closes if it's
       // another image's (see visitorMovedCamera)
       visitorMovedCamera.value = true;
-      store.gotoTarget({
-        place: item,
-        noZoom: false,
-        instant,
-        trackObject: true,
-      });
+      // a main image goes through gotoMainImage so it gets the same portrait framing as everywhere else
+      if (index !== -1) {
+        gotoMainImage(index, instant);
+      } else {
+        store.gotoTarget({
+          place: item,
+          noZoom: false,
+          instant,
+          trackObject: true,
+        });
+      }
     }
   }
 
@@ -1782,7 +1796,7 @@ watch(opacity, store.setForegroundOpacity);
 // tour //
 import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
-import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 
 // The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades

@@ -73,8 +73,9 @@ export const tourBText = {
   "fullImageStraightPortrait": 
     { "raDeg": 159.50926645185723, "decDeg": -58.58425623145685, "zoomDeg": 13.030154166662722, "rollDeg": 79.98490820026296 },
 
+  // portraitZoomDeg: the zoom to use on a portrait screen (here, the zoom from fullImageStraightPortrait above)
   "fullImageStraight":
-    { "raDeg": 159.56370572196488, "decDeg": -58.582559643596305, "zoomDeg": 9.30995263798593, "rollDeg": 169.82469047677625 },
+    { "raDeg": 159.56370572196488, "decDeg": -58.582559643596305, "zoomDeg": 9.30995263798593, "rollDeg": 169.82469047677625, "portraitZoomDeg": 13.030154166662722 },
 
   "hubblePosition":
      { "raDeg": 159.23586360000002, "decDeg": -58.63687349999999, "zoomDeg": 0.7740399110467737, "rollDeg": 99.86654369130252 },
