@@ -1434,7 +1434,7 @@ function goToImageFromMenu(index: Mode) {
 
 function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
-  item.set_zoomLevel(zoomLevelForPlace(item) * 1.2);
+  item.set_zoomLevel(zoomLevelForPlace(item) * 1.0);
   store.gotoTarget({
     place: item,
     noZoom: false,
