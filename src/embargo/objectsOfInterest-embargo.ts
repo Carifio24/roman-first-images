@@ -137,7 +137,7 @@ export const objectsOfInterestE: ObjectOfInterest[] = [
   {
     name: "A Calm Companion",
     view: { "raDeg": 50.688952423771525, "decDeg": -37.10184093052386, "zoomDeg": 1.0273363939621278, "rollDeg": -57.353075292595605 },
-    description: "Scientists are uncertain whether this galaxy, NGC 1317, is interacting with its larger neighbor, or if they just look close together because they both lie along the same direction. The lack of distortion in the struction of NGC 1317 seems to indicate that these galaxies are not merging yet.",
+    description: "Scientists are uncertain whether this galaxy, NGC 1317, is interacting with its larger neighbor, or if they just look close together because they both lie along the same direction. The lack of distortion in the structure of NGC 1317 seems to indicate that these galaxies are not merging yet.",
   },
   {
     name: `Galaxy "Extras"`,
