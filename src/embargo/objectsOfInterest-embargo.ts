@@ -125,8 +125,29 @@ export const objectsOfInterestE: ObjectOfInterest[] = [
   {
     name: "Fornax A Radio Galaxy",
     view: { raDeg: 50.62522414365003, decDeg: -37.21514824668936, zoomDeg: 6.043814450790682, rollDeg: 0 },
-    description: "Lorem ipsum",
+    description: "These giant radio lobes are formed by jets powered by a black hole at the center of the host galaxy, NGC 1316. Electrons spiral around the tangled magnetic fields, glowing in radio light. This source gets its name because it is the brightest radio source in the constellation Fornax.",
     comparisons: ["tourE-radio"],
+  },
+  {
+    name: "Dusty Galaxy Center",
+    view: { "raDeg": 50.67317678014331, "decDeg": -37.20847092915316, "zoomDeg": 0.2746851969881924, "rollDeg": -57.353075292595605 },
+    description: "At the center of this galaxy, NGC 1316, lies a supermassive black hole with a mass about 150 million times our Sun. You can see lanes of dust cutting across the center, likely from galaxies that have merged into NGC 1316, contributing new fuel for the black hole. The dust lanes are especially clear in the Hubble comparison image.",
+    comparisons: ["tourE-hubble"],
+  },
+  {
+    name: "A Calm Companion",
+    view: { "raDeg": 50.688952423771525, "decDeg": -37.10184093052386, "zoomDeg": 1.0273363939621278, "rollDeg": -57.353075292595605 },
+    description: "Scientists are uncertain whether this galaxy, NGC 1317, is interacting with its larger neighbor, or if they just look close together because they both lie along the same direction. The lack of distortion in the struction of NGC 1317 seems to indicate that these galaxies are not merging yet.",
+  },
+  {
+    name: `Galaxy "Extras"`,
+    "view": { "raDeg": 50.91412197848172, "decDeg": -36.89508455076595, "zoomDeg": 0.3021537166870116, "rollDeg": -57.353075292595605 },
+    description: "This pretty group of background galaxies are threatening to steal the show.",
+  },
+  {
+    name: `Galaxy Mergers`,
+    "view": { "raDeg": 51.12826952013597, "decDeg": -37.01154699540281, "zoomDeg": 0.07040816439719881, "rollDeg": -57.353075292595605 },
+    description: "At least three galaxies are in the process of merging. You can see the spiral arms unfurling and leaving tails of gas behind.",
   },
 ];
 

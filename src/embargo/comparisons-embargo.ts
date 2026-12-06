@@ -26,7 +26,7 @@ export const comparisons = {
   
   "tourD-1-hst": { iset: "Great Orion Nebula (Hubble)", name: "Orion Nebula (Hubble)",shortName: "Hubble" },
   
-  "tourE-hubble": { iset: "The Dusty Galaxy NGC 1316 [hubble]", name: "Fornax A (Hubble)", shortName: "Hubble"},
+  "tourE-hubble": { iset: "The Dusty Galaxy NGC 1316 [hubble]", name: "Dusty Galaxy NGC 1316 (Hubble)", shortName: "Hubble"},
   "tourE-radio": {iset: "Famous Fornax Galaxy [radio]", name: "Fornax A Radio Jets", shortName: "Radio Jets"},
   "tourE-ground": {iset: "Revealing the galactic secrets of NGC 1316 [eso]", name: "Fornax Cluster", shortName: "Ground"},
 
