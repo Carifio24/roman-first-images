@@ -109,8 +109,32 @@ export const tourDText = {
     "Use the slider to compare Hubble's view with Roman's."] },
   "explore": { "text": [
     "Click on an object to learn more and see other image comparisons."] },
+    
+  "roman-explore": { "text": [
+    "Pan around this interactive view.", 
+    "Zoom in and out to see all the details Roman captured!"
+  ] },
+  
+  "roman-fov": { "text": [
+    `Press the {icon:sliders} button to open this Control Box. Check "Roman View" to see how much sky Roman can cover in one pointing. Compare it with Hubble and Webb's Views.`
+  ]},
+  
+  "slider": { "text": [
+    `Use the opacity slider to compare Roman's visible and infrared view with a visible "night sky" background.`
+  ]},
+  
+  "compare": { text: [
+    "Use the slider to compare Roman and Hubble's view of this galaxy. The Hubble image required over 100 fields to cover its image, while Roman covered it's in about 8 dithered fields. Hubble took about 10 hours for a single filter. Roman took 10 hours total for all filters used in the image."
+  ] },
+  
+  "objects": { "text": [
+    `Click labels of Points of Interest to learn more.`, 
+    `Regions with comparison images from other telescopes show an image icon.`
+  ]},
+  
   "where-next": { "text": [
-    "Where to next?"] },
+    "{icon:lightbulb}: Learn more about this image", "{icon:info}: Roman Science / User Guide", "{icon:images}: Pick another image.  Happy Exploring!"
+  ] },
 } satisfies TourText;
 
 export const tourEText = {

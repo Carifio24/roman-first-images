@@ -1175,7 +1175,7 @@ const hubble = useFootprint({
   show: false,
 });
 
-import { hubbleB, jwstB } from "./footprintObjects";
+import { hubbleB, jwstB, hubbleD } from "./footprintObjects";
 
 import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
@@ -1187,6 +1187,7 @@ store.waitForReady().then(() => {
     if (hubble.show) hubble.draw(WWTControl.singleton);
     if (hubbleB.show) hubbleB.draw(WWTControl.singleton);
     if (jwstB.show) jwstB.draw(WWTControl.singleton);
+    if (hubbleD.show) hubbleD.draw(WWTControl.singleton);
 
     if (showMoon.value) {
       const rc = WWTControl.singleton.renderContext;
@@ -1909,6 +1910,7 @@ function cleanupTour() {
   sheetComparison.value = null;
   jwstB.show = false;
   hubbleB.show = false;
+  hubbleD.show = false;
 }
 
 watch(showTour, (open) => {

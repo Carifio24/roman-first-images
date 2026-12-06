@@ -17,3 +17,11 @@ export const jwstB = useFootprint({
   color: FOOTPRINT_COLORS.jwst,
   fixed: true,
 });
+
+export const hubbleD = useFootprint({
+  id: "hubble-d",
+  footprint: footprints.hubbleD,
+  show: false,
+  color: FOOTPRINT_COLORS.hubble,
+  fixed: true,
+});

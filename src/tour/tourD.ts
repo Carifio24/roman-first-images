@@ -1,8 +1,9 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, showComparison, flyToAndFadeComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyToComparison, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourDText } from "../embargo/tourText-embargo";
 import { featuredImagesetsSetup } from "./utils";
+import { hubbleD } from "@/footprintObjects";
 
 
 export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
@@ -14,42 +15,123 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "intro",
       title: "",
       text: tourDText["intro"].text,
-      setup: async () => {
+      setup: async (_step, _oldStep, options) => {
         showComparison(null);
-        goToView(tourDText["initialPosition"]);
+        hubbleD.show=false;
+        goToView(tourDText["initialPosition"], options?.instant ?? false);
       },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
       // slow zoom and pan out to the image center
       id: "zoom-out",
       title: "",
       text: tourDText["zoom-out"].text,
+      setup: async (_step, _oldStep, options) => {
+        showComparison(null);
+        hubbleD.show=false;
+        flyToMainImage(wtml, options?.instant ? 0 : 10);
+      },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
+    },
+    {
+      id: "roman-explore",
+      title: "",
+      text: tourDText["roman-explore"].text,
+      showGesture: true,
       setup: async () => {
         showComparison(null);
-        flyToMainImage(wtml, 10);
+        hubbleD.show=false;
+        flyToMainImage(wtml, 0);
       },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
-      // zoom back in and pan over to other locations
-      id: "zoom-in",
+      id: "roman-fov",
       title: "",
-      text: tourDText["zoom-in"].text,
-      comparisons: ["tourD-1-hst"],
+      text: tourDText["roman-fov"].text,
+      showGesture: false,
       setup: async () => {
-        flyToAndFadeComparison("tourD-1-hst", 5);
+        showComparison(null);
+        hubbleD.show=false;
+        flyToMainImage(wtml, 0);
       },
+      showLabels: false,
+      showOptions: true,
+      showRomanView: true,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
-      // explore
-      id: "explore",
+      id: "slider",
       title: "",
+      text: tourDText["slider"].text,
+      setup: async () => {
+        showComparison(null);
+        hubbleD.show=false;
+        flyToMainImage(wtml, 0);
+      },
+      showOptions: true,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      disabledButtons: ["about-image", "info", "images"],
+    },
+    
+    {
+      // compare with other telescopes
+      openSliderPickers: true,
+      id: "compare",
+      title: "",
+      text: tourDText["compare"].text,
       comparisons: ["tourD-1-hst"],
-      text: tourDText["explore"].text,
       objects: true,
+      setup: async (_step, _oldStep, options) => {
+        flyToAndFadeComparison("tourD-1-hst", options?.instant ? 0 : 5);
+        hubbleD.show=true;
+      },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: false,
+      disabledButtons: ["about-image", "info", "images"],
+    },
+    {
+      id: "objects",
+      title: "",
+      text: tourDText["objects"].text,
       setup: async () => {
         showComparison(null);
-        flyToMainImage(wtml, 5);
+        hubbleD.show=false;
+        flyToMainImage(wtml, 0);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
       // where to next
@@ -59,7 +141,14 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       objects: true,
       setup: async () => {
         showComparison(null);
+        hubbleD.show=false;
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
     },
   ];
 }

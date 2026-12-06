@@ -111,13 +111,15 @@ export const objectsOfInterestC: ObjectOfInterest[] = [
 export const objectsOfInterestD: ObjectOfInterest[] = [
   {
     name: "Trapezium Cluser",
-    "view": { "raDeg": 83.82682238508391, "decDeg": -5.399150600247935, "zoomDeg": 0.5259498297965696, "rollDeg": 0 },
+    "view": { "raDeg": 83.81848798450437, "decDeg": -5.388289675714808, "zoomDeg": 0.16244463802519296, "rollDeg": 0 },
+    radius: 0.01,
     description: "Fade between Hubble's and Roman's view of the Trapezium. Notice how much deeper you can see with Roman",
     comparisons: ["tourD-1-hst"],
   },
   {
     name: "Dusty Disk",
-    "view": { "raDeg": 83.79706375457533, "decDeg": -5.406522469649527, "zoomDeg": 0.05023879082684208, "rollDeg": 0 },
+    "view": { "raDeg": 83.79712015875964, "decDeg": -5.407338643128628, "zoomDeg": 0.05023879082684208, "rollDeg": 0 },
+    radius: 0.0005,
     description: "The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within", 
     comparisons: ["tourD-1-hst"],
   },
@@ -134,16 +136,24 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     comparisons: ["tourD-1-hst"],
   },
   
-  {
-    name: "Spiral Galaxy",
-    "view": { "raDeg": 83.91508137835365, "decDeg": -5.565946898902684, "zoomDeg": 0.20125217013997068, "rollDeg": 0 },
-    description: "A grand spiral galaxy is revealed through Orion's dust.",
-  },
+  
   {
     name: "Spiral Galaxy",
     "view": { "raDeg": 84.474590545904, "decDeg": -5.395473021651245, "zoomDeg": 0.22308816764952794, "rollDeg": 0 },
     description: "A spiral galaxy is revealed through Orion's dust.",
   },
+  
+  {
+    name: "Running Man Nebula",
+    "view": { "raDeg": 83.858995139243, "decDeg": -4.758831234177918, "zoomDeg": 2.9676511108981343, "rollDeg": -72.36456952502289 },
+    description: `The "Running Man Nebula" is a bright nebula that marks the top of Orion's sword. `,
+  },
+  {
+    name: `Star forming spine`,
+    "view": { "raDeg": 83.87208882577085, "decDeg": -5.0710794728795285, "zoomDeg": 1.1751364041343924, "rollDeg": -18.048170546620817 },
+    description: `Embedded in this dark dust lane, dozens of deeply embedded young stars are forming. Many are beginning to disrupt the cloud. 
+    The dense cloud material is dark and red, but the young stars drive jets which excavate and light up bowl-shaped cavities which appear a brighter yellow`,
+  }
   
 ];
 
