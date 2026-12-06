@@ -45,7 +45,7 @@ export function createTourRubinB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "explore",
       title: "",
       text: tourRubinBText["explore"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
         flyToMainImage(wtml, 5);
@@ -56,7 +56,6 @@ export function createTourRubinB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourRubinBText["where-next"].text,
-      objects: true,
       setup: async () => {
         showComparison(null);
       },

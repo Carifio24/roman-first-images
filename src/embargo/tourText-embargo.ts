@@ -77,7 +77,7 @@ export const tourDText = {
 } satisfies TourText;
 
 export const tourEText = {
-  "title": "A Distant Galaxy",
+  "title": "Giant Lenticular Galaxy NGC 1316",
   "initialPosition": { "raDeg": 50.67626086792143, "decDeg": -37.20534601413754, "zoomDeg": 0.32349727009402635, "rollDeg": 0 },
   "intro": { "text": ["Roman will enable to precise study of distant galaxies and the stars around them. This galaxy, Fornax A is......"] },
   "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
@@ -87,7 +87,7 @@ export const tourEText = {
 } satisfies TourText;
 
 export const tourAText = {
-  "title": "A Galaxy Cluster",
+  "title": "Galaxy Cluster Abell 3128",
   "initialPosition": { "raDeg": 55.87898995813816, "decDeg": -53.67842944889599, "zoomDeg": 0.047070515652726234, "rollDeg": 0 },
   "intro": { "text": ["Abell 3128 is an extremeley rich clusters of galaxies 800 million light years away. Roman illumintates the stars in the distant outskirts of the galaxies and you can see individual stars bright stars"] },
   "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
