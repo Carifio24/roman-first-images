@@ -56,7 +56,7 @@ export function getView(wtml = false): View | WtmlView {
   };
   console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollDeg": ${view.rollDeg}, "widthDeg": ${view.widthDeg} },`);
   // on a portrait screen (the same test as zoomLevelForView), this is the zoom to paste into a view's or an ImageInfo's portraitZoomDeg
-  if (window.innerWidth <= window.innerHeight * 0.75) {
+  if (width <= height) {
     console.log(`"portraitZoomDeg": ${view.zoomDeg},`);
   }
   return view;
@@ -217,15 +217,16 @@ export function zoomLevelForPlace(place: Place, fit: MainImageFit = {}): number 
   return zoomLevelForView({ zoomDeg: place.get_zoomLevel(), ...fit });
 }
 
-// The screen is the window, with the WWT view taken as 75% of its height (the tour sheet's height changes, so the
-// canvas size isn't used). Landscape uses the zoom as is. Portrait uses portraitZoomDeg if the view has one,
-// otherwise zooms out until the view's width (widthDeg, or zoomDeg if none) fits.
+// Landscape or portrait comes from the WWT canvas; landscape uses the zoom as is. Portrait uses portraitZoomDeg if the
+// view has one, otherwise zooms out until the view's width (widthDeg, or zoomDeg if none) fits. That scaling uses the
+// window, with the WWT view taken as 75% of its height, since the canvas's height changes with the tour sheet.
 export function zoomLevelForView(view: Pick<View, "zoomDeg" | "widthDeg" | "portraitZoomDeg">): number {
-  const width = window.innerWidth;
-  const height = window.innerHeight * 0.75;
-  if (width > height) {
+  const canvas = WWTControl.singleton.renderContext;
+  if (canvas.width > canvas.height) {
     return view.zoomDeg;
   }
+  const width = window.innerWidth;
+  const height = window.innerHeight * 0.75;
   if (view.portraitZoomDeg !== undefined) {
     return view.portraitZoomDeg;
   }
