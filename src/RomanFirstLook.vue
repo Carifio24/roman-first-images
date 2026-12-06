@@ -142,6 +142,7 @@
             hide-details
             density="compact"
             :disabled="!showLabels"
+            @update:model-value="circleChosen"
           ></v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
@@ -1243,6 +1244,17 @@ let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(false);
 const showLabels = ref(true);
+// The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
+// someone ticks or unticks the circle themselves: from then on their choice stands.
+let circleChosenByUser = false;
+function circleChosen() {
+  circleChosenByUser = true;
+}
+watch(showLabels, (on) => {
+  if (on && !circleChosenByUser) {
+    showCircle.value = true;
+  }
+});
 const showScalebar = ref(false);
 const showSlider = ref(false);
 const showConstellations = ref(false);
@@ -2839,8 +2851,10 @@ button:focus-visible,
     color: rgb(var(--v-theme-roman-secondary-blue));
   }
 
-  // indented by one checkbox (28px at compact density), so these line up with Roman View's label
-  .options-compare {
+  // indented by one checkbox (28px at compact density), so these line up with Roman View's label; Region Circle
+  // likewise under Points of Interest
+  .options-compare,
+  .options-circle {
     padding-left: 28px;
   }
 
@@ -3384,7 +3398,7 @@ h4 {
   // grid-row and grid-column rather than grid-area: Less reads "1 / 2" as a division
   .options-roman { grid-row: 1; grid-column: 1; }
   .options-poi { grid-row: 1; grid-column: 2; }
-  .options-circle { grid-row: 2; grid-column: 2; }
+  .options-circle { grid-row: 2; grid-column: 2; padding-left: 20px; }
   .options-opacity { grid-row: 3; grid-column: 1; }
   .options-scalebar { grid-row: 3; grid-column: 2; }
 
