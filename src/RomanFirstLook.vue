@@ -1904,7 +1904,7 @@ const tourNotFloating = computed(
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
 
-// reset tour related settings that 
+// reset tour related settings that need to be cleared at the start of a tour 
 function resetForTour() {
   showSlider.value = false;
   showOptions.value = false;
