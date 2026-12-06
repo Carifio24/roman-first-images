@@ -1951,6 +1951,12 @@ function toggleTour() {
     showTour.value = true;
     return;
   }
+  if (selectedObject.value) {
+    exploring.value = false;
+    back();
+    showTour.value = true;
+    return;
+  }
   showTour.value = !showTour.value;
 }
 
