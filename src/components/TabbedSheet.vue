@@ -53,11 +53,17 @@
       style="height: 36px"
     ></div>
 
-    <CloseButton
+    <!-- the app's one X style (TourSheet's .tour-sheet-close): mdi-close, 22px, light cyan, 6px in -->
+    <v-icon
       v-if="closable"
       id="close-text-icon"
-      label="Close Information Sheet"
+      icon="mdi-close"
+      role="button"
+      aria-label="Close Information Sheet"
+      title="Close"
+      tabindex="0"
       @click="handleClose"
+      @keyup.enter="handleClose"
     />
     <!-- Information Content -->
     <!-- mandatory for the same same reason  -->
@@ -112,7 +118,6 @@ export interface Props {
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from "vue";
 import { provide, readonly } from "vue";
-import { CloseButton } from "@cosmicds/vue-toolkit";
 
 const props = withDefaults(defineProps<Props>(), {
   closable: true,
@@ -294,14 +299,12 @@ const cssVars = computed(() => {
 
   #close-text-icon {
     position: absolute;
-    top: 0.5em;
-    right: calc((3em - 0.6875em) / 3); // font-awesome-icons have width 0.6875em
-    color: var(--info-sheet-tab-color, white);
-  }
-
-  #close-text-icon {
-    top: 0.5em;
-    right: calc((2em - 0.6875em) / 3);
+    top: 6px;
+    right: 6px;
+    z-index: 1;
+    font-size: 22px;
+    color: rgb(var(--v-theme-primary));
+    cursor: pointer;
   }
 
   :deep(.tab-page) {

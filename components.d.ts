@@ -12,6 +12,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AttentionHook: typeof import('./src/components/AttentionHook.vue')['default']
+    BrightnessContrast: typeof import('./src/components/BrightnessContrast.vue')['default']
     CrossfadeSlider: typeof import('./src/components/CrossfadeSlider.vue')['default']
     ExpansionWrapper: typeof import('./src/components/ExpansionWrapper.vue')['default']
     FolderView: typeof import('./src/components/FolderView.vue')['default']

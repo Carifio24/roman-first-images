@@ -294,11 +294,15 @@ p {
 // 6px in from the sheet's outer corner on every layout: 4px plus .info-box's 2px border.
 // Anchored to the sheet itself (below); otherwise it anchors to whatever box holds the
 // sheet, which differs by layout, and a sheet with backdrop-filter becomes its own anchor.
+// Every X in the app (but the controls overlay's) looks like this one: mdi-close, 22px, light cyan, 6px in from its
+// box's top and right (TabbedSheet's and ImagePicker's match it)
 .v-icon.tour-sheet-close {
   position: absolute;
   top: 4px;
   right: 4px;
   z-index: 1;
+  font-size: 22px;
+  color: rgb(var(--v-theme-primary));
   cursor: pointer;
 }
 
