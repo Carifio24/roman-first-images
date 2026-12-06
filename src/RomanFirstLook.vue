@@ -1424,7 +1424,7 @@ function updateCircle(item: Item | null) {
   }
 }
 
-import { copyPlace } from "./wwt-hacks";
+import { copyPlace, zoomLevelForPlace } from "./wwt-hacks";
 // the title bar's image menu: the visitor sending the camera to an image, so an open tour closes if it's another
 // image's (see visitorMovedCamera)
 function goToImageFromMenu(index: Mode) {

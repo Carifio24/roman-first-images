@@ -168,6 +168,7 @@ export interface View {
   decDeg: number;
   zoomDeg: number;
   rollDeg: number;
+  widthDeg?: number;
 }
 
 /**
@@ -317,6 +318,7 @@ export function flyToComparison(key: ComparisonKey, duration: number) {
       decDeg: place.get_dec(),
       zoomDeg: place.get_zoomLevel(),
       rollDeg: place.get_camParams().rotation * R2D,
+      widthDeg: comparisons[key]?.widthDeg,
     },
     duration,
   );

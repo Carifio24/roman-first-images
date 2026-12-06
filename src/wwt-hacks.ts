@@ -51,8 +51,10 @@ export function getView(wtml = false): View | WtmlView {
     decDeg: point.y,
     zoomDeg: store.zoomDeg,
     rollDeg: store.rollRad * R2D,
+    // the screen's width, so the view is the box on screen now
+    widthDeg: (store.zoomDeg * width) / height,
   };
-  console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollDeg": ${view.rollDeg} },`);
+  console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollDeg": ${view.rollDeg}, "widthDeg": ${view.widthDeg} },`);
   return view;
 }
 
@@ -219,11 +221,8 @@ export function zoomLevelForPlace(place: Place): number {
 
 export function zoomLevelForView(view: View): number {
   const { width, height } = WWTControl.singleton.renderContext;
-  if (width > height) {
-    // landscape
-    return view.zoomDeg;
-  }
-  return view.zoomDeg * (height / width);
+  // the view is a box zoomDeg tall and widthDeg wide (zoomDeg wide without one): zoom out far enough for both
+  return Math.max(view.zoomDeg, (view.widthDeg ?? view.zoomDeg) * (height / width));
 }
 
 export function viewForOrientation(view: View): View {
