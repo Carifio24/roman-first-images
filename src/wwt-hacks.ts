@@ -210,7 +210,8 @@ export function patchSlewMover() {
 
 export function zoomLevelForPlace(place: Place): number {
   // we want the wwt zoom level  to be same as the places .get_zoomLevel()
-  const { width, height } = WWTControl.singleton.renderContext;
+  const width = window.innerWidth;
+  const height = window.innerHeight * 0.75;
   // console.log(width, height, place.get_zoomLevel()/6 * D2R, wwtSmallestFov());
   if (width > height) {
     // landscape
@@ -220,7 +221,8 @@ export function zoomLevelForPlace(place: Place): number {
 }
 
 export function zoomLevelForView(view: View): number {
-  const { width, height } = WWTControl.singleton.renderContext;
+  const width = window.innerWidth;
+  const height = window.innerHeight * 0.75;
   // the view is a box zoomDeg tall and widthDeg wide (zoomDeg wide without one): zoom out far enough for both
   return Math.max(view.zoomDeg, (view.widthDeg ?? view.zoomDeg) * (height / width));
 }
