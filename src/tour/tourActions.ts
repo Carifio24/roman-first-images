@@ -4,7 +4,7 @@ import { ImageSetLayer, WWTControl } from "@wwtelescope/engine";
 import { D2R, R2D } from "@wwtelescope/astro";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { comparisons, type ComparisonKey } from "../disembargo";
-import { copyPlace, zoomLevelForPlace } from "../wwt-hacks";
+import { copyPlace, viewForOrientation } from "../wwt-hacks";
 
 export function fadeInLayer(layer: ImageSetLayer, duration = 1) {
   const startOpacity = layer.get_opacity();
@@ -256,6 +256,7 @@ async function stagedMove(view: View, durations: StageDurations): Promise<boolea
  * Pass StageDurations instead of a number to move in stages (see StageDurations); an instant move ignores them.
  */
 export function goToView(view: View, instant = true, duration?: number | StageDurations): Promise<boolean> {
+  view = viewForOrientation(view);
   if (typeof duration === "object") {
     return instant ? moveCamera(view, true) : stagedMove(view, duration);
   }
@@ -314,7 +315,7 @@ export function flyToComparison(key: ComparisonKey, duration: number) {
     {
       raDeg: place.get_RA() * 15,
       decDeg: place.get_dec(),
-      zoomDeg: zoomLevelForPlace(place),
+      zoomDeg: place.get_zoomLevel(),
       rollDeg: place.get_camParams().rotation * R2D,
     },
     duration,

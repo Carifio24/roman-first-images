@@ -216,3 +216,16 @@ export function zoomLevelForPlace(place: Place): number {
   }
   return place.get_zoomLevel() * (height / width);
 }
+
+export function zoomLevelForView(view: View): number {
+  const { width, height } = WWTControl.singleton.renderContext;
+  if (width > height) {
+    // landscape
+    return view.zoomDeg;
+  }
+  return view.zoomDeg * (height / width);
+}
+
+export function viewForOrientation(view: View): View {
+  return { ...view, zoomDeg: zoomLevelForView(view) };
+}
