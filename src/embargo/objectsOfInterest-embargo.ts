@@ -40,21 +40,48 @@ export const objectsOfInterestB: ObjectOfInterest[] = [
   {
     name: "Cosmic Cliffs",
     view: { raDeg: 159.22444772054698, decDeg: -58.6285210535348, zoomDeg: 1, rollDeg: 0 },
-    description: ".",
+    description: `
+    The iconic "Cosmic Cliffs" were carved into of the surrounding bubble of gas and dust by the hot young stars of the NGC 3324 open cluster. The "fingers" reaching in are patches where dust has slowed the erorsion of the bubble wall.
+    
+    Compare Roman's view with Hubble and JWST! Roman captures a much larger image than either.
+    `,
     comparisons: ["tourB-1-jwst", "tourB-1-hst"],
   },
   {
-    name: "Gem Nebula & Cluster",
+    name: "Little Jewel Box",
     "view": { "raDeg": 158.94078960361753, "decDeg": -58.23098136614187, "zoomDeg": 0.8177352969894207, "rollDeg": 0 },
-    description: "The Gem Cluster is a young (~12 million years old) open cluster of about 100 stars that were born together. The bright orange star is a red supergiant that would have been born as one of the biggest and brightest stars in the cluster, but big stars evolve quickly from hot blue dwarfs to cool red supergiants. ",
-    comparisons: ["tourB-1-jwst", "tourB-1-hst"],
+    description: "The Little Jewel Box is a young (~12 million years old) open cluster of about 100 stars that were born together. The bright orange star is a red supergiant that would have been born as one of the biggest and brightest stars in the cluster, but big stars evolve quickly from hot blue dwarfs to cool red supergiants. ",
+  },
+  {
+    name: "Planetary Nebula",
+    "view": { "raDeg": 159.335629, "decDeg": -58.995068, "zoomDeg": 0.23, "rollDeg": 0 },
+    description: "Roman's equisitve sensitivity even allows us to see object behind the Carina complex, like this planetary nebula, which is what is leftover when stars like the Sun die."
+  },
+  {
+    name: "Star Formation",
+    "view": { "raDeg": 159.41926860523222, "decDeg": -58.44424152135133, "zoomDeg": 0.3291779807244576, "rollDeg": 103.24699468257447 },
+    description: `
+    Inside this dark cloud you can see where stars are forming, with bright glowing jets of gas appearing to breakout of the dark filament.
+    
+    Roman can see many such regions in the image, revealing turbulent environment of these young stars. 
+    `,
+  },
+  {
+    name: "Ionized bubble",
+    "view": { "raDeg": 159.64718161284577, "decDeg": -58.04499979785385, "zoomDeg": 0.9, "rollDeg": 103.24699468257447 },
+    radius: 0.9 / 12 / 2,
+    description: `
+    Here we see a small version of what is called an H II (pronounced "H-two") region, a region of ionized hydrogen gas, like the bright blue region in the center of the main image. 
+    This one is likely being lit up by the single bright blue star in its center.
+     
+    Roman reveals many of these bubble-like structures. How many you can find? 
+    `,
   },
   {
     id: "tourB-object1",
     name: "Gabriela Mistral Nebula",
-    "view": { "raDeg": 159.21118560745913, "decDeg": -58.61926542598763, "zoomDeg": 0.8465567964523185, "rollDeg": 103.24699468257447 },
+    "view": {raDeg: 159.50186253469064, decDeg: -58.60825507775896, zoomDeg: 3, rollDeg: 0},
     description: "The home of the famous Cosmic Cliffs image is the Gabriela Mistral Nebula, a region of star formation in the Carina Nebula. The nebula is named after the Chilean poet Gabriela Mistral, who won the Nobel Prize in Literature in 1945.",
-    comparisons: ["tourB-1-jwst", "tourB-1-hst"],
   },
 ];
 
