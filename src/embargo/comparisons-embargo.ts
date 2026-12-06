@@ -24,7 +24,7 @@ export const comparisons = {
   "tourC-5-chandra": { iset: "SNR 0519-69.0 [chandra]", name: "Supernova Remnant SNR 0519-69.0", shortName: "Chandra" },
   "tourC-ground": { iset: "The Large Magellanic Cloud revealed by VISTA [eso]", name: "LMC fromthe ground", shortName: "Ground" },
   
-  "tourD-1-hst": { iset: "Great Orion Nebula (Hubble)", name: "Orion Nebula (Hubble)",shortName: "Hubble" },
+  "tourD-1-hst": { iset: "Orion Nebula (Hubble)", name: "Orion Nebula (Hubble)",shortName: "Hubble" },
   
   "tourE-hubble": { iset: "The Dusty Galaxy NGC 1316 [hubble]", name: "Fornax A (Hubble)", shortName: "Hubble"},
   "tourE-radio": {iset: "Famous Fornax Galaxy [radio]", name: "Fornax A Radio Jets", shortName: "Radio Jets"},
