@@ -586,7 +586,11 @@
                     >
                       <div class="selected-object-card">
                         <h3>{{ selectedObject.name }}</h3>
-                        <p>{{ selectedObject.description }}</p>
+                        <p
+                          v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/)"
+                          :key="index"
+                          v-html="simpleMarkdownParse(paragraph)"
+                        ></p>
                       </div>
                     </template>
                     <template
@@ -906,6 +910,7 @@ import {
   useUserExperienceRating,
   CDSPrivacyPolicy,
   DataCollectionOptOutFooter,
+  simpleMarkdownParse,
 } from "@cosmicds/vue-toolkit";
 import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
