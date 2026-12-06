@@ -155,7 +155,7 @@ export const tourEText = {
 
 export const tourAText = {
   "title": "Galaxy Cluster Abell 3128",
-  "initialPosition": { "raDeg": 55.87898995813816, "decDeg": -53.67842944889599, "zoomDeg": 0.047070515652726234, "rollDeg": 0 },
+  "initialPosition": {raDeg: 52.56884984769886, decDeg: -52.48755898877648, zoomDeg: 0.15704997060747927, rollDeg: -75.47796714578351},
   "intro": { "text": [
     "Abell 3128 is an extremeley rich clusters of galaxies 800 million light years away. Roman illumintates the stars in the distant outskirts of the galaxies and you can see individual stars bright stars"] },
   "zoom-out": { "text": [
