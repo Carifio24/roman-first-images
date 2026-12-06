@@ -441,43 +441,6 @@
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
-            <!-- first on the right, as the tour's is on the left. Open, it keeps its icon and shows as pressed (the
-                 sheet-toggle active style), as on phones, rather than turning into an X -->
-            <icon-button
-              v-if="!hideUI"
-              id="options-toggle"
-              v-model="showOptions"
-              class="sheet-toggle"
-              icon="sliders"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
-              tooltip-location="start"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
-              size="1x"
-            />
-            <icon-button
-              v-if="!hideUI"
-              v-model="showImagePicker"
-              class="sheet-toggle"
-              icon="images"
-              aria-label="Pick an image"
-              :color="accentColor2"
-              :focus-color="accentColor2"
-              tooltip-text="Pick an image"
-              tooltip-location="start"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
-              size="1x"
-            />
-            <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
-                 it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
-            <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
-
           </div>
         </div>
 
