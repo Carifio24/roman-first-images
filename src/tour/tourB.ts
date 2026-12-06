@@ -167,17 +167,13 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       // compare with other telescopes
       openSliderPickers: true,
       title: "",
-
-      //comment lines depending on which version of tourText-embargo.ts you are using
-      // id: "explore",
-      // text: tourBText["explore"].text,
       id: "compare",
       text: tourBText["compare"].text,
 
       comparisons: ["tourB-1-hst", "tourB-1-jwst"],
       
       setup: async (_oldStep, _newStep, options) => {
-        showComparison(null);
+        showComparison("tourB-1-hst", true);
         goToView(tourBText["hubbleWebbZoomPosition"], options?.instant ?? false);
       },
       showOptions: false,
@@ -201,7 +197,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
           [tourBText["fullImageStraight"], 0],
         );
       },
-      showOptions: true,
+      showOptions: false,
       showSlider: true,
       showRomanView: false,
       showHubbleView: false,

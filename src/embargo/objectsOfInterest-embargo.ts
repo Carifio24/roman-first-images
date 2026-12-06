@@ -39,22 +39,48 @@ export const objectsOfInterestF: ObjectOfInterest[] = [
 export const objectsOfInterestB: ObjectOfInterest[] = [
   {
     name: "Cosmic Cliffs",
-    view: { raDeg: 159.22444772054698, decDeg: -58.6285210535348, zoomDeg: 1, rollDeg: 0 },
-    description: ".",
+    view: { raDeg: 159.22444772054698, decDeg: -58.6285210535348, zoomDeg: 1, rollDeg: 101.18434662010341 },
+    description: `
+    The iconic "Cosmic Cliffs" were carved into of the surrounding bubble of gas and dust by the hot young stars of the NGC 3324 open cluster. The "fingers" reaching in are patches where dust has slowed the erosion of the bubble wall.
+    
+    Compare Roman's view with Hubble and Webb! Roman captures a much larger image than either.
+    `,
     comparisons: ["tourB-1-jwst", "tourB-1-hst"],
   },
   {
-    name: "Gem Nebula & Cluster",
-    "view": { "raDeg": 158.94078960361753, "decDeg": -58.23098136614187, "zoomDeg": 0.8177352969894207, "rollDeg": 0 },
-    description: "The Gem Cluster is a young (~12 million years old) open cluster of about 100 stars that were born together. The bright orange star is a red supergiant that would have been born as one of the biggest and brightest stars in the cluster, but big stars evolve quickly from hot blue dwarfs to cool red supergiants. ",
-    comparisons: ["tourB-1-jwst", "tourB-1-hst"],
+    name: "Little Jewel Box",
+    "view": { "raDeg": 158.94078960361753, "decDeg": -58.23098136614187, "zoomDeg": 0.8177352969894207, "rollDeg":  80.32868287734146 },
+    description: "This is a young (~12 million years old) open cluster of about 100 stars that were born together. The bright orange star is a red supergiant that would have been born as one of the biggest, hottest stars in the cluster. They use up their energy the fastest, and this one has already evolved to a cool red supergiant. ",
+  },
+  {
+    name: "Planetary Nebula",
+    "view": { "raDeg": 159.335629, "decDeg": -58.995068, "zoomDeg": 0.09900745830000007, "rollDeg": 80.32868287734146 },
+    description: "Roman's exquisite sensitivity allows us to see objects behind the Carina complex, like this planetary nebula, which is what remains when stars like the Sun die."
+  },
+  {
+    name: "Star Formation",
+    "view": { "raDeg": 159.41926860523222, "decDeg": -58.44424152135133, "zoomDeg": 0.3291779807244576, "rollDeg": 103.24699468257447 },
+    description: `
+    Inside this dark cloud you can see where stars are forming, with bright glowing jets of gas appearing to breakout of the dark filament.
+    
+    Roman can see many such regions in the image, revealing the turbulent environments of these young stars. 
+    `,
+  },
+  {
+    name: "Ionized Bubble",
+    "view": { "raDeg": 159.64718161284577, "decDeg": -58.04499979785385, "zoomDeg": 0.9, "rollDeg": 80.32868287734146 },
+    radius: 0.9 / 12 / 2,
+    description: `
+    This is a small H II (pronounced "H-two") region of ionized hydrogen. Ultraviolet light from neighboring blue stars separates the protons and electrons. When they recombine, they send out the light we see here.
+     
+    Roman reveals many of these bubble-like structures. How many you can find? 
+    `,
   },
   {
     id: "tourB-object1",
     name: "Gabriela Mistral Nebula",
-    "view": { "raDeg": 159.21118560745913, "decDeg": -58.61926542598763, "zoomDeg": 0.8465567964523185, "rollDeg": 103.24699468257447 },
+    "view": {raDeg: 159.50186253469064, decDeg: -58.60825507775896, zoomDeg: 3, rollDeg: 80.32868287734146},
     description: "The home of the famous Cosmic Cliffs image is the Gabriela Mistral Nebula, a region of star formation in the Carina Nebula. The nebula is named after the Chilean poet Gabriela Mistral, who won the Nobel Prize in Literature in 1945.",
-    comparisons: ["tourB-1-jwst", "tourB-1-hst"],
   },
 ];
 
@@ -83,40 +109,60 @@ export const objectsOfInterestC: ObjectOfInterest[] = [
 // orion
 export const objectsOfInterestD: ObjectOfInterest[] = [
   {
-    name: "Trapezium Cluser",
-    "view": { "raDeg": 83.82682238508391, "decDeg": -5.399150600247935, "zoomDeg": 0.5259498297965696, "rollDeg": 0 },
-    description: "Fade between Hubble's and Roman's view of the Trapezium. Notice how much deeper you can see with Roman",
+    name: "Trapezium Cluster",
+    "view": { "raDeg": 83.81848798450437, "decDeg": -5.388289675714808, "zoomDeg": 0.16244463802519296, "rollDeg": 0 },
+    radius: 0.01,
+    description: `The four stars in this trapezoid formation at the heart of the Orion Nebula are the brightest members of a young star cluster.
+    
+    Fade between Hubble's and Roman's views. Notice how much deeper you can see with Roman's infrared vision.`,
     comparisons: ["tourD-1-hst"],
   },
   {
     name: "Dusty Disk",
-    "view": { "raDeg": 83.79706375457533, "decDeg": -5.406522469649527, "zoomDeg": 0.05023879082684208, "rollDeg": 0 },
-    description: "The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within", 
+    "view": { "raDeg": 83.79712015875964, "decDeg": -5.407338643128628, "zoomDeg": 0.024029057915782564, "rollDeg": 0 }, 
+    radius: 0.0015, // had to expand circle and zoom out because misalignment btw images means the hubble one falls outside the circle
+    description: `The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within.
+    
+    (A small misalignment between the Hubble and Roman images is noticeable at these zoomed in views.)`, 
     comparisons: ["tourD-1-hst"],
   },
   {
     name: "Kleinmann-Low Nebula",
-    "view": { "raDeg": 83.81004536604996, "decDeg": -5.371639261282148, "zoomDeg": 0.21176611235196663, "rollDeg": 0 },
-    description: "The red fingers emanating out in this close up view of the Orion Nebular were caused by an explosion set off some 500 years ago, possibly when a small cluster of young stars dispered.", 
+    "view": { "raDeg": 83.80275378134183, "decDeg": -5.359636492348501, "zoomDeg": 0.4293115936717917, "rollDeg": 29.62191800826359 },
+    description: `The red fingers emanating out in this close up view of the Orion Nebula were caused by an explosion set off some 500 years ago, possibly when a small cluster of young stars dispersed.
+    Only one finger is visible in the Hubble image.`, 
     comparisons: ["tourD-1-hst"],
   },
   {
-    name: "Galaxies",
-    "view": { "raDeg": 83.91508137835365, "decDeg": -5.565946898902684, "zoomDeg": 0.20125217013997068, "rollDeg": 0 },
-    description: "Roman reveals an ocean of background galaxies hidden behind the Orion Neblula.",
+    name: "So Many Galaxies",
+    "view": { "raDeg": 83.9140966983939, "decDeg": -5.606656609198847, "zoomDeg": 0.06008920597092275, "rollDeg": 30.194875803394442 },
+    description: `Pan around the thinner regions of the Orion Nebula, and you will notice an ocean of distant galaxies lurking in the background.
+    The galaxies do not appear at all in the Hubble image.`,
     comparisons: ["tourD-1-hst"],
+  },
+  {
+    name: "Spiral Galaxy",
+    "view": { "raDeg": 84.474590545904, "decDeg": -5.395473021651245, "zoomDeg": 0.22308816764952794, "rollDeg": 30.194875803394442 },
+    description: "A beautiful spiral galaxy is revealed through Orion's dust.",
   },
   
   {
-    name: "Spiral Galaxy",
-    "view": { "raDeg": 83.91508137835365, "decDeg": -5.565946898902684, "zoomDeg": 0.20125217013997068, "rollDeg": 0 },
-    description: "A grand spiral galaxy is revealed through Orion's dust.",
+    name: "Running Man Nebula",
+    "view": { "raDeg": 83.88234862381103, "decDeg": -4.802654087437445, "zoomDeg": 2.285987409211436, "rollDeg": -62.910765905364315 },
+    description: `The "Running Man Nebula" is a bright nebula that marks the top of Orion's sword. Observers think it has the shape of a person swinging their arms as they run.`,
   },
   {
-    name: "Spiral Galaxy",
-    "view": { "raDeg": 84.474590545904, "decDeg": -5.395473021651245, "zoomDeg": 0.22308816764952794, "rollDeg": 0 },
-    description: "A spiral galaxy is revealed through Orion's dust.",
+    name: `Star-Forming Spine`,
+    "view": { "raDeg": 83.87208882577085, "decDeg": -5.0710794728795285, "zoomDeg": 1.1751364041343924, "rollDeg": -18.048170546620817 },
+    description: `Embedded in this dark dust lane, dozens of deeply embedded young stars are forming. Many are beginning to disrupt the cloud. 
+    The dense cloud material is dark and red, but the young stars drive jets which excavate and light up bowl-shaped cavities, which appear a brighter yellow.`,
   },
+  // Uncomment if we find out this is something of note.
+  // {
+  //   name: `Cool-looking Mystery Object`,
+  //   "view": { "raDeg": 83.97919478729227, "decDeg": -5.655628116049759, "zoomDeg": 0.34380178228685765, "rollDeg": 30.194875803394442 },
+  //   description: `Lorem ipsum`,
+  // }
   
 ];
 

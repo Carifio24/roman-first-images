@@ -141,6 +141,8 @@
             :color="accentColor2"
             hide-details
             density="compact"
+            :disabled="!showLabels"
+            @update:model-value="circleChosen"
           ></v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
@@ -611,7 +613,11 @@
                     >
                       <div class="selected-object-card">
                         <h3>{{ selectedObject.name }}</h3>
-                        <p>{{ selectedObject.description }}</p>
+                        <p
+                          v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/)"
+                          :key="index"
+                          v-html="simpleMarkdownParse(paragraph)"
+                        ></p>
                       </div>
                     </template>
                     <template
@@ -953,6 +959,7 @@ import {
   useUserExperienceRating,
   CDSPrivacyPolicy,
   DataCollectionOptOutFooter,
+  simpleMarkdownParse,
 } from "@cosmicds/vue-toolkit";
 import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
@@ -1273,6 +1280,17 @@ let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(false);
 const showLabels = ref(true);
+// The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
+// someone ticks or unticks the circle themselves: from then on their choice stands.
+let circleChosenByUser = false;
+function circleChosen() {
+  circleChosenByUser = true;
+}
+watch(showLabels, (on) => {
+  if (on && !circleChosenByUser) {
+    showCircle.value = true;
+  }
+});
 const showScalebar = ref(false);
 const showSlider = ref(false);
 const showConstellations = ref(false);
@@ -2006,6 +2024,7 @@ function selectObject(object: ObjectOfInterest) {
   drawerCollapsed.value = false;
   selectedObject.value = object;
   sheetComparison.value = null;
+  visitorMovedCamera.value = false;
   flyToView(object.view, 2);
   // the tour sheet is hidden while the info sheet is up
   sheet.value = null;
@@ -2048,7 +2067,7 @@ function onScreen(object: ObjectOfInterest): boolean {
 }
 watch([raRad, decRad, zoomDeg, showLabels], () => {
   const object = selectedObject.value;
-  if (object && !sheetComparison.value && (!showLabels.value || atTopLevel.value || !onScreen(object))) {
+  if (object && !sheetComparison.value && (!showLabels.value || (visitorMovedCamera.value && (atTopLevel.value || !onScreen(object))))) {
     dismissSelectedObject();
   }
 });
@@ -2913,8 +2932,10 @@ button:focus-visible,
     color: rgb(var(--v-theme-roman-secondary-blue));
   }
 
-  // indented by one checkbox (28px at compact density), so these line up with Roman View's label
-  .options-compare {
+  // indented by one checkbox (28px at compact density), so these line up with Roman View's label; Region Circle
+  // likewise under Points of Interest
+  .options-compare,
+  .options-circle {
     padding-left: 28px;
   }
 
@@ -3466,7 +3487,7 @@ h4 {
   // grid-row and grid-column rather than grid-area: Less reads "1 / 2" as a division
   .options-roman { grid-row: 1; grid-column: 1; }
   .options-poi { grid-row: 1; grid-column: 2; }
-  .options-circle { grid-row: 2; grid-column: 2; }
+  .options-circle { grid-row: 2; grid-column: 2; padding-left: 20px; }
   .options-opacity { grid-row: 3; grid-column: 1; }
   .options-adjust-row { grid-row: 3; grid-column: 2; }
   // no width of its own (width 0, then stretched to its area), so it doesn't widen the columns it spans, which would
