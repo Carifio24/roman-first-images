@@ -110,7 +110,6 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       text: tourDText["compare"].text,
       comparisons: ["tourD-1-hst"],
-      objects: true,
       setup: async (_step, _oldStep, options) => {
         flyToAndFadeComparison("tourD-1-hst", options?.instant ? 0 : 5);
         hubbleD.show=true;
@@ -145,7 +144,7 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourDText["where-next"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
         hubbleD.show=false;

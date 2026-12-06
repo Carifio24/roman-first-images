@@ -45,7 +45,7 @@ export function createTourC(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       comparisons: ["tourC-1", "tourC-2", "tourC-3-hubble", "tourC-4-hubble", "tourC-5-chandra", "tourC-ground"],
       text: tourCText["explore"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
         flyToMainImage(wtml, 5);
@@ -56,7 +56,7 @@ export function createTourC(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourCText["where-next"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
       },
