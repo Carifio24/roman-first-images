@@ -44,7 +44,7 @@ export function createTourE(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "explore",
       title: "",
       text: tourEText["explore"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
         flyToMainImage(wtml, 5);
@@ -55,7 +55,7 @@ export function createTourE(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourEText["where-next"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
       },

@@ -45,7 +45,7 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       title: "",
       comparisons: ["tourD-1-hst"],
       text: tourDText["explore"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
         flyToMainImage(wtml, 5);
@@ -56,7 +56,7 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourDText["where-next"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
       },

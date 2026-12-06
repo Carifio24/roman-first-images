@@ -51,8 +51,6 @@ export interface TourSetup extends BaseTourStepContent<TourStepOptions> {
   /** buttons to disable (greyed out, can't be pressed) while this step is up, in the dock on phones and tablets and
    *  the button column on desktop. Default: none, all active */
   disabledButtons?: DockButton[];
-  /** show the objects of interest on the sky: the same as showLabels, which wins if a step sets both */
-  objects?: boolean;
   /** show the splash gesture (the "drag/zoom" hint) while this step is up */
   showGesture?: boolean;
   /** show labels for Objects of interest on this step */

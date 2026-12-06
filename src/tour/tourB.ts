@@ -175,7 +175,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       text: tourBText["compare"].text,
 
       comparisons: ["tourB-1-hst", "tourB-1-jwst"],
-      objects: true,
+      
       setup: async (_oldStep, _newStep, options) => {
         showComparison(null);
         goToView(tourBText["hubbleWebbZoomPosition"], options?.instant ?? false);
@@ -215,7 +215,7 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       id: "where-next",
       title: "",
       text: tourBText["where-next"].text,
-      objects: true,
+      
       setup: async () => {
         showComparison(null);
       },
