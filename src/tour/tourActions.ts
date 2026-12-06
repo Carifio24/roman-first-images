@@ -4,6 +4,7 @@ import { ImageSetLayer, WWTControl } from "@wwtelescope/engine";
 import { D2R, R2D } from "@wwtelescope/astro";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { comparisons, type ComparisonKey } from "../disembargo";
+import { copyPlace, zoomLevelForPlace } from "../wwt-hacks";
 
 export function fadeInLayer(layer: ImageSetLayer, duration = 1) {
   const startOpacity = layer.get_opacity();
@@ -294,7 +295,7 @@ export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
     {
       raDeg: place.get_RA() * 15,
       decDeg: place.get_dec(),
-      zoomDeg: place.get_zoomLevel() * 1.2,
+      zoomDeg: place.get_zoomLevel() * 1.0,
       rollDeg: place.get_camParams().rotation * R2D,
     },
     duration,
@@ -302,15 +303,18 @@ export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
 }
 
 export function flyToComparison(key: ComparisonKey, duration: number) {
-  const place = comparisonPlace(key);
-  if (!place) {
+  const _place = comparisonPlace(key);
+  if (!_place) {
     return Promise.resolve(false);
   }
+  
+  const place = copyPlace(_place);
+  
   return flyToView(
     {
       raDeg: place.get_RA() * 15,
       decDeg: place.get_dec(),
-      zoomDeg: place.get_zoomLevel(),
+      zoomDeg: zoomLevelForPlace(place),
       rollDeg: place.get_camParams().rotation * R2D,
     },
     duration,

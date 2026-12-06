@@ -1450,16 +1450,7 @@ function wwtSmallestFov() {
   return Math.min(fovW, fovH);
 }
 
-function zoomLevelForPlace(place: Place): number {
-  // we want the wwt zoom level  to be same as the places .get_zoomLevel()
-  const { width, height } = WWTControl.singleton.renderContext;
-  // console.log(width, height, place.get_zoomLevel()/6 * D2R, wwtSmallestFov());
-  if (width > height) {
-    // landscape
-    return place.get_zoomLevel();
-  }
-  return place.get_zoomLevel() * (height / width);
-}
+
 
 function distanceFromCenter(item: Item): number {
   if (item instanceof Place) {
