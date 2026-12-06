@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CloseButton } from "@cosmicds/vue-toolkit";
 
 const props = withDefaults(defineProps<{
   labels: string[];
@@ -32,11 +31,17 @@ function getUrl(index: number) {
 <template>
   <h2 class="image-picker-heading">
     Pick an image to explore
-    <CloseButton
+    <!-- the app's one X style (TourSheet's .tour-sheet-close): mdi-close, 22px, light cyan, 6px in -->
+    <v-icon
       v-if="closable"
       class="image-picker-close"
-      label="Close image picker"
+      icon="mdi-close"
+      role="button"
+      aria-label="Close image picker"
+      title="Close"
+      tabindex="0"
       @click="emit('close')"
+      @keyup.enter="emit('close')"
     />
   </h2>
   <div class="image-picker">
@@ -149,9 +154,11 @@ using a 4 column by 6 row grid
 
 .image-picker-close {
   position: absolute;
-  top: 50%;
-  right: 0.75rem;
-  transform: translateY(-50%);
+  top: 6px;
+  right: 6px;
+  font-size: 22px;
+  color: rgb(var(--v-theme-primary));
+  cursor: pointer;
 }
 
 /* each tile is a card with a label strip along the bottom */
