@@ -39,6 +39,7 @@
 import { computed } from "vue";
 import { ObjectOfInterest } from "../tour/tourActions";
 import { Place } from "@wwtelescope/engine";
+import { simpleMarkdownParse } from "@cosmicds/vue-toolkit";
 
 interface Props {
   item: Place | ObjectOfInterest | null;
@@ -53,7 +54,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const name = computed(() => props.item instanceof Place ? props.item.get_name() : props.item?.name);
-const description = computed(() => props.item instanceof Place ? props.item.htmlDescription : props.item?.description);
+const description = computed(() => props.item instanceof Place
+  ? props.item.htmlDescription
+  : props.item?.description.split(/\n\s*\n/).map((paragraph) => `<p>${simpleMarkdownParse(paragraph)}</p>`).join(""));
 </script>
 
 <style scoped lang="less">

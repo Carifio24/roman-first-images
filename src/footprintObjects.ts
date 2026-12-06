@@ -17,3 +17,6 @@ export const jwstB = useFootprint({
   color: FOOTPRINT_COLORS.jwst,
   fixed: true,
 });
+
+/** every image's own footprints, which the app draws when shown and hides when a tour closes; add new ones here */
+export const tourFootprints = [hubbleB, jwstB];
