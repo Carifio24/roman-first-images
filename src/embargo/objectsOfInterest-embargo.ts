@@ -110,50 +110,60 @@ export const objectsOfInterestC: ObjectOfInterest[] = [
 // orion
 export const objectsOfInterestD: ObjectOfInterest[] = [
   {
-    name: "Trapezium Cluser",
+    name: "Trapezium Cluster",
     "view": { "raDeg": 83.81848798450437, "decDeg": -5.388289675714808, "zoomDeg": 0.16244463802519296, "rollDeg": 0 },
     radius: 0.01,
-    description: "Fade between Hubble's and Roman's view of the Trapezium. Notice how much deeper you can see with Roman",
+    description: `The four stars in this trapezoid formation at the heart of the Orion Nebula are the brightest members of a young star cluster.
+    
+    Fade between Hubble's and Roman's views. Notice how much deeper you can see with Roman's infrared vision.`,
     comparisons: ["tourD-1-hst"],
   },
   {
     name: "Dusty Disk",
-    "view": { "raDeg": 83.79712015875964, "decDeg": -5.407338643128628, "zoomDeg": 0.05023879082684208, "rollDeg": 0 },
-    radius: 0.0005,
-    description: "The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within", 
+    "view": { "raDeg": 83.79712015875964, "decDeg": -5.407338643128628, "zoomDeg": 0.024029057915782564, "rollDeg": 0 }, 
+    radius: 0.0015, // had to expand circle and zoom out because misalignment btw images means the hubble one falls outside the circle
+    description: `The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within.
+    
+    (A small misalignment between the Hubble and Roman images is noticeable at these zoomed in views.)`, 
     comparisons: ["tourD-1-hst"],
   },
   {
     name: "Kleinmann-Low Nebula",
-    "view": { "raDeg": 83.81004536604996, "decDeg": -5.371639261282148, "zoomDeg": 0.21176611235196663, "rollDeg": 0 },
-    description: "The red fingers emanating out in this close up view of the Orion Nebular were caused by an explosion set off some 500 years ago, possibly when a small cluster of young stars dispered.", 
+    "view": { "raDeg": 83.80275378134183, "decDeg": -5.359636492348501, "zoomDeg": 0.4293115936717917, "rollDeg": 29.62191800826359 },
+    description: `The red fingers emanating out in this close up view of the Orion Nebula were caused by an explosion set off some 500 years ago, possibly when a small cluster of young stars dispersed.
+    Only one finger is visible in the Hubble image.`, 
     comparisons: ["tourD-1-hst"],
   },
   {
-    name: "Galaxies",
-    "view": { "raDeg": 83.91508137835365, "decDeg": -5.565946898902684, "zoomDeg": 0.20125217013997068, "rollDeg": 0 },
-    description: "Roman reveals an ocean of background galaxies hidden behind the Orion Neblula.",
+    name: "So Many Galaxies",
+    "view": { "raDeg": 83.9140966983939, "decDeg": -5.606656609198847, "zoomDeg": 0.06008920597092275, "rollDeg": 30.194875803394442 },
+    description: `Pan around the thinner regions of the Orion Nebula, and you will notice an ocean of distant galaxies lurking in the background.
+    The galaxies do not appear at all in the Hubble image.`,
     comparisons: ["tourD-1-hst"],
   },
-  
-  
   {
     name: "Spiral Galaxy",
-    "view": { "raDeg": 84.474590545904, "decDeg": -5.395473021651245, "zoomDeg": 0.22308816764952794, "rollDeg": 0 },
-    description: "A spiral galaxy is revealed through Orion's dust.",
+    "view": { "raDeg": 84.474590545904, "decDeg": -5.395473021651245, "zoomDeg": 0.22308816764952794, "rollDeg": 30.194875803394442 },
+    description: "A beautiful spiral galaxy is revealed through Orion's dust.",
   },
   
   {
     name: "Running Man Nebula",
-    "view": { "raDeg": 83.858995139243, "decDeg": -4.758831234177918, "zoomDeg": 2.9676511108981343, "rollDeg": -72.36456952502289 },
-    description: `The "Running Man Nebula" is a bright nebula that marks the top of Orion's sword. `,
+    "view": { "raDeg": 83.88234862381103, "decDeg": -4.802654087437445, "zoomDeg": 2.285987409211436, "rollDeg": -62.910765905364315 },
+    description: `The "Running Man Nebula" is a bright nebula that marks the top of Orion's sword. Observers think it has the shape of a person swinging their arms as they run.`,
   },
   {
-    name: `Star forming spine`,
+    name: `Star-Forming Spine`,
     "view": { "raDeg": 83.87208882577085, "decDeg": -5.0710794728795285, "zoomDeg": 1.1751364041343924, "rollDeg": -18.048170546620817 },
     description: `Embedded in this dark dust lane, dozens of deeply embedded young stars are forming. Many are beginning to disrupt the cloud. 
-    The dense cloud material is dark and red, but the young stars drive jets which excavate and light up bowl-shaped cavities which appear a brighter yellow`,
-  }
+    The dense cloud material is dark and red, but the young stars drive jets which excavate and light up bowl-shaped cavities, which appear a brighter yellow.`,
+  },
+  // Uncomment if we find out this is something of note.
+  // {
+  //   name: `Cool-looking Mystery Object`,
+  //   "view": { "raDeg": 83.97919478729227, "decDeg": -5.655628116049759, "zoomDeg": 0.34380178228685765, "rollDeg": 30.194875803394442 },
+  //   description: `Lorem ipsum`,
+  // }
   
 ];
 

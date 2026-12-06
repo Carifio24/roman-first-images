@@ -1,5 +1,5 @@
 import type { TourSetup } from "../types";
-import { goToView, flyToMainImage, showComparison, flyToComparison, flyToAndFadeComparison } from "./tourActions";
+import { goToView, flyToMainImage, showComparison, flyThrough, flyToAndFadeComparison } from "./tourActions";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { tourDText } from "../embargo/tourText-embargo";
 import { featuredImagesetsSetup } from "./utils";
@@ -18,7 +18,14 @@ export function createTourD(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async (_step, _oldStep, options) => {
         showComparison(null);
         hubbleD.show=false;
-        goToView(tourDText["initialPosition"], options?.instant ?? false);
+        if (options?.instant ?? false) {
+          goToView(tourDText["slide0End"], true);
+        } else {
+          flyThrough(
+            [tourDText["initialPosition"], 0],
+            [tourDText["slide0End"], 15],// change to 15
+          );
+        }
       },
       showSlider: false,
       showLabels: false,

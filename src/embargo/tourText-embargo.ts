@@ -100,11 +100,12 @@ export const tourCText = {
 
 export const tourDText = {
   "title": "Great Orion Nebula",
-  "initialPosition": { "raDeg": 83.7968905430414, "decDeg": -5.406438604945742, "zoomDeg": 0.028654926691249284, "rollDeg": 0 },
+  "initialPosition": { "raDeg": 83.84333461285718, "decDeg": -5.361636576343406, "zoomDeg": 2.4126988471658892, "rollDeg": 0 },
+  "slide0End": { "raDeg": 83.84333461285718, "decDeg": -5.361636576343406, "zoomDeg": 0.5977572158283806, "rollDeg": 0 },
   "intro": { "text": [
-    "SO MANY new stars are being born in this cloud of gas and dust. "] },
+    "The Great Orion Nebula is one of the most beloved parts of our night sky."] },
   "zoom-out": { "text": [
-    "Roman can see so much of the sky in just a few pointings."] },
+    "A whole host of stars are being born in this nebula, and Roman provides a terrific view."] },
   "zoom-in": { "text": [
     "Use the slider to compare Hubble's view with Roman's."] },
   "explore": { "text": [
@@ -124,7 +125,7 @@ export const tourDText = {
   ]},
   
   "compare": { text: [
-    "Use the slider to compare Roman and Hubble's view of this galaxy. The Hubble image required over 100 fields to cover its image, while Roman covered it's in about 8 dithered fields. Hubble took about 10 hours for a single filter. Roman took 10 hours total for all filters used in the image."
+    "Use the slider to compare Roman and Hubble's view of this star-forming nebula. Notice how many more stars are seen in Roman's image. The infrared light Roman detects can pass through the thick dust around new stars, while visible light cannot."
   ] },
   
   "objects": { "text": [
