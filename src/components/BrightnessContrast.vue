@@ -58,9 +58,6 @@
 <script setup lang="ts">
 
 interface BrightnessContrastProps {
-  element: string; // the element to apply the brightness/contrast to
-  initialBrightness?: number;
-  initialContrast?: number;
   showBrightness?: boolean;
   showContrast?: boolean;
 }

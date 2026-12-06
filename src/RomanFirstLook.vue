@@ -478,10 +478,9 @@
                  it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
             <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
             <brightness-contrast
-              v-if="!hideUI"
+              v-if="false"
               v-model:brightness="wwtBrightness"
               v-model:contrast="wwtContrast"
-              element="#wwtcmpt0"
             />
 
           </div>
