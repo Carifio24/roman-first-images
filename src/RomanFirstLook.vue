@@ -477,6 +477,12 @@
             <!-- opens below the whole column, as voyager-light-day's controls panel does; on phones held upright
                  it goes in the bottom drawer instead (below), where it doesn't cover the sky -->
             <reuse-controls v-if="showOptions && !hideUI && !optionsDocked" />
+            <brightness-contrast
+              v-if="!hideUI"
+              v-model:brightness="wwtBrightness"
+              v-model:contrast="wwtContrast"
+              element="#wwtcmpt0"
+            />
 
           </div>
         </div>
@@ -948,6 +954,7 @@ import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
+import { useBrightnessContrast } from "./composables/useBrightnessContrast";
 import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
@@ -986,6 +993,7 @@ withDefaults(defineProps<RomanFirstLookProps>(), {
   wwtNamespace: "romans-first-images",
 });
 
+const { brightness: wwtBrightness, contrast: wwtContrast } = useBrightnessContrast('#wwtcmpt0');
 
 // If we have any A/B testing flags, put them up here so they can be added to the tracking data.
 
