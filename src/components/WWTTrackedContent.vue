@@ -165,6 +165,7 @@ onMounted(() => {
         offset,
       );
       updateVisibility(props.visible);
+      ute.value.updateElements();
     })
     .then(() => {
       ready.value = true;
