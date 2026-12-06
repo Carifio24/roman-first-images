@@ -77,7 +77,7 @@ export const tourDText = {
 } satisfies TourText;
 
 export const tourEText = {
-  "title": "A Distant Galaxy",
+  "title": "Giant Lenticular Galaxy NGC 1316",
   "initialPosition": { "raDeg": 50.67626086792143, "decDeg": -37.20534601413754, "zoomDeg": 0.32349727009402635, "rollDeg": 0 },
   "intro": { "text": ["Roman will enable to precise study of distant galaxies and the stars around them. This galaxy, Fornax A is......"] },
   "zoom-out": { "text": ["Roman can see so much of the sky in just a few pointings."] },
