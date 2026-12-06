@@ -1469,7 +1469,7 @@ function updateCircle(item: Item | null) {
     circle.set_radius(item.angularSize);
   } else {
     circle.setCenter(item.view.raDeg, item.view.decDeg);
-    circle.set_radius(item.radius ?? item.view.zoomDeg / 12);
+    circle.set_radius(item.radius ?? 0.9 * item.view.zoomDeg / 12);
   }
 }
 
