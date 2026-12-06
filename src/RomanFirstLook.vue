@@ -1170,7 +1170,12 @@ const hubble = useFootprint({
   show: false,
 });
 
-import { hubbleB, jwstB } from "./footprintObjects";
+import { tourFootprints } from "./footprintObjects";
+function hideTourFootprints() {
+  tourFootprints.forEach((footprint) => {
+    footprint.show = false;
+  });
+}
 
 import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
@@ -1180,8 +1185,9 @@ store.waitForReady().then(() => {
     if (roman.show) roman.draw(WWTControl.singleton);
     if (jwst.show) jwst.draw(WWTControl.singleton);
     if (hubble.show) hubble.draw(WWTControl.singleton);
-    if (hubbleB.show) hubbleB.draw(WWTControl.singleton);
-    if (jwstB.show) jwstB.draw(WWTControl.singleton);
+    tourFootprints.forEach((footprint) => {
+      if (footprint.show) footprint.draw(WWTControl.singleton);
+    });
 
     if (showMoon.value) {
       const rc = WWTControl.singleton.renderContext;
@@ -1831,7 +1837,8 @@ const sliderTowardTopLayer = computed({
 });
 
 
-setComparisonsWtml(useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) }));
+const comparisonsWtml = useWtml(comparisonsWtmlFile, { onNewLayer: (layer) => layer.set_opacity(0) });
+setComparisonsWtml(comparisonsWtml);
 
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
@@ -1897,13 +1904,24 @@ const tourNotFloating = computed(
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
 
+// reset tour related settings that 
+function resetForTour() {
+  showSlider.value = false;
+  showOptions.value = false;
+  roman.show = false;
+  jwst.show = false;
+  hubble.show = false;
+  if (!shownComparison.value) {
+    opacity.value = 100;
+  }
+}
+
 // closing the tour takes down whatever it put up
 function cleanupTour() {
   showComparison(null);
   selectedObject.value = null;
   sheetComparison.value = null;
-  jwstB.show = false;
-  hubbleB.show = false;
+  hideTourFootprints();
 }
 
 watch(showTour, (open) => {
@@ -1912,6 +1930,8 @@ watch(showTour, (open) => {
     if (selectedObject.value === null) {
       exploring.value = false;
       visitorMovedCamera.value = false;
+      // the tour starts fresh, then its step sets itself up (and the settings watcher applies what the step declares)
+      resetForTour();
       currentTour.value?.goToStep(currentTour.value.stepIndex.value, {
         force: true,
         // step 0 opens the tour, so it plays out; any later step snaps to where it ends
@@ -2219,25 +2239,36 @@ watch(gestureShown, (shown) => {
 // step's settings then would change the controls under someone exploring (turning the labels off, say, until they
 // tick them again). Not while an object's card is open with the tour otherwise closed (exploring) either: that
 // opens the sheet, not the tour, and a step's labels off would close the card at once. Opening the tour applies them.
+// A tour starts with resetForTour (in the showTour watcher, just before its step's setup), so nothing carries over from
+// the last tour or from exploring; within a tour, a setting a step doesn't mention stays as the step before left it.
 watch(
-  () => (showTour.value && !exploring.value ? currentTour.value?.stepContent.value : undefined),
-  (step) => {
-    if (step?.showLabels !== undefined) {
+  () => {
+    const tour = showTour.value && !exploring.value ? currentTour.value : undefined;
+    return [tour, tour?.stepContent.value] as const;
+  },
+  ([tour, step], old) => {
+    const [oldTour, oldStep] = old ?? [];
+    // if tour or step are undefined, do nothing.
+    // if same tour step, do nothing
+    if (!tour || !step || (tour === oldTour && step === oldStep)) {
+      return;
+    }
+    if (step.showLabels !== undefined) {
       showLabels.value = step.showLabels;
     }
-    if (step?.showSlider !== undefined) {
+    if (step.showSlider !== undefined) {
       showSlider.value = step.showSlider;
     }
-    if (step?.showOptions !== undefined) {
+    if (step.showOptions !== undefined) {
       showOptions.value = step.showOptions;
     }
-    if (step?.showRomanView !== undefined) {
+    if (step.showRomanView !== undefined) {
       roman.show = step.showRomanView;
     }
-    if (step?.showWebbView !== undefined) {
+    if (step.showWebbView !== undefined) {
       jwst.show = step.showWebbView;
     }
-    if (step?.showHubbleView !== undefined) {
+    if (step.showHubbleView !== undefined) {
       hubble.show = step.showHubbleView;
     }
   },
@@ -2320,8 +2351,9 @@ watch(showTextSheet, (open) => {
 });
 
 // the comparisons the current tour's image offers in Tell Me More
+// we need to make sure and react to if the comparison wtml has in fact loaded, otherwise get blanks
 const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
-  (currentImageInfo.value?.comparisons ?? []).flatMap((key) => {
+  (comparisonsWtml.loaded.value ? currentImageInfo.value?.comparisons ?? [] : []).flatMap((key) => {
     const comparison = comparisons[key];
     if (!comparison) {
       return [];
