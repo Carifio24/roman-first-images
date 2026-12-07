@@ -1048,7 +1048,7 @@ function getTrackingData() {
   console.log("appTime.getTotalTime():", appTime.getTotalTime());
   const data = {
     app_time_ms: appTime.getTotalTime(),
-    initial_image: startingMode,
+    initial_image: startingMode ?? 0,
   };
 
   const empty = [];
@@ -1072,6 +1072,7 @@ const {
   conditionalShowPrivacyDialog,
 } = usePrivacy({
   apiKey: CDS_API_KEY,
+  apiUrl: "http://localhost:8080",
   optOutKey: `${STORY_NAME}:optOut`,
   userIDKey: `${STORY_NAME}:userID`,
   storyPath: `/${STORY_NAME}`,
