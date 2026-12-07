@@ -22,7 +22,7 @@ export const tourBText = {
     "This is the Carina Nebula, as seen by the Nancy Grace Roman Space Telescope."]},
   
   "famousImage": { "text": [
-    `New stars are being born in these iconic "Cosmic Cliffs," made famous by the Hubble & Webb Space Telescopes.`
+    `New stars are being born in these iconic "Cosmic Cliffs," made famous by the Hubble & Webb Space Telescopes. The yellow (Hubble) and orange (Webb) outlines show the regions they photographed.`
   ] },
   
   "zoom-out": { "text": [
