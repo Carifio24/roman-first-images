@@ -84,7 +84,7 @@ export const tourBText = {
 } satisfies TourText;
 
 export const tourCText = {
-  "title": "A Nearby Galacy",
+  "title": "A Nearby Galaxy",
   "initialPosition": { "raDeg": 79.66163135413808, "decDeg": -69.27106115561129, "zoomDeg": 0.08733536371531969, "rollDeg": 0 },
   "intro": { "text": [
     "In this image, Roman reveals millions of individual stars in our galactic neighbor - the Large Magellanic Cloud (LMC)."
