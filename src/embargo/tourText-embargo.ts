@@ -81,7 +81,7 @@ export const tourBText = {
 } satisfies TourText;
 
 export const tourCText = {
-  "title": "A Nearby Galacy",
+  "title": "A Nearby Galaxy",
   "initialPosition": { "raDeg": 79.66163135413808, "decDeg": -69.27106115561129, "zoomDeg": 0.08733536371531969, "rollDeg": 0 },
   "intro": { "text": [
     "The Large Magellanic Cloud is the nearest galaxy to the Milky Way and orbits us. Our nearest neighbor...."] },
@@ -122,7 +122,7 @@ export const tourDText = {
   ]},
   
   "compare": { text: [
-    "Use the slider to compare Roman and Hubble's view of this star-forming nebula. Notice how many more stars are seen in Roman's image. The infrared light Roman detects can pass through the thick dust around new stars, while visible light cannot."
+    "Use the slider to compare Roman and Hubble's views. Notice how many more stars are seen in Roman's image. The infrared light Roman detects can pass through the thick dust around new stars, while visible light cannot."
   ] },
   
   "objects": { "text": [
