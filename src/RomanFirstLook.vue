@@ -121,6 +121,7 @@
             :color="accentColor2"
             hide-details
             density="compact"
+            @update:model-value="labelsChosen"
           ></v-checkbox>
           <v-checkbox
             v-model="showCircle"
@@ -1251,6 +1252,11 @@ let circleChosenByUser = false;
 function circleChosen() {
   circleChosenByUser = true;
 }
+// the visitor unticking the labels themselves (not a tour step): closing a tour then leaves them off
+let labelsOffByUser = false;
+function labelsChosen(on: boolean | null) {
+  labelsOffByUser = !on;
+}
 watch(showLabels, (on) => {
   if (on && !circleChosenByUser) {
     showCircle.value = true;
@@ -1941,15 +1947,22 @@ watch(showTour, (open) => {
       visitorMovedCamera.value = false;
       // the tour starts fresh, then its step sets itself up (and the settings watcher applies what the step declares)
       resetForTour();
-      currentTour.value?.goToStep(currentTour.value.stepIndex.value, {
+      // after an image switch its tour starts from the intro
+      const step = restartTour ? 0 : (currentTour.value?.stepIndex.value ?? 0);
+      restartTour = false;
+      currentTour.value?.goToStep(step, {
         force: true,
         // step 0 opens the tour, so it plays out; any later step snaps to where it ends
-        instant: currentTour.value.stepIndex.value !== 0,
+        instant: step !== 0,
       });
     }
   } else {
     cleanupTour();
+    // the camera stays where it is, and the labels come back (unless the visitor turned them off)
     cancelMove();
+    if (!labelsOffByUser) {
+      showLabels.value = true;
+    }
   }
 });
 
@@ -2419,7 +2432,10 @@ const tellMeMoreComparison = computed({
 
 const showImagePicker = ref(false);
 
+// set by switching images: the new image's tour starts from its intro whenever it next opens
+let restartTour = false;
 function pickImage(index: number) {
+  const tourWasOpen = showTour.value && !showTextSheet.value && !exploring.value;
   showImagePicker.value = false;
   selectedObject.value = null;
   showComparison(null);
@@ -2431,6 +2447,13 @@ function pickImage(index: number) {
     handleSelection(place, "click");
   }
   mode.value = index;
+  restartTour = true;
+  // a tour that was open carries on as the new image's tour, from its intro (once the close above has run)
+  if (tourWasOpen) {
+    nextTick(() => {
+      showTour.value = true;
+    });
+  }
 }
 
 const pointerDown = ref(false);
