@@ -1013,107 +1013,6 @@ const STORY_NAME = "roman-first-look" as const;
 const CDS_API_KEY = import.meta.env.VITE_CDS_API_KEY ?? "";
 const gtagConsent = useGtagConsent(true);
 
-/** app tracking setup */
-const active = ref(false);
-const appTime = createTrackingTimer({ active });
-const tourActive = computed(() => showTour.value && currentTour.value != null);
-const tourTimer = createTrackingTimer({ active: tourActive });
-const imageActive = computed(() => store.foregroundImageset !== null);
-const imageTimer = createTrackingTimer({ active: imageActive });
-
-type TrackingImage = typeof modeImages[number];
-type TrackingRecord<T> = Partial<Record<TrackingImage, T>>;
-let tourSteps: TrackingRecord<string> = {};
-let tourObjectsOfInterest: TrackingRecord<string[]> = {};
-let tourComparisonImages: TrackingRecord<string[]> = {};
-let tourTimes: TrackingRecord<number> = {};
-let imageTimes: TrackingRecord<number> = {};
-let imageSelectedCounts: TrackingRecord<number> = {};
-
-
-function resetTrackingData() {
-  appTime.reset();
-  tourTimer.reset();
-  imageTimer.reset();
-  tourSteps = {};
-  tourObjectsOfInterest = {};
-  tourComparisonImages = {};
-  tourTimes = {};
-  imageTimes = {};
-  imageSelectedCounts = {};
-}
-
-function getTrackingData() {
-  console.log("getTrackingData called");
-  console.log("appTime.getTotalTime():", appTime.getTotalTime());
-  const data = {
-    app_time_ms: appTime.getTotalTime(),
-    initial_image: startingMode ?? 0,
-  };
-
-  const empty = [];
-  for (const t of modeImages) {
-    data[`tour_${t}_steps`] = tourSteps[t] ?? empty;
-    data[`tour_${t}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
-    data[`tour_${t}_comparison_images`] = tourComparisonImages[t] ?? empty;
-    data[`image_${t}_time_ms`] = imageTimes[t] ?? 0;
-    data[`image_${t}_selected_count`] = imageSelectedCounts[t] ?? 0;
-  }
-
-  return data;
-}
-
-const {
-  createUserEntry,
-  responseOptOut,
-  userID,
-  showDataCollectionOptOut,
-  showPrivacyPolicyInfo,
-  conditionalShowPrivacyDialog,
-} = usePrivacy({
-  apiKey: CDS_API_KEY,
-  apiUrl: "http://localhost:8080",
-  optOutKey: `${STORY_NAME}:optOut`,
-  userIDKey: `${STORY_NAME}:userID`,
-  storyPath: `/${STORY_NAME}`,
-  resetData: resetTrackingData,
-  getData: getTrackingData,
-});
-
-watch(responseOptOut, (newVal) => {
-  if (newVal === false) {
-    gtagConsent.value = true;
-  } else if (newVal === true) {
-    gtagConsent.value = false;
-  }
-  if (newVal !== null) { // answered: the footer's Allow / Opt Out don't close it themselves
-    showDataCollectionOptOut.value = false;
-  }
-});
-
-watch(showDataCollectionOptOut, (isOpen, wasOpen) => {
-  // if we close it without answering, set responseOptOut to false (this is an opt out not an opt in)
-  if (wasOpen && !isOpen && responseOptOut.value === null) {
-    responseOptOut.value = false;
-  }
-});
-
-const {
-  showRating,
-  question,
-  dismiss: dismissRating,
-  optOut: optOutRating,
-  updateUserExperienceInfo,
-  initializePrompt,
-} = useUserExperienceRating({
-  storyPrefix: STORY_NAME,
-  uuid: userID,
-  apiKey: CDS_API_KEY,
-  responseOptOut,
-  timeout: 45_000,
-  questions: ["How do you like this app?"],
-  mixin: true,
-});
 
 // rating's timeout runs independently of the splash/privacy dialogs, so gate its visibility on both being done first
 const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value && !showImagePicker.value);
@@ -1917,8 +1816,33 @@ const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objects
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourStepOptions, TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
 );
+const currentTour = computed(() => tours[mode.value]);
+const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
+const currentTourName = computed(() => orderedTourNames[mode.value]);
+const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
+const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
+const { height, width, smAndDown } = useDisplay();
+const resetBeforeNext = ref(false);
+
+/** app tracking setup */
+const active = ref(false);
+const appTime = createTrackingTimer({ active });
+const tourActive = computed(() => showTour.value && currentTour.value != null);
+const tourTimer = createTrackingTimer({ active: tourActive });
+const imageActive = computed(() => store.foregroundImageset !== null);
+const imageTimer = createTrackingTimer({ active: imageActive });
+
+type TrackingImage = typeof modeImages[number];
+type TrackingRecord<T> = Partial<Record<TrackingImage, T>>;
+let tourSteps: TrackingRecord<string[]> = {};
+let tourObjectsOfInterest: TrackingRecord<string[]> = {};
+let tourComparisonImages: TrackingRecord<string[]> = {};
+let tourTimes: TrackingRecord<number> = {};
+let imageTimes: TrackingRecord<number> = {};
+let imageSelectedCounts: TrackingRecord<number> = {};
+
 const tourStepIDs = tours.map(tour => tour.stepID);
-tourStepIndices.forEach((idRef, index) => {
+tourStepIDs.forEach((idRef, index) => {
   watch(idRef, (newID: string) => {
     const image = modeImages[index];
     const steps = tourSteps[image];
@@ -1929,13 +1853,94 @@ tourStepIndices.forEach((idRef, index) => {
     }
   });
 });
-const currentTour = computed(() => tours[mode.value]);
-const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
-const currentTourName = computed(() => orderedTourNames[mode.value]);
-const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ?? "");
-const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
-const { height, width, smAndDown } = useDisplay();
-const resetBeforeNext = ref(false);
+
+function resetTrackingData() {
+  appTime.reset();
+  tourTimer.reset();
+  imageTimer.reset();
+  tourSteps = {};
+  tourObjectsOfInterest = {};
+  tourComparisonImages = {};
+  tourTimes = {};
+  imageTimes = {};
+  imageSelectedCounts = {};
+}
+
+function getTrackingData() {
+  console.log("getTrackingData called");
+  console.log("appTime.getTotalTime():", appTime.getTotalTime());
+  const data = {
+    app_time_ms: appTime.getTotalTime(),
+    initial_image: startingMode ?? 0,
+  };
+
+  const empty = [];
+  for (const t of modeImages) {
+    data[`tour_${t}_steps`] = tourSteps[t] ?? empty;
+    data[`tour_${t}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
+    data[`tour_${t}_comparison_images`] = tourComparisonImages[t] ?? empty;
+    data[`image_${t}_time_ms`] = imageTimes[t] ?? 0;
+    data[`image_${t}_selected_count`] = imageSelectedCounts[t] ?? 0;
+  }
+
+  return data;
+}
+
+const {
+  createUserEntry,
+  responseOptOut,
+  userID,
+  showDataCollectionOptOut,
+  showPrivacyPolicyInfo,
+  conditionalShowPrivacyDialog,
+} = usePrivacy({
+  apiKey: CDS_API_KEY,
+  apiUrl: "http://localhost:8080",
+  optOutKey: `${STORY_NAME}:optOut`,
+  userIDKey: `${STORY_NAME}:userID`,
+  storyPath: `/${STORY_NAME}`,
+  resetData: resetTrackingData,
+  getData: getTrackingData,
+});
+
+watch(responseOptOut, (newVal) => {
+  if (newVal === false) {
+    gtagConsent.value = true;
+  } else if (newVal === true) {
+    gtagConsent.value = false;
+  }
+  if (newVal !== null) { // answered: the footer's Allow / Opt Out don't close it themselves
+    showDataCollectionOptOut.value = false;
+  }
+});
+
+watch(showDataCollectionOptOut, (isOpen, wasOpen) => {
+  // if we close it without answering, set responseOptOut to false (this is an opt out not an opt in)
+  if (wasOpen && !isOpen && responseOptOut.value === null) {
+    responseOptOut.value = false;
+  }
+});
+
+const {
+  showRating,
+  question,
+  dismiss: dismissRating,
+  optOut: optOutRating,
+  updateUserExperienceInfo,
+  initializePrompt,
+} = useUserExperienceRating({
+  storyPrefix: STORY_NAME,
+  uuid: userID,
+  apiKey: CDS_API_KEY,
+  responseOptOut,
+  timeout: 45_000,
+  questions: ["How do you like this app?"],
+  mixin: true,
+});
+
+
+
+
 // The visitor moving the image out of view closes the tour; a tour step's own camera move never does, even one
 // that looks away from the image. So this tracks who moved the camera last: set when the visitor presses or
 // scrolls on the sky (on the WorldWideTelescope element), presses one of WWT's keyboard pan/zoom keys, or sends the
