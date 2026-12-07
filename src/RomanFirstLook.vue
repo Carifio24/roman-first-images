@@ -1184,7 +1184,10 @@ const startTour = !urlState.loadedFromUrl.value.includes("tour") || startingMode
 
 type Mode = number;
 const mode = ref<Mode>(startingMode ?? 0);
-const modeImages = ["A", "B", "C", "D", "E", "F"] as const;
+const modeImages: ("A"|"B"|"C"|"D"|"E"|"F")[] = [];
+for (const [tour, index] of tourOrder) {
+  modeImages[index] = tour[4] as ("A"|"B"|"C"|"D"|"E"|"F");
+}
 const folder = computed(() => {
   const folder = new Folder();
   wtmls.forEach((wtml, index) => {
@@ -1835,6 +1838,9 @@ const imageTimer = createTrackingTimer({ active: imageActive });
 type TrackingImage = typeof modeImages[number];
 type TrackingRecord<T> = Partial<Record<TrackingImage, T>>;
 let tourSteps: TrackingRecord<string[]> = {};
+if (currentTour.value && showTour.value) {
+  tourSteps[modeImages[mode.value]] = [currentTour.value.stepID.value];
+}
 let tourObjectsOfInterest: TrackingRecord<string[]> = {};
 let tourComparisonImages: TrackingRecord<string[]> = {};
 let tourTimes: TrackingRecord<number> = {};
@@ -1876,11 +1882,12 @@ function getTrackingData() {
 
   const empty = [];
   for (const t of modeImages) {
-    data[`tour_${t}_steps`] = tourSteps[t] ?? empty;
-    data[`tour_${t}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
-    data[`tour_${t}_comparison_images`] = tourComparisonImages[t] ?? empty;
-    data[`image_${t}_time_ms`] = imageTimes[t] ?? 0;
-    data[`image_${t}_selected_count`] = imageSelectedCounts[t] ?? 0;
+    const tour = t.toLowerCase();
+    data[`tour_${tour}_steps`] = tourSteps[t] ?? empty;
+    data[`tour_${tour}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
+    data[`tour_${tour}_comparison_images`] = tourComparisonImages[t] ?? empty;
+    data[`image_${tour}_time_ms`] = imageTimes[t] ?? 0;
+    data[`image_${tour}_selected_count`] = imageSelectedCounts[t] ?? 0;
   }
 
   return data;
