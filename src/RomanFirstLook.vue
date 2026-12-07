@@ -1402,6 +1402,7 @@ import { copyPlace, zoomLevelForPlace } from "./wwt-hacks";
 // image's (see visitorMovedCamera)
 function goToImageFromMenu(index: Mode) {
   visitorMovedCamera.value = true;
+  updateTourImageTracking(index, mode.value);
   gotoMainImage(index, true);
 }
 
@@ -1463,6 +1464,7 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
     const index = topLevelPlaces.indexOf(item);
     if (index !== -1) {
       setMainImage(index);
+      updateTourImageTracking(index, mode.value);
     }
 
     const instant = selection === "dblclick";
@@ -1721,6 +1723,7 @@ function onMove() {
   if (Number.isNaN(raRad.value) || Number.isNaN(decRad.value)) {
     return;
   }
+
   // of the images in view, the main one is the one whose center is nearest the center of the view
   let index = -1;
   let nearest = Infinity;
@@ -1775,11 +1778,14 @@ watch(mode, (newMode: Mode, oldMode: Mode) => {
   if (iset) {
     store.setForegroundImageByName(iset.get_name());
   }
+});
 
+function updateTourImageTracking(newMode: Mode, oldMode: Mode) {
   const oldImage = modeImages[oldMode];
   const newImage = modeImages[newMode];
 
   const tourTime = tourTimer.getTotalTime();
+  console.log(oldImage);
   tourTimes[oldImage] = (tourTimes[oldImage] ?? 0) + tourTime;
   tourTimer.reset();
 
@@ -1788,7 +1794,9 @@ watch(mode, (newMode: Mode, oldMode: Mode) => {
   imageTimer.reset();
 
   imageSelectedCounts[newImage] = (imageSelectedCounts[newImage] ?? 0) + 1;
-});
+  console.log(imageTimes);
+}
+
 watch(opacity, store.setForegroundOpacity);
 
 // tour //
@@ -1830,9 +1838,9 @@ const resetBeforeNext = ref(false);
 /** app tracking setup */
 const active = ref(false);
 const appTime = createTrackingTimer({ active });
-const tourActive = computed(() => showTour.value && currentTour.value != null);
+const tourActive = computed(() => active.value && showTour.value && currentTour.value != null);
 const tourTimer = createTrackingTimer({ active: tourActive });
-const imageActive = computed(() => store.foregroundImageset !== null);
+const imageActive = computed(() => active.value && store.foregroundImageset !== null);
 const imageTimer = createTrackingTimer({ active: imageActive });
 
 type TrackingImage = typeof modeImages[number];
@@ -1880,14 +1888,17 @@ function getTrackingData() {
     initial_image: startingMode ?? 0,
   };
 
+  updateTourImageTracking(mode.value, mode.value);
+
   const empty = [];
   for (const t of modeImages) {
-    const tour = t.toLowerCase();
-    data[`tour_${tour}_steps`] = tourSteps[t] ?? empty;
-    data[`tour_${tour}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
-    data[`tour_${tour}_comparison_images`] = tourComparisonImages[t] ?? empty;
-    data[`image_${tour}_time_ms`] = imageTimes[t] ?? 0;
-    data[`image_${tour}_selected_count`] = imageSelectedCounts[t] ?? 0;
+    const img = t.toLowerCase();
+    data[`tour_${img}_steps`] = tourSteps[t] ?? empty;
+    data[`tour_${img}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
+    data[`tour_${img}_comparison_images`] = tourComparisonImages[t] ?? empty;
+    data[`tour_${img}_time_ms`] = tourTimes[t] ?? 0;
+    data[`image_${img}_time_ms`] = imageTimes[t] ?? 0;
+    data[`image_${img}_selected_count`] = imageSelectedCounts[t] ?? 0;
   }
 
   return data;
