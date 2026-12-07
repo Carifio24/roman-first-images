@@ -234,8 +234,8 @@
         <div class="credits">
           <h2>Credits:</h2>
           <p>
-            Roman imagery, informational text about the mission and Nancy Grace Roman, and suggestions for Points of Interst to highlight provided by the
-            <strong><a href="https://science.nasa.gov/mission/roman-space-telescope/">NASA Roman</a></strong> Communications Team.
+            Roman imagery, informational text about the mission and Nancy Grace Roman, and suggestions for Points of Interst to highlight were provided by the
+            <strong><a href="https://science.nasa.gov/mission/roman-space-telescope/">NASA Roman</a></strong> First Images team.
           </p>
           <h3>
             <a
