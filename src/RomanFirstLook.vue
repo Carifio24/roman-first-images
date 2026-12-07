@@ -973,7 +973,7 @@ if (kiosk) {
 
 const store = engineStore();
 
-const { raRad, decRad, zoomDeg } = storeToRefs(store);
+const { foregroundImageset, raRad, decRad, zoomDeg } = storeToRefs(store);
 
 const keyboardControls = useWWTKeyboardControls(store);
 
@@ -1016,19 +1016,29 @@ const gtagConsent = useGtagConsent(true);
 /** app tracking setup */
 const active = ref(false);
 const appTime = createTrackingTimer({ active });
+const tourActive = computed(() => showTour.value && currentTour.value != null);
+const tourTimer = createTrackingTimer({ active: tourActive });
+const imageActive = computed(() => store.foregroundImageset !== null);
+const imageTimer = createTrackingTimer({ active: imageActive });
 
-type TrackingRecord<T> = Partial<Record<TourName, T>>;
+type TrackingImage = typeof modeImages[number];
+type TrackingRecord<T> = Partial<Record<TrackingImage, T>>;
 let tourSteps: TrackingRecord<string> = {};
 let tourObjectsOfInterest: TrackingRecord<string[]> = {};
 let tourComparisonImages: TrackingRecord<string[]> = {};
+let tourTimes: TrackingRecord<number> = {};
 let imageTimes: TrackingRecord<number> = {};
 let imageSelectedCounts: TrackingRecord<number> = {};
 
+
 function resetTrackingData() {
   appTime.reset();
+  tourTimer.reset();
+  imageTimer.reset();
   tourSteps = {};
   tourObjectsOfInterest = {};
   tourComparisonImages = {};
+  tourTimes = {};
   imageTimes = {};
   imageSelectedCounts = {};
 }
@@ -1041,14 +1051,13 @@ function getTrackingData() {
     initial_image: startingMode,
   };
 
-  for (const t of ["A", "B", "C", "D", "E", "F"]) {
-    const key = `tour${t}` as TourName;
-    const empty = [];
-    data[`tour_${t}_steps`] = tourSteps[key] ?? empty;
-    data[`tour_${t}_objects_of_interest`] = tourObjectsOfInterest[key] ?? empty;
-    data[`tour_${t}_comparison_images`] = tourComparisonImages[key] ?? empty;
-    data[`image_${t}_time_ms`] = imageTimes[key] ?? 0;
-    data[`image_${t}_selected_count`] = imageSelectedCounts[key] ?? 0;
+  const empty = [];
+  for (const t of modeImages) {
+    data[`tour_${t}_steps`] = tourSteps[t] ?? empty;
+    data[`tour_${t}_objects_of_interest`] = tourObjectsOfInterest[t] ?? empty;
+    data[`tour_${t}_comparison_images`] = tourComparisonImages[t] ?? empty;
+    data[`image_${t}_time_ms`] = imageTimes[t] ?? 0;
+    data[`image_${t}_selected_count`] = imageSelectedCounts[t] ?? 0;
   }
 
   return data;
@@ -1275,6 +1284,7 @@ const startTour = !urlState.loadedFromUrl.value.includes("tour") || startingMode
 
 type Mode = number;
 const mode = ref<Mode>(startingMode ?? 0);
+const modeImages = ["A", "B", "C", "D", "E", "F"] as const;
 const folder = computed(() => {
   const folder = new Folder();
   wtmls.forEach((wtml, index) => {
@@ -1855,13 +1865,26 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
   store.applySetting(["showConstellationLabels", show]);
 });
-watch(mode, (newMode: Mode) => {
+watch(mode, (newMode: Mode, oldMode: Mode) => {
   opacity.value = 100;
   const place = topLevelPlaces[newMode];
   const iset = place.get_studyImageset();
   if (iset) {
     store.setForegroundImageByName(iset.get_name());
   }
+
+  const oldImage = modeImages[oldMode];
+  const newImage = modeImages[newMode];
+
+  const tourTime = tourTimer.getTotalTime();
+  tourTimes[oldImage] = (tourTimes[oldImage] ?? 0) + tourTime;
+  tourTimer.reset();
+
+  const imageTime = imageTimer.getTotalTime();
+  imageTimes[oldImage] = (imageTimes[oldImage] ?? 0) + imageTime;
+  imageTimer.reset();
+
+  imageSelectedCounts[newImage] = (imageSelectedCounts[newImage] ?? 0) + 1;
 });
 watch(opacity, store.setForegroundOpacity);
 
@@ -2006,7 +2029,7 @@ function toggleTour() {
     exploring.value = false;
     back();
     showTour.value = true;
-    return;
+    return;/
   }
   showTour.value = !showTour.value;
 }
@@ -2019,7 +2042,18 @@ function objectComparisons(object: ObjectOfInterest | null) {
   return Array.isArray(keys) ? keys : [keys];
 }
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
-watch(selectedObject, updateCircle);
+watch(selectedObject, (object: ObjectOfInterest | null) => {
+  if (object != null) {
+    const image = modeImages[mode.value];
+    const objects = tourObjectsOfInterest[image];
+    if (objects) {
+      objects.push(object.name);
+    } else {
+      tourObjectsOfInterest[image] = [object.name];
+    }
+  }
+  updateCircle(object);
+}
 
 
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
@@ -2219,6 +2253,16 @@ watch(shownComparison, (key, oldKey) => {
     sliderBottom.value = ROMAN;
   } else if (!key && !contextComparisons.value.length) {
     sliderBottom.value = sliderLeftStart.value;
+  }
+
+  if (key != null) {
+    const image = modeImages[mode.value];
+    const comparisons = tourComparisonImages[image];
+    if (comparisons != null) {
+      comparisons.push(key);
+    } else {
+      tourComparisonImages[image] = [key];
+    }
   }
 });
 
