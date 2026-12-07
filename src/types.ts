@@ -95,6 +95,10 @@ export interface TourText {
 export interface ImageInfo {
   /** comparison keys (see comparisons.ts) offered in Tell Me More */
   comparisons?: ComparisonKey[];
+  // the image's real width in degrees, to fit it on a portrait screen (RomanFirstLook converts it to ZoomLevel units)
+  widthDeg?: number;
+  // a manual zoom for the whole image on a portrait screen, used instead of fitting widthDeg
+  portraitZoomDeg?: number;
 }
 
 /** one comparison as Tell Me More shows it */

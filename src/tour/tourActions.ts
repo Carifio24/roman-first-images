@@ -4,6 +4,7 @@ import { ImageSetLayer, WWTControl } from "@wwtelescope/engine";
 import { D2R, R2D } from "@wwtelescope/astro";
 import type { WtmlLoaderReturn } from "../composables/useWtmlLoader";
 import { comparisons, type ComparisonKey } from "../disembargo";
+import { copyPlace, viewForOrientation } from "../wwt-hacks";
 
 export function fadeInLayer(layer: ImageSetLayer, duration = 1) {
   const startOpacity = layer.get_opacity();
@@ -167,6 +168,10 @@ export interface View {
   decDeg: number;
   zoomDeg: number;
   rollDeg: number;
+  widthDeg?: number;
+  // the zoom to use on a portrait screen instead of fitting widthDeg (see zoomLevelForView); getView() logs it on a
+  // portrait window. For a different center or roll in portrait too, this could become `portrait?: Partial<View>`
+  portraitZoomDeg?: number;
 }
 
 /**
@@ -255,6 +260,7 @@ async function stagedMove(view: View, durations: StageDurations): Promise<boolea
  * Pass StageDurations instead of a number to move in stages (see StageDurations); an instant move ignores them.
  */
 export function goToView(view: View, instant = true, duration?: number | StageDurations): Promise<boolean> {
+  view = viewForOrientation(view);
   if (typeof duration === "object") {
     return instant ? moveCamera(view, true) : stagedMove(view, duration);
   }
@@ -285,6 +291,19 @@ export function flySequence(views: View[], duration: number) {
   return flyThrough(...views.map((view): [View, number] => [view, duration]));
 }
 
+// each main image's portrait framing (widthDeg in ZoomLevel units, portraitZoomDeg), from its tour's ImageInfo
+// (set in RomanFirstLook), used by flyToMainImage and gotoMainImage the same way a view's are (see zoomLevelForView)
+export type MainImageFit = Pick<View, "widthDeg" | "portraitZoomDeg">;
+const mainImageFits = new Map<WtmlLoaderReturn, MainImageFit>();
+
+export function setMainImageFit(wtml: WtmlLoaderReturn, fit: MainImageFit) {
+  mainImageFits.set(wtml, fit);
+}
+
+export function mainImageFit(wtml: WtmlLoaderReturn): MainImageFit {
+  return mainImageFits.get(wtml) ?? {};
+}
+
 export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
   const place = wtml.place;
   if (!place) {
@@ -294,24 +313,29 @@ export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
     {
       raDeg: place.get_RA() * 15,
       decDeg: place.get_dec(),
-      zoomDeg: place.get_zoomLevel() * 1.2,
+      zoomDeg: place.get_zoomLevel() * 1.0,
       rollDeg: place.get_camParams().rotation * R2D,
+      ...mainImageFit(wtml),
     },
     duration,
   );
 }
 
 export function flyToComparison(key: ComparisonKey, duration: number) {
-  const place = comparisonPlace(key);
-  if (!place) {
+  const _place = comparisonPlace(key);
+  if (!_place) {
     return Promise.resolve(false);
   }
+  
+  const place = copyPlace(_place);
+  
   return flyToView(
     {
       raDeg: place.get_RA() * 15,
       decDeg: place.get_dec(),
       zoomDeg: place.get_zoomLevel(),
       rollDeg: place.get_camParams().rotation * R2D,
+      widthDeg: comparisons[key]?.widthDeg,
     },
     duration,
   );
