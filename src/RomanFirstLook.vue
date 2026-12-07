@@ -3887,6 +3887,16 @@ h4 {
   }
 }
 
+// Closing, the docked sheet goes at once rather than fading: the drawer lays itself out without the tour as soon as
+// it's closed (tourNotFloating), so the sheet's first leaving frame had its Back/dots/Next row at the drawer's foot
+// (side) or sliding down as the drawer shrank (bottom), and that frame stayed up for the ~0.4s the close keeps the
+// page busy. Hidden from that first frame, and no fade to wait out. The floating box still fades. The id outranks
+// Vuetify's !important duration
+#tour-location.tour-docked.fade-transition-leave-active {
+  visibility: hidden;
+  transition-duration: 0s !important;
+}
+
 // Docked, the sheet fills the drawer, so it's drawn as the drawer rather than a card inside it: square, with one
 // light-cyan edge on the side facing the sky. (The floating box keeps its corners and full border.) The ids
 // outrank the .info-box and .object-selected rules.
