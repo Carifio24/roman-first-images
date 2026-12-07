@@ -233,7 +233,7 @@
           :name="place.get_name()"
           :offset-radius="1.75 * (place.get_zoomLevel() / 12)"
           :offset-theta="90"
-          :visible="showLabels && atTopLevel"
+          :visible="showLabels && atTopLevel && !selectedObject"
           @click="handleSelection(place, 'click')"
           @dblclick="handleSelection(place, 'dblclick')"
         >
@@ -252,7 +252,7 @@
           :offset-radius="object.labelRadius !== undefined ? 2 * object.labelRadius : 1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
           :offset-theta="object.labelTheta ?? -30"
           :name="object.name"
-          :visible="showLabels && !atTopLevel"
+          :visible="showLabels && !atTopLevel && !selectedObject"
           @click="selectObject(object)"
         >
           <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
