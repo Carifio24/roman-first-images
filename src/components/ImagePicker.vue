@@ -118,7 +118,9 @@ using a 4 column by 6 row grid
   /* if planning 2 columns, the width should be 50%, but too wide and it gets weird, with the height
   there might be a better to control the aspect ratio, but for now this works
    */
-  width: calc(min(250px, 50%) - var(--gap)/2);
+  /* follows the screen's height, which sets the tiles' heights, so they keep about the same shape on every screen;
+     half the width at most (two columns) */
+  width: calc(min(50%, 28svh) - var(--gap)/2);
   aspect-ratio: 1 / 1;
 }
 
