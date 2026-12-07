@@ -296,10 +296,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('tour')"
               icon="signs-post"
-              :aria-label="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
+              :aria-label="tourComingSoon ? 'Tour coming soon' : showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              :tooltip-text="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
+              :tooltip-text="tourComingSoon ? 'Tour coming soon!' : showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               tooltip-location="end"
               size="1x"
               @update:model-value="toggleTour"
@@ -840,12 +840,12 @@
             class="sheet-toggle"
             :disabled="buttonDisabled('tour')"
             icon="signs-post"
-            aria-label="Tour"
+            :aria-label="tourComingSoon ? 'Tour coming soon' : 'Tour'"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="Tour"
+            tooltip-text="Tour coming soon!"
             tooltip-location="top"
-            :show-tooltip="false"
+            :show-tooltip="tourComingSoon"
             size="1x"
             @update:model-value="barTour"
           />
@@ -1657,7 +1657,8 @@ const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.va
 const drawerShut = computed(() => drawerCollapsed.value || !drawerHasPanels.value);
 function expandDrawer() {
   drawerCollapsed.value = false;
-  if (!drawerHasPanels.value) {
+  // (not a tour that's greyed out: buttonDisabled, as for a tour still to come)
+  if (!drawerHasPanels.value && !buttonDisabled("tour")) {
     showTour.value = true;
   }
 }
@@ -1675,6 +1676,10 @@ function toggleDrawerCollapsed() {
 }
 // Tour: shows the tour, or with it showing turns it off. Over an object's card it goes back to the tour's step.
 function barTour() {
+  // a disabled button shouldn't reach here, but a touch browser can still deliver a long-press's click
+  if (buttonDisabled("tour")) {
+    return;
+  }
   const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && showTour.value;
   showImagePicker.value = false;
   drawerCollapsed.value = false;
@@ -2011,6 +2016,10 @@ watch(showTour, (open) => {
 
 // the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
 function toggleTour() {
+  // as barTour
+  if (buttonDisabled("tour")) {
+    return;
+  }
   if (showTextSheet.value) {
     sheet.value = null;
     showTour.value = true;
@@ -2377,7 +2386,12 @@ const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value
 const disabledButtons = computed<DockButton[]>(() =>
   showTour.value && !exploring.value ? (currentTour.value?.stepContent.value.disabledButtons ?? []) : [],
 );
+// the current image's tour isn't released yet (TourPart.unreleased): its Tour buttons are greyed out, "Coming soon!"
+const tourComingSoon = computed(() => !!tourParts[orderedTourNames[mode.value]]?.unreleased);
 function buttonDisabled(button: DockButton) {
+  if (button === "tour" && tourComingSoon.value) {
+    return true;
+  }
   return disabledButtons.value.includes(button);
 }
 
