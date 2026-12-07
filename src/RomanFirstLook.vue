@@ -2364,9 +2364,10 @@ function buttonDisabled(button: DockButton) {
 
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
-// and the controls as an overlay above the bar too, out of the way of the info sheet and the image picker
+// and the controls as an overlay above the bar too, out of the way of the "i" pages' overlay and the image picker.
+// About Image (Tell Me More) is in the drawer, so they stay up over it, as they do over the tour
 const controlsOverlay = computed(
-  () => barLayout.value && showOptions.value && !showTextSheet.value && !showImagePicker.value,
+  () => barLayout.value && showOptions.value && !generalInfoOpen.value && !showImagePicker.value,
 );
 // Where there's room, the controls overlay sits at the bottom left, just above the drawer, with the opacity slider's
 // row moved over to its right (.beside-slider, #app.controls-beside-slider); narrower, it sits above the slider. The
