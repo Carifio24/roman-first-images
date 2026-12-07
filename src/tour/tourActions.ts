@@ -76,6 +76,7 @@ export interface ObjectOfInterest {
   /** comparison keys (see comparisons.ts) for this object */
   comparisons?: ComparisonKey | ComparisonKey[];
   radius?: number;
+  startOnRoman?: boolean;
 }
 
 // the comparisons wtml, loaded once by the app; comparisons are found in it by key
