@@ -131,6 +131,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     "view": { "raDeg": 83.80275378134183, "decDeg": -5.359636492348501, "zoomDeg": 0.4293115936717917 / 0.9, "rollDeg": 29.62191800826359 },
     description: `The red fingers emanating out in this close up view of the Orion Nebula were caused by an explosion set off some 500 years ago, possibly when a small cluster of young stars dispersed.
     Only one finger is visible in the Hubble image.`, 
+    startOnRoman: true,
     comparisons: ["tourD-1-hst"],
   },
   {
@@ -139,6 +140,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     description: `Pan around the thinner regions of the Orion Nebula, and you will notice an ocean of distant galaxies lurking in the background.
     The galaxies do not appear at all in the Hubble image.`,
     comparisons: ["tourD-1-hst"],
+    startOnRoman: true,
   },
   {
     name: "Spiral Galaxy",

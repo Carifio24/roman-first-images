@@ -77,6 +77,7 @@ export interface ObjectOfInterest {
   /** comparison keys (see comparisons.ts) for this object */
   comparisons?: ComparisonKey | ComparisonKey[];
   radius?: number;
+  startOnRoman?: boolean;
 }
 
 // the comparisons wtml, loaded once by the app; comparisons are found in it by key
@@ -130,6 +131,9 @@ export function showComparison(key: ComparisonKey | null, visible = false) {
   comparisonLayer(shownComparison.value)?.set_opacity(0);
   comparisonOpacity.value = Number(visible);
   shownComparison.value = key;
+  // set here too: when key and opacity are what they already were (the same comparison again), the watcher doesn't
+  // run, and the layer would stay at the 0 just set above
+  comparisonLayer(key)?.set_opacity(comparisonOpacity.value);
 }
 
 /** fade to the comparison (to = true) or from it back to the main image (to = false) */
