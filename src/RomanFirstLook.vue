@@ -26,8 +26,6 @@
       >
         <user-guide
           :images-loaded="imagesLoaded"
-          :top-level-places="topLevelPlaces"
-          :mode="mode"
           @open-science="infoSheetTab = 'science'"
         />
       </tab-page>
@@ -39,7 +37,7 @@
         <!-- an X everywhere, also on phones and tablets where the bar's Controls button closes it too, for anyone who
              doesn't think to press that again -->
         <v-tooltip
-          text="Hide controls"
+          text="Hide Controls"
           location="start"
           :open-on-focus="!isiOS"
           :open-on-hover="!isiOS"
@@ -51,7 +49,7 @@
               class="options-close"
               icon="mdi-close"
               role="button"
-              aria-label="Hide controls"
+              aria-label="Hide Controls"
               tabindex="0"
               @click="showOptions = false"
               @keyup.enter="showOptions = false"
@@ -287,7 +285,7 @@
             id="left-buttons"
             v-hide="hideUI"
           >
-            <!-- in the dock's order (Tour, Controls, About this image, Information, Pick an image); on phones and tablets
+            <!-- in the dock's order (Tour, Controls, About Image, Information, Pick Image); on phones and tablets
                  they're in the drawer's bar instead (barLayout) -->
             <!-- not lit for an object's card opened with the tour closed (exploring): it shares the tour's sheet but
                  isn't the tour, and pressing the button then opens the tour -->
@@ -297,14 +295,11 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('tour')"
               icon="signs-post"
-              aria-label="Show tour"
+              :aria-label="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Show tour"
+              :tooltip-text="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               tooltip-location="end"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleTour"
             />
@@ -317,10 +312,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('controls')"
               icon="sliders"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :aria-label="showOptions ? 'Hide Controls' : 'Show Controls'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              :tooltip-text="showOptions ? 'Hide Controls' : 'Show Controls'"
               tooltip-location="end"
               size="1x"
             />
@@ -330,10 +325,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('about-image')"
               icon="lightbulb"
-              aria-label="About this image"
+              aria-label="About this Image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="About this image"
+              tooltip-text="About this Image"
               tooltip-location="end"
               size="1x"
               @update:model-value="toggleTellMeMore"
@@ -345,14 +340,11 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('info')"
               icon="info"
-              aria-label="Show information"
+              aria-label="Learn More / About this App"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Show information"
+              tooltip-text="Learn More / About this App"
               tooltip-location="end"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleGeneralInfo"
             />
@@ -362,10 +354,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('images')"
               icon="images"
-              aria-label="Pick an image"
+              aria-label="Pick Another Image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Pick an image"
+              tooltip-text="Pick Another Image"
               tooltip-location="end"
               size="1x"
             />
@@ -463,9 +455,6 @@
               :focus-color="accentColor2"
               :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
               tooltip-location="start"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
@@ -888,10 +877,10 @@
             class="sheet-toggle"
             :disabled="buttonDisabled('about-image')"
             icon="lightbulb"
-            aria-label="About this image"
+            aria-label="About this Image"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="About this image"
+            tooltip-text="About this Image"
             tooltip-location="top"
             size="1x"
             @update:model-value="barTellMeMore"
@@ -908,10 +897,10 @@
             class="sheet-toggle"
             :disabled="buttonDisabled('info')"
             icon="info"
-            aria-label="Information"
+            aria-label="Learn More / About this App"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="Information"
+            tooltip-text="Learn More / About this App"
             tooltip-location="top"
             size="1x"
             @update:model-value="barInfo"
@@ -928,10 +917,10 @@
             class="sheet-toggle"
             :disabled="buttonDisabled('images')"
             icon="images"
-            aria-label="Pick an image"
+            aria-label="Pick Another Image"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="Pick an image"
+            tooltip-text="Pick Another Image"
             tooltip-location="top"
             size="1x"
             @update:model-value="barImages"
@@ -1712,7 +1701,7 @@ function barInfo() {
     openInfoSheet("");
   }
 }
-// About this image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
+// About Image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
 function barTellMeMore() {
   const showing = !drawerCollapsed.value && !showImagePicker.value && tellMeMoreOpen.value;
   showImagePicker.value = false;
@@ -2721,7 +2710,6 @@ button:focus-visible,
     background-size: cover;
     background-position: center;
     position: relative;
-    margin-bottom: 2em;
   }
 
   div.background-roman-image {
@@ -2731,7 +2719,6 @@ button:focus-visible,
     background-size: cover;
     background-position: center;
     position: relative;
-    margin-bottom: 2em;
   }
 
   // image credits: gray, so only their links show in the links' blue. A mid gray (6.2:1 on the sheet's navy) rather
@@ -2739,6 +2726,11 @@ button:focus-visible,
   cite {
     color: #a8adb0;
     font-size: 0.9em;
+  }
+
+  // each image's credit sits just under it
+  .tab-page p.image-credit {
+    margin: 0.25em 0 1em;
   }
 
   // The sheet's type (Roman's science, the user guide, Tell Me More): headings in Roman's cyan, reading text in
@@ -2775,6 +2767,12 @@ button:focus-visible,
       letter-spacing: 0.06em;
     }
 
+    // the user guide's credits: their h3s are organization names, kept as they're written
+    .credits h3 {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
     p {
       margin-block: 0.5em;
     }
@@ -2794,10 +2792,23 @@ button:focus-visible,
     }
   }
 
-  // a list whose items each start with an icon (.bullet-icon): the icons are its bullets, at the paragraphs' edge
+  // icons of the app's buttons, in the guide's text and as its button list's bullets: the buttons' own blue (their
+  // accentColor2). Specific enough to beat TabbedSheet's .bullet-icon color
+  &.cds-info-sheet .tab-page .button-icon.button-icon {
+    color: rgb(var(--v-theme-secondary));
+  }
+
+  // a list whose items each start with an icon (.bullet-icon): the icons are its bullets, at the paragraphs' edge, and
+  // each item's text hangs past its icon, wrapped lines included. 2.125em is the icon's box in the item's em: its 1.2em
+  // width and 0.5em padding (TabbedSheet's .bullet-icon) at fa-lg's 1.25em size
   .tab-page ul.icon-list {
     list-style: none;
     padding-inline-start: 0;
+
+    li {
+      padding-inline-start: 2.125em;
+      text-indent: -2.125em;
+    }
   }
 
   .tab-page .bullet-icon {
