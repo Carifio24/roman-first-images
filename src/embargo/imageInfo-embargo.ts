@@ -15,24 +15,30 @@ export const imageInfoF: ImageInfo = {
     "tourF-zoom-radio",
     "tourF-zoom-xray",
   ],
+  widthDeg: 3.42,
 };
 
 export const imageInfoB: ImageInfo = {
   comparisons: ["tourB-1-hst", "tourB-1-jwst"],
+  widthDeg: 1.40,
 };
 
 export const imageInfoC: ImageInfo = {
   comparisons: ["tourC-ground", "tourC-1", "tourC-2", "tourC-3-hubble", "tourC-4-hubble", "tourC-5-chandra"],
+  widthDeg: 1.8,
 };
 
 export const imageInfoD: ImageInfo = {
   comparisons: ["tourD-1-hst"],
+  widthDeg: 1.69 * 1.5,
 };
 
 export const imageInfoE: ImageInfo = {
   comparisons: ["tourE-hubble", "tourE-radio", "tourE-ground"],
+  widthDeg: 0.92 * 1.25,
 };
 
 export const imageInfoA: ImageInfo = {
   comparisons: [],
+  widthDeg: 0.95,
 };

@@ -5,7 +5,7 @@ import { Place, CameraParameters, RenderContext, Tile, WWTControl } from "@wwtel
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { D2R, R2D } from "@wwtelescope/astro";
-import type { View } from "./tour/tourActions";
+import type { MainImageFit, View } from "./tour/tourActions";
 
 declare global {
   interface Window {
@@ -51,8 +51,14 @@ export function getView(wtml = false): View | WtmlView {
     decDeg: point.y,
     zoomDeg: store.zoomDeg,
     rollDeg: store.rollRad * R2D,
+    // the screen's width, so the view is the box on screen now
+    widthDeg: (store.zoomDeg * width) / height,
   };
-  console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollDeg": ${view.rollDeg} },`);
+  console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollDeg": ${view.rollDeg}, "widthDeg": ${view.widthDeg} },`);
+  // on a portrait screen (the same test as zoomLevelForView), this is the zoom to paste into a view's or an ImageInfo's portraitZoomDeg
+  if (width <= height) {
+    console.log(`"portraitZoomDeg": ${view.zoomDeg},`);
+  }
   return view;
 }
 
@@ -203,4 +209,30 @@ export function patchSlewMover() {
     }
     return setMover.call(this, mover);
   };
+}
+
+
+// a main image's zoom for this screen: the same rules as a view (see zoomLevelForView)
+export function zoomLevelForPlace(place: Place, fit: MainImageFit = {}): number {
+  return zoomLevelForView({ zoomDeg: place.get_zoomLevel(), ...fit });
+}
+
+// Landscape or portrait comes from the WWT canvas; landscape uses the zoom as is. Portrait uses portraitZoomDeg if the
+// view has one, otherwise zooms out until the view's width (widthDeg, or zoomDeg if none) fits. That scaling uses the
+// window, with the WWT view taken as 75% of its height, since the canvas's height changes with the tour sheet.
+export function zoomLevelForView(view: Pick<View, "zoomDeg" | "widthDeg" | "portraitZoomDeg">): number {
+  const canvas = WWTControl.singleton.renderContext;
+  if (canvas.width > canvas.height) {
+    return view.zoomDeg;
+  }
+  const width = window.innerWidth;
+  const height = window.innerHeight * 0.75;
+  if (view.portraitZoomDeg !== undefined) {
+    return view.portraitZoomDeg;
+  }
+  return Math.max(view.zoomDeg, (view.widthDeg ?? view.zoomDeg) * (height / width));
+}
+
+export function viewForOrientation(view: View): View {
+  return { ...view, zoomDeg: zoomLevelForView(view) };
 }

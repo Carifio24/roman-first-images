@@ -137,13 +137,19 @@
           <v-checkbox
             v-model="showCircle"
             class="options-circle"
-            label="Region Circle"
-            :color="accentColor2"
+            color="roman-accent-red"
             hide-details
             density="compact"
             :disabled="!showLabels"
             @update:model-value="circleChosen"
-          ></v-checkbox>
+          >
+            <template #label>
+              <span class="options-noted-label">
+                Region Circle
+                <span class="options-note">for selected objects</span>
+              </span>
+            </template>
+          </v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
         <v-checkbox
@@ -1156,6 +1162,15 @@ const wtmls = orderedTourNames.map((name) => {
     addLayers: false,
   });
 });
+// each main image's portrait framing from its ImageInfo; widthDeg goes from degrees to ZoomLevel units (a ZoomLevel
+// is 6x the view height)
+orderedTourNames.forEach((name, index) => {
+  const info = tourParts[name].info;
+  setMainImageFit(wtmls[index], {
+    widthDeg: info?.widthDeg === undefined ? undefined : info.widthDeg * 6,
+    portraitZoomDeg: info?.portraitZoomDeg,
+  });
+});
 const selectedItem = ref<Thumbnail | null>(null);
 
 import { useFootprint } from "./composables/useFootprint";
@@ -1469,11 +1484,11 @@ function updateCircle(item: Item | null) {
     circle.set_radius(item.angularSize);
   } else {
     circle.setCenter(item.view.raDeg, item.view.decDeg);
-    circle.set_radius(item.radius ?? item.view.zoomDeg / 12);
+    circle.set_radius(item.radius ?? 0.9 * item.view.zoomDeg / 12);
   }
 }
 
-import { copyPlace } from "./wwt-hacks";
+import { copyPlace, zoomLevelForPlace } from "./wwt-hacks";
 // the title bar's image menu: the visitor sending the camera to an image, so an open tour closes if it's another
 // image's (see visitorMovedCamera)
 function goToImageFromMenu(index: Mode) {
@@ -1483,7 +1498,7 @@ function goToImageFromMenu(index: Mode) {
 
 function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
-  item.set_zoomLevel(zoomLevelForPlace(item) * 1.2);
+  item.set_zoomLevel(zoomLevelForPlace(item, mainImageFit(wtmls[index])) * 1.0);
   store.gotoTarget({
     place: item,
     noZoom: false,
@@ -1499,16 +1514,7 @@ function wwtSmallestFov() {
   return Math.min(fovW, fovH);
 }
 
-function zoomLevelForPlace(place: Place): number {
-  // we want the wwt zoom level  to be same as the places .get_zoomLevel()
-  const { width, height } = WWTControl.singleton.renderContext;
-  // console.log(width, height, place.get_zoomLevel()/6 * D2R, wwtSmallestFov());
-  if (width > height) {
-    // landscape
-    return place.get_zoomLevel();
-  }
-  return place.get_zoomLevel() * (height / width);
-}
+
 
 function distanceFromCenter(item: Item): number {
   if (item instanceof Place) {
@@ -1555,12 +1561,17 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
       // the visitor sending the camera to an image (clicking its label on the sky), so an open tour closes if it's
       // another image's (see visitorMovedCamera)
       visitorMovedCamera.value = true;
-      store.gotoTarget({
-        place: item,
-        noZoom: false,
-        instant,
-        trackObject: true,
-      });
+      // a main image goes through gotoMainImage so it gets the same portrait framing as everywhere else
+      if (index !== -1) {
+        gotoMainImage(index, instant);
+      } else {
+        store.gotoTarget({
+          place: item,
+          noZoom: false,
+          instant,
+          trackObject: true,
+        });
+      }
     }
   }
 
@@ -1861,7 +1872,7 @@ watch(opacity, store.setForegroundOpacity);
 // tour //
 import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
-import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, setComparisonsWtml, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 
 // The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
@@ -3672,6 +3683,40 @@ h4 {
 
   .bc-control + .bc-control > .bc-icon {
     margin-inline-start: 0;
+  }
+}
+
+// "for selected objects" under Region Circle: only in the floating panel for now, not the phone and tablet overlay or
+// the side drawer. It's part of the label, so it's read with it, but out of flow and centered under the label text, so
+// the checkbox stays level with "Region Circle". Vuetify's .v-label clips its overflow, so that's opened up here, and
+// the margin makes the note's room above the divider.
+#options-content .options-note {
+  display: none;
+}
+
+#left-buttons #options-content {
+  .options-noted-label {
+    position: relative;
+  }
+
+  .options-circle .v-label {
+    overflow: visible;
+  }
+
+  .options-note {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.75em;
+    line-height: 1.2;
+    opacity: 0.6;
+  }
+
+  .options-circle {
+    margin-bottom: 1em;
   }
 }
 
