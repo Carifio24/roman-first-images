@@ -54,7 +54,7 @@ export function getView(wtml = false): View | WtmlView {
     // the screen's width, so the view is the box on screen now
     widthDeg: (store.zoomDeg * width) / height,
   };
-  console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg}, "rollDeg": ${view.rollDeg}, "widthDeg": ${view.widthDeg} },`);
+  console.log(`"view": { "raDeg": ${view.raDeg}, "decDeg": ${view.decDeg}, "zoomDeg": ${view.zoomDeg} / 0.9, "rollDeg": ${view.rollDeg}, "widthDeg": ${view.widthDeg} / 0.9 },`);
   // on a portrait screen (the same test as zoomLevelForView), this is the zoom to paste into a view's or an ImageInfo's portraitZoomDeg
   if (width <= height) {
     console.log(`"portraitZoomDeg": ${view.zoomDeg},`);
