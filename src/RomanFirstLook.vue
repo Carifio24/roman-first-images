@@ -121,6 +121,7 @@
             :color="accentColor2"
             hide-details
             density="compact"
+            @update:model-value="labelsChosen"
           ></v-checkbox>
           <v-checkbox
             v-model="showCircle"
@@ -295,10 +296,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('tour')"
               icon="signs-post"
-              :aria-label="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
+              :aria-label="tourComingSoon ? 'Tour coming soon' : showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              :tooltip-text="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
+              :tooltip-text="tourComingSoon ? 'Tour coming soon!' : showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               tooltip-location="end"
               size="1x"
               @update:model-value="toggleTour"
@@ -839,12 +840,12 @@
             class="sheet-toggle"
             :disabled="buttonDisabled('tour')"
             icon="signs-post"
-            aria-label="Tour"
+            :aria-label="tourComingSoon ? 'Tour coming soon' : 'Tour'"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="Tour"
+            tooltip-text="Tour coming soon!"
             tooltip-location="top"
-            :show-tooltip="false"
+            :show-tooltip="tourComingSoon"
             size="1x"
             @update:model-value="barTour"
           />
@@ -1290,6 +1291,11 @@ let circleChosenByUser = false;
 function circleChosen() {
   circleChosenByUser = true;
 }
+// the visitor unticking the labels themselves (not a tour step): closing a tour then leaves them off
+let labelsOffByUser = false;
+function labelsChosen(on: boolean | null) {
+  labelsOffByUser = !on;
+}
 watch(showLabels, (on) => {
   if (on && !circleChosenByUser) {
     showCircle.value = true;
@@ -1651,7 +1657,8 @@ const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.va
 const drawerShut = computed(() => drawerCollapsed.value || !drawerHasPanels.value);
 function expandDrawer() {
   drawerCollapsed.value = false;
-  if (!drawerHasPanels.value) {
+  // (not a tour that's greyed out: buttonDisabled, as for a tour still to come)
+  if (!drawerHasPanels.value && !buttonDisabled("tour")) {
     showTour.value = true;
   }
 }
@@ -1669,6 +1676,10 @@ function toggleDrawerCollapsed() {
 }
 // Tour: shows the tour, or with it showing turns it off. Over an object's card it goes back to the tour's step.
 function barTour() {
+  // a disabled button shouldn't reach here, but a touch browser can still deliver a long-press's click
+  if (buttonDisabled("tour")) {
+    return;
+  }
   const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && showTour.value;
   showImagePicker.value = false;
   drawerCollapsed.value = false;
@@ -1887,8 +1898,12 @@ setComparisonsWtml(comparisonsWtml);
 
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
+// a tour not released yet (TourPart.unreleased) is only its intro and where-next: Next and Back pass over the rest
 const tours = orderedTourNames.map((name, index) =>
-  useTour<TourStepOptions, TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
+  useTour<TourStepOptions, TourSetup>({
+    steps: tourParts[name].create(wtmls[index]),
+    skip: (step) => !!tourParts[name].unreleased && step.id !== "intro" && step.id !== "where-next",
+  }),
 );
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
@@ -1980,20 +1995,31 @@ watch(showTour, (open) => {
       visitorMovedCamera.value = false;
       // the tour starts fresh, then its step sets itself up (and the settings watcher applies what the step declares)
       resetForTour();
-      currentTour.value?.goToStep(currentTour.value.stepIndex.value, {
+      // after an image switch its tour starts from the intro
+      const step = restartTour ? 0 : (currentTour.value?.stepIndex.value ?? 0);
+      restartTour = false;
+      currentTour.value?.goToStep(step, {
         force: true,
         // step 0 opens the tour, so it plays out; any later step snaps to where it ends
-        instant: currentTour.value.stepIndex.value !== 0,
+        instant: step !== 0,
       });
     }
   } else {
     cleanupTour();
+    // the camera stays where it is, and the labels come back (unless the visitor turned them off)
     cancelMove();
+    if (!labelsOffByUser) {
+      showLabels.value = true;
+    }
   }
 });
 
 // the tour button toggles whether the tour is showing: the info sheet hides the tour, so with it open the tour is "off" and the button closes the sheet and turns the tour on
 function toggleTour() {
+  // as barTour
+  if (buttonDisabled("tour")) {
+    return;
+  }
   if (showTextSheet.value) {
     sheet.value = null;
     showTour.value = true;
@@ -2101,7 +2127,7 @@ function closeSheet() {
 // the tour's last step (not a page over it): Close takes Next's place
 const onLastTourStep = computed(() => {
   const tour = currentTour.value;
-  return !!tour && !onPage.value && tour.stepIndex.value === tour.steps.length - 1;
+  return !!tour && !onPage.value && tour.onLastStep.value;
 });
 
 // on a card over the step the bottom row has nothing in it
@@ -2360,7 +2386,12 @@ const generalInfoOpen = computed(() => showTextSheet.value && infoSheetTab.value
 const disabledButtons = computed<DockButton[]>(() =>
   showTour.value && !exploring.value ? (currentTour.value?.stepContent.value.disabledButtons ?? []) : [],
 );
+// the current image's tour isn't released yet (TourPart.unreleased): its Tour buttons are greyed out, "Coming soon!"
+const tourComingSoon = computed(() => !!tourParts[orderedTourNames[mode.value]]?.unreleased);
 function buttonDisabled(button: DockButton) {
+  if (button === "tour" && tourComingSoon.value) {
+    return true;
+  }
   return disabledButtons.value.includes(button);
 }
 
@@ -2459,6 +2490,8 @@ const tellMeMoreComparison = computed({
 
 const showImagePicker = ref(false);
 
+// set by switching images: the new image's tour starts from its intro whenever it next opens
+let restartTour = false;
 function pickImage(index: number) {
   showImagePicker.value = false;
   selectedObject.value = null;
@@ -2471,6 +2504,8 @@ function pickImage(index: number) {
     handleSelection(place, "click");
   }
   mode.value = index;
+  // its tour starts from the intro when the tour button next opens it
+  restartTour = true;
 }
 
 const pointerDown = ref(false);
