@@ -1,6 +1,6 @@
 <template>
   <v-container class="pa-0">
-    <h3>{{ title }}</h3>
+    <h1>{{ title }}</h1>
     <!-- eslint-disable-next-line vue/no-v-html -->
     <div
       v-if="place?.htmlDescription"

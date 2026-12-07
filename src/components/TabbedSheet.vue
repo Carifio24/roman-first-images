@@ -307,26 +307,8 @@ const cssVars = computed(() => {
     cursor: pointer;
   }
 
+  /* the pages' headings, text and link colors are RomanFirstLook's (.info-sheet .tab-page), in one place */
   :deep(.tab-page) {
-    a {
-      color: currentColor;
-      text-decoration-style: dotted;
-    }
-
-    h3 {
-      font-size: 1.4em;
-    }
-
-    h4 {
-      font-size: 1.2em;
-    }
-
-    h5 {
-      font-size: 1em;
-      font-weight: bold;
-      margin-top: 1em;
-    }
-
     li {
       margin-block: 0.5em;
     }

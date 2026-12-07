@@ -15,30 +15,20 @@
         title="Roman's Science"
         value="science"
       >
-        <button
-          type="button"
-          class="info-sheet-page-link"
-          @click="infoSheetTab = 'user-guide'"
-        >
-          New here? How to use this app ›
-        </button>
-        <science-info :images-loaded="imagesLoaded" />
+        <science-info
+          :images-loaded="imagesLoaded"
+          @open-user-guide="infoSheetTab = 'user-guide'"
+        />
       </tab-page>
       <tab-page
         title="User Guide"
         value="user-guide"
       >
-        <button
-          type="button"
-          class="info-sheet-page-link"
-          @click="infoSheetTab = 'science'"
-        >
-          ‹ Back to Roman's science
-        </button>
         <user-guide
           :images-loaded="imagesLoaded"
           :top-level-places="topLevelPlaces"
           :mode="mode"
+          @open-science="infoSheetTab = 'science'"
         />
       </tab-page>
     </define-info-pages>
@@ -2706,23 +2696,46 @@ button:focus-visible,
     font-size: 0.9em;
   }
 
+  // The sheet's type (Roman's science, the user guide, Tell Me More): headings in Roman's cyan, reading text in
+  // off-white, links in the secondary blue. The cyan is too close to white for color alone to tell heading levels
+  // apart, so they differ by size, weight and case: h1 the page title, h2 its sections (underlined), h3 bold capitals
+  // at the text's own size
   .tab-page {
+    color: rgb(var(--v-theme-color-off-white));
+
+    h1,
+    h2,
+    h3 {
+      color: rgb(var(--v-theme-primary));
+      font-weight: bold;
+      line-height: 1.2;
+    }
+
+    h1 {
+      margin: 0.25rem 0 0.5rem;
+      font-size: 1.5em;
+    }
+
+    h2 {
+      margin: 1.25em 0 0.5em;
+      padding-bottom: 0.2em;
+      border-bottom: 1px solid rgba(var(--v-theme-primary), 0.35);
+      font-size: 1.2em;
+    }
+
+    h3 {
+      margin: 1em 0 0.25em;
+      font-size: 1em;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
     p {
       margin-block: 0.5em;
     }
 
     a {
-      color: var(--color-color-tone-1);
-    }
-
-    h4 {
-      font-size: 1.2em;
-    }
-
-    h5 {
-      font-size: 1em;
-      font-weight: bold;
-      margin-top: 1em;
+      color: rgb(var(--v-theme-secondary));
     }
 
     li {
@@ -3568,17 +3581,11 @@ h4 {
   }
 }
 
-// In the bottom drawer, Tell Me More starts as close under the swipe strip as the tour card's text does: without the
-// empty 36px row TabbedSheet keeps above a sheet with hidden tabs, for its X (which is placed on its own, 6px in)
-#drawer.drawer-bar .info-sheet {
-  // its X up in the swipe strip, 6px below the drawer's light-cyan line, as the tour card's is (above); the sheet
-  // lets it show past its top edge (its pages scroll in their own window)
-  overflow: visible;
-
-  #close-text-icon {
-    top: -10px;
-  }
-
+// Every info sheet (the desktop drawer, the phone and tablet overlay, Tell Me More in the bottom drawer) starts its
+// page at the top: without the empty 36px row TabbedSheet keeps above a sheet with hidden tabs, for its X. The X (placed
+// on its own, 6px in) sits beside the page's title instead, which stops short of it. (.v-card and the doubled class
+// outrank TabbedSheet's scoped rules and TabPage's 1em padding)
+.info-sheet.cds-info-sheet.v-card {
   .cds-info-sheet-header {
     display: none;
   }
@@ -3587,9 +3594,53 @@ h4 {
     height: 100%;
   }
 
-  // 12px rather than TabPage's 14px puts its first line where a tour card's is, ~11px under the strip
+  // 12px rather than TabPage's 14px puts the first line where a tour card's is
   .tab-page {
     padding-top: 12px;
+  }
+
+  .tab-page h1 {
+    padding-inline-end: 20px;
+  }
+
+  // The pages' scrollbar starts below the X (6px in, 22px tall): a scrollbar runs its box's full height, and only a
+  // ::-webkit-scrollbar track's margin shortens it. Chrome ignores those once scrollbar-color is set, which the pages
+  // inherit from html, so it's unset here (auto). Firefox has no way to shorten it, so it keeps the cyan bar, full height
+  .tab-page {
+    scrollbar-color: auto;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      margin-top: 32px;
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(var(--v-theme-primary), 0.6);
+      border-radius: 4px;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: rgb(var(--v-theme-color-tone-1)) transparent;
+    }
+  }
+}
+
+// In the bottom drawer, Tell Me More's X is up in the swipe strip, 6px below the drawer's light-cyan line, as the tour
+// card's is (above); the sheet lets it show past its top edge (its pages scroll in their own window). It reaches 12px
+// into the page, so the scrollbar starts 16px down
+#drawer.drawer-bar .info-sheet {
+  overflow: visible;
+
+  #close-text-icon {
+    top: -10px;
+  }
+
+  .tab-page::-webkit-scrollbar-track {
+    margin-top: 16px;
   }
 }
 

@@ -11,7 +11,7 @@
         rel="noopener noreferrer"
       >Roman's First Images Press Release</a>. See the full release for more information.
     </p>
-    <h4 class="user-guide-header">About Roman Space Telescope</h4>
+    <h2 class="user-guide-header">About Roman Space Telescope</h2>
     <div class="background-header-image"></div>
     <p>
       paragraph
@@ -22,7 +22,7 @@
     <p>
       paragraph
     </p>
-    <h4 class="user-guide-header">Who was Nancy Grace Roman?</h4>
+    <h2 class="user-guide-header">Who was Nancy Grace Roman?</h2>
     <p class="pb-5">
       paragraph
     </p>
@@ -58,5 +58,10 @@
 <script setup lang="ts">
 defineProps<{
   imagesLoaded: boolean[];
+}>();
+
+const emit = defineEmits<{
+  /** the "How to use this app" link: the parent switches the sheet to the user guide */
+  "open-user-guide": [];
 }>();
 </script>
