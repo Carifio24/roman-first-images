@@ -207,6 +207,8 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     
     Fade between Hubble's and Roman's views. Notice how much deeper you can see with Roman's infrared vision.`,
     comparisons: ["tourD-1-hst"],
+    labelTheta: 180,
+    labelRadius: 0.015
   },
   {
     name: "Dusty Disk",
@@ -216,6 +218,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     
     (A small misalignment between the Hubble and Roman images is noticeable at these zoomed in views.)`, 
     comparisons: ["tourD-1-hst"],
+    labelTheta: -90,
   },
   {
     name: "Kleinmann-Low Nebula",
@@ -224,6 +227,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     Only one finger is visible in the Hubble image.`, 
     startOnRoman: true,
     comparisons: ["tourD-1-hst"],
+    labelTheta: 90,
   },
   {
     name: "So Many Galaxies",
