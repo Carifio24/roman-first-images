@@ -2340,10 +2340,11 @@ const controlsOverlay = computed(
 // room: the box's 400px, the slider's 15rem minimum, and 1rem margins, ~690px
 const CONTROLS_BESIDE_SLIDER_MIN_WIDTH = 720;
 const controlsBesideSlider = computed(() => viewportWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
-// the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider)
+// the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider).
+// Always with a comparison up, wherever the camera is, as the way to take it down (Roman on the right)
 const opacitySliderShown = computed(
   () =>
-    mainImageInView.value &&
+    (mainImageInView.value || !!shownComparison.value) &&
     (shownComparison.value || offeredComparisons.value.length ? !tellMeMoreOpen.value : showSlider.value),
 );
 
@@ -2402,14 +2403,21 @@ const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
   }),
 );
 
-// the comparison over the main image, if Tell Me More offers it; picking one shows it and flies there
+// the comparison over the main image, if Tell Me More offers it; picking one shows it and flies there. An object's
+// card goes, since the camera's leaving its label. Exploring, that closes the tour, whose cleanup (the showTour
+// watcher) takes down the comparison and stops the camera, so the comparison and the fly wait a tick for it.
 const tellMeMoreComparison = computed({
   get: () => tellMeMoreComparisons.value.find((c) => c.key === shownComparison.value)?.key ?? null,
   set: (key: ComparisonKey | null) => {
-    showComparison(key, true);
-    if (key) {
-      flyToComparison(key, 3);
+    if (selectedObject.value) {
+      dismissSelectedObject();
     }
+    nextTick(() => {
+      showComparison(key, true);
+      if (key) {
+        flyToComparison(key, 3);
+      }
+    });
   },
 });
 
@@ -2418,6 +2426,7 @@ const showImagePicker = ref(false);
 function pickImage(index: number) {
   showImagePicker.value = false;
   selectedObject.value = null;
+  showComparison(null);
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
