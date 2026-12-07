@@ -2691,8 +2691,10 @@ button:focus-visible,
     margin-bottom: 2em;
   }
 
+  // image credits: gray, so only their links show in the links' blue. A mid gray (6.2:1 on the sheet's navy) rather
+  // than the theme's grays: color-tone-gray-1 is barely apart from the text's off-white, and gray-2 only 2.7:1
   cite {
-    color: rgb(var(--v-theme-color-tone-2));
+    color: #a8adb0;
     font-size: 0.9em;
   }
 
@@ -2734,6 +2736,12 @@ button:focus-visible,
       margin-block: 0.5em;
     }
 
+    // Vuetify's reset leaves lists no left padding, so their bullets (drawn outside the text) hung into the margin.
+    // This is the bullet and its gap (20px measured, at 14.55px text), so the bullets line up with the paragraphs
+    ul {
+      padding-inline-start: 1.375em;
+    }
+
     a {
       color: rgb(var(--v-theme-secondary));
     }
@@ -2741,6 +2749,12 @@ button:focus-visible,
     li {
       margin-block: 0.5em;
     }
+  }
+
+  // a list whose items each start with an icon (.bullet-icon): the icons are its bullets, at the paragraphs' edge
+  .tab-page ul.icon-list {
+    list-style: none;
+    padding-inline-start: 0;
   }
 
   .tab-page .bullet-icon {

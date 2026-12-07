@@ -21,7 +21,7 @@
       from the Nancy Grace Roman Space Telescope.
     </p>
     <h2 class="user-guide-header">Navigation & Information</h2>
-    <ul class="text-list mx-5">
+    <ul class="text-list">
       <li>To navigate the WWT view, use the following controls:</li>
     </ul>
     <v-row
@@ -68,7 +68,7 @@
     </v-row>
     <v-row>
       <v-col class="pt-0">
-        <ul class="text-list mx-5">
+        <ul class="text-list">
           <li v-if="imagesLoaded.every((loaded) => loaded)">
             <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the
             <strong>Go to Image {{ topLevelPlaces[(mode + 1) % topLevelPlaces.length]?.get_name() }}</strong> button in
@@ -92,7 +92,7 @@
     <v-row>
       <v-col cols="12">
         <h2 class="user-guide-header">Main View Buttons</h2>
-        <ul class="text-list mx-5">
+        <ul class="text-list icon-list">
           <li>
             <font-awesome-icon
               class="bullet-icon"
@@ -135,7 +135,7 @@
           </li>
         </ul>
         <h2 class="user-guide-header mt-5">Controls</h2>
-        <ul class="text-list mx-5">
+        <ul class="text-list">
           <li>
             <strong>Roman View</strong>: Display or hide the outline of Roman's field of view, the area of
             sky it sees at once.
