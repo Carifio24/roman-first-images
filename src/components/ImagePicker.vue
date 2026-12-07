@@ -230,7 +230,7 @@ button.image-picker-button {
 }
 
 .image-picker-not-current .image-picker-image {
-  filter: grayscale(1) brightness(0.6);
+  filter: grayscale(0.6) brightness(0.8);
 }
 
 .image-picker-button:hover .image-picker-image,
