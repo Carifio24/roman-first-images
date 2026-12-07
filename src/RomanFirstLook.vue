@@ -1009,7 +1009,7 @@ const showSplashScreen = ref(searchParams.get("splash")?.toLowerCase() !== "fals
 const showWebGL2Warning = ref(false);
 
 // privacy & user experience //
-const STORY_NAME = "roman-first-look" as const;
+const STORY_NAME = "roman-first-images" as const;
 const CDS_API_KEY = import.meta.env.VITE_CDS_API_KEY ?? "";
 const gtagConsent = useGtagConsent(true);
 
