@@ -26,8 +26,6 @@
       >
         <user-guide
           :images-loaded="imagesLoaded"
-          :top-level-places="topLevelPlaces"
-          :mode="mode"
           @open-science="infoSheetTab = 'science'"
         />
       </tab-page>
@@ -39,7 +37,7 @@
         <!-- an X everywhere, also on phones and tablets where the bar's Controls button closes it too, for anyone who
              doesn't think to press that again -->
         <v-tooltip
-          text="Hide controls"
+          text="Hide Controls"
           location="start"
           :open-on-focus="!isiOS"
           :open-on-hover="!isiOS"
@@ -51,7 +49,7 @@
               class="options-close"
               icon="mdi-close"
               role="button"
-              aria-label="Hide controls"
+              aria-label="Hide Controls"
               tabindex="0"
               @click="showOptions = false"
               @keyup.enter="showOptions = false"
@@ -287,7 +285,7 @@
             id="left-buttons"
             v-hide="hideUI"
           >
-            <!-- in the dock's order (Tour, Controls, About this image, Information, Pick an image); on phones and tablets
+            <!-- in the dock's order (Tour, Controls, About Image, Information, Pick Image); on phones and tablets
                  they're in the drawer's bar instead (barLayout) -->
             <!-- not lit for an object's card opened with the tour closed (exploring): it shares the tour's sheet but
                  isn't the tour, and pressing the button then opens the tour -->
@@ -297,14 +295,11 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('tour')"
               icon="signs-post"
-              aria-label="Show tour"
+              :aria-label="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Show tour"
+              :tooltip-text="showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               tooltip-location="end"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleTour"
             />
@@ -317,10 +312,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('controls')"
               icon="sliders"
-              :aria-label="showOptions ? 'Hide controls' : 'View controls'"
+              :aria-label="showOptions ? 'Hide Controls' : 'Show Controls'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide controls' : 'View controls'"
+              :tooltip-text="showOptions ? 'Hide Controls' : 'Show Controls'"
               tooltip-location="end"
               size="1x"
             />
@@ -330,10 +325,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('about-image')"
               icon="lightbulb"
-              aria-label="About this image"
+              aria-label="About this Image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="About this image"
+              tooltip-text="About this Image"
               tooltip-location="end"
               size="1x"
               @update:model-value="toggleTellMeMore"
@@ -345,14 +340,11 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('info')"
               icon="info"
-              aria-label="Show information"
+              aria-label="Learn More / About this App"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Show information"
+              tooltip-text="Learn More / About this App"
               tooltip-location="end"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
               size="1x"
               @update:model-value="toggleGeneralInfo"
             />
@@ -362,10 +354,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('images')"
               icon="images"
-              aria-label="Pick an image"
+              aria-label="Pick Another Image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Pick an image"
+              tooltip-text="Pick Another Image"
               tooltip-location="end"
               size="1x"
             />
@@ -463,9 +455,6 @@
               :focus-color="accentColor2"
               :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`"
               tooltip-location="start"
-              :tooltip-on-focus="!isiOS"
-              :tooltip-on-hover="!isiOS"
-              :tooltip-on-click="!isMobile"
               size="1x"
               @activate="fullscreen = !fullscreen"
             />
@@ -852,72 +841,109 @@
         id="drawer-bar"
         aria-label="Panels"
       >
+        <!-- On touchscreens, which have no hover tooltips to name the buttons, each has a small name under it (the bar
+             grows to fit them: barHeight). Hidden from screen readers, which have the buttons' aria-labels -->
         <!-- not lit while exploring, as the button up top -->
-        <icon-button
-          :model-value="showTour && !showTextSheet && !exploring"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('tour')"
-          icon="signs-post"
-          aria-label="Tour"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Tour"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barTour"
-        />
-        <icon-button
-          :model-value="controlsOverlay"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('controls')"
-          icon="sliders"
-          aria-label="Controls"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Controls"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barControls"
-        />
-        <icon-button
-          :model-value="tellMeMoreOpen"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('about-image')"
-          icon="lightbulb"
-          aria-label="About this image"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="About this image"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barTellMeMore"
-        />
-        <icon-button
-          :model-value="generalInfoOpen"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('info')"
-          icon="info"
-          aria-label="Information"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Information"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barInfo"
-        />
-        <icon-button
-          :model-value="showImagePicker"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('images')"
-          icon="images"
-          aria-label="Pick an image"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Pick an image"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barImages"
-        />
+        <div class="bar-item">
+          <icon-button
+            :model-value="showTour && !showTextSheet && !exploring"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('tour')"
+            icon="signs-post"
+            aria-label="Tour"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Tour"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barTour"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >Tour</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="controlsOverlay"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('controls')"
+            icon="sliders"
+            aria-label="Controls"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Controls"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barControls"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >Controls</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="tellMeMoreOpen"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('about-image')"
+            icon="lightbulb"
+            aria-label="About this Image"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="About this Image"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barTellMeMore"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >About Image</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="generalInfoOpen"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('info')"
+            icon="info"
+            aria-label="Learn More / About this App"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Learn More / About this App"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barInfo"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >More Info</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="showImagePicker"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('images')"
+            icon="images"
+            aria-label="Pick Another Image"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Pick Another Image"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barImages"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >Pick Image</span>
+        </div>
       </nav>
     </v-navigation-drawer>
 
@@ -1560,7 +1586,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight, touchscreen } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
 // the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
@@ -1614,8 +1640,12 @@ const panelsHeight = computed(() => {
 // with a panel open, where it's in the way of the panel (#drawer-grab, .drawer-shut)
 const DRAWER_TOP = computed(() => 2 + (drawerShut.value ? 24 : 14));
 // The bar fits its buttons with a few px above and below: 38px for the 28px buttons on phones (up to 600px wide, the
-// CSS breakpoint where they shrink), 48px for the 40px ones wider. Passed to the CSS as --bar-height
-const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 : 48));
+// CSS breakpoint where they shrink), 48px for the 40px ones wider. On touchscreens it's taller by the buttons' names
+// under them (.bar-label) and the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height
+const barHeight = computed(() => {
+  const phone = viewportWidth.value <= 600;
+  return (phone ? 38 : 48) + (touchscreen ? (phone ? 16 : 19) : 0);
+});
 const drawerHeight = computed(() => {
   if (!barLayout.value) {
     return Math.ceil(panelsHeight.value);
@@ -1665,12 +1695,15 @@ function barTour() {
   }
   showTour.value = !showing;
 }
-// Controls: shows the controls' overlay (over the sky, with the tour still in the drawer if it's on), or with it
-// showing turns it off. It isn't in the drawer, so it leaves the drawer collapsed or not as it was
+// Controls: shows the controls' overlay (over the sky, with the tour or About Image still in the drawer if it's on),
+// or with it showing turns it off. It isn't in the drawer, so it leaves the drawer collapsed or not as it was. Only
+// the "i" pages close for it, as their overlay would cover it
 function barControls() {
   const showing = controlsOverlay.value;
   showImagePicker.value = false;
-  sheet.value = null;
+  if (generalInfoOpen.value) {
+    sheet.value = null;
+  }
   showOptions.value = !showing;
 }
 // Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
@@ -1684,7 +1717,7 @@ function barInfo() {
     openInfoSheet("");
   }
 }
-// About this image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
+// About Image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
 function barTellMeMore() {
   const showing = !drawerCollapsed.value && !showImagePicker.value && tellMeMoreOpen.value;
   showImagePicker.value = false;
@@ -2347,9 +2380,10 @@ function buttonDisabled(button: DockButton) {
 
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
-// and the controls as an overlay above the bar too, out of the way of the info sheet and the image picker
+// and the controls as an overlay above the bar too, out of the way of the "i" pages' overlay and the image picker.
+// About Image (Tell Me More) is in the drawer, so they stay up over it, as they do over the tour
 const controlsOverlay = computed(
-  () => barLayout.value && showOptions.value && !showTextSheet.value && !showImagePicker.value,
+  () => barLayout.value && showOptions.value && !generalInfoOpen.value && !showImagePicker.value,
 );
 // Where there's room, the controls overlay sits at the bottom left, just above the drawer, with the opacity slider's
 // row moved over to its right (.beside-slider, #app.controls-beside-slider); narrower, it sits above the slider. The
@@ -2693,7 +2727,6 @@ button:focus-visible,
     background-size: cover;
     background-position: center;
     position: relative;
-    margin-bottom: 2em;
   }
 
   div.background-roman-image {
@@ -2703,7 +2736,6 @@ button:focus-visible,
     background-size: cover;
     background-position: center;
     position: relative;
-    margin-bottom: 2em;
   }
 
   // image credits: gray, so only their links show in the links' blue. A mid gray (6.2:1 on the sheet's navy) rather
@@ -2711,6 +2743,11 @@ button:focus-visible,
   cite {
     color: #a8adb0;
     font-size: 0.9em;
+  }
+
+  // each image's credit sits just under it
+  .tab-page p.image-credit {
+    margin: 0.25em 0 1em;
   }
 
   // The sheet's type (Roman's science, the user guide, Tell Me More): headings in Roman's cyan, reading text in
@@ -2747,6 +2784,12 @@ button:focus-visible,
       letter-spacing: 0.06em;
     }
 
+    // the user guide's credits: their h3s are organization names, kept as they're written
+    .credits h3 {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
     p {
       margin-block: 0.5em;
     }
@@ -2766,10 +2809,23 @@ button:focus-visible,
     }
   }
 
-  // a list whose items each start with an icon (.bullet-icon): the icons are its bullets, at the paragraphs' edge
+  // icons of the app's buttons, in the guide's text and as its button list's bullets: the buttons' own blue (their
+  // accentColor2). Specific enough to beat TabbedSheet's .bullet-icon color
+  &.cds-info-sheet .tab-page .button-icon.button-icon {
+    color: rgb(var(--v-theme-secondary));
+  }
+
+  // a list whose items each start with an icon (.bullet-icon): the icons are its bullets, at the paragraphs' edge, and
+  // each item's text hangs past its icon, wrapped lines included. 2.125em is the icon's box in the item's em: its 1.2em
+  // width and 0.5em padding (TabbedSheet's .bullet-icon) at fa-lg's 1.25em size
   .tab-page ul.icon-list {
     list-style: none;
     padding-inline-start: 0;
+
+    li {
+      padding-inline-start: 2.125em;
+      text-indent: -2.125em;
+    }
   }
 
   .tab-page .bullet-icon {
@@ -3372,6 +3428,35 @@ h4 {
   background: rgb(var(--v-theme-background-darker-navy));
 }
 
+// each button with its name under it on touchscreens (.bar-label). Equal shares of the bar, so the buttons are evenly
+// spread however long their names
+#drawer-bar .bar-item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#drawer-bar .bar-label {
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  // capitals, spaced as the info sheet's h3s are
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--v-theme-secondary));
+
+  @media (width <= 600px) {
+    font-size: 11px;
+  }
+}
+
+// greyed with its button while that's disabled, in the gray IconButton gives it (its disabledColor)
+#drawer-bar .bar-item:has(> .icon-wrapper.disabled) .bar-label {
+  color: rgba(255, 255, 255, 0.38);
+}
+
 // the card and the controls go without their own top edge and the space it took (the strip has the edge). The extra
 // .drawer-bottom outranks the docked card's edge rules further down (#drawer.drawer-bottom ... .info-box)
 #drawer.drawer-bottom.drawer-bar #tour-location.tour-docked .tour-sheet.info-box {
@@ -3817,6 +3902,16 @@ h4 {
     height: 100%;
     margin: 0;
   }
+}
+
+// Closing, the docked sheet goes at once rather than fading: the drawer lays itself out without the tour as soon as
+// it's closed (tourNotFloating), so the sheet's first leaving frame had its Back/dots/Next row at the drawer's foot
+// (side) or sliding down as the drawer shrank (bottom), and that frame stayed up for the ~0.4s the close keeps the
+// page busy. Hidden from that first frame, and no fade to wait out. The floating box still fades. The id outranks
+// Vuetify's !important duration
+#tour-location.tour-docked.fade-transition-leave-active {
+  visibility: hidden;
+  transition-duration: 0s !important;
 }
 
 // Docked, the sheet fills the drawer, so it's drawn as the drawer rather than a card inside it: square, with one
