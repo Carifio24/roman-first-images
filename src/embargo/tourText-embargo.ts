@@ -1,7 +1,7 @@
 import type { TourText } from "../types";
 
 export const tourFText = {
-  "title": "Milky Way Center",
+  "title": "Galactic Center",
   "initialPosition": { "raDeg": 266.4135403320895, "decDeg": -29.008908814578778, "zoomDeg": 0.11789737310886025, "rollDeg": 0 },
   "intro": { "text": [
     "The center of our galaxy is a treasure trove of stars."] },
