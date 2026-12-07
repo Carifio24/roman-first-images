@@ -5,34 +5,125 @@ import type { ObjectOfInterest } from "../tour/tourActions";
 export const objectsOfInterestF: ObjectOfInterest[] = [
   {
     name: "Sagittarius A*",
-    view: { raDeg: 266.4168371, decDeg: -29.0078106 , zoomDeg: 120 / 0.9, rollDeg: 0 },
-    description: "Herein lies the Milky Way galaxies central black hole. Compare views from the X-ray to the radio. Compare Romans huge view with the smaller detailed views in other wavelength ranges",
+    view: { "raDeg": 266.4156211252523, "decDeg": -29.007614777920917, "zoomDeg": 1.2426965982429472 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 1.5246983235771232 / 0.9 },
+    description: "Herein lies the Milky Way galaxy's central black hole. It is one of the most studied regions of the entire night sky. You can compare Roman's image with views from the X-ray to the radio.",
     comparisons: [
       'tourF-zoom-xray',
       'tourF-zoom-hst',
-      'tourF-zoom-ground',
+      // 'tourF-zoom-ground',
       'tourF-zoom-webb',
       'tourF-zoom-radio',
-    ]
+    ],
+    labelTheta: 150,
+    labelRadius: 0.12,
   },
+
+  // Add if time: https://science.nasa.gov/asset/webb/milky-way-center-meerkat-and-webb/
   
   {
     name: "Galactic Center",
-    view: { raDeg: 266.5375, decDeg: -28.708, zoomDeg: 120 / 0.9, rollDeg: 0 },
-    description: "The Galactic Center region is part of the galaxy of great interest to astronomers for many really interesting reasons someone else will write :)",
+    "view": { "raDeg": 266.4029465428348, "decDeg": -28.972910487199474, "zoomDeg": 5.432127780542276 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 6.664825615649046 / 0.9 },
+    description: "The center of our Milky Way is the closest place where we can study a supermassive black hole and its surroundings. Thick gas and dust clouds make it impossible to see towards the center in visible light. Images taken in radio, infrared, and X-rays provide insights on how our galaxy formed.",
     comparisons: [
       'tourF-wide-xray',
       'tourF-wide-hst',
-      'tourF-wide-ground',
-      'tourF-wide-spitzer',
+      // 'tourF-wide-ground',
+      'tourF-wide-radio',
+    ],
+    labelTheta: 180,
+    labelRadius: 0.6,
+  },
+
+  {
+    name: "Galactic Center in X-ray",
+    "view": { "raDeg": 266.365230139592, "decDeg": -29.107604095095795, "zoomDeg": 16.13424827820116 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 19.795548918965594 / 0.9 },
+    description: "Chandra provides this panoramic X-ray view of the Galactic Center, showing it to be a dynamic and energetic place. Supernova remnants, black holes, neutron stars are bathed in extremely hot gas around the Galactic Center.",
+    comparisons: [
+      'tourF-wide-xray',
+    ],
+    labelTheta: 210,
+  },
+
+  // {
+  //   name: "Galactic Center (Ground IR)",
+  //   view: {raDeg: 266.40427644428337, decDeg: -29.002189221296987, zoomDeg: 3.0909504823224143, rollDeg: -58.67087822139629, widthDeg: 3.792371384391236}, 
+  //   description: "The Galactic Center region is part of the galaxy of great interest to astronomers for many really interesting reasons someone else will write :)",
+  //   comparisons: [
+  //     'tourF-wide-ground',
+  //   ]
+  // },
+  {
+    name: "Galactic Center (Radio)",
+    view: { "raDeg": 266.4417123328699, "decDeg": -28.983023005640607, "zoomDeg": 15.579190325000754 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 19.11453318919745 / 0.9 },
+    description: "This radio view of the Galactic Center from MeerKAT (a large radio array in South Africa) shows giant bubbles spanning over 1,000 light years, as well as around a thousand thin threads of radio light. They are evidence that our black hole may have been more active in the past than it is now.",
+    comparisons: [
       'tourF-wide-radio',
     ]
   },
   {
     name: "The Brick",
-    view: { raDeg: 266.5375, decDeg: -28.708, zoomDeg: 120 / 0.9, rollDeg: 0 },
-    description: ".",
+    view: { "raDeg": 266.5342846958655, "decDeg": -28.71294625693734, "zoomDeg": 0.712005323041952 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 0.8735787351111897 / 0.9 },
+    description: `“The Brick,” is possibly the densest, most massive dark cloud in the entire Galaxy! Despite its large amount of mass, The Brick does not seem to be actively forming many new stars, so it remains dark and cold.`,
+    comparisons: [
+      'tourF-brick-webb',
+    ],
+    labelTheta: 90,
   },
+  {
+    name: "Densest Star Cluster",
+    view: { raDeg: 266.4601940590005, decDeg: -28.8216643225, zoomDeg: 0.146476465093427 / 0.9, rollDeg: 120.55032009552541 },
+    description: "Arches is the densest known star cluster in the Milky Way Galaxy. Within 1 light year, it contains 150 stars, all larger than the Sun. By comparison, the Sun's nearest neighbor is about 4 light years away.",
+    comparisons: [
+      'tourF-arches-hst',
+    ],
+    labelTheta: -90,
+  },
+  {
+    name: "Huge Star-Forming Cloud",
+    view: { "raDeg": 266.8342940238232, "decDeg": -28.398049426276465, "zoomDeg": 0.5731585668220207 / 0.9, "rollDeg": 92.81916281119346, "widthDeg": 0.7032238659162686 / 0.9 },
+    description: `Sagittarius B2 is the most active and massive star-forming cloud in the Milky Way. 
+    Webb's MIRI camera takes pictures using longer infrared wavelengths than Roman, capturing bright glowing clouds of warm dust and gas that appear dark to Roman.`,
+    comparisons: [
+      'tourF-sgrb2-webb',
+    ]
+  },
+  {
+    name: "Glowing Clouds",
+    view: { "raDeg": 267.5848576637925, "decDeg": -28.888290027688534, "zoomDeg": 0.45851436163634884 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 0.562563766177062 / 0.9 },
+    description: "These glowing clouds of hydrogen gas are lit up by hot young stars born inside it. Their ultraviolet light strips electrons from the hydrogen atoms, and the gas glows as they recombine.",
+    radius: 0.0267,
+  },
+  // redundant and less pretty than the other one
+  // {
+  //   name: "Planetary Nebula",
+  //   view: { raDeg: 267.601417, decDeg: -29.421806, zoomDeg: 0.03, rollDeg: 0 },
+  //   description: "A shell of gas is thrown off by a dying Sun-like star. The star's exposed hot core lights up the shell. Despite the name, planetary nebulae have nothing to do with planets: early astronomers just thought their round shapes looked like planets.",
+  //   radius: 0.0005,
+  // },
+  {
+    name: "Open Cluster",
+    view: { "raDeg": 266.5604900571626, "decDeg": -29.70039716093937, "zoomDeg": 0.2514462304086481 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 0.34531405033851503 / 0.9 },
+    description: "Open clusters are groups of stars born together from the same cloud of gas, loosely held together by gravity. Over time the stars drift apart, so open clusters are usually young.",
+    radius: 0.02,
+  },
+  {
+    name: "Planetary Nebula",
+    view: { raDeg: 266.4921269695611, decDeg: -30.199095992790973, zoomDeg: 0.054019772088687405 / 0.9, rollDeg: 121.98271458335226 },
+    description: "A shell of gas thrown off by a dying Sun-like star. The star's exposed hot core lights up the shell. Despite the name, planetary nebulae have nothing to do with planets: early astronomers thought their round shapes looked like planets.",
+  },
+  {
+    name: "Dusty Clouds",
+    view: { "raDeg": 267.5220639326461, "decDeg": -28.898332405807572, "zoomDeg": 3.271645225520319 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 4.014070689292031 / 0.9 },
+    description: "The dark regions threading throughout the stars are clouds of cold, dense gas and dust. New stars will be born in these clouds some day, and their energy and light will blow the clouds apart.",
+  },
+  // {
+  //   name: "Hubble and Spitzer",
+  //   view: {raDeg: 266.44796885275014, decDeg: -28.909469880363833, zoomDeg: 1.8251753503065207 / 0.9, rollDeg: -58.212511985291876, widthDeg: 2.2393573787691294 / 0.9},
+  //   description: ".",
+  //   comparisons: [
+  //     'tourF-wide-spitzer',
+  //   ]
+  // }
 ];
 
 // carina
@@ -116,6 +207,8 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     
     Fade between Hubble's and Roman's views. Notice how much deeper you can see with Roman's infrared vision.`,
     comparisons: ["tourD-1-hst"],
+    labelTheta: 180,
+    labelRadius: 0.015
   },
   {
     name: "Dusty Disk",
@@ -125,6 +218,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     
     (A small misalignment between the Hubble and Roman images is noticeable at these zoomed in views.)`, 
     comparisons: ["tourD-1-hst"],
+    labelTheta: -90,
   },
   {
     name: "Kleinmann-Low Nebula",
@@ -133,6 +227,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     Only one finger is visible in the Hubble image.`, 
     startOnRoman: true,
     comparisons: ["tourD-1-hst"],
+    labelTheta: 90,
   },
   {
     name: "So Many Galaxies",

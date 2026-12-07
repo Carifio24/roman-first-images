@@ -254,13 +254,15 @@
           </span>
         </wwt-tracked-content>
 
+        <!-- offset-radius is turned into pixels at half scale (useTrackedElements divides by 2), so labelRadius, in true
+             sky degrees, is doubled. The default, 1.25 × radius, lands 0.625 of the way out to the region circle -->
         <wwt-tracked-content
           v-for="(object, index) in currentObjectsOfInterest"
           :key="`${mode}-${index}`"
           :ra="object.view.raDeg"
           :dec="object.view.decDeg"
-          :offset-radius="1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
-          :offset-theta="-30"
+          :offset-radius="object.labelRadius !== undefined ? 2 * object.labelRadius : 1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
+          :offset-theta="object.labelTheta ?? -30"
           :name="object.name"
           :visible="showLabels && !atTopLevel"
           @click="selectObject(object)"
@@ -1258,11 +1260,11 @@ const folder = computed(() => {
   return folder;
 });
 
-const INFOBOX_ZOOM_CUTOFF = 25;
-const SMALL_LABELS_ZOOM = 25;
+const INFOBOX_ZOOM_CUTOFF = 40;
+const SMALL_LABELS_ZOOM = 40;
 let circle: Circle | null = null;
 const showOptions = ref(false);
-const showCircle = ref(false);
+const showCircle = ref(true);
 const showLabels = ref(true);
 // The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
 // someone ticks or unticks the circle themselves: from then on their choice stands.

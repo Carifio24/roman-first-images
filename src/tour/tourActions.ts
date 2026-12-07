@@ -77,6 +77,12 @@ export interface ObjectOfInterest {
   /** comparison keys (see comparisons.ts) for this object */
   comparisons?: ComparisonKey | ComparisonKey[];
   radius?: number;
+  /** where its label sits around it, in degrees on the screen counter-clockwise from the right (0 right, 90 above,
+   *  180 left, -90 below). Default -30, below right */
+  labelTheta?: number;
+  /** how far its label's anchor sits from it, in sky degrees: the same units as radius, so radius puts it on the
+   *  region circle. Default 0.625 × radius (inside the circle), or 0.625 × zoomDeg / 12 without one */
+  labelRadius?: number;
   startOnRoman?: boolean;
 }
 

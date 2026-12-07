@@ -18,6 +18,8 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
         showComparison(null);
         goToView(tourFText["initialPosition"]);
       },
+      showOptions: false,
+      showLabels: false,
     },
     {
       // slow zoom and pan out to the image center
@@ -28,6 +30,7 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
         showComparison(null);
         flyToMainImage(wtml, 10);
       },
+      showOptions: false,
     },
     {
       // zoom back in and pan over to other locations
@@ -38,6 +41,7 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async () => {
         flyToAndFadeComparison("tourF-zoom-hst", 5);
       },
+      showOptions: false,
     },
     {
       // explore
@@ -49,6 +53,8 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
         showComparison(null);
         flyToMainImage(wtml, 5);
       },
+      showLabels: true,
+      showOptions: true,
     },
     {
       // where to next
@@ -59,6 +65,8 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
       setup: async () => {
         showComparison(null);
       },
+      showLabels: true,
+      showOptions: true,
     },
   ];
 }

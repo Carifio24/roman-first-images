@@ -12,7 +12,10 @@ export const comparisons = {
   "tourF-wide-xray": { iset: "Galactic Center [chandra]", name: "X-Ray view of Galactic Center", shortName: "Chandra" },
   "tourF-wide-hst": { iset: "Milky Way [hubble]", name: "Hubble view of Galactic Cenet", shortName: "Hubble" },
   "tourF-wide-radio": { iset: "Galactic Center 90cm (Radio) [radio]", name: "Radio view of Galactic Center", shortName: "Radio" },
-  "tourF-wide-spitzer": { iset: "Milky Way [hubble+spitzer]", name: "Hubble + Spizter view of Galactic Cenet", shortName: "Hubble + Spitzer" },
+  "tourF-wide-spitzer": { iset: "Milky Way [hubble+spitzer]", name: "Hubble + Spitzer view of Galactic Center", shortName: "Hubble + Spitzer" },
+  "tourF-brick-webb": { iset: "JWST Brick with stars", name: "The Brick (Webb)", shortName: "Webb" },
+  "tourF-arches-hst": { iset: "Arches Cluster [hubble]", name: "Arches Cluster (Hubble)", shortName: "Hubble" },
+  "tourF-sgrb2-webb": { iset: "Sagittarius B2 (MIRI image) [jwst]", name: "Sagittarius B2 (Webb MIRI)", shortName: "Webb" },
   
   "tourB-1-hst": { iset: "Cosmic Cliffs (Hubble)", name: "Cosmic Cliffs (Hubble)",shortName: "Hubble" },
   "tourB-1-jwst": { iset: "Cosmic Cliffs (Webb)", name: "Cosmic Cliffs (Webb)",shortName: "Webb" },
