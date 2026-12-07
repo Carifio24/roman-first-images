@@ -522,7 +522,7 @@
                   v-model="sliderTop"
                   v-model:open="topPickerOpen"
                   :options="sliderTopOptions"
-                  :persistent="pickersOpenedByStep"
+                  :persistent="pickersOpenedByStep || sliderListPreviewing"
                   aria-label="On top"
                 />
               </template>
@@ -2019,6 +2019,8 @@ watch(selectedObject, updateCircle);
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
 const exploring = ref(false);
 
+// the comparison list flashes up the first time an object with several is clicked, and not again
+let objectSelectBeenPreviewed = false;
 function selectObject(object: ObjectOfInterest) {
   showComparison(null);
   drawerCollapsed.value = false;
@@ -2026,6 +2028,15 @@ function selectObject(object: ObjectOfInterest) {
   sheetComparison.value = null;
   visitorMovedCamera.value = false;
   flyToView(object.view, 2);
+  // its first comparison shown over Roman (with startOnRoman, there to slide to), and the list flashed up if there's more
+  const comps = objectComparisons(object);
+  if (comps.length) {
+    showComparison(comps[0], !object.startOnRoman);
+  }
+  if (comps.length > 1 && !objectSelectBeenPreviewed) {
+    objectSelectBeenPreviewed = true;
+    previewSliderList();
+  }
   // the tour sheet is hidden while the info sheet is up
   sheet.value = null;
   if (!showTour.value) {
@@ -2272,6 +2283,19 @@ watch([bottomPickerOpen, topPickerOpen], ([bottom, top], [wasBottom, wasTop]) =>
     pickersOpenedByStep.value = false;
   }
 });
+
+
+const sliderListPreviewing = ref(false);
+function previewSliderList(durationMs = 3000) {
+  sliderListPreviewing.value = true;
+  nextTick(() => {
+    topPickerOpen.value = true;
+  });
+  setTimeout(() => {
+    topPickerOpen.value = false;
+    sliderListPreviewing.value = false;
+  }, durationMs);
+}
 
 // each tour step opts in to the splash gesture with showGesture (see TourSetup)
 const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.showGesture);
