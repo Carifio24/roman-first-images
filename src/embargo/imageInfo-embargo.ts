@@ -14,6 +14,9 @@ export const imageInfoF: ImageInfo = {
     "tourF-zoom-ground",
     "tourF-zoom-radio",
     "tourF-zoom-xray",
+    "tourF-brick-webb",
+    "tourF-arches-hst",
+    "tourF-sgrb2-webb",
   ],
   widthDeg: 3.42,
 };
