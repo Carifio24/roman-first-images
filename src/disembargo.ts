@@ -22,6 +22,8 @@ export interface Comparison {
   iset: string;
   name: string;
   shortName: string;
+  /** the width to fit when flying to it, in its place's ZoomLevel units; with it, the view is a box (see View) */
+  widthDeg?: number;
 }
 
 /** every key either set uses, so the tours of both sets type-check whichever is selected */
