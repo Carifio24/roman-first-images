@@ -230,11 +230,11 @@ button.image-picker-button {
 }
 
 .image-picker-not-current .image-picker-image {
-  filter: brightness(1.1);
+  /*  */
 }
 
 .image-picker-button:hover .image-picker-image,
 .image-picker-button:focus-visible .image-picker-image {
-  filter: none;
+  filter: brightness(1.1);
 }
 </style>
