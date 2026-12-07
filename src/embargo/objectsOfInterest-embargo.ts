@@ -95,7 +95,6 @@ export const objectsOfInterestC: ObjectOfInterest[] = [
   {
     name: "Globular Cluster",
     "view": { "raDeg": 79.65201245304604, "decDeg": -69.40702450933705, "zoomDeg": 0.3556879086744143, "rollDeg": 0 },
-    comparisons: ["tourC-4-hubble"],
     description: "Globular clusters are some of the oldest known objects in the universe. How many others can you find?"
   },
   {
