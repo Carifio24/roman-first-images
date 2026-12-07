@@ -21,7 +21,7 @@
     <li>
       <!-- TODO: the domecast link, when we have it -->
 
-      Catch the live domecast from the INTUITIVE Planetarium at the U.S. Space and Rocket Center at: &lt;link to come&gt;, 8:30pm ET.
+      Catch the live domecast from the INTUITIVE Planetarium at the U.S. Space and Rocket Center, 8:00pm ET. Link coming soon!
     </li>
   </ul>
   <v-container
