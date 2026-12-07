@@ -230,7 +230,7 @@
     </ImageSet>
   </Place>
 
-  <Place Name="Large Magellanic Cloud NGC 1872 [hubble]"
+  <Place Name="Hubble Large Magellanic Cloud NGC 1872 [hubble]"
     DataSetType="Sky"
     RA="5.219793635893332"
     Dec="-69.3124434467"
@@ -250,7 +250,7 @@
     <ImageSet Generic="false"
       DataSetType="Sky"
       BandPass="Visible"
-      Name="Large Magellanic Cloud NGC 1872 [hubble]"
+      Name="Hubble Large Magellanic Cloud NGC 1872 [hubble]"
       Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-potw1013aL{1}X{2}Y{3}.png"
       DemUrl=""
       BaseTileLevel="0"
@@ -275,7 +275,7 @@
     </ImageSet>
   </Place>
 
-  <Place Name="Large Magellanic Cloud NGC 1898 [hubble]"
+  <Place Name="Hubble Large Magellanic Cloud NGC 1898 [hubble]"
     DataSetType="Sky"
     RA="5.278630922306668"
     Dec="-69.6564640254"
@@ -295,7 +295,7 @@
     <ImageSet Generic="false"
       DataSetType="Sky"
       BandPass="Visible"
-      Name="Large Magellanic Cloud NGC 1898 [hubble]"
+      Name="Hubble Large Magellanic Cloud NGC 1898 [hubble]"
       Url="http://wwtfiles.blob.core.windows.net/vamp/Hubble-potw1840aL{1}X{2}Y{3}.png"
       DemUrl=""
       BaseTileLevel="0"

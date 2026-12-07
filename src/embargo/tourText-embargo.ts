@@ -81,7 +81,7 @@ export const tourBText = {
 } satisfies TourText;
 
 export const tourCText = {
-  "title": "A Nearby Galaxy",
+  "title": "Large Magellanic Cloud",
   "initialPosition": { "raDeg": 79.66163135413808, "decDeg": -69.27106115561129, "zoomDeg": 0.08733536371531969, "rollDeg": 0 },
   "intro": { "text": [
     "In this image, Roman reveals millions of individual stars in our galactic neighbor - the Large Magellanic Cloud (LMC)."
@@ -167,7 +167,7 @@ export const tourDText = {
 } satisfies TourText;
 
 export const tourEText = {
-  "title": "Giant Lenticular Galaxy NGC 1316",
+  "title": "Giant Lenticular Galaxy",
   "initialPosition": { "raDeg": 50.67626086792143, "decDeg": -37.20534601413754, "zoomDeg": 0.32349727009402635, "rollDeg": 0 },
   "intro": { "text": [
     "Roman will enable to precise study of distant galaxies and the stars around them. This galaxy, Fornax A is......"] },

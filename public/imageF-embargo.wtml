@@ -4,7 +4,7 @@
   Searchable="True"
   Type="Sky"
   Browseable="True">
-  <Place Name="Milky Way Center"
+  <Place Name="Our Galactic Center"
     DataSetType="Sky"
     RA="17.80121190335984"
     Dec="-29.00081105907181"
