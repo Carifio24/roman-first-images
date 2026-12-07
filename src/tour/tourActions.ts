@@ -169,6 +169,9 @@ export interface View {
   zoomDeg: number;
   rollDeg: number;
   widthDeg?: number;
+  // the zoom to use on a portrait screen instead of fitting widthDeg (see zoomLevelForView); getView() logs it on a
+  // portrait window. For a different center or roll in portrait too, this could become `portrait?: Partial<View>`
+  portraitZoomDeg?: number;
 }
 
 /**
@@ -288,6 +291,19 @@ export function flySequence(views: View[], duration: number) {
   return flyThrough(...views.map((view): [View, number] => [view, duration]));
 }
 
+// each main image's portrait framing (widthDeg in ZoomLevel units, portraitZoomDeg), from its tour's ImageInfo
+// (set in RomanFirstLook), used by flyToMainImage and gotoMainImage the same way a view's are (see zoomLevelForView)
+export type MainImageFit = Pick<View, "widthDeg" | "portraitZoomDeg">;
+const mainImageFits = new Map<WtmlLoaderReturn, MainImageFit>();
+
+export function setMainImageFit(wtml: WtmlLoaderReturn, fit: MainImageFit) {
+  mainImageFits.set(wtml, fit);
+}
+
+export function mainImageFit(wtml: WtmlLoaderReturn): MainImageFit {
+  return mainImageFits.get(wtml) ?? {};
+}
+
 export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
   const place = wtml.place;
   if (!place) {
@@ -299,6 +315,7 @@ export function flyToMainImage(wtml: WtmlLoaderReturn, duration: number) {
       decDeg: place.get_dec(),
       zoomDeg: place.get_zoomLevel() * 1.0,
       rollDeg: place.get_camParams().rotation * R2D,
+      ...mainImageFit(wtml),
     },
     duration,
   );
