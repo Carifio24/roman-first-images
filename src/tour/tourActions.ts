@@ -83,6 +83,7 @@ export interface ObjectOfInterest {
   /** how far its label's anchor sits from it, in sky degrees: the same units as radius, so radius puts it on the
    *  region circle. Default 0.625 × radius (inside the circle), or 0.625 × zoomDeg / 12 without one */
   labelRadius?: number;
+  startOnRoman?: boolean;
 }
 
 // the comparisons wtml, loaded once by the app; comparisons are found in it by key
@@ -136,6 +137,9 @@ export function showComparison(key: ComparisonKey | null, visible = false) {
   comparisonLayer(shownComparison.value)?.set_opacity(0);
   comparisonOpacity.value = Number(visible);
   shownComparison.value = key;
+  // set here too: when key and opacity are what they already were (the same comparison again), the watcher doesn't
+  // run, and the layer would stay at the 0 just set above
+  comparisonLayer(key)?.set_opacity(comparisonOpacity.value);
 }
 
 /** fade to the comparison (to = true) or from it back to the main image (to = false) */
