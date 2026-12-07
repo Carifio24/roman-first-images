@@ -107,7 +107,7 @@ using a 4 column by 6 row grid
   flex-wrap: wrap;
   align-items: center;
   align-content: center;
-  justify-content: center;
+  justify-content: space-between;
   --gap: 0.5rem;
   gap: var(--gap);
   --n-rows: 3;
@@ -123,9 +123,9 @@ using a 4 column by 6 row grid
 }
 
 /* left column - flex-basis must add up to nearly 100% */
-.div1 {order:1; flex-basis: calc(40% - var(--allowance)) ;}
-.div3 {order:2; flex-basis: calc(25% - var(--allowance)) ;}
-.div5 {order:3; flex-basis: calc(33.3% - var(--allowance)) ;}
+.div1 {order:1; flex-basis: calc(40.85% - var(--allowance)) ;}
+.div3 {order:2; flex-basis: calc(30.85% - var(--allowance)) ;}
+.div5 {order:3; flex-basis: calc(27.3% - var(--allowance)) ;}
 
 /* right column */
 .div2 {order:4; flex-basis: calc(33.3% - var(--gap)) ;}
@@ -230,7 +230,7 @@ button.image-picker-button {
 }
 
 .image-picker-not-current .image-picker-image {
-  filter: grayscale(0.6) brightness(0.8);
+  filter: brightness(1.1);
 }
 
 .image-picker-button:hover .image-picker-image,
