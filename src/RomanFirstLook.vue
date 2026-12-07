@@ -584,8 +584,8 @@
                 :key="mode"
                 :tour="currentTour"
                 :class="[selectedObject ? 'object-selected' : 'tour-step-selected']"
-                :show-breadcrumbs="!selectedObject && !sheetComparison"
-                :hide-next="onPage && !tellMeMoreNext"
+                :show-breadcrumbs="!selectedObject"
+                :hide-next="onPage"
                 :hide-previous="onPage"
                 :show-controls="showTourControls"
                 :small-size="smallSize"
@@ -608,7 +608,7 @@
                     @action="handleTourAction"
                   >
                     <template
-                      v-if="selectedObject && !sheetComparison"
+                      v-if="selectedObject"
                       #default
                     >
                       <div class="selected-object-card">
@@ -620,37 +620,15 @@
                         ></p>
                       </div>
                     </template>
-                    <template
-                      v-else-if="sheetComparison"
-                      #default
-                    >
-                      <div class="selected-info-tour">
-                        <!-- eslint-disable-next-line vue/no-v-html -->
-                        <div
-                          v-if="sheetComparisonDescription"
-                          class="comparison-description"
-                          v-html="sheetComparisonDescription"
-                        ></div>
-                      </div>
-                    </template>
                   </tour-content>
                 </template>
-                <!-- In Next's place: on the tour's last step, Close, which turns the tour off; and on a comparison opened
-                     from Tell Me More, its way back there. (A page over a tour step otherwise goes back to it with its
-                     X, closeSheet) -->
+                <!-- In Next's place on the tour's last step: Close, which turns the tour off. (An object's card over a
+                     tour step goes back to it with its X, closeSheet) -->
                 <template
-                  v-if="tellMeMoreNext || onLastTourStep"
+                  v-if="onLastTourStep"
                   #next="{ buttonProps }"
                 >
                   <v-btn
-                    v-if="tellMeMoreNext"
-                    v-bind="buttonProps"
-                    @click="handleTourAction('tell-me-more')"
-                  >
-                    Tell me more
-                  </v-btn>
-                  <v-btn
-                    v-else
                     v-bind="buttonProps"
                     @click="handleTourAction('close')"
                   >
@@ -1165,15 +1143,6 @@ import { corners as romanFootprint } from "./footprints/roman_wfi_footprint";
 // import { corners as romanSimple } from "./footprints/wfi_simple";
 import { corners as hubbleFootprint } from "./footprints/hubble_wfc3_footprint";
 
-// a comparison opened from the tour sheet or Tell Me More sits on top of the sheet, above any selected object
-const sheetComparison = ref<ComparisonKey | null>(null);
-// one opened from Tell Me More gets a Next back to it
-const sheetComparisonFromTellMeMore = ref(false);
-const tellMeMoreNext = computed(() => !!sheetComparison.value && sheetComparisonFromTellMeMore.value);
-const sheetComparisonDescription = computed(() =>
-  sheetComparison.value ? comparisonDescription(sheetComparison.value) : "",
-);
-
 const roman = useFootprint({
   id: "roman-footprint",
   label: "Roman",
@@ -1595,7 +1564,7 @@ const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
 const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
-const objectCardOpen = computed(() => !!selectedObject.value && !sheetComparison.value);
+const objectCardOpen = computed(() => !!selectedObject.value);
 const cardTextLines = computed(() => (objectCardOpen.value ? 5 : 3));
 // the text is 1.5 lines per font size, plus its 2px bottom padding
 const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
@@ -1965,7 +1934,6 @@ function resetForTour() {
 function cleanupTour() {
   showComparison(null);
   selectedObject.value = null;
-  sheetComparison.value = null;
   hideTourFootprints();
 }
 
@@ -2025,7 +1993,6 @@ function selectObject(object: ObjectOfInterest) {
   showComparison(null);
   drawerCollapsed.value = false;
   selectedObject.value = object;
-  sheetComparison.value = null;
   visitorMovedCamera.value = false;
   flyToView(object.view, 2);
   // its first comparison shown over Roman (with startOnRoman, there to slide to), and the list flashed up if there's more
@@ -2045,20 +2012,12 @@ function selectObject(object: ObjectOfInterest) {
   showTour.value = true;
 }
 
-// the sheet is showing a page over the tour step: an object's card or a comparison
-const onPage = computed(() => !!selectedObject.value || !!sheetComparison.value);
+// the sheet is showing a page over the tour step: an object's card
+const onPage = computed(() => !!selectedObject.value);
 
 
-// up one level: a comparison to the object it was opened from, otherwise to the tour step, set up again
+// up one level: back to the tour step, set up again
 function back() {
-  if (sheetComparison.value) {
-    sheetComparison.value = null;
-    showComparison(null);
-    if (selectedObject.value) {
-      flyToView(selectedObject.value.view, 1);
-      return;
-    }
-  }
   selectedObject.value = null;
   showComparison(null);
   currentTour.value?.goToStep(currentTour.value.stepIndex.value);
@@ -2069,8 +2028,7 @@ function back() {
 // An object's card is only useful beside its label, so it goes when the label does: once the object is off the
 // screen (the same test the labels hide by, in useTrackedElements), zoomed out past where labels show, or the
 // Labels checkbox is unticked. Nothing
-// comes up in its place; a card only ever shows for a label someone clicked. A comparison page opened from the
-// card stays put, since it's about the comparison rather than the label.
+// comes up in its place; a card only ever shows for a label someone clicked.
 const mainContent = useTemplateRef<HTMLElement>("mainContent");
 function onScreen(object: ObjectOfInterest): boolean {
   const point = store.findScreenPointForRADec({ ra: object.view.raDeg, dec: object.view.decDeg });
@@ -2078,39 +2036,28 @@ function onScreen(object: ObjectOfInterest): boolean {
 }
 watch([raRad, decRad, zoomDeg, showLabels], () => {
   const object = selectedObject.value;
-  if (object && !sheetComparison.value && (!showLabels.value || (visitorMovedCamera.value && (atTopLevel.value || !onScreen(object))))) {
+  if (object && (!showLabels.value || (visitorMovedCamera.value && (atTopLevel.value || !onScreen(object))))) {
     dismissSelectedObject();
   }
 });
 
 // opened from a label with the tour closed, the sheet closes again (fading out); in the tour, the sheet goes back
-// to the step's text, without re-running the step, whose camera move would undo the user's own. A comparison
-// opened from the card goes with it.
+// to the step's text, without re-running the step, whose camera move would undo the user's own. The comparison up
+// goes with it.
 function dismissSelectedObject() {
   if (exploring.value) {
     showTour.value = false;
     return;
   }
-  if (sheetComparison.value && !sheetComparisonFromTellMeMore.value) {
-    sheetComparison.value = null;
-    showComparison(null);
-  }
-  // a comparison picked on the card's toggle goes with the card (one from Tell Me More is a sheetComparison, and stays)
-  if (!sheetComparison.value) {
-    showComparison(null);
-  }
+  showComparison(null);
   selectedObject.value = null;
 }
 
 // the sheet's X, the same on every layout: an object's card is dismissed (back to the tour, if it was opened from
-// one), a comparison goes back to its tour step, and a tour step closes the tour
+// one), and a tour step closes the tour
 function closeSheet() {
   if (selectedObject.value) {
     dismissSelectedObject();
-    return;
-  }
-  if (sheetComparison.value) {
-    back();
     return;
   }
   showTour.value = false;
@@ -2122,8 +2069,8 @@ const onLastTourStep = computed(() => {
   return !!tour && !onPage.value && tour.stepIndex.value === tour.steps.length - 1;
 });
 
-// on a page over the step the bottom row only has something in it for Tell Me More's Next
-const showTourControls = computed(() => !onPage.value || tellMeMoreNext.value);
+// on a card over the step the bottom row has nothing in it
+const showTourControls = computed(() => !onPage.value);
 
 // The slider's two pickers: on the left what's underneath, on the right what fades in over it. A tour step can say
 // what each offers (sliderLeft, sliderRight); otherwise the left offers the all-sky background and Roman, and the
@@ -2133,9 +2080,9 @@ const showTourControls = computed(() => !onPage.value || tellMeMoreNext.value);
 const ALL_SKY = "all-sky";
 const ROMAN = "roman";
 
-// the step whose slider settings apply: the tour's current one, unless a page (an object's card, a comparison) is over it
+// the step whose slider settings apply: the tour's current one, unless an object's card is over it
 const sliderStep = computed(() => (showTour.value && !onPage.value ? currentTour.value?.stepContent.value : undefined));
-const objectCardComparisons = computed(() => (selectedObject.value && !sheetComparison.value ? selectedObjectComparisons.value : null));
+const objectCardComparisons = computed(() => (selectedObject.value ? selectedObjectComparisons.value : null));
 
 // with only Roman on the right, Roman on the left would compare nothing, so the left offers just the background
 const sliderLeftChoices = computed<SliderLeftChoice[]>(
@@ -2460,8 +2407,6 @@ const tellMeMoreComparison = computed({
   get: () => tellMeMoreComparisons.value.find((c) => c.key === shownComparison.value)?.key ?? null,
   set: (key: ComparisonKey | null) => {
     showComparison(key, true);
-    sheetComparison.value = key;
-    sheetComparisonFromTellMeMore.value = true;
     if (key) {
       flyToComparison(key, 3);
     }
@@ -2473,7 +2418,6 @@ const showImagePicker = ref(false);
 function pickImage(index: number) {
   showImagePicker.value = false;
   selectedObject.value = null;
-  sheetComparison.value = null;
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
