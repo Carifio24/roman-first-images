@@ -193,6 +193,7 @@
               title="pictures"
             ></font-awesome-icon> have multiple comparison images. Use the dropdown menus on the slider labels to toggle between them.
           </li>
+          <li>Place labels will be hidden when an object is selected. Close the object card to bring back the labels.</li>
         </ul>
         <h2 class="user-guide-header mt-5">Controls</h2>
         <ul class="text-list">
