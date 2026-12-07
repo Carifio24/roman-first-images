@@ -12,7 +12,8 @@ export const tourFText = {
   "explore": { "text": [
     "Click on an object to learn more and see other image comparisons."] },
   "where-next": { "text": [
-    "Where to next?"] },
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
+  ] },
 } satisfies TourText;
 
 export const tourBText = {
@@ -122,7 +123,7 @@ export const tourCText = {
   ]},
 
   "where-next": { "text": [
-    "{icon:lightbulb}: Learn more about this image", "{icon:info}: Roman Science / User Guide", "{icon:images}: Pick another image.  Happy Exploring!"
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
   ] },
 } satisfies TourText;
 
@@ -162,7 +163,7 @@ export const tourDText = {
   ]},
   
   "where-next": { "text": [
-    "{icon:lightbulb}: Learn more about this image", "{icon:info}: Roman Science / User Guide", "{icon:images}: Pick another image.  Happy Exploring!"
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
   ] },
 } satisfies TourText;
 
@@ -178,7 +179,8 @@ export const tourEText = {
   "explore": { "text": [
     "Click on an object to learn more."] },
   "where-next": { "text": [
-    "Where to next?"] },
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
+  ] },
 } satisfies TourText;
 
 export const tourAText = {
@@ -193,5 +195,6 @@ export const tourAText = {
   "explore": { "text": [
     "Click on an object to learn more."] },
   "where-next": { "text": [
-    "Where to next?"] },
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
+  ] },
 } satisfies TourText;
