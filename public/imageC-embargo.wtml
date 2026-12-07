@@ -74,9 +74,9 @@
       Sparse="True"
       StockSet="False"
       TileLevels="8"
-      Url="https://wwtfiles.blob.core.windows.net/cosmicds-data/lmcbar/{1}/{3}/{3}_{2}.png?spr=https&amp;sv=2022-11-02&amp;si=cosmicds-data-readers&amp;sr=c&amp;sig=M1TxE3CyhEQeRCwWHg3/SuInY/Qyf8LQ4CqbE8OdiSg%3D"
+      Url="https://data1.wwtassets.org/cosmicds-data/lmcbar/{1}/{3}/{3}_{2}.png"
       WidthFactor="2">
-      <ThumbnailUrl>https://wwtfiles.blob.core.windows.net/cosmicds-data/lmcbar/thumb.jpg?spr=https&amp;sv=2022-11-02&amp;si=cosmicds-data-readers&amp;sr=c&amp;sig=M1TxE3CyhEQeRCwWHg3/SuInY/Qyf8LQ4CqbE8OdiSg%3D</ThumbnailUrl>
+      <ThumbnailUrl>https://data1.wwtassets.org/cosmicds-data/lmcbar/thumb.jpg</ThumbnailUrl>
     </ImageSet>
   </Place>
 </Folder>
