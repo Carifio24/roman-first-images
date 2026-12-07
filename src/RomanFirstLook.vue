@@ -484,6 +484,19 @@
           id="bottom-content"
           v-hide="hideUI"
         >
+          <icon-button
+            :model-value="showImagePicker"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('images')"
+            icon="home"
+            aria-label="Pick an image"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Pick an image"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barImages"
+          />
           <scalebar
             :width="1920"
             :breakpoints="breakpoints"

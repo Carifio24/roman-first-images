@@ -49,7 +49,7 @@
 
 
 <script setup lang="ts">
-import { computed, ref, useAttrs, nextTick, mergeProps, type VNode } from "vue";
+import { computed, ref, useAttrs, nextTick, mergeProps, watch, type VNode } from "vue";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { VIcon } from "vuetify/components/VIcon";
 import { VTooltip } from "vuetify/components/VTooltip";
@@ -169,7 +169,39 @@ function handleAction() {
   nextTick(focusElement);
 }
 
+// the main pointer can really hover (a mouse or trackpad), not just a touch screen faking one on a tap; without
+// matchMedia, assume it can. https://jacobpadilla.com/writing/hover-media-query
+const canHover = typeof window.matchMedia !== "function" || window.matchMedia("(hover: hover)").matches;
+
+// a tap fakes a hover after touchend, which opens the tooltip and never closes it (no mouseleave comes): let it show,
+// then close it a moment later
+const TOUCH_TOOLTIP_MS = 1500;
+let touchTooltipTimeout: TimeoutType | null = null;
+
+function cancelTooltipClose() {
+  if (touchTooltipTimeout) {
+    clearTimeout(touchTooltipTimeout);
+    touchTooltipTimeout = null;
+  }
+}
+
+function closeTooltipSoon() {
+  cancelTooltipClose();
+  touchTooltipTimeout = setTimeout(() => {
+    tooltip.value = false;
+    touchTooltipTimeout = null;
+  }, TOUCH_TOOLTIP_MS);
+}
+
+// where nothing can really hover, any tooltip that opens came from a touch
+watch(tooltip, (open) => {
+  if (open && !canHover) {
+    closeTooltipSoon();
+  }
+});
+
 function handleTouchStart() {
+  cancelTooltipClose();
   longPressTimeout.value = setTimeout(() => {
     tooltip.value = true;
   }, props.longPressTimeMs);
@@ -181,6 +213,8 @@ function handleTouchEnd() {
     longPressTimeout.value = null;
   }
   tooltip.value = false;
+  // a touch screen on a device that can also hover (a touch laptop) fakes the hover too
+  closeTooltipSoon();
 }
 </script>
 
