@@ -140,6 +140,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
     description: `Pan around the thinner regions of the Orion Nebula, and you will notice an ocean of distant galaxies lurking in the background.
     The galaxies do not appear at all in the Hubble image.`,
     comparisons: ["tourD-1-hst"],
+    startOnRoman: true,
   },
   {
     name: "Spiral Galaxy",
