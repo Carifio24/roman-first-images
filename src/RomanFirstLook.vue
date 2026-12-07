@@ -1913,7 +1913,6 @@ const {
   conditionalShowPrivacyDialog,
 } = usePrivacy({
   apiKey: CDS_API_KEY,
-  apiUrl: "http://localhost:8080",
   optOutKey: `${STORY_NAME}:optOut`,
   userIDKey: `${STORY_NAME}:userID`,
   storyPath: `/${STORY_NAME}`,
