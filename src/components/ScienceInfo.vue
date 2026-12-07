@@ -30,30 +30,33 @@
   >
     <h2 class="user-guide-header">About Roman Space Telescope</h2>
     <div class="background-header-image"></div>
+    <p class="image-credit">
+      <cite>
+        Roman Space Telescope Image Credit:
+        <a
+          href="https://science.nasa.gov/gallery/roman-space-telescope-illustrations/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >NASA</a>
+      </cite>
+    </p>
     <p>
       NASA’s Nancy Grace Roman Space Telescope pairs a large feld of view with crisp infrared vision to scan vast, deep swaths of sky. This flagship mission is helping astronomers explore dark matter, dark energy, and exoplanets. From objects in our outer solar system and exploding stars to growing black holes and galaxies by the billions, very little will be beyond Roman’s reach. The mission launced on Aug. 30, 2026 from NASA’s Kennedy Space Center in Florida. 
     </p>
     <h2 class="user-guide-header">Who was Nancy Grace Roman?</h2>
     <div class="background-roman-image"></div>
-    <p>
-      Dr. Nancy Grace Roman (1925-2018) was NASA’s first chief astronomer and one of the architects of the agency’s modern science program. Dr. Roman championed space-based observatories that could study the universe above Earth’s hazy atmosphere while making their data broadly available to the scientifc community. While she’s known as the “mother” of the Hubble Space Telescope, Dr. Roman played an even broader role as the driving force behind NASA’s entire Great Observatories program, which included Hubble along with the Chandra X-ray Observatory and the retired Compton Gamma Ray Observatory and Spitzer Space Telescope. Together, these observatories have transformed astronomy by allowing scientists to study the universe across much of the electromagnetic spectrum, from infrared to gamma rays. Dr. Roman’s vision and leadership laid the foundation for generations of space telescopes that continue to expand humanity’s understanding of the cosmos. 
-    </p>
-    <p>
+    <p class="image-credit">
       <cite>
-        Roman Space Telescope Image Credit: 
-        <a
-          href="https://science.nasa.gov/gallery/roman-space-telescope-illustrations/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >NASA</a> </cite><br />
-      <cite>
-        Nancy Grace Roman Image Credit: 
+        Nancy Grace Roman Image Credit:
         <a
           href="https://www.flickr.com/photos/nasahubble/27154773097/"
           target="_blank"
           rel="noopener noreferrer"
         >NASA GSFC</a>
       </cite>
+    </p>
+    <p>
+      Dr. Nancy Grace Roman (1925-2018) was NASA’s first chief astronomer and one of the architects of the agency’s modern science program. Dr. Roman championed space-based observatories that could study the universe above Earth’s hazy atmosphere while making their data broadly available to the scientifc community. While she’s known as the “mother” of the Hubble Space Telescope, Dr. Roman played an even broader role as the driving force behind NASA’s entire Great Observatories program, which included Hubble along with the Chandra X-ray Observatory and the retired Compton Gamma Ray Observatory and Spitzer Space Telescope. Together, these observatories have transformed astronomy by allowing scientists to study the universe across much of the electromagnetic spectrum, from infrared to gamma rays. Dr. Roman’s vision and leadership laid the foundation for generations of space telescopes that continue to expand humanity’s understanding of the cosmos. 
     </p>
     <v-spacer class="end-spacer"></v-spacer>
   </v-container>

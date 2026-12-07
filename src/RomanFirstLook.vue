@@ -2678,7 +2678,6 @@ button:focus-visible,
     background-size: cover;
     background-position: center;
     position: relative;
-    margin-bottom: 2em;
   }
 
   div.background-roman-image {
@@ -2688,7 +2687,6 @@ button:focus-visible,
     background-size: cover;
     background-position: center;
     position: relative;
-    margin-bottom: 2em;
   }
 
   // image credits: gray, so only their links show in the links' blue. A mid gray (6.2:1 on the sheet's navy) rather
@@ -2696,6 +2694,11 @@ button:focus-visible,
   cite {
     color: #a8adb0;
     font-size: 0.9em;
+  }
+
+  // each image's credit sits just under it
+  .tab-page p.image-credit {
+    margin: 0.25em 0 1em;
   }
 
   // The sheet's type (Roman's science, the user guide, Tell Me More): headings in Roman's cyan, reading text in
