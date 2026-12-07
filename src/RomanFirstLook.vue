@@ -137,13 +137,19 @@
           <v-checkbox
             v-model="showCircle"
             class="options-circle"
-            label="Region Circle"
-            :color="accentColor2"
+            color="roman-accent-red"
             hide-details
             density="compact"
             :disabled="!showLabels"
             @update:model-value="circleChosen"
-          ></v-checkbox>
+          >
+            <template #label>
+              <span class="options-noted-label">
+                Region Circle
+                <span class="options-note">for selected objects</span>
+              </span>
+            </template>
+          </v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
         <v-checkbox
@@ -3677,6 +3683,40 @@ h4 {
 
   .bc-control + .bc-control > .bc-icon {
     margin-inline-start: 0;
+  }
+}
+
+// "for selected objects" under Region Circle: only in the floating panel for now, not the phone and tablet overlay or
+// the side drawer. It's part of the label, so it's read with it, but out of flow and centered under the label text, so
+// the checkbox stays level with "Region Circle". Vuetify's .v-label clips its overflow, so that's opened up here, and
+// the margin makes the note's room above the divider.
+#options-content .options-note {
+  display: none;
+}
+
+#left-buttons #options-content {
+  .options-noted-label {
+    position: relative;
+  }
+
+  .options-circle .v-label {
+    overflow: visible;
+  }
+
+  .options-note {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.75em;
+    line-height: 1.2;
+    opacity: 0.6;
+  }
+
+  .options-circle {
+    margin-bottom: 1em;
   }
 }
 
