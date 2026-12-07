@@ -2493,7 +2493,6 @@ const showImagePicker = ref(false);
 // set by switching images: the new image's tour starts from its intro whenever it next opens
 let restartTour = false;
 function pickImage(index: number) {
-  const tourWasOpen = showTour.value && !showTextSheet.value && !exploring.value;
   showImagePicker.value = false;
   selectedObject.value = null;
   showComparison(null);
@@ -2505,13 +2504,8 @@ function pickImage(index: number) {
     handleSelection(place, "click");
   }
   mode.value = index;
+  // its tour starts from the intro when the tour button next opens it
   restartTour = true;
-  // a tour that was open carries on as the new image's tour, from its intro (once the close above has run)
-  if (tourWasOpen) {
-    nextTick(() => {
-      showTour.value = true;
-    });
-  }
 }
 
 const pointerDown = ref(false);
