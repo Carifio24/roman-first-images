@@ -2499,13 +2499,18 @@ function pickImage(index: number) {
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
-  const place = topLevelPlaces[index];
-  if (place) {
-    handleSelection(place, "click");
-  }
+  // and what the last tour's steps put up (the controls box, the slider, the fields of view) goes too
+  resetForTour();
   mode.value = index;
   // its tour starts from the intro when the tour button next opens it
   restartTour = true;
+  // the flight waits for the close above to run: it stops the camera (cancelMove), which would stop this too
+  nextTick(() => {
+    const place = topLevelPlaces[index];
+    if (place) {
+      handleSelection(place, "click");
+    }
+  });
 }
 
 const pointerDown = ref(false);
