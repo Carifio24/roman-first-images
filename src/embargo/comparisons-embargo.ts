@@ -19,7 +19,6 @@ export const comparisons = {
   
   "tourC-1": { iset: "N119 in the Large Magellanic Cloud [eso]", name: "Supernova Remant N119", shortName: "Ground" },
   "tourC-2": { iset: "N132D [chandra]", name: "Supernova Remnant N132D", shortName: "Chandra (X-ray)" },
-  "tourC-3-hubble": { iset: "Large Magellanic Cloud NGC 1872 [hubble]", name: "NGC 1872", shortName: "Hubble" },
   "tourC-4-hubble": { iset: "Large Magellanic Cloud NGC 1898 [hubble]", name: "NGC 1898", shortName: "Hubble" },
   "tourC-5-chandra": { iset: "SNR 0519-69.0 [chandra]", name: "Supernova Remnant SNR 0519-69.0", shortName: "Chandra" },
   "tourC-ground": { iset: "The Large Magellanic Cloud revealed by VISTA [eso]", name: "LMC fromthe ground", shortName: "Ground" },
