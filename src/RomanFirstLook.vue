@@ -839,72 +839,109 @@
         id="drawer-bar"
         aria-label="Panels"
       >
+        <!-- On touchscreens, which have no hover tooltips to name the buttons, each has a small name under it (the bar
+             grows to fit them: barHeight). Hidden from screen readers, which have the buttons' aria-labels -->
         <!-- not lit while exploring, as the button up top -->
-        <icon-button
-          :model-value="showTour && !showTextSheet && !exploring"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('tour')"
-          icon="signs-post"
-          aria-label="Tour"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Tour"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barTour"
-        />
-        <icon-button
-          :model-value="controlsOverlay"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('controls')"
-          icon="sliders"
-          aria-label="Controls"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Controls"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barControls"
-        />
-        <icon-button
-          :model-value="tellMeMoreOpen"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('about-image')"
-          icon="lightbulb"
-          aria-label="About this image"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="About this image"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barTellMeMore"
-        />
-        <icon-button
-          :model-value="generalInfoOpen"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('info')"
-          icon="info"
-          aria-label="Information"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Information"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barInfo"
-        />
-        <icon-button
-          :model-value="showImagePicker"
-          class="sheet-toggle"
-          :disabled="buttonDisabled('images')"
-          icon="images"
-          aria-label="Pick an image"
-          :color="accentColor2"
-          :focus-color="accentColor2"
-          tooltip-text="Pick an image"
-          tooltip-location="top"
-          size="1x"
-          @update:model-value="barImages"
-        />
+        <div class="bar-item">
+          <icon-button
+            :model-value="showTour && !showTextSheet && !exploring"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('tour')"
+            icon="signs-post"
+            aria-label="Tour"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Tour"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barTour"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >Tour</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="controlsOverlay"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('controls')"
+            icon="sliders"
+            aria-label="Controls"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Controls"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barControls"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >Controls</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="tellMeMoreOpen"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('about-image')"
+            icon="lightbulb"
+            aria-label="About this image"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="About this image"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barTellMeMore"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >About Image</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="generalInfoOpen"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('info')"
+            icon="info"
+            aria-label="Information"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Information"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barInfo"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >More Info</span>
+        </div>
+        <div class="bar-item">
+          <icon-button
+            :model-value="showImagePicker"
+            class="sheet-toggle"
+            :disabled="buttonDisabled('images')"
+            icon="images"
+            aria-label="Pick an image"
+            :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Pick an image"
+            tooltip-location="top"
+            size="1x"
+            @update:model-value="barImages"
+          />
+          <span
+            v-if="touchscreen"
+            class="bar-label"
+            aria-hidden="true"
+          >Pick Image</span>
+        </div>
       </nav>
     </v-navigation-drawer>
 
@@ -1547,7 +1584,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight, touchscreen } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
 // the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
@@ -1601,8 +1638,12 @@ const panelsHeight = computed(() => {
 // with a panel open, where it's in the way of the panel (#drawer-grab, .drawer-shut)
 const DRAWER_TOP = computed(() => 2 + (drawerShut.value ? 24 : 14));
 // The bar fits its buttons with a few px above and below: 38px for the 28px buttons on phones (up to 600px wide, the
-// CSS breakpoint where they shrink), 48px for the 40px ones wider. Passed to the CSS as --bar-height
-const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 : 48));
+// CSS breakpoint where they shrink), 48px for the 40px ones wider. On touchscreens it's taller by the buttons' names
+// under them (.bar-label) and the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height
+const barHeight = computed(() => {
+  const phone = viewportWidth.value <= 600;
+  return (phone ? 38 : 48) + (touchscreen ? (phone ? 16 : 19) : 0);
+});
 const drawerHeight = computed(() => {
   if (!barLayout.value) {
     return Math.ceil(panelsHeight.value);
@@ -3357,6 +3398,35 @@ h4 {
   justify-content: space-around;
   align-items: center;
   background: rgb(var(--v-theme-background-darker-navy));
+}
+
+// each button with its name under it on touchscreens (.bar-label). Equal shares of the bar, so the buttons are evenly
+// spread however long their names
+#drawer-bar .bar-item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#drawer-bar .bar-label {
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  // capitals, spaced as the info sheet's h3s are
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--v-theme-secondary));
+
+  @media (width <= 600px) {
+    font-size: 11px;
+  }
+}
+
+// greyed with its button while that's disabled, in the gray IconButton gives it (its disabledColor)
+#drawer-bar .bar-item:has(> .icon-wrapper.disabled) .bar-label {
+  color: rgba(255, 255, 255, 0.38);
 }
 
 // the card and the controls go without their own top edge and the space it took (the strip has the edge). The extra
