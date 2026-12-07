@@ -92,13 +92,6 @@ using a 4 column by 6 row grid
 
 */
 
-.image-picker-button.div1 { --bc: #2657AF; }
-.image-picker-button.div2 { --bc: #7CF6DF; }
-.image-picker-button.div3 { --bc: #B8A0EC; }
-.image-picker-button.div4 { --bc: #7EE586; }
-.image-picker-button.div5 { --bc: #FF8B25; }
-.image-picker-button.div6 { --bc: #FFE46D; }
-
 /* more flexible flex based approach */
 
 .image-picker {
@@ -176,7 +169,8 @@ button.image-picker-button {
   font-weight: bold;
 
   --bw: 6px;
-  --bc: black;
+  /* the border and the line over the label, the same light gray on every tile */
+  --bc: rgb(var(--v-theme-color-tone-gray-1));
   border: var(--bw) solid var(--bc);
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -219,22 +213,12 @@ button.image-picker-button {
   outline-offset: 2px;
 }
 
-/* the image sits in its own div so greying it leaves the label alone; all but the current image are greyed until hovered */
+/* the image fills the tile, behind the label strip */
 .image-picker-image {
   position: absolute;
   inset: 0;
   background-image: var(--image-url);
   background-size: cover;
   background-position: center;
-  transition: filter 0.3s;
-}
-
-.image-picker-not-current .image-picker-image {
-  filter: grayscale(0.6) brightness(0.8);
-}
-
-.image-picker-button:hover .image-picker-image,
-.image-picker-button:focus-visible .image-picker-image {
-  filter: none;
 }
 </style>
