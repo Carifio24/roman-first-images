@@ -473,19 +473,6 @@
           id="bottom-content"
           v-hide="hideUI"
         >
-          <icon-button
-            :model-value="showImagePicker"
-            class="sheet-toggle"
-            :disabled="buttonDisabled('images')"
-            icon="home"
-            aria-label="Pick an image"
-            :color="accentColor2"
-            :focus-color="accentColor2"
-            tooltip-text="Pick an image"
-            tooltip-location="top"
-            size="1x"
-            @update:model-value="barImages"
-          />
           <scalebar
             :width="1920"
             :breakpoints="breakpoints"
@@ -841,8 +828,10 @@
         id="drawer-bar"
         aria-label="Panels"
       >
-        <!-- On touchscreens, which have no hover tooltips to name the buttons, each has a small name under it (the bar
-             grows to fit them: barHeight). Hidden from screen readers, which have the buttons' aria-labels -->
+        <!-- Each button has a small name under it (the bar is tall enough for them: barHeight), as touchscreens have
+             no hover tooltips to name them. Hidden from screen readers, which have the buttons' aria-labels. With the
+             names there the tooltips go, as on a touchscreen a tap would only flash the same name up over the panel it
+             opened -->
         <!-- not lit while exploring, as the button up top -->
         <div class="bar-item">
           <icon-button
@@ -855,11 +844,11 @@
             :focus-color="accentColor2"
             tooltip-text="Tour"
             tooltip-location="top"
+            :show-tooltip="false"
             size="1x"
             @update:model-value="barTour"
           />
           <span
-            v-if="touchscreen"
             class="bar-label"
             aria-hidden="true"
           >Tour</span>
@@ -875,11 +864,11 @@
             :focus-color="accentColor2"
             tooltip-text="Controls"
             tooltip-location="top"
+            :show-tooltip="false"
             size="1x"
             @update:model-value="barControls"
           />
           <span
-            v-if="touchscreen"
             class="bar-label"
             aria-hidden="true"
           >Controls</span>
@@ -895,11 +884,11 @@
             :focus-color="accentColor2"
             tooltip-text="About this Image"
             tooltip-location="top"
+            :show-tooltip="false"
             size="1x"
             @update:model-value="barTellMeMore"
           />
           <span
-            v-if="touchscreen"
             class="bar-label"
             aria-hidden="true"
           >About Image</span>
@@ -915,11 +904,11 @@
             :focus-color="accentColor2"
             tooltip-text="Learn More / About this App"
             tooltip-location="top"
+            :show-tooltip="false"
             size="1x"
             @update:model-value="barInfo"
           />
           <span
-            v-if="touchscreen"
             class="bar-label"
             aria-hidden="true"
           >More Info</span>
@@ -935,11 +924,11 @@
             :focus-color="accentColor2"
             tooltip-text="Pick Another Image"
             tooltip-location="top"
+            :show-tooltip="false"
             size="1x"
             @update:model-value="barImages"
           />
           <span
-            v-if="touchscreen"
             class="bar-label"
             aria-hidden="true"
           >Pick Image</span>
@@ -1586,7 +1575,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight, touchscreen } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
 // the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
@@ -1639,13 +1628,10 @@ const panelsHeight = computed(() => {
 // bar (collapsed, or no panel on: drawerShut), a target that's easy to reach from the bottom of the screen; 14px
 // with a panel open, where it's in the way of the panel (#drawer-grab, .drawer-shut)
 const DRAWER_TOP = computed(() => 2 + (drawerShut.value ? 24 : 14));
-// The bar fits its buttons with a few px above and below: 38px for the 28px buttons on phones (up to 600px wide, the
-// CSS breakpoint where they shrink), 48px for the 40px ones wider. On touchscreens it's taller by the buttons' names
-// under them (.bar-label) and the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height
-const barHeight = computed(() => {
-  const phone = viewportWidth.value <= 600;
-  return (phone ? 38 : 48) + (touchscreen ? (phone ? 16 : 19) : 0);
-});
+// The bar fits its buttons with a few px above and below (38px for the 28px buttons on phones, up to 600px wide, the
+// CSS breakpoint where they shrink; 48px for the 40px ones wider), plus the buttons' names under them (.bar-label) and
+// the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height
+const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 + 16 : 48 + 19));
 const drawerHeight = computed(() => {
   if (!barLayout.value) {
     return Math.ceil(panelsHeight.value);
@@ -3428,7 +3414,7 @@ h4 {
   background: rgb(var(--v-theme-background-darker-navy));
 }
 
-// each button with its name under it on touchscreens (.bar-label). Equal shares of the bar, so the buttons are evenly
+// each button with its name under it (.bar-label). Equal shares of the bar, so the buttons are evenly
 // spread however long their names
 #drawer-bar .bar-item {
   flex: 1 1 0;
