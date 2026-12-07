@@ -352,10 +352,10 @@
               class="sheet-toggle"
               :disabled="buttonDisabled('images')"
               icon="images"
-              aria-label="Pick Image"
+              aria-label="Pick Another Image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Pick Image"
+              tooltip-text="Pick Another Image"
               tooltip-location="end"
               size="1x"
             />
@@ -884,10 +884,10 @@
           class="sheet-toggle"
           :disabled="buttonDisabled('images')"
           icon="images"
-          aria-label="Pick Image"
+          aria-label="Pick Another Image"
           :color="accentColor2"
           :focus-color="accentColor2"
-          tooltip-text="Pick Image"
+          tooltip-text="Pick Another Image"
           tooltip-location="top"
           size="1x"
           @update:model-value="barImages"
@@ -2722,6 +2722,12 @@ button:focus-visible,
       font-size: 1em;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+    }
+
+    // the user guide's credits: their h3s are organization names, kept as they're written
+    .credits h3 {
+      text-transform: none;
+      letter-spacing: normal;
     }
 
     p {
