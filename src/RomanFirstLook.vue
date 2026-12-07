@@ -2042,7 +2042,7 @@ function toggleTour() {
     exploring.value = false;
     back();
     showTour.value = true;
-    return;/
+    return;
   }
   showTour.value = !showTour.value;
 }
@@ -2066,7 +2066,7 @@ watch(selectedObject, (object: ObjectOfInterest | null) => {
     }
   }
   updateCircle(object);
-}
+});
 
 
 // an object clicked while the tour is closed opens on its own, with no way back into the tour
