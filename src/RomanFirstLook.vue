@@ -1016,15 +1016,42 @@ const gtagConsent = useGtagConsent(true);
 /** app tracking setup */
 const active = ref(false);
 const appTime = createTrackingTimer({ active });
+
+type TrackingRecord<T> = Partial<Record<TourName, T>>;
+let tourSteps: TrackingRecord<string> = {};
+let tourObjectsOfInterest: TrackingRecord<string[]> = {};
+let tourComparisonImages: TrackingRecord<string[]> = {};
+let imageTimes: TrackingRecord<number> = {};
+let imageSelectedCounts: TrackingRecord<number> = {};
+
 function resetTrackingData() {
   appTime.reset();
+  tourSteps = {};
+  tourObjectsOfInterest = {};
+  tourComparisonImages = {};
+  imageTimes = {};
+  imageSelectedCounts = {};
 }
+
 function getTrackingData() {
   console.log("getTrackingData called");
   console.log("appTime.getTotalTime():", appTime.getTotalTime());
-  return {
+  const data = {
     app_time_ms: appTime.getTotalTime(),
+    initial_image: startingMode,
   };
+
+  for (const t of ["A", "B", "C", "D", "E", "F"]) {
+    const key = `tour${t}` as TourName;
+    const empty = [];
+    data[`tour_${t}_steps`] = tourSteps[key] ?? empty;
+    data[`tour_${t}_objects_of_interest`] = tourObjectsOfInterest[key] ?? empty;
+    data[`tour_${t}_comparison_images`] = tourComparisonImages[key] ?? empty;
+    data[`image_${t}_time_ms`] = imageTimes[key] ?? 0;
+    data[`image_${t}_selected_count`] = imageSelectedCounts[key] ?? 0;
+  }
+
+  return data;
 }
 
 const {
@@ -1927,7 +1954,7 @@ const tourNotFloating = computed(
 );
 const tourFloating = computed(() => showTour.value && !showTextSheet.value && isRoomyLandscape.value);
 
-// reset tour related settings that need to be cleared at the start of a tour 
+// reset tour related settings that need to be cleared at the start of a tour
 function resetForTour() {
   showSlider.value = false;
   showOptions.value = false;
