@@ -31,8 +31,22 @@
   and looking deeper and redder than Hubble, astronomers will be able to find more complete samples of young stars. The ability to peer through the cluster's dust will enable new 3D maps of the cluster, its dense gas and surroundings.
 </p>
 <p>
-  This false color image is created from multiple filters on the Roman Space Telescope. Blue = F062, Green = F106, Red = F213.
+  This false color image is created from multiple filters on the Roman Space Telescope.
 </p>
+<ul>
+  <li>
+    Blue = F062
+  </li>
+  <li>
+    Green = F106
+  </li>
+  <li>
+    Red = F213
+  </li>
+  <li>
+    Luminosity = F146
+  </li>
+</ul>
     ]]></Description>
     <ForegroundImageSet>
       <ImageSet BandPass="Visible"

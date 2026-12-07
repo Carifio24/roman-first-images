@@ -33,7 +33,19 @@
   The Roman Space Telescope reveals the complex structure of this region in incredible detail, and will enable astronomers to study how clusters of stars evolve and shape their surroundings.
 </p>
 <p>
-  This false color image is created from multiple filters on the Roman Space Telescope. Blue = F062 + F087, Green = F106 + F129, Red = F158 + F184 + F213.
+  This false color image is created from multiple filters on the Roman Space Telescope.
+</p>
+  <ul>
+    <li>
+      Blue = F062 + F087
+    </li>
+    <li>
+      Green = F106 + F129
+    </li>
+    <li>
+      Red = F158 + F184 + F213
+    </li>
+  </ul>
 </p>
     ]]></Description>
     <ForegroundImageSet>

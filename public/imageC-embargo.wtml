@@ -35,8 +35,25 @@
   The Roman image shown here cuts across the bar of the LMC, revealing a sea of stars, gaseous nebulae, clusters, and stellar remnants.
 </p>
 <p>
-  This false color image is created from multiple filters on the Roman Space Telescope. Blue = F062, Cyan = F087 + F106, Green = F146 + F158, Orange = F184, Red = F213.
+  This false color image is created from multiple filters on the Roman Space Telescope.
 </p>
+<ul>
+  <li>
+    Blue = F062
+  </li>
+  <li>
+    Cyan = F087 + F106
+  </li>
+  <li>
+    Green = F146 + F158
+  </li>
+  <li>
+    Orange = F184
+  </li>
+  <li>
+    Red =  F213
+  </li>
+</ul>
     ]]></Description>
     <ImageSet BandPass="Visible"
       BaseDegreesPerTile="2.0024911248169066"
