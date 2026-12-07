@@ -1844,13 +1844,11 @@ setComparisonsWtml(comparisonsWtml);
 
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
-// Once a visitor has been through a tour to its end, Next and Back pass over the steps that show how to use the app
-// (TourSetup.instructional), in every tour, for the rest of this visit (not stored: a reload shows them again)
-const instructionsSeen = ref(false);
+// a tour not released yet (TourPart.unreleased) is only its intro and where-next: Next and Back pass over the rest
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourStepOptions, TourSetup>({
     steps: tourParts[name].create(wtmls[index]),
-    skip: (step) => instructionsSeen.value && !!step.instructional,
+    skip: (step) => !!tourParts[name].unreleased && step.id !== "intro" && step.id !== "where-next",
   }),
 );
 const currentTour = computed(() => tours[mode.value]);
@@ -2065,19 +2063,6 @@ function closeSheet() {
 const onLastTourStep = computed(() => {
   const tour = currentTour.value;
   return !!tour && !onPage.value && tour.onLastStep.value;
-});
-// reaching the end of a tour counts as having been through its instructions; they're skipped once that tour closes,
-// so its own steps and dots don't change while it's still open
-let reachedTourEnd = false;
-watch(onLastTourStep, (last) => {
-  if (last && showTour.value) {
-    reachedTourEnd = true;
-  }
-});
-watch(showTour, (shown) => {
-  if (!shown && reachedTourEnd) {
-    instructionsSeen.value = true;
-  }
 });
 
 // on a card over the step the bottom row has nothing in it
