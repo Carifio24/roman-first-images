@@ -1916,6 +1916,18 @@ const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objects
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourStepOptions, TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
 );
+const tourStepIDs = tours.map(tour => tour.stepID);
+tourStepIndices.forEach((idRef, index) => {
+  watch(idRef, (newID: string) => {
+    const image = modeImages[index];
+    const steps = tourSteps[image];
+    if (steps != null) {
+      steps.push(newID);
+    } else {
+      tourSteps[image] = [newID];
+    }
+  });
+});
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
 const currentTourName = computed(() => orderedTourNames[mode.value]);
