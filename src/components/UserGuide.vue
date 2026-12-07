@@ -1,4 +1,14 @@
 <template>
+  <!-- the info sheet's "User Guide" page. (Its type and page-link styles are RomanFirstLook's, shared with Roman's
+       science) -->
+  <button
+    type="button"
+    class="info-sheet-page-link"
+    @click="emit('open-science')"
+  >
+    ‹ Back to Roman's science
+  </button>
+  <h1>User Guide</h1>
   <v-container class="pa-0">
     <p>
       This
@@ -10,8 +20,8 @@
       (WWT) interactive visualization provides a contextual, deep dive into the stunning new imagery
       from the Nancy Grace Roman Space Telescope.
     </p>
-    <h4 class="user-guide-header">Navigation & Information</h4>
-    <ul class="text-list mx-5">
+    <h2 class="user-guide-header">Navigation & Information</h2>
+    <ul class="text-list">
       <li>To navigate the WWT view, use the following controls:</li>
     </ul>
     <v-row
@@ -58,7 +68,7 @@
     </v-row>
     <v-row>
       <v-col class="pt-0">
-        <ul class="text-list mx-5">
+        <ul class="text-list">
           <li v-if="imagesLoaded.every((loaded) => loaded)">
             <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the
             <strong>Go to Image {{ topLevelPlaces[(mode + 1) % topLevelPlaces.length]?.get_name() }}</strong> button in
@@ -81,8 +91,8 @@
     </v-row>
     <v-row>
       <v-col cols="12">
-        <h4 class="user-guide-header">Main View Buttons</h4>
-        <ul class="text-list mx-5">
+        <h2 class="user-guide-header">Main View Buttons</h2>
+        <ul class="text-list icon-list">
           <li>
             <font-awesome-icon
               class="bullet-icon"
@@ -124,8 +134,8 @@
             open more control options
           </li>
         </ul>
-        <h4 class="user-guide-header mt-5">Controls</h4>
-        <ul class="text-list mx-5">
+        <h2 class="user-guide-header mt-5">Controls</h2>
+        <ul class="text-list">
           <li>
             <strong>Roman View</strong>: Display or hide the outline of Roman's field of view, the area of
             sky it sees at once.
@@ -153,38 +163,38 @@
     <v-row>
       <v-col cols="12">
         <div class="credits">
-          <h4>Credits:</h4>
+          <h2>Credits:</h2>
           <p>
             Roman imagery and informational text provided by
             <strong><a href="https://nasa.gov/">NASA</a></strong>.
           </p>
-          <h5>
+          <h3>
             <a
               href="https://www.rocketcenter.com/INTUITIVEPlanetarium"
               target="_blank"
               rel="noopener noreferrer"
             ><em>INTUITIVE</em>&reg; Planetarium at the U.S. Space & Rocket Center</a>
-          </h5>
+          </h3>
           <p>David Weigel</p>
-          <h5>
+          <h3>
             <a
               href="https://www.cosmicds.cfa.harvard.edu/"
               target="_blank"
               rel="noopener noreferrer"
             >CosmicDS</a>
-          </h5>
+          </h3>
           <p>Alyssa Goodman</p>
           <p>Pat Udomprasert</p>
           <p>Jon Carifio</p>
           <p>John Lewis</p>
 
-          <h5>
+          <h3>
             <a
               href="https://www.worldwidetelescope.org/home"
               target="_blank"
               rel="noopener noreferrer"
             >WorldWide Telescope</a>
-          </h5>
+          </h3>
           <p>Peter Williams</p>
           <p>Jon Carifio</p>
           <p>David Weigel</p>
@@ -209,6 +219,11 @@ defineProps<{
   imagesLoaded: boolean[];
   topLevelPlaces: Place[];
   mode: number;
+}>();
+
+const emit = defineEmits<{
+  /** the "Back to Roman's science" link: the parent switches the sheet back */
+  "open-science": [];
 }>();
 
 const touchscreen = ref(supportsTouchscreen());

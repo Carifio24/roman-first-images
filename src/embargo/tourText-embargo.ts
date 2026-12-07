@@ -57,7 +57,7 @@ export const tourBText = {
   ]},
   
   "where-next": { "text": [
-    "{icon:lightbulb}: Learn more about this image", "{icon:info}: Roman Science / User Guide", "{icon:images}: Pick another image.  Happy Exploring!"
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
   ] },
   
   "initialPosition":
