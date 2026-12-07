@@ -1682,12 +1682,15 @@ function barTour() {
   }
   showTour.value = !showing;
 }
-// Controls: shows the controls' overlay (over the sky, with the tour still in the drawer if it's on), or with it
-// showing turns it off. It isn't in the drawer, so it leaves the drawer collapsed or not as it was
+// Controls: shows the controls' overlay (over the sky, with the tour or About Image still in the drawer if it's on),
+// or with it showing turns it off. It isn't in the drawer, so it leaves the drawer collapsed or not as it was. Only
+// the "i" pages close for it, as their overlay would cover it
 function barControls() {
   const showing = controlsOverlay.value;
   showImagePicker.value = false;
-  sheet.value = null;
+  if (generalInfoOpen.value) {
+    sheet.value = null;
+  }
   showOptions.value = !showing;
 }
 // Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
