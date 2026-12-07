@@ -76,6 +76,8 @@ export interface Tour<O extends BaseTourStepOptions & Partial<O>, S extends Base
   stepContent: Ref<S>;
   /** no step after this one that Next would go to */
   onLastStep: Ref<boolean>;
+  /** false for a step Next and Back pass over (UseTourOptions.skip), unless it's the current one: for the dots */
+  stepShown: (index: number) => boolean;
   goToStep: (step: number, options?: O) => Promise<void>;
   next: () => Promise<void>;
   previous: () => Promise<void>;
@@ -159,6 +161,9 @@ export function useTour<O extends BaseTourStepOptions & Partial<O>, S extends Ba
     return -1;
   }
   const onLastStep = computed(() => stepAfter(stepIndex.value, 1) === -1);
+  function stepShown(index: number): boolean {
+    return index === stepIndex.value || !options.skip?.(steps[index]);
+  }
 
   async function next() {
     const index = stepAfter(stepIndex.value, 1);
@@ -183,6 +188,7 @@ export function useTour<O extends BaseTourStepOptions & Partial<O>, S extends Ba
     length,
     stepContent,
     onLastStep,
+    stepShown,
     goToStep,
     previous,
     next,

@@ -2066,9 +2066,16 @@ const onLastTourStep = computed(() => {
   const tour = currentTour.value;
   return !!tour && !onPage.value && tour.onLastStep.value;
 });
-// reaching the end of a tour counts as having been through its instructions
+// reaching the end of a tour counts as having been through its instructions; they're skipped once that tour closes,
+// so its own steps and dots don't change while it's still open
+let reachedTourEnd = false;
 watch(onLastTourStep, (last) => {
   if (last && showTour.value) {
+    reachedTourEnd = true;
+  }
+});
+watch(showTour, (shown) => {
+  if (!shown && reachedTourEnd) {
     instructionsSeen.value = true;
   }
 });
