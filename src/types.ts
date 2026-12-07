@@ -53,6 +53,8 @@ export interface TourSetup extends BaseTourStepContent<TourStepOptions> {
   disabledButtons?: DockButton[];
   /** show the splash gesture (the "drag/zoom" hint) while this step is up */
   showGesture?: boolean;
+  /** shows how to use the app: Next and Back pass over it once the visitor has been through a tour to its end */
+  instructional?: boolean;
   /** show labels for Objects of interest on this step */
   showLabels?: boolean;
   /** show opacity slider on this step. */

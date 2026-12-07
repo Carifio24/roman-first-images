@@ -1844,8 +1844,15 @@ setComparisonsWtml(comparisonsWtml);
 
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
+// Once a visitor has been through a tour to its end, Next and Back pass over the steps that show how to use the app
+// (TourSetup.instructional), in every tour, now and on later visits (remembered as the hints are, seenBefore)
+const INSTRUCTIONS_SEEN_KEY = "roman-first-look-instructions-seen";
+const instructionsSeen = ref(seenBefore(INSTRUCTIONS_SEEN_KEY));
 const tours = orderedTourNames.map((name, index) =>
-  useTour<TourStepOptions, TourSetup>({ steps: tourParts[name].create(wtmls[index]) }),
+  useTour<TourStepOptions, TourSetup>({
+    steps: tourParts[name].create(wtmls[index]),
+    skip: (step) => instructionsSeen.value && !!step.instructional,
+  }),
 );
 const currentTour = computed(() => tours[mode.value]);
 const currentObjectsOfInterest = computed(() => objectsOfInterest[mode.value] ?? []);
@@ -2058,7 +2065,14 @@ function closeSheet() {
 // the tour's last step (not a page over it): Close takes Next's place
 const onLastTourStep = computed(() => {
   const tour = currentTour.value;
-  return !!tour && !onPage.value && tour.stepIndex.value === tour.steps.length - 1;
+  return !!tour && !onPage.value && tour.onLastStep.value;
+});
+// reaching the end of a tour counts as having been through its instructions
+watch(onLastTourStep, (last) => {
+  if (last && showTour.value) {
+    instructionsSeen.value = true;
+    rememberSeen(INSTRUCTIONS_SEEN_KEY);
+  }
 });
 
 // on a card over the step the bottom row has nothing in it
