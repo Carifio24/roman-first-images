@@ -18,48 +18,126 @@ export function createTourC(wtml: WtmlLoaderReturn): TourSetup[] {
         showComparison(null);
         goToView(tourCText["initialPosition"]);
       },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
       // slow zoom and pan out to the image center
       id: "zoom-out",
       title: "",
       text: tourCText["zoom-out"].text,
-      setup: async () => {
+      setup: async (_step, _oldStep, options) => {
         showComparison(null);
-        flyToMainImage(wtml, 10);
+        flyToMainImage(wtml, options?.instant ? 0 : 10);
       },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
     },
     {
-      // zoom back in and pan over to other locations
-      id: "zoom-in",
+      id: "roman-explore",
       title: "",
-      text: tourCText["zoom-in"].text,
+      text: tourCText["roman-explore"].text,
+      showGesture: true,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 0);
+      },
+      showSlider: false,
+      showLabels: false,
+      showOptions: false,
+      showRomanView: false,
+      showWebbView: false,
+      showHubbleView: false,
+      disabledButtons: ["controls", "about-image", "info", "images"],
+    },
+    {
+      id: "roman-fov",
+      title: "",
+      text: tourCText["roman-fov"].text,
+      showGesture: false,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 0);
+      },
+      showLabels: false,
+      showOptions: true,
+      showRomanView: true,
+      disabledButtons: ["about-image", "info", "images"],
+    },
+    {
+      id: "slider",
+      title: "",
+      text: tourCText["slider"].text,
+      setup: async () => {
+        showComparison(null);
+        flyToMainImage(wtml, 0);
+      },
+      showOptions: true,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      disabledButtons: ["about-image", "info", "images"],
+    },
+    {
+      // compare with other telescopes
+      openSliderPickers: true,
+      id: "compare",
+      title: "",
+      text: tourCText["compare"].text,
       comparisons: ["tourC-4-hubble"],
-      setup: async () => {
-        flyToAndFadeComparison("tourC-4-hubble", 5);
+      setup: async (_step, _oldStep, options) => {
+        flyToAndFadeComparison("tourC-4-hubble", options?.instant ? 0 : 5);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: false,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
-      // explore
-      id: "explore",
+      id: "objects",
       title: "",
-      comparisons: ["tourC-1", "tourC-2", "tourC-3-hubble", "tourC-4-hubble", "tourC-5-chandra", "tourC-ground"],
-      text: tourCText["explore"].text,
-      
+      text: tourCText["objects"].text,
       setup: async () => {
         showComparison(null);
-        flyToMainImage(wtml, 5);
+        flyToMainImage(wtml, 0);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+      disabledButtons: ["about-image", "info", "images"],
     },
     {
       // where to next
       id: "where-next",
       title: "",
       text: tourCText["where-next"].text,
-      
+
       setup: async () => {
         showComparison(null);
       },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
     },
   ];
 }

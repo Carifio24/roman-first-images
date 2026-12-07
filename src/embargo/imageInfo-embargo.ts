@@ -27,7 +27,7 @@ export const imageInfoB: ImageInfo = {
 };
 
 export const imageInfoC: ImageInfo = {
-  comparisons: ["tourC-ground", "tourC-1", "tourC-2", "tourC-3-hubble", "tourC-4-hubble", "tourC-5-chandra"],
+  comparisons: ["tourC-ground", "tourC-1", "tourC-2", "tourC-4-hubble", "tourC-5-chandra"],
   widthDeg: 1.8,
 };
 

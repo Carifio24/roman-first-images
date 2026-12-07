@@ -84,15 +84,46 @@ export const tourCText = {
   "title": "A Nearby Galaxy",
   "initialPosition": { "raDeg": 79.66163135413808, "decDeg": -69.27106115561129, "zoomDeg": 0.08733536371531969, "rollDeg": 0 },
   "intro": { "text": [
-    "The Large Magellanic Cloud is the nearest galaxy to the Milky Way and orbits us. Our nearest neighbor...."] },
+    "In this image, Roman reveals millions of individual stars in our galactic neighbor - the Large Magellanic Cloud (LMC)."
+  ] },
+  
   "zoom-out": { "text": [
-    "Roman can see so much of the sky in just a few pointings."] },
+    "Roman can see so much of the sky in just a few of it's fields of view. Incredibly, this image was taken before it was full focused, so future views will be even sharper!"
+  ] },
+  
   "zoom-in": { "text": [
-    "Use the slider to compare Hubble's view with Roman's."] },
+    "Use the slider to compare Hubble's view with Roman's."
+  ] },
+  
   "explore": { "text": [
-    "Click on an object to learn more and see other image comparisons."] },
+    "Click on an object to learn more and see other image comparisons."
+  ] },
+
+  "roman-explore": { "text": [
+    "Pan around this interactive view.",
+    "Zoom in and out to see all the details Roman captured!"
+  ] },
+
+  "roman-fov": { "text": [
+    `Press the {icon:sliders} button to open this Control Box. Check "Roman View" to see how much sky Roman can cover in one pointing. Compare it with Hubble and Webb's Views.`
+  ]},
+
+  "slider": { "text": [
+    `Use the opacity slider to compare Roman's visible and infrared view with a visible "night sky" background.`
+  ]},
+
+  "compare": { "text": [
+    "Use the slider to compare Hubble's view with Roman's."
+  ] },
+
+  "objects": { "text": [
+    `Click labels of Points of Interest to learn more.`,
+    `Regions with comparison images from other telescopes show an image icon.`
+  ]},
+
   "where-next": { "text": [
-    "Where to next?"] },
+    "{icon:lightbulb}: Learn more about this image", "{icon:info}: Roman Science / User Guide", "{icon:images}: Pick another image.  Happy Exploring!"
+  ] },
 } satisfies TourText;
 
 export const tourDText = {

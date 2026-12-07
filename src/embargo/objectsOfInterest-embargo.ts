@@ -178,22 +178,36 @@ export const objectsOfInterestB: ObjectOfInterest[] = [
 // lmc
 export const objectsOfInterestC: ObjectOfInterest[] = [
   {
-    name: "Globular Cluster",
+    name: "Globular Cluster (Hubble)",
     "view": { "raDeg": 79.17795697076491, "decDeg": -69.6579685655916, "zoomDeg": 0.07196003600228633 / 0.9, "rollDeg": -14.725015334862185 },
     comparisons: ["tourC-4-hubble"],
-    description: "A globular cluster located in the LMC. Roman can see it in context",
+    description: "This is the globular cluster NGC 1898. Globular clusters are some of the oldest known objects in the universe. Compare with the Hubble image of this cluster. Bear in mind that LMC image was taken before it had stabilized its pointing and been fully focused.",
   },
   {
     name: "Globular Cluster",
-    "view": { "raDeg": 78.29664501122738, "decDeg": -69.31316554684348, "zoomDeg": 0.11496498482385334 / 0.9, "rollDeg": 23.376678041337613 },
-    comparisons: ["tourC-3-hubble"],
-    description: "A globular cluster located in the LMC. Roman can see it in context",
+    "view": { "raDeg": 79.65201245304604, "decDeg": -69.40702450933705, "zoomDeg": 0.3556879086744143 / 0.9, "rollDeg": 0 },
+    description: "Globular clusters are some of the oldest known objects in the universe. How many others can you find?"
   },
   {
-    name: "Supernova Remnant",
-    "view": { "raDeg": 79.66163135413808, "decDeg": -69.27106115561129, "zoomDeg": 0.08733536371531969 / 0.9, "rollDeg": 0 },
+    name: "Spiral Shaped Nebular",
+    "view": { "raDeg": 79.6626524917873, "decDeg": -69.24385251926991, "zoomDeg": 1.646526570527905, "rollDeg": 0 },
     comparisons: ["tourC-1"],
-    description: "A supernova remnant located in the LMC. Roman can see it in context",
+    description: "This spiral shaped nebula is called N119. How the nebular got its shape is not well understood.",
+  },
+  {
+    name: "Background Galaxy",
+    "view": { "raDeg": 80.11054667309406, "decDeg": -69.85678115193382, "zoomDeg": 0.1898952020184176, "rollDeg": -2.8647889756541174 },
+    description: "Roman can peek through the LMC to background galaxies within it. How many others can you find?"
+  },
+  {
+    name: "Emission Neblua",
+    "view": { "raDeg": 80.39594424674397, "decDeg": -69.68037581764932, "zoomDeg": 0.1927767337367851, "rollDeg": 0 },
+    description: "This Roman image of the LMC is scattered wtih purple regions. Many, like this one, are large bubbles of hygrogen gas heated by stars."
+  },
+  {
+    name: "Planetary Nebular",
+    "view": { "raDeg": 79.68865341451499, "decDeg": -69.16987596649986, "zoomDeg": 0.026458253393018463, "rollDeg": 0 },
+    description: "Generally much smaller than the large bubbles that comprise emission nebula, are planetary nebula, which are the remains of stars like out Sun after they die. "
   }
 ];
 
