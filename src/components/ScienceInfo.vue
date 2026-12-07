@@ -1,47 +1,58 @@
 <template>
+  <!-- the info sheet's "Roman's Science" page. (Its type and page-link styles are RomanFirstLook's, shared with
+       the user guide) -->
+  <button
+    type="button"
+    class="info-sheet-page-link"
+    @click="emit('open-user-guide')"
+  >
+    New here? How to use this app ›
+  </button>
+  <h1>The Roman Mission</h1>
+  <h2>Live Events Dec 7, 2026</h2>
+  <ul>
+    <li> Watch NASA's unveiling online at:
+      <a
+        href="https://www.nasa.gov/live"
+        target="_blank"
+        rel="noopener noreferrer"
+      >https://www.nasa.gov/live</a>, 3:30pm ET.
+    </li>
+    <li>
+      <!-- TODO: the domecast link, when we have it -->
+
+      Catch the live domecast from the INTUITIVE Planetarium at the U.S. Space and Rocket Center at: &lt;link to come&gt;, 8:30pm ET.
+    </li>
+  </ul>
   <v-container
     v-if="imagesLoaded.some((loaded) => loaded)"
     class="pa-0"
   >
-    <p>
-      This text is excerpted from the
-      <a
-        href="https://www.nasa.gov/news-release/nasa-invites-media-public-to-view-roman-telescopes-first-images/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >Roman's First Images Press Release</a>. See the full release for more information.
-    </p>
     <h2 class="user-guide-header">About Roman Space Telescope</h2>
     <div class="background-header-image"></div>
     <p>
-      paragraph
-    </p>
-    <p>
-      paragraph
-    </p>
-    <p>
-      paragraph
+      NASA’s Nancy Grace Roman Space Telescope pairs a large feld of view with crisp infrared vision to scan vast, deep swaths of sky. This flagship mission is helping astronomers explore dark matter, dark energy, and exoplanets. From objects in our outer solar system and exploding stars to growing black holes and galaxies by the billions, very little will be beyond Roman’s reach. The mission launced on Aug. 30, 2026 from NASA’s Kennedy Space Center in Florida. 
     </p>
     <h2 class="user-guide-header">Who was Nancy Grace Roman?</h2>
-    <p class="pb-5">
-      paragraph
-    </p>
     <div class="background-roman-image"></div>
     <p>
+      Dr. Nancy Grace Roman (1925-2018) was NASA’s first chief astronomer and one of the architects of the agency’s modern science program. Dr. Roman championed space-based observatories that could study the universe above Earth’s hazy atmosphere while making their data broadly available to the scientifc community. While she’s known as the “mother” of the Hubble Space Telescope, Dr. Roman played an even broader role as the driving force behind NASA’s entire Great Observatories program, which included Hubble along with the Chandra X-ray Observatory and the retired Compton Gamma Ray Observatory and Spitzer Space Telescope. Together, these observatories have transformed astronomy by allowing scientists to study the universe across much of the electromagnetic spectrum, from infrared to gamma rays. Dr. Roman’s vision and leadership laid the foundation for generations of space telescopes that continue to expand humanity’s understanding of the cosmos. 
+    </p>
+    <p>
       <cite>
-        Roman Space Telescope Image Credit: NASA
+        Roman Space Telescope Image Credit: 
         <a
           href="https://science.nasa.gov/gallery/roman-space-telescope-illustrations/"
           target="_blank"
           rel="noopener noreferrer"
-        >Link to original</a> </cite><br />
+        >NASA</a> </cite><br />
       <cite>
-        Nancy Grace Roman Image Credit: NASA Goddard Space Flight Center.
+        Nancy Grace Roman Image Credit: 
         <a
           href="https://www.flickr.com/photos/nasahubble/27154773097/"
           target="_blank"
           rel="noopener noreferrer"
-        >Link to original (NASA Hubble Flickr)</a>
+        >NASA GSFC</a>
       </cite>
     </p>
     <v-spacer class="end-spacer"></v-spacer>
