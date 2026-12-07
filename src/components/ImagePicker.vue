@@ -100,7 +100,7 @@ using a 4 column by 6 row grid
   flex-wrap: wrap;
   align-items: center;
   align-content: center;
-  justify-content: center;
+  justify-content: space-between;
   --gap: 0.5rem;
   gap: var(--gap);
   --n-rows: 3;
@@ -111,14 +111,16 @@ using a 4 column by 6 row grid
   /* if planning 2 columns, the width should be 50%, but too wide and it gets weird, with the height
   there might be a better to control the aspect ratio, but for now this works
    */
-  width: calc(min(250px, 50%) - var(--gap)/2);
+  /* follows the screen's height, which sets the tiles' heights, so they keep about the same shape on every screen;
+     half the width at most (two columns) */
+  width: calc(min(50%, 28svh) - var(--gap)/2);
   aspect-ratio: 1 / 1;
 }
 
 /* left column - flex-basis must add up to nearly 100% */
-.div1 {order:1; flex-basis: calc(40% - var(--allowance)) ;}
-.div3 {order:2; flex-basis: calc(25% - var(--allowance)) ;}
-.div5 {order:3; flex-basis: calc(33.3% - var(--allowance)) ;}
+.div1 {order:1; flex-basis: calc(40.85% - var(--allowance)) ;}
+.div3 {order:2; flex-basis: calc(30.85% - var(--allowance)) ;}
+.div5 {order:3; flex-basis: calc(27.3% - var(--allowance)) ;}
 
 /* right column */
 .div2 {order:4; flex-basis: calc(33.3% - var(--gap)) ;}
@@ -220,5 +222,15 @@ button.image-picker-button {
   background-image: var(--image-url);
   background-size: cover;
   background-position: center;
+  transition: filter 0.3s;
+}
+
+.image-picker-not-current .image-picker-image {
+  /*  */
+}
+
+.image-picker-button:hover .image-picker-image,
+.image-picker-button:focus-visible .image-picker-image {
+  filter: brightness(1.1);
 }
 </style>
