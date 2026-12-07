@@ -22,20 +22,21 @@
     ViewTarget="0, 0, 0"
     TargetReferenceFrame="">
     <Description><![CDATA[
-    <p>
-      The Large Magellanic Cloud (LMC) is an irregular galaxy that is orbiting the Milky Way. 
-      It is about 200,000 light-years away, and about 30,000 light-years across. The Magellanic cloud is barred spiral galaxy with a single spiral arm. 
-      Bright in the southern sky, it has been seen since pre-history, 
-      while it's earlier mention comes the 964 CE "Book of Fixed Stars" by famed Person astronomer Abd al-Rahman al-Sufi. 
-    </p>
-    <p>
-    The Large Magellanic cloud provides views of the entire lifecycle of stars, from stellar birth in the Tarantula Nebula, to stellar death as seen with supernova SN 1987A. 
-    <p>
-    The Roman image shown here cuts accross the bar of the LMC, revealing a sea of stars, and gaseous nebulae, clusters, and stellar remnants. 
-    </p>
-    <p>
-    This false color miage is created from multiple filters on the Roman Space Telescope. Blue= F062, Cyan= F087+F106, Green= F146+F158, Orange= F184, Red= F213
-    </p>
+   <p>
+  The Large Magellanic Cloud (LMC) is a small galaxy orbiting the Milky Way.
+  It is about 160,000 light-years away, and about 30,000 light-years across. Often called an irregular galaxy, it actually has a central bar and a single spiral arm.
+  Bright in the southern sky, it has been seen since prehistory,
+  while its earliest written mention comes from the 964 CE "Book of Fixed Stars" by famed Persian astronomer Abd al-Rahman al-Sufi.
+</p>
+<p>
+  The Large Magellanic Cloud provides views of the entire lifecycle of stars, from stellar birth in the Tarantula Nebula, to stellar death as seen with supernova SN 1987A.
+</p>
+<p>
+  The Roman image shown here cuts across the bar of the LMC, revealing a sea of stars, gaseous nebulae, clusters, and stellar remnants.
+</p>
+<p>
+  This false color image is created from multiple filters on the Roman Space Telescope. Blue = F062, Cyan = F087 + F106, Green = F146 + F158, Orange = F184, Red = F213.
+</p>
     ]]></Description>
     <ImageSet BandPass="Visible"
       BaseDegreesPerTile="2.0024911248169066"

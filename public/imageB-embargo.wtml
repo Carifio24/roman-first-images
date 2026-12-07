@@ -16,28 +16,25 @@
     Thumbnail="http://localhost:8080/carina-embargo/thumb.jpg"
     ZoomLevel="6.277268865943899">
     <Description><![CDATA[
-      <p>
-        The Carina nebula complex is a large region of of stars and both bright and dark nebulosity. 
-        In this false color image them stars appear as points of light of varying brightness and color. 
-        The colors filling the rest of the image is light from the gas and dust in this region. The bright, extended structures, 
-        like the large bright blue regions are emission nebula: regions of hydrogen gas lit up by the light from hot, young stars.
-        The redder regions are showing generally dustier, cooler regions, with the and the dense dark lanes being very dusty patched which blocks the light behind them.
-        
-        The bright blue nebula in the center ringed by a darker redder color is called the Gabriel Mistral Nebula, named for its resemblance to the profile of the famed Chilean poet and Nobel laureate. 
-        It is is a bright region of hot hydrogen gas that is being lit up by the young stars of the open cluster (called NGC 3324) that is within it.
-      </p>
-      <p>
-        Towards the edge of the image, is a small group of bright whitish-blue stars, with single bright orange-red star in it. 
-        This is another young open cluster of stars, know as the  the Little Jewel Box (or NGC 3293). The bright red star is V361 Carinae, a red-supergiant in the cluster that 
-        was more massive and has evolved and burned through the hydrogen in its core, causing it to expand and turn red, making it stand out. 
-      </p>
-      <p>
-       The Roman Space Telescope reveals the complex structure of the gas and the stars in incredible detail. 
-       It will enable astronomers to study clusters of stars and how they evolve and shape the evironment around them. 
-      </p>
-      <p>
-        This false color miage is created from multiple filters on the Roman Space Telescope. Blue= F062 + F087, Green= F106 +F129, Red= F158 + F184 + F213.
-      </p>
+<p>
+  The Carina Nebula is lit up by stars that recently formed within it, and darkened by dust clouds still busy forming new ones.
+  In this false color image, stars appear as points of light, and the colors filling the rest of the image are glowing gas and starlight scattered by dust.
+  New stars form in cold, dense gas, where gravity can overcome gas pressure. That gas is mixed with dust, which blocks blue light more than red, so star-forming regions look reddish, or completely dark where they are really dense.
+</p>
+<p>
+  The bright blue nebula in the center, ringed by a darker, redder color, is the "Gabriela Mistral Nebula," named for its resemblance to the profile of the Chilean poet and Nobel laureate.
+  Its hot hydrogen gas glows because of intense radiation from the young stars of the open cluster NGC 3324 within it. That radiation has also carved out a bubble in the surrounding gas, and material swept up around the bubble's rim appears to be collapsing to form a new generation of stars.
+</p>
+<p>
+  Towards the edge of the image is another young open cluster, the "Little Jewel Box" (NGC 3293): a small group of bright whitish-blue stars with a single orange-red one.
+  That star is V361 Carinae, a red supergiant. As the cluster's most massive star, it burned through the hydrogen in its core fastest, then swelled and cooled, turning red and making it stand out.
+</p>
+<p>
+  The Roman Space Telescope reveals the complex structure of this region in incredible detail, and will enable astronomers to study how clusters of stars evolve and shape their surroundings.
+</p>
+<p>
+  This false color image is created from multiple filters on the Roman Space Telescope. Blue = F062 + F087, Green = F106 + F129, Red = F158 + F184 + F213.
+</p>
     ]]></Description>
     <ForegroundImageSet>
       <ImageSet BandPass="Visible"

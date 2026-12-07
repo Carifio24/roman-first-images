@@ -22,12 +22,15 @@
     ViewTarget="0, 0, 0"
     TargetReferenceFrame="">
     <Description><![CDATA[
-      <p>
-        What is a lenticular galaxy, you might ask. It is a pancake-shaped galaxy with a central bulge, like a spiral galaxy, but without spiral arms that are forming new stars. This galaxy, NGC 1316, is face-on to us, so earlier observations classified it as an elliptical galaxy. Newer telescopes make its bulge + disk structure more clear.
-      </p>
-      <p>
-        A black hole at the center of NGC 1316 powers the giant lobes seen in radio light, extending well beyond the size of the galaxy itself.
-      </p>
+<p>
+  What is a lenticular galaxy, you might ask? It is a pancake-shaped galaxy with a central bulge, like a spiral galaxy, but without spiral arms that are forming new stars. This galaxy, NGC 1316, is a peculiar one: its smooth, round glow looks so much like an elliptical galaxy that astronomers still describe it both ways.
+</p>
+<p>
+  NGC 1316 lies about 60 million light-years away, on the outskirts of the Fornax cluster of galaxies. Its dark dust lanes, and the faint shells and loops of stars around it, are leftovers from collisions: NGC 1316 swallowed one or more gas-rich galaxies within the last few billion years.
+</p>
+<p>
+  Gas from those mergers may also have fed the black hole at the center of NGC 1316, which powers giant lobes seen in radio light, extending well beyond the size of the galaxy itself. Known as Fornax A, they are one of the brightest radio sources in the sky.
+</p>
     ]]></Description>
     <ImageSet BandPass="Visible" BaseDegreesPerTile="1.001244654315546" BaseTileLevel="0" BottomsUp="False" CenterX="50.681674558976" CenterY="-37.247199598191" DataSetType="Sky" ElevationModel="False" FileType=".png" Generic="False" Name="Giant Lenticular Galaxy" OffsetX="1.5277780980156647e-05" Projection="Tan" QuadTreeMap="" Rotation="-57.02596112803168" Sparse="True" StockSet="False" TileLevels="7" Url="https://wwtfiles.blob.core.windows.net/cosmicds-data/fornaxa/{1}/{3}/{3}_{2}.png?spr=https&amp;sv=2022-11-02&amp;si=cosmicds-data-readers&amp;sr=c&amp;sig=M1TxE3CyhEQeRCwWHg3/SuInY/Qyf8LQ4CqbE8OdiSg%3D" WidthFactor="2">
         <ThumbnailUrl>https://wwtfiles.blob.core.windows.net/cosmicds-data/fornaxa/thumb.jpg?spr=https&amp;sv=2022-11-02&amp;si=cosmicds-data-readers&amp;sr=c&amp;sig=M1TxE3CyhEQeRCwWHg3/SuInY/Qyf8LQ4CqbE8OdiSg%3D</ThumbnailUrl>
