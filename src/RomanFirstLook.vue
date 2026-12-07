@@ -1845,9 +1845,8 @@ setComparisonsWtml(comparisonsWtml);
 const showTour = ref(false);
 const objectsOfInterest = orderedTourNames.map((name) => tourParts[name].objectsOfInterest);
 // Once a visitor has been through a tour to its end, Next and Back pass over the steps that show how to use the app
-// (TourSetup.instructional), in every tour, now and on later visits (remembered as the hints are, seenBefore)
-const INSTRUCTIONS_SEEN_KEY = "roman-first-look-instructions-seen";
-const instructionsSeen = ref(seenBefore(INSTRUCTIONS_SEEN_KEY));
+// (TourSetup.instructional), in every tour, for the rest of this visit (not stored: a reload shows them again)
+const instructionsSeen = ref(false);
 const tours = orderedTourNames.map((name, index) =>
   useTour<TourStepOptions, TourSetup>({
     steps: tourParts[name].create(wtmls[index]),
@@ -2071,7 +2070,6 @@ const onLastTourStep = computed(() => {
 watch(onLastTourStep, (last) => {
   if (last && showTour.value) {
     instructionsSeen.value = true;
-    rememberSeen(INSTRUCTIONS_SEEN_KEY);
   }
 });
 
