@@ -159,7 +159,7 @@
         <ul class="text-list">
           <li v-if="imagesLoaded.every((loaded) => loaded)">
             <strong>{{ touchscreen ? "Tap " : "Click " }}</strong>
-             <font-awesome-icon
+            <font-awesome-icon
               class="button-icon"
               icon="images"
               title="Pick Image"
@@ -271,7 +271,48 @@
           <p>Jonathan Carifio</p>
           <p>David Weigel</p>
           <p>Peter Williams</p>
-
+          
+          <details class="image-credits">
+            <summary><h3>Roman Image Credits</h3></summary>
+            <ul>
+              <li>
+                <p>
+                  <open-in-new href="https://science.nasa.gov/asset/roman/carina-nebula-complex/">Carina Nebula Complex</open-in-new><br>
+                  Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
+                </p>
+              </li>
+              <li>
+                <p>
+                  <open-in-new href="https://science.nasa.gov/asset/roman/fornax-a/">Fornax A</open-in-new><br>
+                  Image: NASA, STScI, Caltech/IPAC; Image Processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
+                </p>
+              </li>
+              <li>
+                <p>
+                  <open-in-new href="https://science.nasa.gov/asset/roman/abell-3128/">Abell 3128</open-in-new><br>
+                  Image: NASA, Caltech/IPAC, STScI; Image Processing: Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Joseph DePasquale (STScI), Dario Fadda (STScI), Vihang Mehta (Caltech/IPAC), Maxime Rizzo (NASA-GSFC)
+                </p>
+              </li>
+              <li>
+                <p>
+                  <open-in-new href="https://science.nasa.gov/asset/roman/galactic-center/">Galactic Center</open-in-new><br>
+                  Image: NASA, STScI, Caltech/IPAC; Image Processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
+                </p>
+              </li>
+              <li>
+                <p>
+                  <open-in-new href="https://science.nasa.gov/asset/roman/orion-nebula/">Orion Nebula</open-in-new><br>
+                  Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
+                </p>
+              </li>
+              <li>
+                <p>
+                  <open-in-new href="https://science.nasa.gov/asset/roman/large-magellanic-cloud/">Large Magellanic Cloud</open-in-new><br>
+                  Image: NASA, STScI, Caltech/IPAC; Image Processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC), Rachel Akeson (Caltech/IPAC), Andrea Bellini (STScI)
+                </p>
+              </li>
+            </ul>
+          </details>
         </div>
         <v-spacer class="end-spacer"></v-spacer>
       </v-col>
@@ -287,6 +328,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { supportsTouchscreen } from "@cosmicds/vue-toolkit";
+import OpenInNew from "./OpenInNew.vue";
 
 defineProps<{
   imagesLoaded: boolean[];
@@ -299,3 +341,20 @@ const emit = defineEmits<{
 
 const touchscreen = ref(supportsTouchscreen());
 </script>
+
+<style scoped lang="less">
+// more specific than TabbedSheet's `.tab-page details` margin, which would otherwise win
+.credits details.image-credits {
+  margin-top: 1.5em;
+}
+
+// a collapsible credits list: keep the heading on the same line as the disclosure triangle
+.credits summary {
+  cursor: pointer;
+
+  h3 {
+    display: inline;
+  }
+}
+
+</style>
