@@ -226,7 +226,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
   },
   {
     name: "Dusty Disk",
-    "view": { "raDeg": 83.79712015875964, "decDeg": -5.407338643128628, "zoomDeg": 0.024029057915782564, "rollDeg": 0 }, 
+    "view": { "raDeg": 83.79668364430256, "decDeg": -5.406565443537502,  "zoomDeg": 0.024029057915782564, "rollDeg": 0 }, 
     radius: 0.0015, // had to expand circle and zoom out because misalignment btw images means the hubble one falls outside the circle
     description: `The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within.
     
