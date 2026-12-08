@@ -1429,6 +1429,7 @@ import { copyPlace, zoomLevelForPlace } from "./wwt-hacks";
 function goToImageFromMenu(index: Mode) {
   visitorMovedCamera.value = true;
   updateTourImageTracking(index, mode.value);
+  updateImageListTracking(index);
   gotoMainImage(index, true);
 }
 
@@ -1820,7 +1821,6 @@ function updateTourImageTracking(newMode: Mode, oldMode: Mode) {
   const newImage = modeImages[newMode];
 
   const tourTime = tourTimer.getTotalTime();
-  console.log(oldImage);
   tourTimes[oldImage] = (tourTimes[oldImage] ?? 0) + tourTime;
   tourTimer.reset();
 
@@ -1829,7 +1829,16 @@ function updateTourImageTracking(newMode: Mode, oldMode: Mode) {
   imageTimer.reset();
 
   imageSelectedCounts[newImage] = (imageSelectedCounts[newImage] ?? 0) + 1;
-  console.log(imageTimes);
+}
+
+function updateImagePickerTracking(mode: Mode) {
+  const image = modeImages[mode];
+  imageSelectedPickerCounts[image] = (imageSelectedPickerCounts[image] ?? 0) + 1;
+}
+
+function updateImageListTracking(mode: Mode) {
+  const image = modeImages[mode];
+  imageSelectedListCounts[image] = (imageSelectedListCounts[image] ?? 0) + 1;
 }
 
 watch(opacity, store.setForegroundOpacity);
@@ -1893,6 +1902,8 @@ let tourComparisonImages: TrackingRecord<string[]> = {};
 let tourTimes: TrackingRecord<number> = {};
 let imageTimes: TrackingRecord<number> = {};
 let imageSelectedCounts: TrackingRecord<number> = {};
+let imageSelectedPickerCounts: TrackingRecord<number> = {};
+let imageSelectedListCounts: TrackingRecord<number> = {};
 
 const tourStepIDs = tours.map(tour => tour.stepID);
 tourStepIDs.forEach((idRef, index) => {
@@ -1917,6 +1928,8 @@ function resetTrackingData() {
   tourTimes = {};
   imageTimes = {};
   imageSelectedCounts = {};
+  imageSelectedPickerCounts = {};
+  imageSelectedListCounts = {};
 }
 
 function getTrackingData() {
@@ -1938,6 +1951,8 @@ function getTrackingData() {
     data[`tour_${img}_time_ms`] = tourTimes[t] ?? 0;
     data[`image_${img}_time_ms`] = imageTimes[t] ?? 0;
     data[`image_${img}_selected_count`] = imageSelectedCounts[t] ?? 0;
+    data[`image_${img}_selected_picker_count`] = imageSelectedPickerCounts[t] ?? 0;
+    data[`image_${img}_selected_list_count`] = imageSelectedListCounts[t] ?? 0;
   }
 
   return data;
@@ -2607,6 +2622,7 @@ function pickImage(index: number) {
   showTour.value = false;
   // and what the last tour's steps put up (the controls box, the slider, the fields of view) goes too
   resetForTour();
+  updateImagePickerTracking(index);
   mode.value = index;
   // its tour starts from the intro when the tour button next opens it
   restartTour = true;
