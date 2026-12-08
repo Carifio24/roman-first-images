@@ -19,9 +19,11 @@
       >https://www.nasa.gov/live</a>, 3:30pm ET.
     </li>
     <li>
-      <!-- TODO: the domecast link, when we have it -->
-
-      Catch the live domecast from the INTUITIVE Planetarium at the U.S. Space and Rocket Center, 8:00pm ET. Link coming soon!
+      Catch the live domecast from the INTUITIVE Planetarium at the U.S. Space and Rocket Center, 8:00pm ET. <a
+        href="https://youtube.com/live/pOMsWtjWYOU?feature=share"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Live YouTube Link</a>
     </li>
   </ul>
   <v-container
