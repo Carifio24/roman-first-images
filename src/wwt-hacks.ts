@@ -244,6 +244,15 @@ function wwtSmallestFov() {
   return Math.min(fovW, fovH);
 }
 
+function wwtFovH() {
+  return WWTControl.singleton.renderContext.get_fovAngle();
+}
+
+function wwtFovW() {
+  const renderContext = WWTControl.singleton.renderContext;
+  return renderContext.get_fovAngle() * renderContext.width / renderContext.height;
+}
+
 function wwtLargestFov() {
   const renderContext = WWTControl.singleton.renderContext;
   const fovH = renderContext.get_fovAngle();
@@ -252,7 +261,20 @@ function wwtLargestFov() {
 }
 
 export function objectInView(object: ObjectOfInterest, paddingFactor=1.25): boolean {
-  console.log(WWTControl.singleton);
+
+  const store = engineStore();
+  const renderContext = WWTControl.singleton.renderContext;
+  const objectCenterScreen = store.findScreenPointForRADec({
+    ra: object.view.raDeg,
+    dec: object.view.decDeg,
+  });
+
+  const inX = objectCenterScreen.x >= 0 && objectCenterScreen.x <= renderContext.width;
+  const inY = objectCenterScreen.y >= 0 && objectCenterScreen.y <= renderContext.height;
+  if (inX && inY) {
+    return true;
+  }
+
   let r = 0;
   if (object.labelRadius) { r = 1.6 * object.labelRadius; }
   if (object.radius) { r = Math.max(r, object.radius); }
@@ -262,10 +284,8 @@ export function objectInView(object: ObjectOfInterest, paddingFactor=1.25): bool
   }
   r *= paddingFactor;
 
-  const store = engineStore();
   const dist = R2D * distance(store.raRad, store.decRad, object.view.raDeg * D2R, object.view.decDeg * D2R);
-  const currentFov = wwtLargestFov();
-  console.log(dist, 2 * r, currentFov);
+  const fov = !(inX || inY) ? wwtLargestFov() : (inX ? wwtFovH() : wwtFovW());
 
-  return dist < Math.max(2 * r, currentFov);
+  return dist < Math.max(2 * r, fov);
 }
