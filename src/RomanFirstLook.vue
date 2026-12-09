@@ -971,7 +971,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { useBrightnessContrast } from "./composables/useBrightnessContrast";
-import { isTileBigEnough, patchSlewMover, objectInView } from "./wwt-hacks";
+import { isTileBigEnough, patchSlewMover, placeInView } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
 type SheetType = "text" | "video";
@@ -1764,7 +1764,7 @@ function onMove() {
   let index = -1;
   let nearest = Infinity;
   topLevelPlaces.forEach((place, i) => {
-    if (!itemInView(place)) {
+    if (!placeInView(place)) {
       return;
     }
     const dist = distanceFromCenter(place);
@@ -2205,17 +2205,6 @@ function onScreen(object: ObjectOfInterest): boolean {
   const point = store.findScreenPointForRADec({ ra: object.view.raDeg, dec: object.view.decDeg });
   return checkPointContainedByDiv(point, mainContent.value?.getBoundingClientRect() ?? null);
 }
-watch([raRad, decRad, zoomDeg, showLabels], () => {
-  const object = selectedObject.value;
-  if (object == null) {
-    return;
-  }
-  const viewDoesntMatch = atTopLevel.value || !objectInView(object);
-  const cameraMovedAway = visitorMovedCamera.value && viewDoesntMatch;
-  if (!showLabels.value || cameraMovedAway) {
-    dismissSelectedObject();
-  }
-});
 
 // opened from a label with the tour closed, the sheet closes again (fading out); in the tour, the sheet goes back
 // to the step's text, without re-running the step, whose camera move would undo the user's own. The comparison up

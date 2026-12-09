@@ -260,32 +260,43 @@ function wwtLargestFov() {
   return Math.max(fovW, fovH);
 }
 
-export function objectInView(object: ObjectOfInterest, paddingFactor=1.25): boolean {
-
+function pointInXY(raDeg: number, decDeg: number): [boolean, boolean] {
   const store = engineStore();
   const renderContext = WWTControl.singleton.renderContext;
-  const objectCenterScreen = store.findScreenPointForRADec({
-    ra: object.view.raDeg,
-    dec: object.view.decDeg,
-  });
+  const centerScreen = store.findScreenPointForRADec({ ra: raDeg, dec: decDeg });
+  const inX = centerScreen.x >= 0 && centerScreen.x <= renderContext.width;
+  const inY = centerScreen.y >= 0 && centerScreen.y <= renderContext.height;
+  return [inX, inY];
+}
 
-  const inX = objectCenterScreen.x >= 0 && objectCenterScreen.x <= renderContext.width;
-  const inY = objectCenterScreen.y >= 0 && objectCenterScreen.y <= renderContext.height;
+export function inView(raDeg: number, decDeg: number, radius: number, paddingFactor=1.25): boolean {
+  const store = engineStore();
+
+  const [inX, inY] = pointInXY(raDeg, decDeg);
   if (inX && inY) {
     return true;
   }
 
-  let r = 0;
-  if (object.labelRadius) { r = 1.6 * object.labelRadius; }
-  if (object.radius) { r = Math.max(r, object.radius); }
-  if (r == 0) {
-    r = Math.max(r, object.view.zoomDeg / 12);
-    if (object.view.widthDeg) { r = Math.max(r, object.view.widthDeg / 12); }
-  }
-  r *= paddingFactor;
-
-  const dist = R2D * distance(store.raRad, store.decRad, object.view.raDeg * D2R, object.view.decDeg * D2R);
+  const dist = R2D * distance(store.raRad, store.decRad, raDeg * D2R, decDeg * D2R);
   const fov = !(inX || inY) ? wwtLargestFov() : (inX ? wwtFovH() : wwtFovW());
 
-  return dist < Math.max(2 * r, fov);
+  return dist < Math.max(2 * radius, fov);
+}
+
+export function placeInView(place: Place, paddingFactor=1.25): boolean {
+  const radius = place.get_zoomLevel() / 12;
+  return inView(place.get_RA() * 15, place.get_dec(), radius, paddingFactor);
+}
+
+export function objectInView(object: ObjectOfInterest, paddingFactor=1.25): boolean {
+  let radius = 0;
+  if (object.labelRadius) { radius = 1.6 * object.labelRadius; }
+  if (object.radius) { radius = Math.max(radius, object.radius); }
+  if (radius == 0) {
+    radius = Math.max(radius, object.view.zoomDeg / 12);
+    if (object.view.widthDeg) { radius = Math.max(radius, object.view.widthDeg / 12); }
+  }
+  radius *= paddingFactor;
+
+  return inView(object.view.raDeg, object.view.decDeg, radius, paddingFactor);
 }
