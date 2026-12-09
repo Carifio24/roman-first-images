@@ -266,6 +266,7 @@ const slots = defineSlots<{
     </slot>
     <span
       v-if="showClose"
+      class="wwt-tracked-content-close-container"
     >
       <slot
         name="close"
@@ -321,10 +322,14 @@ const slots = defineSlots<{
   transform: translate(-50%, -50%);
 }
 
-.wwt-tracked-close-btn {
+.wwt-tracked-content-close-container {
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: calc(-0.75em - 8px);
+  right: calc(-1em - 8px);
+  width: max-content;
+}
+
+.wwt-tracked-close-btn {
   width: 16px;
   height: 16px;
   border-radius: 50%;
