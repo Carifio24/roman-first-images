@@ -586,7 +586,7 @@
               <tour-sheet
                 :key="mode"
                 :tour="currentTour"
-                  :class="[selectedObject ? 'object-selected' : 'tour-step-selected', { 'object-out-of-view':
+                :class="[selectedObject ? 'object-selected' : 'tour-step-selected', { 'object-out-of-view':
                   selectedObject && !selectedObjectInView }]"
                 :show-breadcrumbs="!selectedObject"
                 :hide-next="onPage"
@@ -619,9 +619,9 @@
                         <div class="selected-object-header">
                           <h3>{{ selectedObject.name }}</h3>
                           <v-btn
-                           v-if="selectedObject && !selectedObjectInView"
-                           density="compact"
-                           @click="selectObject(selectedObject)"
+                            v-if="selectedObject && !selectedObjectInView"
+                            density="compact"
+                            @click="selectObject(selectedObject)"
                           >
                             Recenter Object
                           </v-btn>
@@ -797,6 +797,7 @@
         id="drawer-grab"
         v-touch="{ up: expandDrawer, down: collapseDrawer }"
         type="button"
+        :class="[{'object-out-of-view': selectedObject && !selectedObjectInView}]"
         :aria-label="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
         :title="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
         @click="toggleDrawerCollapsed"
@@ -3570,6 +3571,10 @@ h4 {
     height: 3px;
     border-radius: 100px;
     background: rgb(var(--v-theme-secondary));
+  }
+
+  &.object-out-of-view {
+    background: #616161;
   }
 }
 
