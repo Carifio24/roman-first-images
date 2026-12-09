@@ -971,7 +971,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { useBrightnessContrast } from "./composables/useBrightnessContrast";
-import { isTileBigEnough, patchSlewMover } from "./wwt-hacks";
+import { isTileBigEnough, patchSlewMover, objectInView } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
 type SheetType = "text" | "video";
@@ -1760,6 +1760,14 @@ function onMove() {
     return;
   }
 
+  if (selectedObject.value) {
+    // console.log(objectInView(selectedObject.value));
+  }
+  if (selectedObject.value && !objectInView(selectedObject.value)) {
+    console.log("Object no longer in view!");
+    selectedObject.value = null;
+  }
+
   // of the images in view, the main one is the one whose center is nearest the center of the view
   let index = -1;
   let nearest = Infinity;
@@ -2083,7 +2091,6 @@ function resetForTour() {
 // closing the tour takes down whatever it put up
 function cleanupTour() {
   showComparison(null);
-  selectedObject.value = null;
   hideTourFootprints();
 }
 
@@ -2120,14 +2127,14 @@ function toggleTour() {
   if (buttonDisabled("tour")) {
     return;
   }
-  if (showTextSheet.value) {
-    sheet.value = null;
-    showTour.value = true;
-    return;
-  }
   if (selectedObject.value) {
     exploring.value = false;
     back();
+    showTour.value = true;
+    return;
+  }
+  if (showTextSheet.value) {
+    sheet.value = null;
     showTour.value = true;
     return;
   }

@@ -4,8 +4,8 @@
 import { Place, CameraParameters, RenderContext, Tile, WWTControl } from "@wwtelescope/engine";
 import { Classification, ImageSetType, SolarSystemObjects } from "@wwtelescope/engine-types";
 import { engineStore } from "@wwtelescope/engine-pinia";
-import { D2R, R2D } from "@wwtelescope/astro";
-import type { MainImageFit, View } from "./tour/tourActions";
+import { D2R, R2D, distance } from "@wwtelescope/astro";
+import type { MainImageFit, ObjectOfInterest, View } from "./tour/tourActions";
 
 declare global {
   interface Window {
@@ -235,4 +235,19 @@ export function zoomLevelForView(view: Pick<View, "zoomDeg" | "widthDeg" | "port
 
 export function viewForOrientation(view: View): View {
   return { ...view, zoomDeg: zoomLevelForView(view) };
+}
+
+export function objectInView(object: ObjectOfInterest, fraction=1.25): boolean {
+  let r = 0;
+  if (object.labelRadius) { r = 1.6 * fraction * object.labelRadius; }
+  if (object.radius) { r = Math.max(r, fraction * object.radius); }
+  if (r == 0) {
+    r = Math.max(r, fraction * object.view.zoomDeg / 12);
+    if (object.view.widthDeg) { r = Math.max(r, fraction * object.view.widthDeg / 12); }
+  }
+
+  const store = engineStore();
+  const dist = distance(store.raRad, store.decRad, object.view.raDeg * D2R, object.view.decDeg * D2R);
+
+  return dist < r;
 }
