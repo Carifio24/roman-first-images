@@ -1760,14 +1760,6 @@ function onMove() {
     return;
   }
 
-  if (selectedObject.value) {
-    // console.log(objectInView(selectedObject.value));
-  }
-  if (selectedObject.value && !objectInView(selectedObject.value)) {
-    console.log("Object no longer in view!");
-    selectedObject.value = null;
-  }
-
   // of the images in view, the main one is the one whose center is nearest the center of the view
   let index = -1;
   let nearest = Infinity;
@@ -2215,7 +2207,12 @@ function onScreen(object: ObjectOfInterest): boolean {
 }
 watch([raRad, decRad, zoomDeg, showLabels], () => {
   const object = selectedObject.value;
-  if (object && (!showLabels.value || (visitorMovedCamera.value && (atTopLevel.value || !onScreen(object))))) {
+  if (object == null) {
+    return;
+  }
+  const viewDoesntMatch = atTopLevel.value || !objectInView(object);
+  const cameraMovedAway = visitorMovedCamera.value && viewDoesntMatch;
+  if (!showLabels.value || cameraMovedAway) {
     dismissSelectedObject();
   }
 });
@@ -2226,7 +2223,6 @@ watch([raRad, decRad, zoomDeg, showLabels], () => {
 function dismissSelectedObject() {
   if (exploring.value) {
     showTour.value = false;
-    return;
   }
   showComparison(null);
   selectedObject.value = null;

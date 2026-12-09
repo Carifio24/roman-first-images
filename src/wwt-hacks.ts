@@ -237,17 +237,35 @@ export function viewForOrientation(view: View): View {
   return { ...view, zoomDeg: zoomLevelForView(view) };
 }
 
-export function objectInView(object: ObjectOfInterest, fraction=1.25): boolean {
+function wwtSmallestFov() {
+  const renderContext = WWTControl.singleton.renderContext;
+  const fovH = renderContext.get_fovAngle();
+  const fovW = fovH * renderContext.width / renderContext.height;
+  return Math.min(fovW, fovH);
+}
+
+function wwtLargestFov() {
+  const renderContext = WWTControl.singleton.renderContext;
+  const fovH = renderContext.get_fovAngle();
+  const fovW = fovH * renderContext.width / renderContext.height;
+  return Math.max(fovW, fovH);
+}
+
+export function objectInView(object: ObjectOfInterest, paddingFactor=1.25): boolean {
+  console.log(WWTControl.singleton);
   let r = 0;
-  if (object.labelRadius) { r = 1.6 * fraction * object.labelRadius; }
-  if (object.radius) { r = Math.max(r, fraction * object.radius); }
+  if (object.labelRadius) { r = 1.6 * object.labelRadius; }
+  if (object.radius) { r = Math.max(r, object.radius); }
   if (r == 0) {
-    r = Math.max(r, fraction * object.view.zoomDeg / 12);
-    if (object.view.widthDeg) { r = Math.max(r, fraction * object.view.widthDeg / 12); }
+    r = Math.max(r, object.view.zoomDeg / 12);
+    if (object.view.widthDeg) { r = Math.max(r, object.view.widthDeg / 12); }
   }
+  r *= paddingFactor;
 
   const store = engineStore();
-  const dist = distance(store.raRad, store.decRad, object.view.raDeg * D2R, object.view.decDeg * D2R);
+  const dist = R2D * distance(store.raRad, store.decRad, object.view.raDeg * D2R, object.view.decDeg * D2R);
+  const currentFov = wwtLargestFov();
+  console.log(dist, 2 * r, currentFov);
 
-  return dist < r;
+  return dist < Math.max(2 * r, currentFov);
 }
