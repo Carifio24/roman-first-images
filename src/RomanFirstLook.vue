@@ -2083,6 +2083,7 @@ function resetForTour() {
 // closing the tour takes down whatever it put up
 function cleanupTour() {
   showComparison(null);
+  selectedObject.value = null;
   hideTourFootprints();
 }
 
@@ -2119,14 +2120,14 @@ function toggleTour() {
   if (buttonDisabled("tour")) {
     return;
   }
-  if (selectedObject.value) {
-    exploring.value = false;
-    back();
+  if (showTextSheet.value) {
+    sheet.value = null;
     showTour.value = true;
     return;
   }
-  if (showTextSheet.value) {
-    sheet.value = null;
+  if (selectedObject.value) {
+    exploring.value = false;
+    back();
     showTour.value = true;
     return;
   }
