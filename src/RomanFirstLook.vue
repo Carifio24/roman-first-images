@@ -586,7 +586,8 @@
               <tour-sheet
                 :key="mode"
                 :tour="currentTour"
-                :class="[selectedObject ? 'object-selected' : 'tour-step-selected']"
+                  :class="[selectedObject ? 'object-selected' : 'tour-step-selected', { 'object-out-of-view':
+                  selectedObject && !selectedObjectInView }]"
                 :show-breadcrumbs="!selectedObject"
                 :hide-next="onPage"
                 :hide-previous="onPage"
@@ -615,7 +616,16 @@
                       #default
                     >
                       <div class="selected-object-card">
-                        <h3>{{ selectedObject.name }}</h3>
+                        <div class="selected-object-header">
+                          <h3>{{ selectedObject.name }}</h3>
+                          <v-btn
+                           v-if="selectedObject && !selectedObjectInView"
+                           density="compact"
+                           @click="selectObject(selectedObject)"
+                          >
+                            Recenter Object
+                          </v-btn>
+                        </div>
                         <p
                           v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/)"
                           :key="index"
@@ -986,7 +996,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { useBrightnessContrast } from "./composables/useBrightnessContrast";
-import { isTileBigEnough, patchSlewMover, placeInView } from "./wwt-hacks";
+import { isTileBigEnough, objectInView, patchSlewMover, placeInView } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
 type SheetType = "text" | "video";
@@ -1775,6 +1785,8 @@ function onMove() {
     return;
   }
 
+  selectedObjectInView.value = (selectedObject.value !== null) && objectInView(selectedObject.value);
+
   // of the images in view, the main one is the one whose center is nearest the center of the view
   let index = -1;
   let nearest = Infinity;
@@ -2151,6 +2163,7 @@ function toggleTour() {
 
 // a clicked object of interest takes over the tour sheet, opening it if needed
 const selectedObject = ref<ObjectOfInterest | null>(null);
+const selectedObjectInView = ref<boolean>(false);
 // an object's comparisons, one key or several, as a list
 function objectComparisons(object: ObjectOfInterest | null) {
   const keys = object?.comparisons ?? [];
@@ -4194,5 +4207,23 @@ h4 {
   // Use John's glass concept but apply to dark background to visually associate with buttons and so white text is still readable when image behind is very bright.
   background: rgba(var(--v-theme-surface), 0.55);
   backdrop-filter: blur(10px);
+
+  & .selected-object-header {
+    display: inline;
+    align-content: center;
+
+    .v-btn {
+      margin: 0;
+      margin-left: 10px;
+    }
+  }
+
+  & h3 {
+    display: inline;
+  }
+
+  &.object-out-of-view {
+    background: #616161;
+  }
 }
 </style>
