@@ -238,9 +238,15 @@
           @click="handleSelection(place, 'click')"
           @dblclick="handleSelection(place, 'dblclick')"
         >
-          <span class="tracked-places top-level-place">
-            {{ place.get_name() }}
-          </span>
+          <template #default="{ onClick, onDoubleClick }">
+            <span
+              @click="onClick"
+              @dblclick="onDoubleClick"
+              class="tracked-places top-level-place"
+            >
+              {{ place.get_name() }}
+            </span>
+          </template>
         </wwt-tracked-content>
 
         <!-- offset-radius is turned into pixels at half scale (useTrackedElements divides by 2), so labelRadius, in true
@@ -253,21 +259,28 @@
           :offset-radius="object.labelRadius !== undefined ? 2 * object.labelRadius : 1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
           :offset-theta="object.labelTheta ?? -30"
           :name="object.name"
-          :visible="showLabels && !atTopLevel && !selectedObject"
+          :visible="showLabels && !atTopLevel && (!selectedObject || selectedObject.name === object.name)"
+          :show-close="selectedObject?.name === object.name"
           @click="selectObject(object)"
+          @close="dismissSelectedObject"
         >
-          <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
-          <span
-            class="tracked-places"
-            :class="{ 'is-active': selectedObject?.name === object.name }"
-          >
-            {{ object.name }}
-            <font-awesome-icon
-              v-if="objectComparisons(object).length"
-              :icon="objectComparisons(object).length > 1 ? 'images' : 'image'"
-              size="xs"
-            />
-          </span>
+          <template #default="{ onClick, onDoubleClick }">
+            <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
+            <span
+              class="tracked-places"
+              :class="{ 'is-active': selectedObject?.name === object.name }"
+              @click="onClick"
+              @dblclick="onDoubleClick"
+            >
+              {{ object.name }}
+              <font-awesome-icon
+                v-if="objectComparisons(object).length"
+                :icon="objectComparisons(object).length > 1 ? 'images' : 'image'"
+                size="xs"
+              />
+            </span>
+          </template>
+
         </wwt-tracked-content>
 
         <splash-screen
@@ -3057,7 +3070,6 @@ button:focus-visible,
 }
 
 .tracked-places {
-  width: max-content;
   font-size: 0.8em;
   padding: 0.25em 0.5em;
   background: rgba(var(--v-theme-roman-dark-navy), 0.8);
@@ -3067,7 +3079,7 @@ button:focus-visible,
   border-radius: 9999px;
   // transform: translate(-50%, -50%); // center on the point
   transform: translateY(-50%) translateX(1.5em);
-  position: absolute;
+  white-space: nowrap;
 }
 
 .tracked-places:hover {
