@@ -76,7 +76,7 @@ const parent = ref<HTMLElement | null>(null);
 const trackedElement = ref<TrackedHTMLElement | null>(null);
 
 const closeLabel = computed(() => {
-  if (!props.showClose) { return null };
+  if (!props.showClose) { return null; };
   if (typeof props.closeLabel === "string") { return props.closeLabel; }
   return props.closeLabel(props.name);
 });
@@ -256,13 +256,13 @@ const slots = defineSlots<{
       :on-click="onClick"
       :on-double-click="onDoubleClick"
     >
-      <span
+      <button
         :class="['default-wwt-tracked-content-content', { debug: debug }]"
         @click="onClick"
         @dblclick="onDoubleClick"
       >
-      {{ name }}
-      </span>
+        {{ name }}
+      </button>
     </slot>
     <span
       v-if="showClose"
@@ -277,7 +277,7 @@ const slots = defineSlots<{
       >
         <button
           class="wwt-tracked-close-btn"
-          aria-label="closeLabel"
+          :aria-label="closeLabel ?? 'Close'"
           @click="emit('close')"
         >&times;</button>
       </slot>

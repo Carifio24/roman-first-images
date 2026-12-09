@@ -159,7 +159,7 @@
         <ul class="text-list">
           <li v-if="imagesLoaded.every((loaded) => loaded)">
             <strong>{{ touchscreen ? "Tap " : "Click " }}</strong>
-             <font-awesome-icon
+            <font-awesome-icon
               class="button-icon"
               icon="images"
               title="Pick Image"

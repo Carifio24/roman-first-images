@@ -239,13 +239,14 @@
           @dblclick="handleSelection(place, 'dblclick')"
         >
           <template #default="{ onClick, onDoubleClick }">
-            <span
+            <button
+              class="tracked-places top-level-place"
+              @keydown.enter="onClick"
               @click="onClick"
               @dblclick="onDoubleClick"
-              class="tracked-places top-level-place"
             >
               {{ place.get_name() }}
-            </span>
+            </button>
           </template>
         </wwt-tracked-content>
 
@@ -266,9 +267,10 @@
         >
           <template #default="{ onClick, onDoubleClick }">
             <!-- compared by name: selectedObject holds a reactive copy, so it's never === object -->
-            <span
+            <button
               class="tracked-places"
               :class="{ 'is-active': selectedObject?.name === object.name }"
+              @keydown.enter="onClick"
               @click="onClick"
               @dblclick="onDoubleClick"
             >
@@ -278,7 +280,7 @@
                 :icon="objectComparisons(object).length > 1 ? 'images' : 'image'"
                 size="xs"
               />
-            </span>
+            </button>
           </template>
 
         </wwt-tracked-content>
