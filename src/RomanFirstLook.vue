@@ -139,6 +139,14 @@
               </span>
             </template>
           </v-checkbox>
+          <v-checkbox
+            v-model="showCoordinates"
+            class="options-coordinates"
+            color="gray"
+            label="Coordinates"
+            hide-details
+            density="compact"
+          ></v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
         <v-checkbox
@@ -474,15 +482,16 @@
           id="bottom-content"
           v-hide="hideUI"
         >
+          <coordinate-readout
+            v-if="showCoordinates"
+            :orientation="barLayout ? 'row' : 'column'"
+          ></coordinate-readout>
           <scalebar
             :width="1920"
             :breakpoints="breakpoints"
             :visible="showScalebar && !zooming"
             class="scalebar"
           ></scalebar>
-          <coordinate-readout
-            v-if="showCoordinates"
-          ></coordinate-readout>
           <!-- no infobox: an object's card only shows once its label is clicked (selectObject), in the tour sheet -->
           <!-- the opacity slider, then the image credit, sit to the left of the logos -->
           <div id="credit-row">
@@ -3246,6 +3255,17 @@ button:focus-visible,
   #body-logos {
     margin-right: -1rem;
   }
+}
+
+.coordinates {
+  font-size: 10pt;
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+}
+
+#app.bottom-drawer-open .coordinates {
+  bottom: 47px;
 }
 
 // clear the floating tour at the bottom left: its 1rem inset plus 0.25rem margin, its width, then a 1rem gap

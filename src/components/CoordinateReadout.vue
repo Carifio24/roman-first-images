@@ -5,13 +5,13 @@
     :zoom-deg="zoomDeg"
   >
    <div
-      class="coordinates"
-      class="info-box"
+      class="coordinates info-box"
+      :style="cssVars"
     >
       <div class="coordinates-content">
         <span class="coordinate-item">RA: {{ raDisplay }}</span>
         <span class="coordinate-item">Dec: {{ decDisplay }}</span>
-        <span class="coordinate-item">FOV: {{ fovDisplay }}</span>
+        <span v-if="showFov" class="coordinate-item">FOV: {{ fovDisplay }}</span>
       </div>
     </div>
   </slot>
@@ -25,11 +25,19 @@ import { engineStore } from "@wwtelescope/engine-pinia";
 
 interface Props {
   decimalCoordinates?: boolean;
+  showFov?: boolean;
+  orientation?: "row" | "column",
 }
 
 const props = withDefaults(defineProps<Props>(), {
   decimalCoordinates: false,
+  showFov: false,
+  orientation: "row",
 });
+
+const cssVars = computed(() => ({
+  "--orientation": props.orientation,
+}));
 
 const store = engineStore();
 const { raRad, decRad, zoomDeg } = storeToRefs(store);
@@ -67,6 +75,7 @@ const fovDisplay = computed(() => {
     row-gap: 0.25rem;
     font-family: monospace;
     justify-content: center;
+    flex-direction: var(--orientation);
   }
 
   .coordinate-item {
