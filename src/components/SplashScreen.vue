@@ -6,21 +6,14 @@
     opacity="0.95"
     scrim="background-darker-navy"
     :style="cssVars"
+    persistent
   >
     <focus-trap>
       <div
         id="splash-screen"
-        v-click-outside="closeSplashScreen"
         :style="cssVars"
       >
         <div id="first-splash-row">
-          <font-awesome-icon
-            id="close-splash-button"
-            icon="xmark"
-            tabindex="0"
-            @click="closeSplashScreen"
-            @keyup.enter="closeSplashScreen"
-          />
           <div
             id="splash-screen-text"
             class="mb-2"
@@ -49,17 +42,30 @@
                 src="@/assets/Roman-insignia-white.png"
               />
             </a>
-            <v-btn
-              class="splash-get-started"
-              :density="$vuetify.display.xs ? 'compact' : 'default'"
-              :size="$vuetify.display.xs ? 'large' : 'x-large'"
-              variant="elevated"
-              rounded="lg"
-              @click="closeSplashScreen"
-              @keyup.enter="closeSplashScreen"
-            >
-              Let's go!
-            </v-btn>
+            <div class="splash-buttons">
+              <v-btn
+                class="splash-select"
+                :density="$vuetify.display.xs ? 'compact' : 'default'"
+                :size="$vuetify.display.xs ? 'large' : 'x-large'"
+                variant="elevated"
+                rounded="lg"
+                @click="closeSplashScreen('explore')"
+                @keyup.enter="closeSplashScreen('explore')"
+              >
+                Let me Explore!
+              </v-btn>
+              <v-btn
+                class="splash-select"
+                :density="$vuetify.display.xs ? 'compact' : 'default'"
+                :size="$vuetify.display.xs ? 'large' : 'x-large'"
+                variant="elevated"
+                rounded="lg"
+                @click="closeSplashScreen('tour')"
+                @keyup.enter="closeSplashScreen('tour')"
+              >
+                Take a Tour!
+              </v-btn>
+            </div>
             <!-- <credit-logos
               id="splash-screen-credit-logos"
               logo-size="2rem"
@@ -126,6 +132,8 @@ export interface Props {
   highlightColor?: string;
 }
 
+type ModeSelection = "tour" | "explore";
+
 const props = withDefaults(defineProps<Props>(), {
   cssVars: () => ({}),
 });
@@ -138,7 +146,9 @@ const cssVars = computed(() => {
   };
 });
 
-const emits = defineEmits(["close"]);
+const emits = defineEmits<{
+  close: [selection: ModeSelection];
+}>();
 
 const showSplashScreen = defineModel<boolean>({ default: true });
 const splash = new URLSearchParams(window.location.search).get("splash")?.toLowerCase() !== "false";
@@ -146,9 +156,9 @@ if (!splash) {
   showSplashScreen.value = false;
 }
 
-function closeSplashScreen() {
+function closeSplashScreen(selection: ModeSelection) {
   showSplashScreen.value = false;
-  emits("close");
+  emits("close", selection);
 }
 </script>
 
@@ -245,7 +255,13 @@ function closeSplashScreen() {
     line-height: 130%;
   }
 
-  .splash-get-started {
+  .splash-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .splash-select {
     border: 2px solid rgb(var(--v-theme-roman-secondary-blue));
     background-color: rgb(var(--v-theme-background-darker-navy));
     color: rgb(var(--v-theme-roman-light-cyan));
@@ -291,7 +307,7 @@ function closeSplashScreen() {
     row-gap: 0.5rem;
     margin-bottom: 1rem;
 
-    .splash-get-started {
+    .splash-select {
       margin-top: 0;
     }
 
@@ -309,7 +325,7 @@ function closeSplashScreen() {
         grid-column: 1;
       }
 
-      .splash-get-started {
+      .splash-select {
         grid-column: 3;
         padding-inline: 10px;
         font-size: var(--default-font-size);
@@ -332,7 +348,7 @@ function closeSplashScreen() {
         grid-column: 2;
       }
 
-      .splash-get-started {
+      .splash-select {
         grid-column: 3;
         justify-self: center;
         // the logo PNG has ~7px of transparent padding on its right at 150px tall; shift the button
@@ -389,7 +405,7 @@ function closeSplashScreen() {
       line-height: 75%;
     }
 
-    .splash-get-started {
+    .splash-select {
       margin-bottom: 0;
     }
 
@@ -414,7 +430,7 @@ function closeSplashScreen() {
     display: flex;
     margin-inline: auto;
 
-    .splash-get-started {
+    .splash-select {
       margin-left: 0;
       translate: none;
     }

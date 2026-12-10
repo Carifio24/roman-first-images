@@ -289,7 +289,7 @@
           v-model="showSplashScreen"
           title="Roman's First Images"
           :css-vars="cssVars"
-          @close="closeSplashScreen"
+          @close="selection => closeSplashScreen(selection)"
         ></splash-screen>
 
         <wwt-loader v-model="isLoading" />
@@ -299,6 +299,7 @@
         <div id="top-content">
           <div
             id="left-buttons"
+            v-if="!(hideUI || barLayout)"
             v-hide="hideUI"
           >
             <!-- in the dock's order (Tour, Controls, About Image, Information, Pick Image); on phones and tablets
@@ -306,7 +307,6 @@
             <!-- not lit for an object's card opened with the tour closed (exploring): it shares the tour's sheet but
                  isn't the tour, and pressing the button then opens the tour -->
             <icon-button
-              v-if="!hideUI && !barLayout"
               :model-value="showTour && !showTextSheet && !exploring"
               class="sheet-toggle"
               :disabled="buttonDisabled('tour')"
@@ -322,7 +322,6 @@
             <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
                  turning into an X -->
             <icon-button
-              v-if="!hideUI && !barLayout"
               id="options-toggle"
               v-model="showOptions"
               class="sheet-toggle"
@@ -336,7 +335,6 @@
               size="1x"
             />
             <icon-button
-              v-if="!hideUI && !barLayout"
               :model-value="tellMeMoreOpen"
               class="sheet-toggle"
               :disabled="buttonDisabled('about-image')"
@@ -350,7 +348,6 @@
               @update:model-value="toggleTellMeMore"
             />
             <icon-button
-              v-if="!hideUI && !barLayout"
               id="info-icon"
               :model-value="generalInfoOpen"
               class="sheet-toggle"
@@ -365,7 +362,6 @@
               @update:model-value="toggleGeneralInfo"
             />
             <icon-button
-              v-if="!hideUI && !barLayout"
               v-model="showImagePicker"
               class="sheet-toggle"
               :disabled="buttonDisabled('images')"
@@ -1761,9 +1757,9 @@ const showVideoSheet = computed({
   This is convenient if there's any other logic that we want to run
   when the splash screen is closed
 */
-function closeSplashScreen() {
+function closeSplashScreen(selection: "tour" | "explore") {
   showSplashScreen.value = false;
-  showTour.value = startTour;
+  showTour.value = (selection === "tour");
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
