@@ -480,6 +480,9 @@
             :visible="showScalebar && !zooming"
             class="scalebar"
           ></scalebar>
+          <coordinate-readout
+            v-if="showCoordinates"
+          ></coordinate-readout>
           <!-- no infobox: an object's card only shows once its label is clicked (selectObject), in the tour sheet -->
           <!-- the opacity slider, then the image credit, sit to the left of the logos -->
           <div id="credit-row">
@@ -1225,6 +1228,7 @@ let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(true);
 const showLabels = ref(true);
+const showCoordinates = ref(false);
 // The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
 // someone ticks or unticks the circle themselves: from then on their choice stands.
 let circleChosenByUser = false;
