@@ -71,6 +71,18 @@
                 </template>
                 Let me explore
               </v-btn>
+              <!-- a button, as it opens a dialog rather than going anywhere; styled as a text link -->
+              <button
+                type="button"
+                class="splash-whats-new"
+                @click="showChanges = true"
+              >
+                <v-icon
+                  icon="mdi-creation"
+                  size="small"
+                />
+                <span>What's new</span>
+              </button>
             </div>
             <!-- <credit-logos
               id="splash-screen-credit-logos"
@@ -108,14 +120,53 @@
             >Nancy Grace Roman Space Telescope</a>.
           </span>
         </div>
+
+        <!-- rendered here, not teleported to the page's end (attach), so it's inside the focus trap, which would
+             otherwise block clicks on it. Closing it leaves the splash up: only the two buttons above close that -->
+        <v-dialog
+          v-model="showChanges"
+          :attach="true"
+          max-width="500px"
+        >
+          <v-card class="splash-changes-card">
+            <div class="splash-changes-title">
+              <h3>What's new</h3>
+              <font-awesome-icon
+                class="splash-changes-close"
+                icon="xmark"
+                size="lg"
+                tabindex="0"
+                role="button"
+                aria-label="Close What's new"
+                @click="showChanges = false"
+                @keyup.enter="showChanges = false"
+              />
+            </div>
+            <v-card-text class="pa-0">
+              <ul class="splash-changes-list">
+                <li
+                  v-for="change in changes"
+                  :key="change.date"
+                >
+                  <strong>{{ change.date }}</strong><br>
+                  <!-- eslint-disable-next-line vue/no-v-html -- our own text from changes.ts -->
+                  <span v-html="change.html"></span>
+                </li>
+              </ul>
+            </v-card-text>
+          </v-card>
+        </v-dialog>
       </div>
     </focus-trap>
   </v-overlay>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { FocusTrap } from "focus-trap-vue";
+import { changes } from "@/changes";
+
+const showChanges = ref(false);
 
 // in public/ (index.html's og:image uses it too); bound as a string so Vite doesn't
 // resolve it relative to this file, as it would a literal src="./preview.jpg"
@@ -183,19 +234,20 @@ function closeSplashScreen(selection: ModeSelection) {
   color: white;
 
   @media (max-width: 699px) {
-    max-height: 80vh;
+    max-height: 90vh;
     max-width: 90vw;
   }
 
   @media (min-width: 700px) {
-    max-height: 85vh;
+    max-height: 90vh;
     max-width: min(70vw, 800px);
   }
 
   justify-content: space-around;
   align-content: center;
-  padding-top: 2rem;
-  padding-bottom: 1rem;
+  // the same above the image and below the credits (the credits block has no bottom margin, to keep them equal)
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
   padding-inline: 2rem;
 
   border-radius: 30px;
@@ -248,10 +300,15 @@ function closeSplashScreen(selection: ModeSelection) {
     }
   }
 
+  // full width, but no taller than 40% of the screen; past that the picture narrows inside its box, keeping its
+  // shape, centered (object-fit). The box keeps width: 100%, as the text column takes its width from it.
+  // svh: the height with phone browsers' toolbars showing, so the cap doesn't grow when they hide
   #splash-preview {
     display: block;
     width: 100%;
     height: auto;
+    max-height: 40svh;
+    object-fit: contain;
   }
 
   #splash-screen-text {
@@ -266,6 +323,16 @@ function closeSplashScreen(selection: ModeSelection) {
     flex-direction: column;
     // the elevated buttons' shadow reaches ~3px below each one, so a smaller gap reads as touching
     gap: 10px;
+
+    // touchscreens: room to tap one button without hitting the other
+    @media (pointer: coarse) {
+      gap: 16px;
+    }
+
+    // desktop (wide, with a mouse or trackpad): a little more room than phones
+    @media (min-width: 600px) and (pointer: fine) {
+      gap: 14px;
+    }
   }
 
   .splash-select {
@@ -283,10 +350,74 @@ function closeSplashScreen(selection: ModeSelection) {
     // (the prepend slot) stays at the left edge and the label is centered in the rest
     grid-template-columns: max-content 1fr max-content;
 
-    // match the space after the icon to the space on the label's right (padding + 2px border), so the label is
-    // centered between the icon and the button's right edge; Vuetify's own icon gap is smaller, which put it ~3px left
+    // the space after the icon, set so the label's letters are centered between the icon's visible right edge and the
+    // inside of the right border. Measured on screenshots: at padding + 2px (the boxes matched) the letters sat ~2px
+    // right of that, as the icon's box is a little wider than its drawing; 4px less moves them the 2px back
     .v-btn__prepend {
-      margin-inline-end: calc(var(--splash-btn-pad) + 2px);
+      margin-inline-end: calc(var(--splash-btn-pad) - 2px);
+    }
+  }
+
+  .splash-whats-new {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    color: rgb(var(--v-theme-roman-light-cyan));
+    font-size: var(--default-font-size);
+
+    // the words only, not the icon
+    span {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    &:hover span {
+      text-decoration-thickness: 2px;
+    }
+
+    // touchscreens: more room above, so a tap aimed at the link doesn't land on the button over it
+    // (18px in all, with the buttons' 16px gap)
+    @media (pointer: coarse) {
+      margin-top: 2px;
+    }
+
+    // desktop: 16px in all, with the buttons' 14px gap
+    @media (min-width: 600px) and (pointer: fine) {
+      margin-top: 2px;
+    }
+  }
+
+  .splash-changes-card {
+    padding: 1rem;
+    border: 2px solid rgb(var(--v-theme-roman-secondary-blue));
+    background-color: rgb(var(--v-theme-background-darker-navy));
+    color: white;
+  }
+
+  .splash-changes-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+
+    h3 {
+      color: rgb(var(--v-theme-roman-light-cyan));
+    }
+  }
+
+  .splash-changes-close {
+    cursor: pointer;
+    padding: 0.25rem;
+    margin: -0.25rem;
+  }
+
+  .splash-changes-list {
+    padding-inline-start: 1.25em;
+    text-align: start;
+
+    li + li {
+      margin-top: 0.75rem;
     }
   }
 
@@ -308,7 +439,7 @@ function closeSplashScreen(selection: ModeSelection) {
 
   #splash-screen-acknowledgements {
     // margin-top: 3rem;
-    margin: clamp(0.5rem, 3vh, 3rem) auto;
+    margin: clamp(0.5rem, 3vh, 3rem) auto 0;
     font-size: calc(var(--default-font-size));
     line-height: calc(var(--default-line-height));
     width: 80%;
@@ -327,7 +458,9 @@ function closeSplashScreen(selection: ModeSelection) {
     justify-content: center;
     align-items: center;
     margin-inline: -12.5%;
-    margin-bottom: 1rem;
+    // padding, not margin, above: as the block's first child a top margin would merge into the block's own
+    padding-top: 0.75rem;
+    margin-bottom: 1.75rem;
 
     .splash-select {
       margin-top: 0;
