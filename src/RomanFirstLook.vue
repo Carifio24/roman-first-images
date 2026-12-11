@@ -454,7 +454,13 @@
               </v-list>
             </v-menu>
             <v-select
-              v-model="shownComparison"
+              :model-value="shownComparison"
+              @update:model-value="(comparison: ComparisonKey | null) => {
+                shownComparison = comparison;
+                if (comparison) {
+                  flyToAndFadeComparison(comparison, 1);
+                }
+              }"
               v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
               class="comparison-picker"
               :items="tellMeMoreComparisons"
@@ -465,6 +471,7 @@
               variant="outlined"
               hide-details
               clearable
+              bg-color="surface"
               :color="accentColor"
             >
               <template #item="{ props: itemProps, item }">
@@ -854,7 +861,6 @@
             value="tell-me-more"
           >
             <tell-me-more
-              v-model:selected="tellMeMoreComparison"
               :title="currentTourTitle"
               :place="topLevelPlaces[mode]"
             />
@@ -1886,7 +1892,7 @@ watch(opacity, store.setForegroundOpacity);
 // tour //
 import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
-import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest, flyToAndFadeComparison } from "./tour/tourActions";
 import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 
 // The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
@@ -2633,24 +2639,6 @@ const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
   }),
 );
 
-// the comparison over the main image, if Tell Me More offers it; picking one shows it and flies there. An object's
-// card goes, since the camera's leaving its label. Exploring, that closes the tour, whose cleanup (the showTour
-// watcher) takes down the comparison and stops the camera, so the comparison and the fly wait a tick for it.
-const tellMeMoreComparison = computed({
-  get: () => tellMeMoreComparisons.value.find((c) => c.key === shownComparison.value)?.key ?? null,
-  set: (key: ComparisonKey | null) => {
-    if (selectedObject.value) {
-      dismissSelectedObject();
-    }
-    nextTick(() => {
-      showComparison(key, true);
-      if (key) {
-        flyToComparison(key, 3);
-      }
-    });
-  },
-});
-
 const showImagePicker = ref(false);
 
 // set by switching images: the new image's tour starts from its intro whenever it next opens
@@ -3307,8 +3295,9 @@ button:focus-visible,
 #center-buttons {
   min-width: 2rem;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -4232,7 +4221,16 @@ h4 {
 }
 
 .comparison-picker {
-  width: fit-content;
+  width: 330px;
   pointer-events: auto;
+  flex-grow: 0;
+}
+
+.comparison-preview {
+  width: 3rem;
+  height: 2rem;
+  margin-right: 0.5rem;
+  border-radius: 3px;
+  flex: none;
 }
 </style>
