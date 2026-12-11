@@ -631,13 +631,11 @@
           >
             <tell-me-more
               v-model:selected="tellMeMoreComparison" v-model:comparison-opacity="comparisonOpacity"
+              v-model:alternate="alternateImageA"
+              :show-alternate="mode === 1 && mainImageInView"
               :title="currentTourTitle" :place="topLevelPlaces[mode]"
               :comparisons="tellMeMoreComparisons"
-              :alternate="mode === 1 && mainImageInView"
               :alternate-text="mode === 1 ? grismText : undefined"
-              @alternate="alternate => {
-                showAlternateImage(mode, alternate);
-              }"
             />
           </tab-page>
         </tabbed-sheet>
@@ -806,7 +804,6 @@ watch(showBrightnessContrast, (show) => {
 function showAlternateImage(mode: Mode, on: boolean) {
   if (mode !== 1) return;
   if (on && grismImageset) {
-    alternateImageA.value = true;
     store.setForegroundImageByName(grismImageset.get_name());
   } else {
     const iset = wtmls[mode].place?.get_studyImageset();
@@ -815,6 +812,11 @@ function showAlternateImage(mode: Mode, on: boolean) {
     }
   }
 }
+
+const alternateImageA = ref(false);
+watch(alternateImageA, (alternate: boolean) => {
+  showAlternateImage(1, alternate);
+});
 
 // If we have any A/B testing flags, put them up here so they can be added to the tracking data.
 
@@ -1013,7 +1015,6 @@ const startTour = !urlState.loadedFromUrl.value.includes("tour") || startingMode
 type Mode = number;
 const mode = ref<Mode>(startingMode ?? 0);
 const modeImages: ("A" | "B" | "C" | "D" | "E" | "F")[] = [];
-const alternateImageA = ref(false);
 for (const [tour, index] of tourOrder) {
   modeImages[index] = tour[4] as ("A" | "B" | "C" | "D" | "E" | "F");
 }
@@ -1858,9 +1859,8 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
     showTour.value = false;
   }
   sheet.value = null;
-  if (newMode === 1 && alternateImageA.value) {
+  if (newMode === 1) {
     alternateImageA.value = false;
-    showAlternateImage(newMode, false);
   }
 });
 

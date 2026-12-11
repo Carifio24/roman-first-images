@@ -11,11 +11,11 @@
       More about this image is coming soon.
     </p>
     <div
-      v-if="alternate"
+      v-if="showAlternate"
     >
       <v-switch
+        v-model="alternate"
         label="Show alternate image"
-        @update:model-value="on => emit('alternate', !!on)"
       ></v-switch>
       <div v-if="alternateText">
         {{ alternateText }}
@@ -86,16 +86,15 @@ const props = withDefaults(defineProps<{
   /** the tour's main place; its wtml description is the text here */
   place?: Place;
   comparisons: ComparisonOption[];
-  alternate?: boolean;
+  showAlternate?: boolean;
   alternateText?: string;
 }>(), {
-  alternate: false,
+  showAlternate: false,
 });
-
-const emit = defineEmits<(e: "alternate", alternate: boolean) => void>();
 
 /** the picked comparison's key, null for none */
 const selected = defineModel<ComparisonKey | null>("selected", { default: null });
+const alternate = defineModel<boolean>("alternate", { default: false });
 /** the comparison's opacity over Roman: 0 shows Roman, 1 the comparison */
 const comparisonOpacity = defineModel<number>("comparisonOpacity", { required: true });
 
