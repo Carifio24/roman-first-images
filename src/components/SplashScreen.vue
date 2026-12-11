@@ -7,6 +7,7 @@
     scrim="background-darker-navy"
     :style="cssVars"
     persistent
+    no-click-animation
   >
     <focus-trap>
       <div
