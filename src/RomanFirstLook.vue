@@ -1316,9 +1316,9 @@ onMounted(() => {
 
     const rollAmount = 15;
     window.addEventListener("keydown", (event: KeyboardEvent) => {
-      if (event.code === "KeyQ") {
+      if (event.code === "KeyE") {
         WWTControl.singleton._tilt(-rollAmount, -rollAmount);
-      } else if (event.code === "KeyE") {
+      } else if (event.code === "KeyQ") {
         WWTControl.singleton._tilt(rollAmount, rollAmount);
       }
     });
