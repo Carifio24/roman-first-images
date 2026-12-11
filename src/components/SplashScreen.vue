@@ -24,7 +24,7 @@
               :src="previewSrc"
               :alt="title"
             />
-            <p>in an interactive "night sky" view.</p>
+            <p>in an interactive sky view.</p>
           </div>
         </div>
 
