@@ -59,6 +59,7 @@
             Share image
           </v-btn>
         </div>
+        <div class="qr-code" ref="qrcontainer"></div>
         <v-text-field
           :model-value="link"
           label="Link to this view"
@@ -82,10 +83,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { useShare } from "@vueuse/core";
 import { ShareButton } from "@cosmicds/vue-toolkit";
 import { useShareView } from "../composables/useShareView";
+import QRCodeStyling from "qr-code-styling";
 
 interface Props {
   image: number;
@@ -121,6 +123,11 @@ watch(show, async (open) => {
   image.value = captureImage();
   const blob = await (await fetch(image.value)).blob();
   file.value = new File([blob], props.filename, { type: "image/png" });
+
+  console.log(qrContainer.value);
+  if (qrContainer.value) {
+    qrCode.value.append(qrContainer.value);
+  }
 });
 
 const canShareFile = computed(() => canShare.value && file.value !== null && navigator.canShare?.({ files: [file.value] }));
@@ -130,6 +137,39 @@ function shareImage() {
     share({ files: [file.value] }).catch(() => {});
   }
 }
+
+const qrContainer = useTemplateRef<HTMLElement>("qrcontainer");
+const qrCode = computed(() => {
+  return new QRCodeStyling({
+    type: "canvas",
+    shape: "square",
+    width: 300,
+    height: 300,
+    data: link.value,
+    margin: 0,
+    qrOptions: {
+      typeNumber: 0,
+      mode: "Byte",
+      errorCorrectionLevel: "H",
+    },
+    imageOptions: {
+      saveAsBlob: true,
+      hideBackgroundDots: true,
+      imageSize: 0.4,
+      margin: 3,
+    },
+    dotsOptions: {
+      type: "square",
+      color: "#000000",
+      roundSize: true,
+    },
+    backgroundOptions: {
+      round: 0,
+      color: "#ffffff",
+    },
+    image: "./roman-logo.png",
+  });
+});
 </script>
 
 <style scoped lang="less">
@@ -148,6 +188,12 @@ function shareImage() {
     max-width: 100%;
     max-height: 50dvh;
   }
+}
+
+.qr-code {
+  height: 300px;
+  width: 300px;
+  margin: auto;
 }
 
 .share-view-actions {
