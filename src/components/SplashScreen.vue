@@ -49,10 +49,13 @@
                 :size="$vuetify.display.xs ? 'large' : 'x-large'"
                 variant="elevated"
                 rounded="lg"
-                @click="closeSplashScreen('explore')"
-                @keyup.enter="closeSplashScreen('explore')"
+                @click="closeSplashScreen('tour')"
+                @keyup.enter="closeSplashScreen('tour')"
               >
-                Let me Explore!
+                <template #prepend>
+                  <font-awesome-icon icon="signs-post" />
+                </template>
+                Guide me
               </v-btn>
               <v-btn
                 class="splash-select"
@@ -60,10 +63,13 @@
                 :size="$vuetify.display.xs ? 'large' : 'x-large'"
                 variant="elevated"
                 rounded="lg"
-                @click="closeSplashScreen('tour')"
-                @keyup.enter="closeSplashScreen('tour')"
+                @click="closeSplashScreen('explore')"
+                @keyup.enter="closeSplashScreen('explore')"
               >
-                Take a Tour!
+                <template #prepend>
+                  <font-awesome-icon icon="images" />
+                </template>
+                Let me explore
               </v-btn>
             </div>
             <!-- <credit-logos
@@ -258,15 +264,30 @@ function closeSplashScreen(selection: ModeSelection) {
   .splash-buttons {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    // the elevated buttons' shadow reaches ~3px below each one, so a smaller gap reads as touching
+    gap: 10px;
   }
 
   .splash-select {
+    // Vuetify's x-large padding is 24px
+    --splash-btn-pad: 16px;
     border: 2px solid rgb(var(--v-theme-roman-secondary-blue));
     background-color: rgb(var(--v-theme-background-darker-navy));
     color: rgb(var(--v-theme-roman-light-cyan));
-    font-size: calc(1.1 * var(--default-font-size));
+    font-size: var(--default-font-size);
     font-weight: bold !important;
+    // Vuetify's x-large default-density height is 52px
+    height: 44px;
+    padding-inline: var(--splash-btn-pad);
+    // the stacked buttons stretch to the widest one's width; give the label column the spare room, so the icon
+    // (the prepend slot) stays at the left edge and the label is centered in the rest
+    grid-template-columns: max-content 1fr max-content;
+
+    // match the space after the icon to the space on the label's right (padding + 2px border), so the label is
+    // centered between the icon and the button's right edge; Vuetify's own icon gap is smaller, which put it ~3px left
+    .v-btn__prepend {
+      margin-inline-end: calc(var(--splash-btn-pad) + 2px);
+    }
   }
 
   #splash-screen-guide {
@@ -297,64 +318,47 @@ function closeSplashScreen(selection: ModeSelection) {
     }
   }
 
-  // logo and "Let's go!" button side by side; wraps to stacked on narrow screens
+  // logo and buttons as a centered pair, at every size. The row is widened from the 80%-wide
+  // acknowledgements block to the splash's content edge (12.5% each side) so the pair fits on one line on
+  // phones. The gap is a grid column that is 2rem when there's room and shrinks toward 0 instead of wrapping.
   #splash-screen-logos {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 2rem) max-content;
     justify-content: center;
     align-items: center;
-    column-gap: 1rem;
-    row-gap: 0.5rem;
+    margin-inline: -12.5%;
     margin-bottom: 1rem;
 
     .splash-select {
       margin-top: 0;
     }
 
-    // small screens: logo and button as a centered pair. The row is widened from the 80%-wide
-    // acknowledgements block to the splash's content edge (12.5% each side) so the pair fits on one line.
-    // The gap is a grid column that is 2rem when there's room and shrinks toward 0 instead of wrapping.
+    #roman-logo-link {
+      grid-column: 1;
+    }
+
+    // the grid places its direct child, the buttons' wrapper, not the buttons inside it
+    .splash-buttons {
+      grid-column: 3;
+      // the logo PNG has transparent padding along its bottom (15 of its 178px rows), so centering on
+      // the image box leaves the buttons low; raise them by half that strip (4px at the 90px logo height)
+      translate: 0 -4px;
+    }
+
     @media (max-width: 599px) {
-      display: grid;
-      grid-template-columns: auto minmax(0, 2rem) max-content;
-      justify-content: center;
-      column-gap: 0;
-      margin-inline: -12.5%;
-
-      #roman-logo-link {
-        grid-column: 1;
-      }
-
       .splash-select {
-        grid-column: 3;
-        padding-inline: 10px;
-        font-size: var(--default-font-size);
-        // the logo PNG has transparent padding along its bottom (15 of its 178px rows), so centering on
-        // the image box leaves the button low; raise it by half that strip at the 90px logo height
-        translate: 0 -4px;
+        --splash-btn-pad: 8px;
+        // extra room before the icon only; the right side stays at --splash-btn-pad, which the label centering uses
+        padding-inline-start: 12px;
+        font-size: calc(0.9 * var(--default-font-size));
+        // Vuetify's large compact-density height is 32px
+        height: 28px;
       }
     }
 
-    // large screens: logo stays centered, button is centered between the logo and the splash border.
     @media (min-width: 600px) {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      column-gap: 0;
-      // stretch the row from the 80%-wide acknowledgements block out to the splash border:
-      // 12.5% of 80% is the 10% on each side, plus the splash's 2rem padding-inline
-      margin-inline: calc(-12.5% - 2rem);
-
-      #roman-logo-link {
-        grid-column: 2;
-      }
-
-      .splash-select {
-        grid-column: 3;
-        justify-self: center;
-        // the logo PNG has ~7px of transparent padding on its right at 150px tall; shift the button
-        // half of that left so it's centered on the visible artwork, not the image box
-        margin-left: -7px;
-        // same for the transparent strip along the logo's bottom (see small screens), at 150px tall
+      .splash-buttons {
+        // half the logo's bottom strip at its 150px height
         translate: 0 -6px;
       }
     }
@@ -425,13 +429,12 @@ function closeSplashScreen(selection: ModeSelection) {
   #splash-screen-acknowledgements > span {
     display: none;
   }
-  // with the logo hidden, drop the grid so the button is centered on its own
+  // with the logo hidden, drop the grid so the buttons are centered on their own
   #splash-screen #splash-screen-logos {
     display: flex;
     margin-inline: auto;
 
-    .splash-select {
-      margin-left: 0;
+    .splash-buttons {
       translate: none;
     }
   }
