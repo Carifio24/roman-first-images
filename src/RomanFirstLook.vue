@@ -806,6 +806,7 @@ watch(showBrightnessContrast, (show) => {
 function showAlternateImage(mode: Mode, on: boolean) {
   if (mode !== 1) return;
   if (on && grismImageset) {
+    alternateImageA.value = true;
     store.setForegroundImageByName(grismImageset.get_name());
   } else {
     const iset = wtmls[mode].place?.get_studyImageset();
@@ -1857,7 +1858,7 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
     showTour.value = false;
   }
   sheet.value = null;
-  if (newMode === 1 && alternateImageA) {
+  if (newMode === 1 && alternateImageA.value) {
     alternateImageA.value = false;
     showAlternateImage(newMode, false);
   }
