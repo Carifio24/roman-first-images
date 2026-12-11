@@ -668,9 +668,10 @@
         > -->
         <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
              for the same reasons: the bar's buttons close or switch it, as does its X). Tell Me More stays in the
-             drawer -->
+             drawer. In v-main, as the bar layout's overlays all are, for --v-layout-bottom (see .above-bar) -->
         <v-dialog
           v-if="barLayout"
+          attach="main.v-main"
           :model-value="infoOverlay"
           fullscreen
           :scrim="false"
@@ -701,9 +702,10 @@
 
         <!-- Phones and tablets: the controls as an overlay above the bar, in the middle of the screen, sized to the
              panel and smaller than the image picker. No scrim: the sky around it stays usable, so the image can be seen
-             changing as its options change. The bar's Controls button closes it -->
+             changing as its options change. The bar's Controls button closes it. In v-main (see .above-bar) -->
         <v-dialog
           v-if="barLayout"
+          attach="main.v-main"
           :model-value="controlsOverlay"
           fullscreen
           :scrim="false"
@@ -718,9 +720,11 @@
 
         <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (as
              does its X; no closing on a click elsewhere, which would race that button's own toggle), and the other
-             buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard -->
+             buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard. There, it's
+             in v-main (see .above-bar) -->
         <v-dialog
           v-model="showImagePicker"
+          :attach="barLayout ? 'main.v-main' : false"
           fullscreen
           :scrim="!barLayout"
           :persistent="barLayout"
@@ -3736,10 +3740,15 @@ h4 {
 
 // The overlays in the bar layout cover the screen down to the bar (barHeight), so the bar stays in view and usable,
 // with the scrim; the overlay itself is a box 90% of that each way, in the middle.
-// (--bar-height is passed on their content-props: Vuetify puts dialogs outside #app, where cssVars don't reach)
+// (--bar-height and --drawer-bottom-height are passed on their content-props: Vuetify puts dialogs outside #app,
+// where cssVars don't reach.) Below the bar there may also be the data collection footer, while it's up. Its height
+// isn't fixed (its text wraps), but Vuetify's own --v-layout-bottom counts it, with the drawer: the drawer's top from
+// the bottom of the screen. Less the drawer's height, that's the footer's. Vuetify sets it on v-main, so the dialogs
+// are attached there rather than at the end of the page
 .v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar {
-  height: calc(100% - var(--bar-height));
-  max-height: calc(100% - var(--bar-height));
+  --footer-height: calc(var(--v-layout-bottom) - var(--drawer-bottom-height));
+  height: calc(100% - var(--footer-height) - var(--bar-height));
+  max-height: calc(100% - var(--footer-height) - var(--bar-height));
   display: flex;
   align-items: center;
   justify-content: center;
