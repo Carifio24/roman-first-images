@@ -237,7 +237,7 @@
           <p>
             Roman imagery, informational text about the mission and Nancy Grace Roman, and suggestions for Points of
             Interest to highlight were provided by the
-            <strong><a href="https://science.nasa.gov/mission/roman-space-telescope/">NASA Roman</a></strong> First Images team.
+            <strong><a href="https://science.nasa.gov/mission/roman-space-telescope/first-images/">NASA Roman First Images</a></strong> team.
           </p>
           <h3>
             <a
