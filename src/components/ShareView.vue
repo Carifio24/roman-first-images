@@ -51,16 +51,6 @@
           >
             Download view as image
           </v-btn>
-          <!-- the system share sheet (messages, mail, Save Image...), where the browser can share files -->
-          <v-btn
-            v-if="canShareFile"
-            prepend-icon="mdi-share-variant"
-            variant="tonal"
-            size="small"
-            @click="shareImage"
-          >
-            Share view
-          </v-btn>
         </div>
         <v-text-field
           :model-value="link"
@@ -76,6 +66,7 @@
               :tooltip="false"
               alert-text="Link copied!"
               aria-label="Copy the link"
+              icon="mdi-content-copy"
             />
           </template>
         </v-text-field>
@@ -86,8 +77,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue";
-import { useShare } from "@vueuse/core";
-import { ShareButton } from "@cosmicds/vue-toolkit";
+import ShareButton from "../components/ShareButton.vue";
 import { useShareView } from "../composables/useShareView";
 import QRCodeStyling from "qr-code-styling";
 
@@ -105,7 +95,6 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { viewUrl, captureImage } = useShareView();
-const { share, isSupported: canShare } = useShare();
 
 const show = ref(false);
 const link = ref("");
@@ -132,14 +121,6 @@ watch(show, async (open) => {
     qrCode.value.append(qrContainer.value);
   }
 });
-
-const canShareFile = computed(() => canShare.value && file.value !== null && navigator.canShare?.({ files: [file.value] }));
-
-function shareImage() {
-  if (file.value) {
-    share({ files: [file.value] }).catch(() => {});
-  }
-}
 
 const qrContainer = useTemplateRef<HTMLElement>("qrcontainer");
 const qrCode = computed(() => {
