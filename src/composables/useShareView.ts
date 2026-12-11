@@ -5,9 +5,10 @@ import { gotoView } from "../wwt-hacks";
 import type { View } from "../tour/tourActions";
 
 export interface ShareViewParams {
-  view?: View;
+  view: View;
   image?: number;
   comparison?: string;
+  opacity?: number;
 }
 
 /** a view in a url's ?view=ra,dec,zoom,roll (degrees), or null if it has none or it doesn't parse */
@@ -20,9 +21,17 @@ export function parseViewParam(search=window.location.search): View | null {
   return { raDeg, decDeg, zoomDeg, rollDeg };
 }
 
+function parseNumberParam(key: string, search=window.location.search): number | null {
+  const value = Number(new URLSearchParams(search).get(key));
+  return isNaN(value) ? null : value;
+}
+
 export function parseImageParam(search=window.location.search): number | null {
-  const image = Number(new URLSearchParams(search).get("image"));
-  return isNaN(image) ? null : image;
+  return parseNumberParam("image", search);
+}
+
+export function parseSliderParam(search=window.location.search): number | null {
+  return parseNumberParam("opacity", search);
 }
 
 export function parseComparisonParam(search=window.location.search): string | null {
@@ -31,22 +40,34 @@ export function parseComparisonParam(search=window.location.search): string | nu
 
 /** a link to the camera's view, an image of it, and going to a link's view */
 export function useShareView() {
+
+  const view = parseViewParam();
   const store = engineStore();
+  const sharedView = view ? {
+    view,
+    image: parseImageParam(),
+    comparison: parseComparisonParam(),
+    opacity: parseSliderParam(),
+  } : null;
 
-  /** the view the page was opened at (?view=) */
-  const sharedView = {
-    view: parseViewParam(),
-  };
-
-  /** a link to this page at the camera's view; the page's other parameters are left off */
-  function viewUrl(): string {
+  function viewUrl(state: Omit<ShareViewParams, "view">): string {
     const ra = (((store.raRad * R2D) % 360) + 360) % 360;
     const view = [ra.toFixed(5), (store.decRad * R2D).toFixed(5), store.zoomDeg.toPrecision(5), (store.rollRad * R2D).toFixed(2)];
-    return `${window.location.origin}${window.location.pathname}?view=${view.join(",")}`;
+    let url = `${window.location.origin}${window.location.pathname}?view=${view.join(",")}`;
+    if (state.image != undefined) {
+      url += `&image=${state.image}`;
+    }
+    if (state.comparison) {
+      url += `&comparison=${state.comparison}`;
+      if (state.opacity != undefined) {
+        url += `&opacity=${state.opacity}`;
+      }
+    }
+    return url;
   }
 
   function goToSharedView() {
-    return sharedView ? gotoView(sharedView, true) : undefined;
+    return sharedView && sharedView.view ? gotoView(sharedView.view, true) : undefined;
   }
 
   /** the sky as a PNG data url. WWT doesn't keep its drawing buffer, so this renders a frame and reads it straight back */

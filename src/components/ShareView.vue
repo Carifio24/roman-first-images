@@ -87,7 +87,15 @@ import { useShare } from "@vueuse/core";
 import { ShareButton } from "@cosmicds/vue-toolkit";
 import { useShareView } from "../composables/useShareView";
 
-const props = withDefaults(defineProps<{ filename?: string }>(), {
+interface Props {
+  image: number;
+  comparison?: string;
+  opacity?: number;
+  filename?: string;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  opacity: 1,
   filename: "roman-first-images.png",
 });
 
@@ -105,7 +113,11 @@ watch(show, async (open) => {
   if (!open) {
     return;
   }
-  link.value = viewUrl();
+  link.value = viewUrl({
+    image: props.image,
+    comparison: props.comparison,
+    opacity: props.opacity,
+  });
   image.value = captureImage();
   const blob = await (await fetch(image.value)).blob();
   file.value = new File([blob], props.filename, { type: "image/png" });
