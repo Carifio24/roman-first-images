@@ -4,7 +4,7 @@
     :dec-rad="decRad"
     :zoom-deg="zoomDeg"
   >
-   <div
+    <div
       class="coordinates info-box"
       :style="cssVars"
     >

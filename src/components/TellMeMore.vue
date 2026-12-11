@@ -14,8 +14,8 @@
       v-if="alternate"
     >
       <v-switch
-        @update:model-value="on => emit('alternate', !!on)"
         label="Show alternate image"
+        @update:model-value="on => emit('alternate', !!on)"
       ></v-switch>
       <div v-if="alternateText">
         {{ alternateText }}
@@ -92,9 +92,7 @@ const props = withDefaults(defineProps<{
   alternate: false,
 });
 
-const emit = defineEmits<{
-  (e: "alternate", alternate: boolean): void;
-}>();
+const emit = defineEmits<(e: "alternate", alternate: boolean) => void>();
 
 /** the picked comparison's key, null for none */
 const selected = defineModel<ComparisonKey | null>("selected", { default: null });

@@ -25,8 +25,6 @@ declare module 'vue' {
     OpenInNew: typeof import('./src/components/OpenInNew.vue')['default']
     Scalebar: typeof import('./src/components/Scalebar.vue')['default']
     ScienceInfo: typeof import('./src/components/ScienceInfo.vue')['default']
-    ShareButton: typeof import('./src/components/ShareButton.vue')['default']
-    ShareView: typeof import('./src/components/ShareView.vue')['default']
     SliderEndPicker: typeof import('./src/components/SliderEndPicker.vue')['default']
     SplashGesture: typeof import('./src/components/SplashGesture.vue')['default']
     SplashScreen: typeof import('./src/components/SplashScreen.vue')['default']
