@@ -1269,7 +1269,12 @@ const SMALL_LABELS_ZOOM = 40;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(true);
-const showLabels = ref(true);
+// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser (storedChoice):
+// a visit starts with them as the visitor last set them, and closing a tour puts them back that way. On until they
+// choose (null)
+const LABELS_ON_KEY = "roman-first-images:labelsOn";
+let labelsOnChoice = storedChoice(LABELS_ON_KEY);
+const showLabels = ref(labelsOnChoice ?? true);
 const showCoordinates = ref(false);
 // The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
 // someone ticks or unticks the circle themselves: from then on their choice stands.
@@ -1277,10 +1282,9 @@ let circleChosenByUser = false;
 function circleChosen() {
   circleChosenByUser = true;
 }
-// the visitor unticking the labels themselves (not a tour step): closing a tour then leaves them off
-let labelsOffByUser = false;
 function labelsChosen(on: boolean | null) {
-  labelsOffByUser = !on;
+  labelsOnChoice = !!on;
+  storeChoice(LABELS_ON_KEY, labelsOnChoice);
 }
 watch(showLabels, (on) => {
   if (on && !circleChosenByUser) {
@@ -1788,6 +1792,9 @@ function closeSplashScreen(selection: "tour" | "explore") {
   // there rather than flying (pickImage)
   showImagePicker.value = (selection === "explore");
   firstPickInstant = (selection === "explore");
+  if (selection === "explore") {
+    openControlsForExplore();
+  }
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
@@ -2158,11 +2165,12 @@ watch(showTour, (open) => {
     }
   } else {
     cleanupTour();
-    // the camera stays where it is, and the labels come back (unless the visitor turned them off)
+    // the camera stays where it is, and the labels go back to as the visitor last set them (on, if they never have),
+    // whatever the tour's steps did with them
     cancelMove();
-    if (!labelsOffByUser) {
-      showLabels.value = true;
-    }
+    showLabels.value = labelsOnChoice ?? true;
+    // closing the tour is the other way into exploring
+    openControlsForExplore();
   }
 });
 
@@ -2430,12 +2438,48 @@ function rememberSeen(key: string) {
     // not stored: remembered for this visit only, by the caller's own state
   }
 }
+// And the visitor's own on/off choices (the labels, the controls box), the same way: null for none made yet (or no
+// storage)
+function storedChoice(key: string): boolean | null {
+  try {
+    const value = window.localStorage.getItem(key);
+    return value === null ? null : value === "true";
+  } catch {
+    return null;
+  }
+}
+function storeChoice(key: string, on: boolean) {
+  try {
+    window.localStorage.setItem(key, String(on));
+  } catch {
+    // not stored: remembered for this visit only, by the caller's own state
+  }
+}
 
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
 // until each is used, SliderEndPicker's 8 seconds run out, or the step ends. Seen means one of them closed while the
 // step is still up (picked from, timed out, or clicked shut); leaving the step while they're open doesn't count.
-const PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
-let pickersSeen = seenBefore(PICKERS_SEEN_KEY);
+const PICKERS_SEEN_KEY = "roman-first-images:sliderPickersSeen";
+// the key it had before (Dec 2026), for anyone who saw them then
+const OLD_PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
+let pickersSeen = seenBefore(PICKERS_SEEN_KEY) || seenBefore(OLD_PICKERS_SEEN_KEY);
+
+// Going into exploring (choosing "Let me explore" on the splash screen, or closing the tour), the controls box is as
+// the visitor last left it while exploring, remembered in this browser; open the first time (nothing remembered yet),
+// to show what can be turned on and off, the object labels among them. What the tour does with it (its steps, and
+// closing it as the tour starts) isn't the visitor's choice, so isn't remembered
+const CONTROLS_OPEN_KEY = "roman-first-images:controlsOpen";
+let controlsOpenChoice = storedChoice(CONTROLS_OPEN_KEY);
+function openControlsForExplore() {
+  showOptions.value = controlsOpenChoice ?? true;
+}
+watch(showOptions, (open) => {
+  if (showTour.value && !exploring.value) {
+    return;
+  }
+  controlsOpenChoice = open;
+  storeChoice(CONTROLS_OPEN_KEY, open);
+});
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
 );
@@ -2477,8 +2521,10 @@ const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.s
 
 // The gesture hint is seen (seenBefore) once it's closed with its X, clicked, or gone after its 8 seconds. Leaving the
 // step while it's still up doesn't count: it's only hidden then, so it shows again
-const GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
-const gestureShown = ref(!seenBefore(GESTURE_SEEN_KEY));
+const GESTURE_SEEN_KEY = "roman-first-images:gestureSeen";
+// the key it had before (Dec 2026), for anyone who saw it then
+const OLD_GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
+const gestureShown = ref(!(seenBefore(GESTURE_SEEN_KEY) || seenBefore(OLD_GESTURE_SEEN_KEY)));
 watch(gestureShown, (shown) => {
   if (!shown) {
     rememberSeen(GESTURE_SEEN_KEY);
@@ -2693,8 +2739,11 @@ function pickImage(index: number) {
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
-  // and what the last tour's steps put up (the controls box, the slider, the fields of view) goes too
+  // and what the last tour's steps put up (the slider, the fields of view) goes too; but not the controls box, which
+  // is the visitor's to open and close while exploring, so it stays as it was
+  const controlsOpen = showOptions.value;
   resetForTour();
+  showOptions.value = controlsOpen;
   updateImagePickerTracking(index);
   mode.value = index;
   // its tour starts from the intro when the tour button next opens it
