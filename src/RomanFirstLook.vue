@@ -2927,7 +2927,7 @@ button:focus-visible,
 
     h3 {
       margin: 1em 0 0.25em;
-      font-size: 1em;
+      font-size: 1.125em;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }

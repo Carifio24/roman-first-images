@@ -21,6 +21,7 @@ declare module 'vue' {
     ImagesetPreview: typeof import('./src/components/ImagesetPreview.vue')['default']
     Infobox: typeof import('./src/components/Infobox.vue')['default']
     Loader: typeof import('./src/components/Loader.vue')['default']
+    OpenInNew: typeof import('./src/components/OpenInNew.vue')['default']
     Scalebar: typeof import('./src/components/Scalebar.vue')['default']
     ScienceInfo: typeof import('./src/components/ScienceInfo.vue')['default']
     SliderEndPicker: typeof import('./src/components/SliderEndPicker.vue')['default']
