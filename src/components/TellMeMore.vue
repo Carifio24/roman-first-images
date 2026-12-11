@@ -14,11 +14,11 @@
       v-if="alternate"
     >
       <v-switch
-        @update:modelValue="on => showAlternate(alternate[0], on)"
+        @update:model-value="on => emit('alternate', !!on)"
         label="Show alternate image"
       ></v-switch>
-      <div>
-        {{ alternate[1] }}
+      <div v-if="alternateText">
+        {{ alternateText }}
       </div>
     </div>
     <div
@@ -77,17 +77,23 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Imageset, Place } from "@wwtelescope/engine";
+import type { Place } from "@wwtelescope/engine";
 import type { ComparisonKey } from "../disembargo";
 import type { ComparisonOption } from "../types";
-import { engineStore } from "@wwtelescope/engine-pinia";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   title: string;
   /** the tour's main place; its wtml description is the text here */
   place?: Place;
   comparisons: ComparisonOption[];
-  alternate?: [Imageset, string];
+  alternate?: boolean;
+  alternateText?: string;
+}>(), {
+  alternate: false,
+});
+
+const emit = defineEmits<{
+  (e: "alternate", alternate: boolean): void;
 }>();
 
 /** the picked comparison's key, null for none */
@@ -96,19 +102,6 @@ const selected = defineModel<ComparisonKey | null>("selected", { default: null }
 const comparisonOpacity = defineModel<number>("comparisonOpacity", { required: true });
 
 const selectedComparison = computed(() => props.comparisons.find((c) => c.key === selected.value));
-
-function showAlternate(on: boolean) {
-  if (!props.alternate) return;
-  const store = engineStore();
-  if (on) {
-    store.setForegroundImageByName(props.alternate[0].get_name());
-  } else if (props.place) {
-    const iset = props.place.get_studyImageset();
-    if (iset) {
-      store.setForegroundImageByName(iset.get_name());
-    }
-  }
-}
 </script>
 
 <style scoped lang="less">
