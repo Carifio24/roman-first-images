@@ -11,19 +11,14 @@
       More about this image is coming soon.
     </p>
     <div
-      v-if="alternates"
+      v-if="alternate"
     >
-      <div
-        v-for="(alternate, index) in alternates"
-        :key="index"
-      >
-        <v-switch
-          label="Show alternate image"
-          @update:model-value="on => showAlternate(alternate[0], !!on)"
-        ></v-switch>
-        <div>
-          {{ alternate[1] }}
-        </div>
+      <v-switch
+        @update:modelValue="on => showAlternate(alternate[0], on)"
+        label="Show alternate image"
+      ></v-switch>
+      <div>
+        {{ alternate[1] }}
       </div>
     </div>
     <div
@@ -92,7 +87,7 @@ const props = defineProps<{
   /** the tour's main place; its wtml description is the text here */
   place?: Place;
   comparisons: ComparisonOption[];
-  alternates?: [Imageset, string][];
+  alternate?: [Imageset, string];
 }>();
 
 /** the picked comparison's key, null for none */
@@ -102,11 +97,11 @@ const comparisonOpacity = defineModel<number>("comparisonOpacity", { required: t
 
 const selectedComparison = computed(() => props.comparisons.find((c) => c.key === selected.value));
 
-function showAlternate(alternate: Imageset, on: boolean) {
-  console.log("HERE");
+function showAlternate(on: boolean) {
+  if (!props.alternate) return;
   const store = engineStore();
   if (on) {
-    store.setForegroundImageByName(alternate.get_name());
+    store.setForegroundImageByName(props.alternate[0].get_name());
   } else if (props.place) {
     const iset = props.place.get_studyImageset();
     if (iset) {

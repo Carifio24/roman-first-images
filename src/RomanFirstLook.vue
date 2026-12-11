@@ -817,7 +817,7 @@
               :title="currentTourTitle"
               :place="topLevelPlaces[mode]"
               :comparisons="tellMeMoreComparisons"
-              :alternates="mode == 1 && grismImageset ? [[grismImageset, grismText]] : []"
+              :alternate="mode == 1 && grismImageset ? [grismImageset, grismText] : undefined"
             />
           </tab-page>
         </tabbed-sheet>
