@@ -4,8 +4,14 @@ import { R2D } from "@wwtelescope/astro";
 import { gotoView } from "../wwt-hacks";
 import type { View } from "../tour/tourActions";
 
+export interface ShareViewParams {
+  view?: View;
+  image?: number;
+  comparison?: string;
+}
+
 /** a view in a url's ?view=ra,dec,zoom,roll (degrees), or null if it has none or it doesn't parse */
-export function parseViewParam(search = window.location.search): View | null {
+export function parseViewParam(search=window.location.search): View | null {
   const numbers = new URLSearchParams(search).get("view")?.split(",").map(Number) ?? [];
   if (numbers.length !== 4 || !numbers.every(Number.isFinite)) {
     return null;
@@ -14,12 +20,23 @@ export function parseViewParam(search = window.location.search): View | null {
   return { raDeg, decDeg, zoomDeg, rollDeg };
 }
 
+export function parseImageParam(search=window.location.search): number | null {
+  const image = Number(new URLSearchParams(search).get("image"));
+  return isNaN(image) ? null : image;
+}
+
+export function parseComparisonParam(search=window.location.search): string | null {
+  return new URLSearchParams(search).get("comparison");
+}
+
 /** a link to the camera's view, an image of it, and going to a link's view */
 export function useShareView() {
   const store = engineStore();
 
   /** the view the page was opened at (?view=) */
-  const sharedView = parseViewParam();
+  const sharedView = {
+    view: parseViewParam(),
+  };
 
   /** a link to this page at the camera's view; the page's other parameters are left off */
   function viewUrl(): string {
