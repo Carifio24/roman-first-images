@@ -94,6 +94,7 @@ import QRCodeStyling from "qr-code-styling";
 interface Props {
   image: number;
   comparison?: string;
+  objectOfInterest?: string;
   opacity?: number;
   filename?: string;
 }
@@ -121,6 +122,7 @@ watch(show, async (open) => {
     image: props.image,
     comparison: props.comparison,
     opacity: props.opacity,
+    object: props.objectOfInterest,
   });
   image.value = captureImage();
   const blob = await (await fetch(image.value)).blob();

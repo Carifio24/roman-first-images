@@ -9,6 +9,7 @@ export interface ShareViewParams {
   image?: number;
   comparison?: string;
   opacity?: number;
+  object?: string;
 }
 
 /** a view in a url's ?view=ra,dec,zoom,roll (degrees), or null if it has none or it doesn't parse */
@@ -38,6 +39,10 @@ export function parseComparisonParam(search=window.location.search): string | nu
   return new URLSearchParams(search).get("comparison");
 }
 
+export function parseObjectParam(search=window.location.search): string | null {
+  return new URLSearchParams(search).get("object");
+}
+
 /** a link to the camera's view, an image of it, and going to a link's view */
 export function useShareView() {
 
@@ -48,6 +53,7 @@ export function useShareView() {
     image: parseImageParam(),
     comparison: parseComparisonParam(),
     opacity: parseSliderParam(),
+    object: parseObjectParam(),
   } : null;
 
   function viewUrl(state: Omit<ShareViewParams, "view">): string {
@@ -59,9 +65,12 @@ export function useShareView() {
     }
     if (state.comparison) {
       url += `&comparison=${state.comparison}`;
-      if (state.opacity != undefined) {
-        url += `&opacity=${state.opacity}`;
-      }
+    }
+    if (state.object) {
+      url += `&object=${state.object}`;
+    }
+    if (state.opacity != undefined) {
+      url += `&opacity=${state.opacity}`;
     }
     return url;
   }

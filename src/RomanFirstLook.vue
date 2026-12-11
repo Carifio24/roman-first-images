@@ -216,7 +216,9 @@
             <!-- a link to the camera's view, and an image of it; up here, on every screen, so it's found without a
                  tour step pointing it out -->
             <share-view v-if="!hideUI" v-slot="{ props: shareProps }" :image="mode"
-              :comparison="shownComparison ?? undefined" :opacity="sliderTowardTopLayer">
+              :comparison="shownComparison ?? undefined" :opacity="sliderTowardTopLayer"
+              :object-of-interest="selectedObject?.name ?? undefined"
+            >
               <icon-button id="share-view-button" :activator-props="shareProps" icon="mdi-share-variant"
                 aria-label="Share this view" :color="accentColor2" :focus-color="accentColor2"
                 tooltip-text="Share this view" tooltip-location="start" size="1x" />
@@ -931,10 +933,17 @@ onMounted(() => {
           // show it (WWT's foreground opacity starts at 0), so that's done here once the camera is there
           goToSharedView()?.then(() => {
             onMove();
-            console.log(sharedView);
             mode.value = sharedView.image ?? 0;
             setMainImage(mode.value);
             comparisonsWtml.ready.then(() => {
+              if (sharedView.object) {
+                const object = objectOfInterestByName(sharedView.object);
+                if (object) {
+                  selectedObject.value = object;
+                  exploring.value = true;
+                  showTour.value = true;
+                }
+              }
               if (sharedView.comparison) {
                 showComparison(sharedView.comparison as ComparisonKey);
               }
@@ -1481,6 +1490,10 @@ const currentTourTitle = computed(() => tourTitles.get(currentTourName.value) ??
 const currentImageInfo = computed(() => tourParts[currentTourName.value].info);
 const { height, width, smAndDown } = useDisplay();
 const resetBeforeNext = ref(false);
+
+function objectOfInterestByName(name: string): ObjectOfInterest | null {
+  return currentObjectsOfInterest.value.find(object => object.name === name) ?? null;
+}
 
 /** app tracking setup */
 const active = ref(false);
