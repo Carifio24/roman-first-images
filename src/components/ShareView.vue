@@ -28,6 +28,7 @@
         />
       </template>
       <v-card-text>
+        <!--
         <a
           class="share-view-image"
           :href="image"
@@ -38,6 +39,8 @@
             alt="This view of the sky"
           />
         </a>
+        -->
+        <div class="qr-code" ref="qrcontainer"></div>
         <div class="share-view-actions">
           <v-btn
             :href="image"
@@ -46,7 +49,7 @@
             variant="tonal"
             size="small"
           >
-            Download image
+            Download view as image
           </v-btn>
           <!-- the system share sheet (messages, mail, Save Image...), where the browser can share files -->
           <v-btn
@@ -56,10 +59,9 @@
             size="small"
             @click="shareImage"
           >
-            Share image
+            Share view
           </v-btn>
         </div>
-        <div class="qr-code" ref="qrcontainer"></div>
         <v-text-field
           :model-value="link"
           label="Link to this view"
@@ -124,7 +126,6 @@ watch(show, async (open) => {
   const blob = await (await fetch(image.value)).blob();
   file.value = new File([blob], props.filename, { type: "image/png" });
 
-  console.log(qrContainer.value);
   if (qrContainer.value) {
     qrCode.value.append(qrContainer.value);
   }
