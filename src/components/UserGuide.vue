@@ -167,7 +167,7 @@
             to select and fly to another image.
           </li>
           <li v-if="imagesLoaded.every((loaded) => loaded)">
-            <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the top image label select and jump instantly to another image.
+            <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the top image label to select and jump instantly to another image.
           </li>
           <li>
             Zoom out in the sky. <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> an image's <strong>label</strong> to fly to
@@ -176,7 +176,7 @@
         </ul>
 
         <h2 class="user-guide-header">Points of Interest</h2>
-        If "Points of Interest" are checked in the Controls, you will see labels overlaid on the Roman images.
+        If "Points of Interest" is checked in the Controls, you will see labels overlaid on the Roman images.
 
         <ul class="text-list">
           <li><strong>{{ touchscreen ? "tap" : "click" }}</strong> an object's <strong>label</strong> to fly to
