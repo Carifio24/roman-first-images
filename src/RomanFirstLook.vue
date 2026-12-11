@@ -735,7 +735,9 @@
               :labels="topLevelPlaces.map((place) => place.get_name())"
               :image-urls="tourThumbnails"
               :current="mode"
+              :picked="pickedImage"
               @select="pickImage"
+              @jump="jumpToImage"
               @close="showImagePicker = false"
             />
           </div>
@@ -1525,7 +1527,7 @@ function itemInView(item: Item, fraction = 0.0): boolean {
   return dist < curFov / 2;
 }
 
-function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
+function handleSelection(item: Thumbnail, selection: ItemSelectionType, instant = selection === "dblclick") {
   if (item instanceof Imageset) {
     store.setForegroundImageByName(item.get_name());
   } else if (item instanceof Place) {
@@ -1535,7 +1537,6 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
       updateTourImageTracking(index, mode.value);
     }
 
-    const instant = selection === "dblclick";
     if (selection !== "folder") {
       // the visitor sending the camera to an image (clicking its label on the sky), so an open tour closes if it's
       // another image's (see visitorMovedCamera)
@@ -1779,8 +1780,10 @@ const showVideoSheet = computed({
 function closeSplashScreen(selection: "tour" | "explore") {
   showSplashScreen.value = false;
   showTour.value = (selection === "tour");
-  // exploring starts with the image picker, so the visitor chooses where to go (pickImage flies there)
+  // exploring starts with the image picker, so the visitor chooses where to go; that first choice jumps straight
+  // there rather than flying (pickImage)
   showImagePicker.value = (selection === "explore");
+  firstPickInstant = (selection === "explore");
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
@@ -2652,8 +2655,35 @@ const showImagePicker = ref(false);
 
 // set by switching images: the new image's tour starts from its intro whenever it next opens
 let restartTour = false;
+// set by the splash's "Let me explore", which opens the picker: an image picked from it is jumped to, not flown to.
+// Cleared when the picker closes, however it closes (a pick, its X, the bar's buttons), so later picks fly as usual
+let firstPickInstant = false;
+// EXPERIMENT (see pickImage): most people's double-clicks have 100-250ms between the clicks
+const PICKER_CLOSE_DELAY_MS = 250;
+// the tile just picked, highlighted while the picker closes; cleared when it next opens, not as it closes, so the
+// highlight lasts through the fade-out
+const pickedImage = ref<number | null>(null);
+watch(showImagePicker, (open) => {
+  if (open) {
+    pickedImage.value = null;
+  } else {
+    firstPickInstant = false;
+  }
+});
 function pickImage(index: number) {
-  showImagePicker.value = false;
+  // read before closing the picker below, which clears it
+  const instant = firstPickInstant;
+  pickedImage.value = index;
+  // EXPERIMENT: the picker stays up a moment after a pick, so a double-click's second click lands on the same tile
+  // (ImagePicker's dblclick -> jumpToImage); closed at once, the second click lands on the sky behind it.
+  // Not on touchscreens: a double-tap doesn't give a dblclick there, so the wait would buy nothing
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    showImagePicker.value = false;
+  } else {
+    setTimeout(() => {
+      showImagePicker.value = false;
+    }, PICKER_CLOSE_DELAY_MS);
+  }
   selectedObject.value = null;
   showComparison(null);
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
@@ -2669,9 +2699,16 @@ function pickImage(index: number) {
   nextTick(() => {
     const place = topLevelPlaces[index];
     if (place) {
-      handleSelection(place, "click");
+      handleSelection(place, "click", instant);
     }
   });
+}
+
+// a double-click in the picker: its clicks have already picked the image (pickImage) and started the flight, so
+// stop that and go there at once, as double-clicking a label on the sky does
+function jumpToImage(index: number) {
+  cancelMove();
+  gotoMainImage(index, true);
 }
 
 const pointerDown = ref(false);
