@@ -1154,6 +1154,9 @@ import { drawMoon } from "./wwt/moon";
 const showMoon = ref(false);
 
 store.waitForReady().then(() => {
+
+  store.applySetting(["showSolarSystem", false]);
+
   store.addFrameCallback(() => {
     if (roman.show) roman.draw(WWTControl.singleton);
     if (jwst.show) jwst.draw(WWTControl.singleton);
