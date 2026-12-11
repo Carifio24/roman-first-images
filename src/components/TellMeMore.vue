@@ -14,11 +14,12 @@
       v-if="alternates"
     >
       <div
-        v-for="alternate in alternates"
+        v-for="(alternate, index) in alternates"
+        :key="index"
       >
         <v-switch
-          @update:modelValue="on => showAlternate(alternate[0], on)"
           label="Show alternate image"
+          @update:model-value="on => showAlternate(alternate[0], on)"
         ></v-switch>
         <div>
           {{ alternate[1] }}
