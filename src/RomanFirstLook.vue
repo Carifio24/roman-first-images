@@ -1060,7 +1060,9 @@ watch(showBrightnessContrast, (show) => {
 
 // If we have any A/B testing flags, put them up here so they can be added to the tracking data.
 
-const showSplashScreen = ref(searchParams.get("splash")?.toLowerCase() !== "false");
+// ?splash=false skips the splash; fixed at load, unlike showSplashScreen, which also goes false when it's closed
+const splashSkipped = searchParams.get("splash")?.toLowerCase() === "false";
+const showSplashScreen = ref(!splashSkipped);
 const showWebGL2Warning = ref(false);
 
 // privacy & user experience //
@@ -1375,8 +1377,9 @@ onMounted(() => {
         layersLoaded.value = true;
         active.value = true;
         gotoMainImage(mode.value, true);
-        // with ?splash=false there's no splash to close, so the tour starts here
-        if (!showSplashScreen.value) {
+        // with ?splash=false there's no splash to close, so the tour starts here. Not when the splash was shown
+        // and closed before loading finished: its buttons have already chosen tour or explore
+        if (splashSkipped) {
           showTour.value = startTour;
         }
       });
@@ -1776,6 +1779,8 @@ const showVideoSheet = computed({
 function closeSplashScreen(selection: "tour" | "explore") {
   showSplashScreen.value = false;
   showTour.value = (selection === "tour");
+  // exploring starts with the image picker, so the visitor chooses where to go (pickImage flies there)
+  showImagePicker.value = (selection === "explore");
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
