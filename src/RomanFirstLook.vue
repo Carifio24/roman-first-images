@@ -480,11 +480,13 @@
               :items="tellMeMoreComparisons"
               item-title="name"
               item-value="key"
-              label="Compare with"
+              :label="shownComparison ? 'Comparison image' : undefined"
+              placeholder="Choose comparison"
               density="compact"
               variant="outlined"
               hide-details
               clearable
+              persistent-clear
               bg-color="surface"
               :color="accentColor"
             >
@@ -498,14 +500,6 @@
                     />
                   </template>
                 </v-list-item>
-              </template>
-              <template #selection="{ item }">
-                <imageset-preview
-                  v-if="item.raw.place"
-                  class="comparison-preview"
-                  :place="item.raw.place"
-                />
-                {{ item.title }}
               </template>
             </v-select>
           </div>
@@ -3042,6 +3036,23 @@ button:focus-visible,
 .v-selection-control--focus-visible .v-selection-control__input {
   outline: 9px double white !important;
   box-shadow: 0 0 0 6px black !important;
+  border-radius: 0.125rem;
+}
+
+// Vuetify's fields (the comparison picker's v-select) take focus on a text input inside them, and browsers always count
+// a focused text input as :focus-visible, even after a click or tap; the rule above then drew the ring round that
+// inner input, a blank box inside the field. So no ring on the input itself, and the ring round the whole field only
+// when focus came from the keyboard (data-focus-source, set by the Tab and pointer listeners in main.ts).
+// (src/css/focus-visible.less, from Voyager, does the same, but isn't imported here, and the !important above would
+// beat it anyway.)
+.v-field input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
+  outline: 9px double white;
+  box-shadow: 0 0 0 6px black;
   border-radius: 0.125rem;
 }
 
