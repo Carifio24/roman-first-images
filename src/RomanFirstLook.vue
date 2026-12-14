@@ -2356,8 +2356,8 @@ const showTourControls = computed(() => !onPage.value);
 
 // The slider's two pickers: on the left what's underneath, on the right what fades in over it. A tour step can say
 // what each offers (sliderLeft, sliderRight); otherwise the left offers the all-sky background and Roman, and the
-// right Roman and the comparisons on offer. Neither list changes with what's picked at the other end. Roman at both
-// ends compares nothing, so the slider is greyed out until one end changes.
+// right the comparisons on offer (Roman only if a step's sliderRight names it). Neither list changes with what's
+// picked at the other end. Roman at both ends compares nothing, so the slider is greyed out until one end changes.
 // (Only the all-sky background so far: another would also need the background imageset switched when it's picked.)
 const ALL_SKY = "all-sky";
 const ROMAN = "roman";
@@ -2370,12 +2370,12 @@ const objectCardComparisons = computed(() => (selectedObject.value ? selectedObj
 const sliderLeftChoices = computed<SliderLeftChoice[]>(
   () => sliderStep.value?.sliderLeft ?? (offeredComparisons.value.length ? [ALL_SKY, ROMAN] : [ALL_SKY]),
 );
-// an open object's card offers Roman and its comparisons
+// an open object's card offers its comparisons; Roman is offered on the right only when a step's sliderRight names it
 const sliderRightChoices = computed<SliderRightChoice[]>(() => {
   if (objectCardComparisons.value) {
-    return [ROMAN, ...objectCardComparisons.value];
+    return objectCardComparisons.value;
   }
-  return sliderStep.value?.sliderRight ?? [ROMAN, ...(sliderStep.value?.comparisons ?? [])];
+  return sliderStep.value?.sliderRight ?? sliderStep.value?.comparisons ?? [];
 });
 // the comparisons the right offers
 const contextComparisons = computed(() => sliderRightChoices.value.filter((choice): choice is ComparisonKey => choice !== ROMAN));
@@ -2419,8 +2419,8 @@ const sliderBottomOptions = computed<SliderEndOption[]>(() => {
 });
 const sliderTopOptions = computed<SliderEndOption[]>(() => {
   const choices = sliderRightChoices.value;
-  const shown = shownComparison.value;
-  return (shown && !choices.includes(shown) ? [...choices, shown] : choices).map(sliderOption);
+  const top = sliderTop.value as SliderRightChoice;
+  return (choices.includes(top) ? choices : [...choices, top]).map(sliderOption);
 });
 
 // on the right: Roman, or the comparison that's up. A comparison picked here comes up fully shown.
