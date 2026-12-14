@@ -475,10 +475,9 @@
             <v-select
               :model-value="shownComparison"
               @update:model-value="(comparison: ComparisonKey | null) => {
+                showComparison(comparison, true);
                 if (comparison) {
-                  flyToAndFadeComparison(comparison, 1);
-                } else {
-                  showComparison(null);
+                  flyToComparison(comparison, 1);
                 }
               }"
               v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
@@ -1961,7 +1960,7 @@ watch(opacity, store.setForegroundOpacity);
 // tour //
 import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
-import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest, flyToAndFadeComparison } from "./tour/tourActions";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 
 // The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
