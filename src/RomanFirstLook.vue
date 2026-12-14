@@ -475,9 +475,10 @@
             <v-select
               :model-value="shownComparison"
               @update:model-value="(comparison: ComparisonKey | null) => {
-                shownComparison = comparison;
                 if (comparison) {
                   flyToAndFadeComparison(comparison, 1);
+                } else {
+                  showComparison(null);
                 }
               }"
               v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
