@@ -2855,18 +2855,32 @@ body {
   opacity: 0;
 }
 
+// Vuetify animates v-main's padding (where it makes room for the drawer) over 0.2s. That matches the drawer sliding in
+// and out, but turning a tablet moves the drawer from the bottom to the side (or back) at once, and the content then
+// slid after it on its own, the image's name at the top lurching across. Off: the tradeoff is that the content now
+// moves straight to its place as the drawer opens or closes, rather than with it
+main.v-main {
+  transition: none;
+}
+
+// Three columns: the buttons on the left, the image's name (and the slider, when it's up there) in the middle half, and
+// the right-hand buttons. The side columns are always the same width, so the middle stays centred on the screen
+// whichever of them has anything in it (the left one isn't there at all in the bar layout)
 #top-content {
   position: absolute;
   top: 1rem;
   left: 1rem;
   width: calc(100% - 2rem);
   pointer-events: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50% minmax(0, 1fr);
+  align-items: start;
 }
 
 #left-buttons {
+  grid-column: 1;
+  // only as wide as the buttons, not the whole column: #options-content opens beside it
+  justify-self: start;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2879,6 +2893,8 @@ body {
 }
 
 #right-buttons {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3402,6 +3418,7 @@ button:focus-visible,
 }
 
 #center-buttons {
+  grid-column: 2;
   min-width: 2rem;
   display: flex;
   flex-direction: column;
@@ -3490,13 +3507,14 @@ h4 {
   }
 }
 
-#center-buttons {
-  width: 50%;
+// on narrow screens half the bar leaves wide empty gaps beside the slider, so the middle takes all the room between the
+// side columns, which shrink to what's in them
+@media (width <= 600px) {
+  #top-content {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
 
-  // on narrow screens half the bar leaves wide empty gaps beside the slider, so fill the room between the button columns
-  @media (width <= 600px) {
-    width: auto;
-    flex: 1;
+  #center-buttons {
     margin-inline: 1.5rem;
   }
 }
