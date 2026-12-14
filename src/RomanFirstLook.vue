@@ -2204,6 +2204,10 @@ watch(showTour, (open) => {
       visitorMovedCamera.value = false;
       // the tour starts fresh, then its step sets itself up (and the settings watcher applies what the step declares)
       resetForTour();
+      // and the comparison picker and coordinates go off for the tour. (Here rather than in resetForTour, which picking
+      // an image runs too, where they should stay as they were.)
+      showComparisonPicker.value = false;
+      showCoordinates.value = false;
       // after an image switch its tour starts from the intro
       const step = restartTour ? 0 : (currentTour.value?.stepIndex.value ?? 0);
       restartTour = false;
