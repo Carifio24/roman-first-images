@@ -474,12 +474,7 @@
             </v-menu>
             <v-select
               :model-value="shownComparison"
-              @update:model-value="(comparison: ComparisonKey | null) => {
-                showComparison(comparison, true);
-                if (comparison) {
-                  flyToComparison(comparison, 1);
-                }
-              }"
+              @update:model-value="pickComparison"
               v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
               class="comparison-picker"
               :items="tellMeMoreComparisons"
@@ -2512,6 +2507,23 @@ function storeChoice(key: string, on: boolean) {
 }
 
 const showComparisonPicker = ref(false);
+// A comparison picked from the picker comes up at full strength straight away (the slider at the top), and the camera
+// flies to it. An object's card that's open is closed, unless the comparison is one of the object's own: another may be
+// elsewhere in the image (as on the Galactic Center), and the card would stay up offering to recenter on an object
+// that's no longer what's being looked at.
+// Closing the card while exploring closes the tour too, whose cleanup (the showTour watcher) takes down the comparison
+// and stops the camera, so the comparison and the flight wait a tick for it (as Tell Me More's picker did).
+function pickComparison(key: ComparisonKey | null) {
+  if (key && selectedObject.value && !selectedObjectComparisons.value.includes(key)) {
+    dismissSelectedObject();
+  }
+  nextTick(() => {
+    showComparison(key, true);
+    if (key) {
+      flyToComparison(key, 2);
+    }
+  });
+}
 
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
 // until each is used, SliderEndPicker's 8 seconds run out, or the step ends. Seen means one of them closed while the
