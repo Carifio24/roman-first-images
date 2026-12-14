@@ -180,6 +180,7 @@
           :color="accentColor2"
           hide-details
           density="compact"
+          @update:model-value="comparisonPickerChosen"
         ></v-checkbox>
         <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
         <v-divider class="options-divider"></v-divider>
@@ -1917,6 +1918,13 @@ watch(mode, (newMode: Mode, oldMode: Mode) => {
   if (iset) {
     store.setForegroundImageByName(iset.get_name());
   }
+  // a comparison belongs to its image. The image picker takes it down itself (pickImage), but the title's menu and the
+  // labels on the sky only move the camera, and the old image's comparison stayed up, the comparison picker showing it
+  // in place of "Choose comparison"
+  const shown = shownComparison.value;
+  if (shown && !(currentImageInfo.value?.comparisons ?? []).includes(shown)) {
+    showComparison(null);
+  }
 });
 
 function updateTourImageTracking(newMode: Mode, oldMode: Mode) {
@@ -2511,6 +2519,15 @@ const showComparisonPicker = ref(false);
 // that's no longer what's being looked at.
 // Closing the card while exploring closes the tour too, whose cleanup (the showTour watcher) takes down the comparison
 // and stops the camera, so the comparison and the flight wait a tick for it (as Tell Me More's picker did).
+// Unticking Comparison Images takes down the comparison that's up, unless it's one of the open object card's own.
+// (On the checkbox's own change, not a watcher: the tour turns the picker off as it starts, and its steps put up their
+// own comparisons.)
+function comparisonPickerChosen(on: boolean | null) {
+  const key = shownComparison.value;
+  if (!on && key && !selectedObjectComparisons.value.includes(key)) {
+    showComparison(null);
+  }
+}
 function pickComparison(key: ComparisonKey | null) {
   if (key && selectedObject.value && !selectedObjectComparisons.value.includes(key)) {
     dismissSelectedObject();
