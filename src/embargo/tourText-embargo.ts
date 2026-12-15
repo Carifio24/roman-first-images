@@ -49,7 +49,7 @@ export const tourBText = {
 
   "compare": { "text": [
     "Points of Interest with multiple comparison images let you decide what to look at.",
-    "Click the label next to the slider to change the comparison images"
+    "Click the label next to the slider to change the comparison images."
   ] },
 
   "objects": { "text": [
@@ -89,7 +89,7 @@ export const tourCText = {
   ] },
   
   "zoom-out": { "text": [
-    "Roman can see so much of the sky in just a few of it's fields of view. Incredibly, this image was taken before it was full focused, so future views will be even sharper!"
+    "Roman can see so much of the sky in just a few of its fields of view. Incredibly, this image was taken before it was fully focused, so future views will be even sharper!"
   ] },
   
   "zoom-in": { "text": [
@@ -171,7 +171,7 @@ export const tourEText = {
   "title": "Giant Lenticular Galaxy",
   "initialPosition": { "raDeg": 50.67626086792143, "decDeg": -37.20534601413754, "zoomDeg": 0.32349727009402635, "rollDeg": 0 },
   "intro": { "text": [
-    "Roman will enable to precise study of distant galaxies and the stars around them. This galaxy, Fornax A is......"] },
+    "Roman will enable the precise study of distant galaxies and the stars around them. This galaxy, Fornax A is......"] },
   "zoom-out": { "text": [
     "Roman can see so much of the sky in just a few pointings."] },
   "zoom-in": { "text": [
@@ -187,7 +187,7 @@ export const tourAText = {
   "title": "Galaxy Cluster Abell 3128",
   "initialPosition": {raDeg: 52.56884984769886, decDeg: -52.48755898877648, zoomDeg: 0.15704997060747927, rollDeg: -75.47796714578351},
   "intro": { "text": [
-    "Abell 3128 is an extremeley rich clusters of galaxies 800 million light years away. Roman illumintates the stars in the distant outskirts of the galaxies and you can see individual stars bright stars"] },
+    "Abell 3128 is an extremely rich cluster of galaxies 800 million light years away. Roman illuminates the stars in the distant outskirts of the galaxies, and you can see individual bright stars."] },
   "zoom-out": { "text": [
     "Roman can see so much of the sky in just a few pointings."] },
   "zoom-in": { "text": [

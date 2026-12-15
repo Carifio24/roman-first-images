@@ -37,7 +37,7 @@ export const objectsOfInterestF: ObjectOfInterest[] = [
   {
     name: "Galactic Center in X-ray",
     "view": { "raDeg": 266.365230139592, "decDeg": -29.107604095095795, "zoomDeg": 16.13424827820116 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 19.795548918965594 / 0.9 },
-    description: "Chandra provides this panoramic X-ray view of the Galactic Center, showing it to be a dynamic and energetic place. Supernova remnants, black holes, neutron stars are bathed in extremely hot gas around the Galactic Center.",
+    description: "Chandra provides this panoramic X-ray view of the Galactic Center, showing it to be a dynamic and energetic place. Supernova remnants, black holes, and neutron stars are bathed in extremely hot gas around the Galactic Center.",
     comparisons: [
       'tourF-wide-xray',
     ],
@@ -63,7 +63,7 @@ export const objectsOfInterestF: ObjectOfInterest[] = [
   {
     name: "The Brick",
     view: { "raDeg": 266.5342846958655, "decDeg": -28.71294625693734, "zoomDeg": 0.712005323041952 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 0.8735787351111897 / 0.9 },
-    description: `“The Brick,” is possibly the densest, most massive dark cloud in the entire Galaxy! Despite its large amount of mass, The Brick does not seem to be actively forming many new stars, so it remains dark and cold.`,
+    description: `“The Brick” is possibly the densest, most massive dark cloud in the entire Galaxy! Despite its large amount of mass, The Brick does not seem to be actively forming many new stars, so it remains dark and cold.`,
     comparisons: [
       'tourF-brick-webb',
     ],
@@ -90,7 +90,7 @@ export const objectsOfInterestF: ObjectOfInterest[] = [
   {
     name: "Glowing Clouds",
     view: { "raDeg": 267.5848576637925, "decDeg": -28.888290027688534, "zoomDeg": 0.45851436163634884 / 0.9, "rollDeg": 120.55032009552541, "widthDeg": 0.562563766177062 / 0.9 },
-    description: "These glowing clouds of hydrogen gas are lit up by hot young stars born inside it. Their ultraviolet light strips electrons from the hydrogen atoms, and the gas glows as they recombine.",
+    description: "These glowing clouds of hydrogen gas are lit up by hot young stars born inside them. Their ultraviolet light strips electrons from the hydrogen atoms, and the gas glows as they recombine.",
     radius: 0.0267,
   },
   // redundant and less pretty than the other one
@@ -132,7 +132,7 @@ export const objectsOfInterestB: ObjectOfInterest[] = [
     name: "Cosmic Cliffs",
     view: { raDeg: 159.22444772054698, decDeg: -58.6285210535348, zoomDeg: 1 / 0.9, rollDeg: 101.18434662010341 },
     description: `
-    The iconic "Cosmic Cliffs" were carved into of the surrounding bubble of gas and dust by the hot young stars of the NGC 3324 open cluster. The "fingers" reaching in are patches where dust has slowed the erosion of the bubble wall.
+    The iconic "Cosmic Cliffs" were carved into the surrounding bubble of gas and dust by the hot young stars of the NGC 3324 open cluster. The "fingers" reaching in are patches where dust has slowed the erosion of the bubble wall.
     
     Compare Roman's view with Hubble and Webb! Roman captures a much larger image than either.
     `,
@@ -152,7 +152,7 @@ export const objectsOfInterestB: ObjectOfInterest[] = [
     name: "Star Formation",
     "view": { "raDeg": 159.41926860523222, "decDeg": -58.44424152135133, "zoomDeg": 0.3291779807244576 / 0.9, "rollDeg": 103.24699468257447 },
     description: `
-    Inside this dark cloud you can see where stars are forming, with bright glowing jets of gas appearing to breakout of the dark filament.
+    Inside this dark cloud you can see where stars are forming, with bright glowing jets of gas appearing to break out of the dark filament.
     
     Roman can see many such regions in the image, revealing the turbulent environments of these young stars. 
     `,
@@ -164,7 +164,7 @@ export const objectsOfInterestB: ObjectOfInterest[] = [
     description: `
     This is a small H II (pronounced "H-two") region of ionized hydrogen. Ultraviolet light from neighboring blue stars separates the protons and electrons. When they recombine, they send out the light we see here.
      
-    Roman reveals many of these bubble-like structures. How many you can find? 
+    Roman reveals many of these bubble-like structures. How many can you find? 
     `,
   },
   {
@@ -181,7 +181,7 @@ export const objectsOfInterestC: ObjectOfInterest[] = [
     name: "Globular Cluster (Hubble)",
     "view": { "raDeg": 79.17795697076491, "decDeg": -69.6579685655916, "zoomDeg": 0.07196003600228633 / 0.9, "rollDeg": -14.725015334862185 },
     comparisons: ["tourC-4-hubble"],
-    description: "This is the globular cluster NGC 1898. Globular clusters are some of the oldest known objects in the universe. Compare with the Hubble image of this cluster. Bear in mind that LMC image was taken before it had stabilized its pointing and been fully focused.",
+    description: "This is the globular cluster NGC 1898. Globular clusters are some of the oldest known objects in the universe. Compare with the Hubble image of this cluster. Bear in mind that this LMC image was taken before Roman had stabilized its pointing and been fully focused.",
   },
   {
     name: "Globular Cluster",
@@ -192,22 +192,22 @@ export const objectsOfInterestC: ObjectOfInterest[] = [
     name: "Spiral Shaped Nebula",
     "view": { "raDeg": 79.6626524917873, "decDeg": -69.24385251926991, "zoomDeg": 1.646526570527905, "rollDeg": 0 },
     comparisons: ["tourC-1"],
-    description: "This spiral shaped nebula is called N119. How the nebular got its shape is not well understood.",
+    description: "This spiral shaped nebula is called N119. How the nebula got its shape is not well understood.",
   },
   {
     name: "Background Galaxy",
     "view": { "raDeg": 80.11054667309406, "decDeg": -69.85678115193382, "zoomDeg": 0.1898952020184176, "rollDeg": -2.8647889756541174 },
-    description: "Roman can peek through the LMC to background galaxies within it. How many others can you find?"
+    description: "Roman can peek through the LMC to background galaxies behind it. How many others can you find?"
   },
   {
-    name: "Emission Neblua",
+    name: "Emission Nebula",
     "view": { "raDeg": 80.39594424674397, "decDeg": -69.68037581764932, "zoomDeg": 0.1927767337367851, "rollDeg": 0 },
-    description: "This Roman image of the LMC is scattered wtih purple regions. Many, like this one, are large bubbles of hygrogen gas heated by stars."
+    description: "This Roman image of the LMC is scattered with purple regions. Many, like this one, are large bubbles of hydrogen gas heated by stars."
   },
   {
-    name: "Planetary Nebular",
+    name: "Planetary Nebula",
     "view": { "raDeg": 79.68865341451499, "decDeg": -69.16987596649986, "zoomDeg": 0.026458253393018463, "rollDeg": 0 },
-    description: "Generally much smaller than the large bubbles that comprise emission nebula, are planetary nebula, which are the remains of stars like out Sun after they die. "
+    description: "Generally much smaller than the large bubbles that comprise emission nebulae, are planetary nebulae, which are the remains of stars like our Sun after they die. "
   }
 ];
 
@@ -226,7 +226,7 @@ export const objectsOfInterestD: ObjectOfInterest[] = [
   },
   {
     name: "Dusty Disk",
-    "view": { "raDeg": 83.79712015875964, "decDeg": -5.407338643128628, "zoomDeg": 0.024029057915782564, "rollDeg": 0 }, 
+    "view": { "raDeg": 83.79668364430256, "decDeg": -5.406565443537502,  "zoomDeg": 0.024029057915782564, "rollDeg": 0 }, 
     radius: 0.0015, // had to expand circle and zoom out because misalignment btw images means the hubble one falls outside the circle
     description: `The dark patch in the Hubble image is a dusty disk around a young star. Roman can see through the dust to reveal the young star within.
     
@@ -299,7 +299,7 @@ export const objectsOfInterestE: ObjectOfInterest[] = [
   {
     name: `Galaxy "Extras"`,
     "view": { "raDeg": 50.91412197848172, "decDeg": -36.89508455076595, "zoomDeg": 0.3021537166870116 / 0.9, "rollDeg": -57.353075292595605 },
-    description: "This pretty group of background galaxies are threatening to steal the show.",
+    description: "This pretty group of background galaxies is threatening to steal the show.",
   },
   {
     name: `Galaxy Mergers`,
@@ -339,7 +339,7 @@ export const objectsOfInterestA: ObjectOfInterest[] = [
   {
     name: "Double-Ringed Barred Galaxy",
     "view": { "raDeg": 52.38620817290803, "decDeg": -52.45358887029342, "zoomDeg": 0.11689255818438382 / 0.9, "rollDeg": -75.00017538262472 },
-    description: "On the left is a lenticular galaxy with inner and outer rings, next to a another galaxy viewed from the side.",
+    description: "On the left is a lenticular galaxy with inner and outer rings, next to another galaxy viewed from the side.",
   },
   {
     name: "Picture Perfect Spirals",
