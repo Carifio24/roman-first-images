@@ -137,7 +137,9 @@
               </span>
             </template>
           </v-checkbox>
+          <!-- not offered on phones (isMobile; see the watcher on it) -->
           <v-checkbox
+            v-if="!isMobile"
             v-model="showCoordinates"
             class="options-coordinates"
             color="gray"
@@ -171,7 +173,9 @@
           hide-details
           density="compact"
         ></v-checkbox>
+        <!-- not offered on phones (isMobile; see the watcher on it) -->
         <v-checkbox
+          v-if="!isMobile"
           v-model="showComparisonPicker"
           label="Comparison Images"
           :disabled="tellMeMoreComparisons.length == 0"
@@ -2630,6 +2634,20 @@ function comparisonPickerChosen(on: boolean | null) {
     showComparison(null);
   }
 }
+// Phones (isMobile, Vuetify's xs: under 600px wide) aren't offered Comparison Images or Coordinates; their checkboxes
+// are left out of the controls. Shrinking the window to a phone's width with either on turns it off first, as unticking
+// it would (so a comparison from the picker goes too), rather than leaving it on with no checkbox to turn it off. A
+// watcher runs before the render that drops the checkboxes. Widening again leaves them off.
+watch(isMobile, (phone: boolean) => {
+  if (!phone) {
+    return;
+  }
+  if (showComparisonPicker.value) {
+    showComparisonPicker.value = false;
+    comparisonPickerChosen(false);
+  }
+  showCoordinates.value = false;
+});
 // A card and its comparison come and go together: clearing with the X closes an open card (many cards are written
 // about their comparison image, so one left without it wouldn't make sense), as does picking a comparison that isn't
 // the card's own
