@@ -4,10 +4,19 @@
     <div
       v-if="showAlternate"
     >
+      <!-- off: the color image, on: the grism image. The left text is a <label> for the switch so clicking it toggles
+           too, as the right one (the switch's own label) does -->
       <v-switch
+        id="grism-switch"
         v-model="alternate"
-        label="Show grism image"
-      ></v-switch>
+        class="grism-switch"
+        label="Grism image"
+        hide-details
+      >
+        <template #prepend>
+          <label for="grism-switch">Color image</label>
+        </template>
+      </v-switch>
       <!-- eslint-disable-next-line vue/no-v-html -->
       <div
         v-if="alternate && alternateText"
@@ -102,6 +111,19 @@ const selectedComparison = computed(() => props.comparisons.find((c) => c.key ==
 </script>
 
 <style scoped lang="less">
+// both of the grism switch's labels, in the app's label style (as the bar's button labels and the controls' headings):
+// capitals, spaced, in the secondary blue. Vuetify dims its own label (medium-emphasis opacity), so that's undone
+// to keep the two sides alike
+.grism-switch :deep(.v-label),
+.grism-switch :deep(.v-input__prepend label) {
+  font-size: 0.875em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--v-theme-secondary));
+  opacity: 1;
+  cursor: pointer;
+}
+
 .tell-me-more-comparisons {
   display: flex;
   flex-direction: column;
