@@ -305,7 +305,7 @@
               :comparison="shownComparison ?? undefined" :opacity="sliderTowardTopLayer"
               :object-of-interest="selectedObject?.name ?? undefined"
             >
-              <icon-button id="share-view-button" :activator-props="shareProps" icon="mdi-share-variant"
+              <icon-button id="share-view-button" :activator-props="shareProps" icon="share-nodes"
                 aria-label="Share this view" :color="accentColor2" :focus-color="accentColor2"
                 tooltip-text="Share this view" tooltip-location="start" size="1x" />
             </share-view>
