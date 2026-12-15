@@ -670,7 +670,7 @@
               :show-alternate="mode === 1 && mainImageInView"
               :title="currentTourTitle" :place="topLevelPlaces[mode]"
               :comparisons="tellMeMoreComparisons"
-              :alternate-text="mode === 1 ? grismText : undefined"
+              :alternate-text="mode === 1 ? grismDescription : undefined"
             />
           </tab-page>
         </tabbed-sheet>
@@ -982,8 +982,11 @@ const wtmls = orderedTourNames.map((name) => {
 });
 
 let grismImageset: Imageset;
+// the grism image's Tell Me More text, from its WTML's Description, as the main images' come from theirs
+const grismDescription = ref<string>();
 const grismWtml = useWtml(alternateImageAWtml, { addLayers: false });
 grismWtml.ready.then(() => {
+  grismDescription.value = grismWtml.place.htmlDescription;
   const iset = grismWtml.place.get_studyImageset();
   if (iset) {
     grismImageset = iset;
@@ -1802,7 +1805,6 @@ import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from
 import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 import { alternateImageAWtml } from "./tourIndex";
-import { grismText } from "./embargo/grismText";
 
 // The top slider, from 0 (the image underneath) to 1 (the layer on top fully shown). With a comparison up it fades
 // the comparison over Roman (comparisonOpacity), otherwise Roman over the all-sky background (opacity, 0-100).

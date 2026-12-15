@@ -1,26 +1,26 @@
 <template>
   <v-container class="pa-0">
     <h1>{{ title }}</h1>
-    <!-- eslint-disable-next-line vue/no-v-html -->
-    <div
-      v-if="place?.htmlDescription"
-      class="tell-me-more-description"
-      v-html="place.htmlDescription"
-    ></div>
-    <p v-else>
-      More about this image is coming soon.
-    </p>
     <div
       v-if="showAlternate"
     >
       <v-switch
         v-model="alternate"
-        label="Show alternate image"
+        label="Show grism image"
       ></v-switch>
-      <div v-if="alternateText">
-        {{ alternateText }}
-      </div>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div
+        v-if="alternate && alternateText"
+        class="tell-me-more-description"
+        v-html="alternateText"
+      ></div>
     </div>
+    <!-- eslint-disable-next-line vue/no-v-html -->
+    <div
+      v-if="place?.htmlDescription && !alternate"
+      class="tell-me-more-description"
+      v-html="place.htmlDescription"
+    ></div>
     <div
       v-if="comparisons.length"
       class="tell-me-more-comparisons"
