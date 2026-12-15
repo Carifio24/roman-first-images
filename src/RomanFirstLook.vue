@@ -475,9 +475,8 @@
               to fit the longest name showing. 24rem fits the longest list (the Galactic Center's, 379px); the field's
               width wins where it's wider, and the screen's where that's narrower. -->
             <v-select
-              :model-value="shownComparison"
-              @update:model-value="pickComparison"
               v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
+              :model-value="shownComparison"
               class="comparison-picker"
               :menu-props="{ width: '24rem' }"
               :items="tellMeMoreComparisons"
@@ -492,6 +491,7 @@
               persistent-clear
               bg-color="surface"
               :color="accentColor"
+              @update:model-value="pickComparison"
             >
               <template #item="{ props: itemProps, item }">
                 <v-list-item v-bind="itemProps">
