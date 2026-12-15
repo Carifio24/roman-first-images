@@ -1961,6 +1961,8 @@ function getTrackingData() {
   return data;
 }
 
+const isDev = window.location.pathname.includes("dev");
+const LOCAL_STORAGE_PREFIX = `${STORY_NAME}{isDev ? '-dev' : ''}`;
 const {
   createUserEntry,
   responseOptOut,
@@ -1970,8 +1972,8 @@ const {
   conditionalShowPrivacyDialog,
 } = usePrivacy({
   apiKey: CDS_API_KEY,
-  optOutKey: `${STORY_NAME}:optOut`,
-  userIDKey: `${STORY_NAME}:userID`,
+  optOutKey: `${LOCAL_STORAGE_PREFIX}:optOut`,
+  userIDKey: `${LOCAL_STORAGE_PREFIX}:userID`,
   storyPath: `/${STORY_NAME}`,
   resetData: resetTrackingData,
   getData: getTrackingData,
