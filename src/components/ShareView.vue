@@ -40,7 +40,10 @@
           />
         </a>
         -->
-        <div ref="qrcontainer" class="qr-code"></div>
+        <div
+          ref="qrcontainer"
+          class="qr-code"
+        ></div>
         <div class="share-view-actions">
           <v-btn
             :href="imageUrl"

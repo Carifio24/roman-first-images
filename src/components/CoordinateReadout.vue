@@ -4,14 +4,17 @@
     :dec-rad="decRad"
     :zoom-deg="zoomDeg"
   >
-   <div
+    <div
       class="coordinates info-box"
       :style="cssVars"
     >
       <div class="coordinates-content">
         <span class="coordinate-item">RA: {{ raDisplay }}</span>
         <span class="coordinate-item">Dec: {{ decDisplay }}</span>
-        <span v-if="showFov" class="coordinate-item">FOV: {{ fovDisplay }}</span>
+        <span
+          v-if="showFov"
+          class="coordinate-item"
+        >FOV: {{ fovDisplay }}</span>
       </div>
     </div>
   </slot>
