@@ -296,6 +296,8 @@ const slots = defineSlots<{
   user-select: none;
   cursor: pointer;
   width: max-content;
+
+  transition: left 10ms linear, top 10ms linear;
 }
 
 .wwt-tracked-content.debug {
