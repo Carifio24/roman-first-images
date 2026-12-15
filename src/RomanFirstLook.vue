@@ -1,7 +1,9 @@
 <template>
-  <v-app id="app" :style="cssVars"
+  <v-app
+    id="app" :style="cssVars"
     :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '', { 'controls-beside-slider': controlsOverlay && controlsBesideSlider }]"
-    @pointerup="pointerDown = false" @pointerdown="pointerDown = true">
+    @pointerup="pointerDown = false" @pointerdown="pointerDown = true"
+  >
     <!-- the controls, defined once and shown in one of two places (see optionsDocked): floating under the buttons,
          or on phones and tablets as an overlay above the bar (controlsOverlay) -->
     <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
@@ -18,11 +20,18 @@
       <div id="options-content">
         <!-- an X everywhere, also on phones and tablets where the bar's Controls button closes it too, for anyone who
              doesn't think to press that again -->
-        <v-tooltip text="Hide Controls" location="start" :open-on-focus="!isiOS" :open-on-hover="!isiOS"
-          :open-on-click="!isMobile">
+        <v-tooltip
+          text="Hide Controls" location="start"
+          :open-on-focus="!isiOS" :open-on-hover="!isiOS"
+          :open-on-click="!isMobile"
+        >
           <template #activator="{ props: tooltipProps }">
-            <v-icon v-bind="tooltipProps" class="options-close" icon="mdi-close" role="button"
-              aria-label="Hide Controls" tabindex="0" @click="showOptions = false" @keyup.enter="showOptions = false" />
+            <v-icon
+              v-bind="tooltipProps" class="options-close"
+              icon="mdi-close" role="button"
+              aria-label="Hide Controls" tabindex="0"
+              @click="showOptions = false" @keyup.enter="showOptions = false"
+            />
           </template>
         </v-tooltip>
         <!-- grouped in the order the tour introduces them -->
@@ -30,17 +39,30 @@
           <div id="options-views-heading" class="options-heading">
             Camera Views
           </div>
-          <v-checkbox v-model="roman.show" class="options-roman" label="Roman View" :color="roman.color" hide-details
-            density="compact"></v-checkbox>
+          <v-checkbox
+            v-model="roman.show" class="options-roman"
+            label="Roman View" :color="roman.color"
+            hide-details
+            density="compact"
+          ></v-checkbox>
           <!-- stacked rather than side by side, as that row would be the widest in the box -->
-          <div class="options-compare" role="group" aria-labelledby="options-compare-caption">
+          <div
+            class="options-compare" role="group"
+            aria-labelledby="options-compare-caption"
+          >
             <div id="options-compare-caption" class="options-caption">
               Compare
             </div>
-            <v-checkbox v-model="jwst.show" label="Webb" :color="jwst.color" hide-details
-              density="compact"></v-checkbox>
-            <v-checkbox v-model="hubble.show" label="Hubble" :color="hubble.color" hide-details
-              density="compact"></v-checkbox>
+            <v-checkbox
+              v-model="jwst.show" label="Webb"
+              :color="jwst.color" hide-details
+              density="compact"
+            ></v-checkbox>
+            <v-checkbox
+              v-model="hubble.show" label="Hubble"
+              :color="hubble.color" hide-details
+              density="compact"
+            ></v-checkbox>
           </div>
         </div>
         <v-divider class="options-divider"></v-divider>
@@ -48,10 +70,18 @@
           <div id="options-labels-heading" class="options-heading">
             Labels
           </div>
-          <v-checkbox v-model="showLabels" class="options-poi" label="Points of Interest" :color="accentColor2"
-            hide-details density="compact" @update:model-value="labelsChosen"></v-checkbox>
-          <v-checkbox v-model="showCircle" class="options-circle" color="roman-accent-red" hide-details
-            density="compact" :disabled="!showLabels" @update:model-value="circleChosen">
+          <v-checkbox
+            v-model="showLabels" class="options-poi"
+            label="Points of Interest" :color="accentColor2"
+            hide-details density="compact"
+            @update:model-value="labelsChosen"
+          ></v-checkbox>
+          <v-checkbox
+            v-model="showCircle" class="options-circle"
+            color="roman-accent-red" hide-details
+            density="compact" :disabled="!showLabels"
+            @update:model-value="circleChosen"
+          >
             <template #label>
               <span class="options-noted-label">
                 Region Circle
@@ -69,44 +99,73 @@
           ></v-checkbox>
         </div>
         <v-divider class="options-divider"></v-divider>
-        <v-checkbox v-model="showSlider" class="options-opacity" label="Opacity Slider" :color="accentColor2"
-          hide-details density="compact"></v-checkbox>
-        <v-checkbox v-if="false" v-model="showConstellations" label="Constellations" :color="accentColor2" hide-details
-          density="compact"></v-checkbox>
-        <v-checkbox v-if="false" v-model="showMoon" label="Show Moon" :color="accentColor2" hide-details
-          density="compact"></v-checkbox>
+        <v-checkbox
+          v-model="showSlider" class="options-opacity"
+          label="Opacity Slider" :color="accentColor2"
+          hide-details density="compact"
+        ></v-checkbox>
+        <v-checkbox
+          v-if="false" v-model="showConstellations"
+          label="Constellations" :color="accentColor2"
+          hide-details
+          density="compact"
+        ></v-checkbox>
+        <v-checkbox
+          v-if="false" v-model="showMoon"
+          label="Show Moon" :color="accentColor2"
+          hide-details
+          density="compact"
+        ></v-checkbox>
         <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
         <v-divider class="options-divider"></v-divider>
         <div class="options-adjust">
           <div class="options-adjust-row">
-            <v-checkbox v-model="showBrightnessContrast" label="Adjust Image" :color="accentColor2" hide-details
-              density="compact"></v-checkbox>
+            <v-checkbox
+              v-model="showBrightnessContrast" label="Adjust Image"
+              :color="accentColor2" hide-details
+              density="compact"
+            ></v-checkbox>
             <!-- there while the sliders are, greyed out with nothing to reset. Hidden rather than removed otherwise, so
                  its room is kept and the column doesn't widen (and the grid shift) as it appears -->
-            <v-btn :class="['bc-reset', { 'bc-reset-hidden': !showBrightnessContrast }]"
+            <v-btn
+              :class="['bc-reset', { 'bc-reset-hidden': !showBrightnessContrast }]"
               :aria-hidden="!showBrightnessContrast" :tabindex="showBrightnessContrast ? undefined : -1"
-              icon="mdi-restore" size="x-small" variant="text" aria-label="Reset brightness and contrast" title="Reset"
-              :color="accentColor2" :disabled="!imageAdjusted" @click="resetImageAdjustments" />
+              icon="mdi-restore" size="x-small"
+              variant="text" aria-label="Reset brightness and contrast"
+              title="Reset"
+              :color="accentColor2" :disabled="!imageAdjusted"
+              @click="resetImageAdjustments"
+            />
           </div>
-          <brightness-contrast v-if="showBrightnessContrast" v-model:brightness="wwtBrightness"
-            v-model:contrast="wwtContrast" class="options-adjust-sliders" :color="accentColor2" />
+          <brightness-contrast
+            v-if="showBrightnessContrast" v-model:brightness="wwtBrightness"
+            v-model:contrast="wwtContrast" class="options-adjust-sliders"
+            :color="accentColor2"
+          />
         </div>
       </div>
     </define-controls>
 
     <webgl-test @webgl2-disabled="showWebGL2Warning = true" />
 
-    <VideoWrapper v-model="showVideoSheet"
-      youtube-src="https://www.youtube.com/embed/ZsIkLuw2Y68?si=wOzU-B0malOA0kW1" />
+    <VideoWrapper
+      v-model="showVideoSheet"
+      youtube-src="https://www.youtube.com/embed/ZsIkLuw2Y68?si=wOzU-B0malOA0kW1"
+    />
 
     <v-main>
-      <div id="main-content" ref="mainContent" :class="{ 'has-selection': selectedObject }">
+      <div
+        id="main-content" ref="mainContent"
+        :class="{ 'has-selection': selectedObject }"
+      >
         <!-- capture phase: WWT's canvas handlers stop pointermove (while a button or finger is down) and wheel
              events from propagating, so listeners in the bubble phase here never see a drag or a scroll -->
-        <WorldWideTelescope :wwt-namespace="wwtNamespace" @pointerdown.capture="visitorMovedCamera = true"
+        <WorldWideTelescope
+          :wwt-namespace="wwtNamespace" @pointerdown.capture="visitorMovedCamera = true"
           @wheel.capture="visitorMovedCamera = true" @pointermove.capture="() => {
             if (pointerDown) cancelMove();
-          }"></WorldWideTelescope>
+          }"
+        ></WorldWideTelescope>
 
         <wwt-tracked-content
           v-for="(place, index) in topLevelPlaces"
@@ -133,7 +192,8 @@
 
         <!-- offset-radius is turned into pixels at half scale (useTrackedElements divides by 2), so labelRadius, in true
              sky degrees, is doubled. The default, 1.25 × radius, lands 0.625 of the way out to the region circle -->
-        <wwt-tracked-content v-for="(object, index) in currentObjectsOfInterest" :key="`${mode}-${index}`"
+        <wwt-tracked-content
+          v-for="(object, index) in currentObjectsOfInterest" :key="`${mode}-${index}`"
           :ra="object.view.raDeg" :dec="object.view.decDeg"
           :offset-radius="object.labelRadius !== undefined ? 2 * object.labelRadius : 1.25 * (object.radius ?? (object.view.zoomDeg / 12))"
           :offset-theta="object.labelTheta ?? -30"
@@ -176,8 +236,8 @@
 
         <div id="top-content">
           <div
-            id="left-buttons"
             v-if="!(hideUI || barLayout)"
+            id="left-buttons"
             v-hide="hideUI"
           >
             <!-- in the dock's order (Tour, Controls, About Image, Information, Pick Image); on phones and tablets
@@ -192,7 +252,9 @@
               :aria-label="tourComingSoon ? 'Tour coming soon' : showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
               :color="accentColor2" :focus-color="accentColor2"
               :tooltip-text="tourComingSoon ? 'Tour coming soon!' : showTour && !showTextSheet && !exploring ? 'Close Tour' : 'Show Tour'"
-              tooltip-location="end" size="1x" @update:model-value="toggleTour" />
+              tooltip-location="end" size="1x"
+              @update:model-value="toggleTour"
+            />
             <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
                  turning into an X -->
             <icon-button
@@ -263,14 +325,21 @@
               size="1x"
             /> -->
             <!-- don't use folder-view for now., but keep in case we want it later -->
-            <folder-view v-if="false" v-show="folder.get_children()?.length ?? 0 > 0"
+            <folder-view
+              v-if="false" v-show="folder.get_children()?.length ?? 0 > 0"
               :class="['folder-view', smallSize ? 'folder-view-tall' : '']" :root-folder="folder"
-              :background-color="accentColor" :thumbnail-color="thumbnailColor" :highlight-color="highlightColor"
-              :text-color="textColor" flex-direction="column" :start-expanded="false"
-              @select="({ item, type }) => handleSelection(item, type)">
+              :background-color="accentColor" :thumbnail-color="thumbnailColor"
+              :highlight-color="highlightColor"
+              :text-color="textColor" flex-direction="column"
+              :start-expanded="false"
+              @select="({ item, type }) => handleSelection(item, type)"
+            >
               <template #header="{ toggleExpanded, expanded, contentId }">
-                <button type="button" class="fv-header" :aria-expanded="expanded" :aria-controls="contentId"
-                  @click="toggleExpanded()">
+                <button
+                  type="button" class="fv-header"
+                  :aria-expanded="expanded" :aria-controls="contentId"
+                  @click="toggleExpanded()"
+                >
                   <span>Explore</span>
                   <font-awesome-icon :icon="expanded ? 'chevron-up' : 'chevron-down'" aria-hidden="true" />
                 </button>
@@ -281,16 +350,24 @@
             <!-- the current image's name; click it for the list of images. Hidden while the labels show the images'
                  own names on the sky (Points of Interest on, zoomed out past the objects' labels), so the name
                  isn't shown twice -->
-            <v-menu v-if="mainImageInView && topLevelPlaces[mode] && !(showLabels && atTopLevel)"
-              location="bottom center">
+            <v-menu
+              v-if="mainImageInView && topLevelPlaces[mode] && !(showLabels && atTopLevel)"
+              location="bottom center"
+            >
               <template #activator="{ props: menuProps }">
-                <button id="current-image-label" type="button" v-bind="menuProps">
+                <button
+                  id="current-image-label" type="button"
+                  v-bind="menuProps"
+                >
                   {{ topLevelPlaces[mode].get_name() }}
                 </button>
               </template>
               <v-list density="compact">
-                <v-list-item v-for="(place, index) in topLevelPlaces" :key="index" :title="place.get_name()"
-                  :active="index === mode" @click="goToImageFromMenu(index)">
+                <v-list-item
+                  v-for="(place, index) in topLevelPlaces" :key="index"
+                  :title="place.get_name()"
+                  :active="index === mode" @click="goToImageFromMenu(index)"
+                >
                   <template #prepend>
                     <imageset-preview :place="place" class="goto-preview" />
                   </template>
@@ -301,18 +378,30 @@
           <div id="right-buttons">
             <!-- a link to the camera's view, and an image of it; up here, on every screen, so it's found without a
                  tour step pointing it out -->
-            <share-view v-if="!hideUI" v-slot="{ props: shareProps }" :image="mode"
+            <share-view
+              v-if="!hideUI" v-slot="{ props: shareProps }"
+              :image="mode"
               :comparison="shownComparison ?? undefined" :opacity="sliderTowardTopLayer"
               :object-of-interest="selectedObject?.name ?? undefined"
             >
-              <icon-button id="share-view-button" :activator-props="shareProps" icon="share-nodes"
-                aria-label="Share this view" :color="accentColor2" :focus-color="accentColor2"
-                tooltip-text="Share this view" tooltip-location="start" size="1x" />
+              <icon-button
+                id="share-view-button" :activator-props="shareProps"
+                icon="share-nodes"
+                aria-label="Share this view" :color="accentColor2"
+                :focus-color="accentColor2"
+                tooltip-text="Share this view" tooltip-location="start"
+                size="1x"
+              />
             </share-view>
-            <icon-button v-if="kiosk && !fullscreen" id="fullscreen-icon" :icon="fullscreen ? 'compress' : 'expand'"
-              aria-label="Make fullscreen" :color="accentColor2" :focus-color="accentColor2"
-              :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`" tooltip-location="start" size="1x"
-              @activate="fullscreen = !fullscreen" />
+            <icon-button
+              v-if="kiosk && !fullscreen" id="fullscreen-icon"
+              :icon="fullscreen ? 'compress' : 'expand'"
+              aria-label="Make fullscreen" :color="accentColor2"
+              :focus-color="accentColor2"
+              :tooltip-text="`${fullscreen ? 'Exit' : 'Make'} fullscreen`" tooltip-location="start"
+              size="1x"
+              @activate="fullscreen = !fullscreen"
+            />
           </div>
         </div>
 
@@ -344,15 +433,24 @@
               slider is up even with "Opacity Slider" unticked, since its pickers are the way to them; except while
               Tell Me More is open: that has its own comparison slider, so this one steps aside.
             -->
-            <crossfade-slider v-if="opacitySliderShown" v-model="sliderTowardTopLayer" class="opacity-slider"
-              color="secondary" :disabled="sliderComparesNothing">
+            <crossfade-slider
+              v-if="opacitySliderShown" v-model="sliderTowardTopLayer"
+              class="opacity-slider"
+              color="secondary" :disabled="sliderComparesNothing"
+            >
               <template #left>
-                <slider-end-picker v-model="sliderBottom" v-model:open="bottomPickerOpen" :options="sliderBottomOptions"
-                  :persistent="pickersOpenedByStep" aria-label="Underneath" />
+                <slider-end-picker
+                  v-model="sliderBottom" v-model:open="bottomPickerOpen"
+                  :options="sliderBottomOptions"
+                  :persistent="pickersOpenedByStep" aria-label="Underneath"
+                />
               </template>
               <template #right>
-                <slider-end-picker v-model="sliderTop" v-model:open="topPickerOpen" :options="sliderTopOptions"
-                  :persistent="pickersOpenedByStep || sliderListPreviewing" aria-label="On top" />
+                <slider-end-picker
+                  v-model="sliderTop" v-model:open="topPickerOpen"
+                  :options="sliderTopOptions"
+                  :persistent="pickersOpenedByStep || sliderListPreviewing" aria-label="On top"
+                />
               </template>
             </crossfade-slider>
             <!-- <div class="perma-credit">
@@ -373,8 +471,12 @@
 
         <div v-if="!imagesLoaded.some((loaded) => loaded) && showComingSoon" id="coming-soon">
           <!-- close icon -->
-          <font-awesome-icon id="close-coming-soon" icon="times" size="lg" tabindex="0" @click="showComingSoon = false"
-            @keyup.enter="showComingSoon = false"></font-awesome-icon>
+          <font-awesome-icon
+            id="close-coming-soon" icon="times"
+            size="lg" tabindex="0"
+            @click="showComingSoon = false"
+            @keyup.enter="showComingSoon = false"
+          ></font-awesome-icon>
           <div class="coming-soon-text">
             <h1>Coming Soon!</h1>
             <p>
@@ -387,7 +489,10 @@
           </div>
         </div>
 
-        <Teleport :key="sidePanel ? 'side' : 'bottom'" defer to="#tour-dock" :disabled="!tourNotFloating">
+        <Teleport
+          :key="sidePanel ? 'side' : 'bottom'" defer
+          to="#tour-dock" :disabled="!tourNotFloating"
+        >
           <transition name="fade-transition">
             <div
               v-if="showTour && !showTextSheet && currentTour"
@@ -408,9 +513,11 @@
                 :border-color="selectedObject ? 'transparent' : 'rgb(var(--v-theme-primary))'"
                 :background-color="'rgba(var(--v-theme-surface), 0.8)'" :text-color="`rgb(var(--v-theme-primary))`"
                 :font-size="sidePanel && tourNotFloating ? 'calc(1.15 * var(--default-font-size))' : 'var(--default-font-size)'"
-                :show-close="true" :swipe-to-close="tourNotFloating && !sidePanel && !barLayout" :swipe-steps="!onPage"
+                :show-close="true" :swipe-to-close="tourNotFloating && !sidePanel && !barLayout"
+                :swipe-steps="!onPage"
                 :close-label="onPage && !exploring ? 'Back to tour' : 'Close'" :reset-before-next="resetBeforeNext"
-                @reset-before-next="resetBeforeNext = false" @close="closeSheet">
+                @reset-before-next="resetBeforeNext = false" @close="closeSheet"
+              >
                 <template #default="{ step }">
                   <tour-content :step="step" @action="handleTourAction">
                     <template v-if="selectedObject" #default>
@@ -498,7 +605,8 @@
           no-click-animation
           :retain-focus="false"
           :content-class="['above-bar', 'controls-overlay', { 'beside-slider': controlsBesideSlider, 'no-slider': !opacitySliderShown }]"
-          :content-props="overlayContentProps(() => { showOptions = false; })">
+          :content-props="overlayContentProps(() => { showOptions = false; })"
+        >
           <reuse-controls v-if="controlsOverlay" />
         </v-dialog>
 
@@ -515,7 +623,8 @@
           :no-click-animation="barLayout"
           :retain-focus="!barLayout"
           :content-class="barLayout ? 'above-bar' : undefined"
-          :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined">
+          :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
+        >
           <!-- a box to size: ImagePicker's root is two elements (its heading and its grid) -->
           <div class="overlay-box">
             <image-picker
@@ -530,33 +639,49 @@
           </div>
         </v-dialog>
 
-        <splash-gesture v-if="showTour && stepShowsGesture" v-model="gestureShown"
-          :class="{ 'beside-floating-tour': tourFloating }" :close-on-click="false" />
+        <splash-gesture
+          v-if="showTour && stepShowsGesture" v-model="gestureShown"
+          :class="{ 'beside-floating-tour': tourFloating }" :close-on-click="false"
+        />
 
         <!-- privacy setup -->
-        <v-dialog id="cds-privacy-policy" v-model="showPrivacyPolicyInfo" class="cds-privacy-policy__dialog"
-          :scrim="false" max-width="400px" :capture-focus="false">
-          <CDSPrivacyPolicy v-model="showPrivacyPolicyInfo" v-model:response-opt-out="responseOptOut"
-            v-model:gtag-consent="gtagConsent" v-focus-toggle="showDataCollectionOptOut" tabindex="-1" />
+        <v-dialog
+          id="cds-privacy-policy" v-model="showPrivacyPolicyInfo"
+          class="cds-privacy-policy__dialog"
+          :scrim="false" max-width="400px"
+          :capture-focus="false"
+        >
+          <CDSPrivacyPolicy
+            v-model="showPrivacyPolicyInfo" v-model:response-opt-out="responseOptOut"
+            v-model:gtag-consent="gtagConsent" v-focus-toggle="showDataCollectionOptOut"
+            tabindex="-1"
+          />
         </v-dialog>
 
         <!-- rating prompt, shown once a while after load (see useUserExperienceRating) -->
-        <UserExperienceDialog :show-rating="showRatingDialog" :question="question" @dismiss="dismissRating"
+        <UserExperienceDialog
+          :show-rating="showRatingDialog" :question="question"
+          @dismiss="dismissRating"
           @rating="(rating) => updateUserExperienceInfo(rating, null)" @finish="
             (rating, comment) => {
               updateUserExperienceInfo(rating, comment);
               showRating = false;
             }
-          " @opt-out="optOutRating" @what-is-this="showPrivacyPolicyInfo = true" />
+          "
+          @opt-out="optOutRating" @what-is-this="showPrivacyPolicyInfo = true"
+        />
 
       </div>
     </v-main>
 
-    <v-navigation-drawer id="drawer" :key="sidePanel ? 'side' : 'bottom'" v-model="drawerOpen" tag="aside"
+    <v-navigation-drawer
+      id="drawer" :key="sidePanel ? 'side' : 'bottom'"
+      v-model="drawerOpen" tag="aside"
       aria-label="Information" :location="sidePanel ? 'start' : 'bottom'"
       :width="sidePanel ? sideDrawerWidth : drawerHeight" :mobile-breakpoint="0"
       :class="[sidePanel ? 'drawer-side' : 'drawer-bottom', { 'drawer-bar': barLayout, 'drawer-object': barLayout && objectCardOpen && tourNotFloating, 'drawer-shut': drawerShut }]"
-      :temporary="false" :touchless="barLayout">
+      :temporary="false" :touchless="barLayout"
+    >
       <!-- phones and tablets: the drawer's swipe strip, always at its top. Swipe down (or tap) to collapse the drawer
            to its bar, keeping what's on; swipe up (or tap) to bring it back -->
       <button
@@ -567,7 +692,8 @@
         :class="[{'object-out-of-view': selectedObject && !selectedObjectInView}]"
         :aria-label="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
         :title="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
-        @click="toggleDrawerCollapsed"></button>
+        @click="toggleDrawerCollapsed"
+      ></button>
       <div v-show="!(barLayout && drawerCollapsed)" id="drawer-panels">
         <div id="tour-dock"></div>
         <!-- the side drawer's controls, under its content (controlsInSideDrawer). With the tour their room is kept
@@ -577,71 +703,110 @@
         </div>
         <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
              "i" pages opening as a full-screen overlay instead (infoOverlay, below the drawer) -->
-        <tabbed-sheet v-show="showTextSheet && !infoOverlay" :tab="barLayout ? 'tell-me-more' : infoSheetTab"
-          class="info-sheet" tab-color="rgb(var(--v-theme-secondary))" slider-color="rgb(var(--v-theme-color-tone-2))"
-          align-tabs="start" hide-tabs only-show-one
-          @update:tab="(tab: string) => { if (!barLayout) infoSheetTab = tab; }" @close="showTextSheet = false">
+        <tabbed-sheet
+          v-show="showTextSheet && !infoOverlay" :tab="barLayout ? 'tell-me-more' : infoSheetTab"
+          class="info-sheet" tab-color="rgb(var(--v-theme-secondary))"
+          slider-color="rgb(var(--v-theme-color-tone-2))"
+          align-tabs="start" hide-tabs
+          only-show-one
+          @update:tab="(tab: string) => { if (!barLayout) infoSheetTab = tab; }" @close="showTextSheet = false"
+        >
           <!-- One page at a time, no tab bar: the "i" opens Roman's science, which links to the user guide (and the
                guide back); the lightbulb opens Tell Me More (see generalInfoOpen) -->
           <reuse-info-pages v-if="!barLayout" />
-          <tab-page v-if="barLayout || infoSheetTab === 'tell-me-more'" title="Tell Me More" value="tell-me-more">
-            <tell-me-more v-model:selected="tellMeMoreComparison" v-model:comparison-opacity="comparisonOpacity"
-              :title="currentTourTitle" :place="topLevelPlaces[mode]" :comparisons="tellMeMoreComparisons" />
+          <tab-page
+            v-if="barLayout || infoSheetTab === 'tell-me-more'" title="Tell Me More"
+            value="tell-me-more"
+          >
+            <tell-me-more
+              v-model:selected="tellMeMoreComparison" v-model:comparison-opacity="comparisonOpacity"
+              :title="currentTourTitle" :place="topLevelPlaces[mode]"
+              :comparisons="tellMeMoreComparisons"
+            />
           </tab-page>
         </tabbed-sheet>
       </div>
       <!-- phones and tablets: the bar along the bottom, always there. Each button turns its panel on or off (Tour and
            Controls can both be on; Info takes the drawer to itself), and with the drawer collapsed brings it back with
            its panel on. Images opens the image picker, as the button up top does on larger screens -->
-      <nav v-if="barLayout" id="drawer-bar" aria-label="Panels">
+      <nav
+        v-if="barLayout" id="drawer-bar"
+        aria-label="Panels"
+      >
         <!-- Each button has a small name under it (the bar is tall enough for them: barHeight), as touchscreens have
              no hover tooltips to name them. Hidden from screen readers, which have the buttons' aria-labels. With the
              names there the tooltips go, as on a touchscreen a tap would only flash the same name up over the panel it
              opened -->
         <!-- not lit while exploring, as the button up top -->
         <div class="bar-item">
-          <icon-button :model-value="showTour && !showTextSheet && !exploring" class="sheet-toggle"
+          <icon-button
+            :model-value="showTour && !showTextSheet && !exploring" class="sheet-toggle"
             :disabled="buttonDisabled('tour')" icon="signs-post"
-            :aria-label="tourComingSoon ? 'Tour coming soon' : 'Tour'" :color="accentColor2" :focus-color="accentColor2"
-            tooltip-text="Tour coming soon!" tooltip-location="top" :show-tooltip="tourComingSoon" size="1x"
-            @update:model-value="barTour" />
+            :aria-label="tourComingSoon ? 'Tour coming soon' : 'Tour'" :color="accentColor2"
+            :focus-color="accentColor2"
+            tooltip-text="Tour coming soon!" tooltip-location="top"
+            :show-tooltip="tourComingSoon" size="1x"
+            @update:model-value="barTour"
+          />
           <span class="bar-label" aria-hidden="true">Tour</span>
         </div>
         <div class="bar-item">
-          <icon-button :model-value="controlsOverlay" class="sheet-toggle" :disabled="buttonDisabled('controls')"
-            icon="sliders" aria-label="Controls" :color="accentColor2" :focus-color="accentColor2"
-            tooltip-text="Controls" tooltip-location="top" :show-tooltip="false" size="1x"
-            @update:model-value="barControls" />
+          <icon-button
+            :model-value="controlsOverlay" class="sheet-toggle"
+            :disabled="buttonDisabled('controls')"
+            icon="sliders" aria-label="Controls"
+            :color="accentColor2" :focus-color="accentColor2"
+            tooltip-text="Controls" tooltip-location="top"
+            :show-tooltip="false" size="1x"
+            @update:model-value="barControls"
+          />
           <span class="bar-label" aria-hidden="true">Controls</span>
         </div>
         <div class="bar-item">
-          <icon-button :model-value="tellMeMoreOpen" class="sheet-toggle" :disabled="buttonDisabled('about-image')"
-            icon="lightbulb" aria-label="About this Image" :color="accentColor2" :focus-color="accentColor2"
-            tooltip-text="About this Image" tooltip-location="top" :show-tooltip="false" size="1x"
-            @update:model-value="barTellMeMore" />
+          <icon-button
+            :model-value="tellMeMoreOpen" class="sheet-toggle"
+            :disabled="buttonDisabled('about-image')"
+            icon="lightbulb" aria-label="About this Image"
+            :color="accentColor2" :focus-color="accentColor2"
+            tooltip-text="About this Image" tooltip-location="top"
+            :show-tooltip="false" size="1x"
+            @update:model-value="barTellMeMore"
+          />
           <span class="bar-label" aria-hidden="true">About Image</span>
         </div>
         <div class="bar-item">
-          <icon-button :model-value="generalInfoOpen" class="sheet-toggle" :disabled="buttonDisabled('info')"
-            icon="info" aria-label="Learn More / About this App" :color="accentColor2" :focus-color="accentColor2"
-            tooltip-text="Learn More / About this App" tooltip-location="top" :show-tooltip="false" size="1x"
-            @update:model-value="barInfo" />
+          <icon-button
+            :model-value="generalInfoOpen" class="sheet-toggle"
+            :disabled="buttonDisabled('info')"
+            icon="info" aria-label="Learn More / About this App"
+            :color="accentColor2" :focus-color="accentColor2"
+            tooltip-text="Learn More / About this App" tooltip-location="top"
+            :show-tooltip="false" size="1x"
+            @update:model-value="barInfo"
+          />
           <span class="bar-label" aria-hidden="true">More Info</span>
         </div>
         <div class="bar-item">
-          <icon-button :model-value="showImagePicker" class="sheet-toggle" :disabled="buttonDisabled('images')"
-            icon="images" aria-label="Pick Another Image" :color="accentColor2" :focus-color="accentColor2"
-            tooltip-text="Pick Another Image" tooltip-location="top" :show-tooltip="false" size="1x"
-            @update:model-value="barImages" />
+          <icon-button
+            :model-value="showImagePicker" class="sheet-toggle"
+            :disabled="buttonDisabled('images')"
+            icon="images" aria-label="Pick Another Image"
+            :color="accentColor2" :focus-color="accentColor2"
+            tooltip-text="Pick Another Image" tooltip-location="top"
+            :show-tooltip="false" size="1x"
+            @update:model-value="barImages"
+          />
           <span class="bar-label" aria-hidden="true">Pick Image</span>
         </div>
       </nav>
     </v-navigation-drawer>
 
     <v-slide-y-transition>
-      <DataCollectionOptOutFooter v-model:show="showDataCollectionOptOut"
+      <DataCollectionOptOutFooter
+        v-model:show="showDataCollectionOptOut"
         v-model:show-privacy-policy="showPrivacyPolicyInfo" v-model:response-opt-out="responseOptOut"
-        :order="sidePanel ? 0 : -1" />
+        :order="sidePanel ? 0 : -1"
+      />
     </v-slide-y-transition>
   </v-app>
 </template>

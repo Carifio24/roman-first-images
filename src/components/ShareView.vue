@@ -31,19 +31,19 @@
         <!--
         <a
           class="share-view-image"
-          :href="image"
+          :href="imageUrl"
           :download="filename"
         >
           <img
-            :src="image"
+            :src="imageUrl"
             alt="This view of the sky"
           />
         </a>
         -->
-        <div class="qr-code" ref="qrcontainer"></div>
+        <div ref="qrcontainer" class="qr-code"></div>
         <div class="share-view-actions">
           <v-btn
-            :href="image"
+            :href="imageUrl"
             :download="filename"
             prepend-icon="mdi-download"
             variant="tonal"
@@ -98,7 +98,7 @@ const { viewUrl, captureImage } = useShareView();
 
 const show = ref(false);
 const link = ref("");
-const image = ref("");
+const imageUrl = ref("");
 // ready before Share is pressed, as the share sheet has to open straight from the press
 const file = ref<File | null>(null);
 
@@ -113,8 +113,8 @@ watch(show, async (open) => {
     opacity: props.opacity,
     object: props.objectOfInterest,
   });
-  image.value = captureImage();
-  const blob = await (await fetch(image.value)).blob();
+  imageUrl.value = captureImage();
+  const blob = await (await fetch(imageUrl.value)).blob();
   file.value = new File([blob], props.filename, { type: "image/png" });
 
   if (qrContainer.value) {

@@ -96,7 +96,7 @@ const props = withDefaults(defineProps<ShareButtonProps>(), {
 
 const emit = defineEmits<{
   /** Fired whenever the share button is pressed. */
-  (event: "share"): void
+  share: [];
 }>();
 
 function getURL() {
