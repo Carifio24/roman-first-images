@@ -2528,8 +2528,11 @@ function comparisonPickerChosen(on: boolean | null) {
     showComparison(null);
   }
 }
+// A card and its comparison come and go together: clearing with the X closes an open card (many cards are written
+// about their comparison image, so one left without it wouldn't make sense), as does picking a comparison that isn't
+// the card's own
 function pickComparison(key: ComparisonKey | null) {
-  if (key && selectedObject.value && !selectedObjectComparisons.value.includes(key)) {
+  if (selectedObject.value && (!key || !selectedObjectComparisons.value.includes(key))) {
     dismissSelectedObject();
   }
   nextTick(() => {
