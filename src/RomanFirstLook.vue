@@ -498,12 +498,17 @@
         > -->
         <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
              for the same reasons: the bar's buttons close or switch it, as does its X). Tell Me More stays in the
-             drawer -->
+             drawer. In v-main, as the bar layout's overlays all are, for --v-layout-bottom (see .above-bar) -->
         <v-dialog
-          v-if="barLayout" :model-value="infoOverlay"
-          fullscreen :scrim="false"
-          persistent no-click-animation
-          :retain-focus="false" content-class="above-bar"
+          v-if="barLayout"
+          attach="main.v-main"
+          :model-value="infoOverlay"
+          fullscreen
+          :scrim="false"
+          persistent
+          no-click-animation
+          :retain-focus="false"
+          content-class="above-bar"
           :content-props="overlayContentProps(() => { sheet = null; })"
         >
           <div v-if="infoOverlay" class="overlay-box">
@@ -520,10 +525,13 @@
 
         <!-- Phones and tablets: the controls as an overlay above the bar, in the middle of the screen, sized to the
              panel and smaller than the image picker. No scrim: the sky around it stays usable, so the image can be seen
-             changing as its options change. The bar's Controls button closes it -->
+             changing as its options change. The bar's Controls button closes it. In v-main (see .above-bar) -->
         <v-dialog
-          v-if="barLayout" :model-value="controlsOverlay"
-          fullscreen :scrim="false"
+          v-if="barLayout"
+          attach="main.v-main"
+          :model-value="controlsOverlay"
+          fullscreen
+          :scrim="false"
           persistent
           no-click-animation :retain-focus="false"
           :content-class="['above-bar', 'controls-overlay', { 'beside-slider': controlsBesideSlider, 'no-slider': !opacitySliderShown }]"
@@ -534,19 +542,28 @@
 
         <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (as
              does its X; no closing on a click elsewhere, which would race that button's own toggle), and the other
-             buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard -->
+             buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard. There, it's
+             in v-main (see .above-bar) -->
         <v-dialog
-          v-model="showImagePicker" fullscreen
-          :scrim="!barLayout" :persistent="barLayout"
-          :no-click-animation="barLayout" :retain-focus="!barLayout"
+          v-model="showImagePicker"
+          :attach="barLayout ? 'main.v-main' : false"
+          fullscreen
+          :scrim="!barLayout"
+          :persistent="barLayout"
+          :no-click-animation="barLayout"
+          :retain-focus="!barLayout"
           :content-class="barLayout ? 'above-bar' : undefined"
           :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
         >
           <!-- a box to size: ImagePicker's root is two elements (its heading and its grid) -->
           <div class="overlay-box">
             <image-picker
-              :labels="topLevelPlaces.map((place) => place.get_name())" :image-urls="tourThumbnails"
-              :current="mode" @select="pickImage"
+              :labels="topLevelPlaces.map((place) => place.get_name())"
+              :image-urls="tourThumbnails"
+              :current="mode"
+              :picked="pickedImage"
+              @select="pickImage"
+              @jump="jumpToImage"
               @close="showImagePicker = false"
             />
           </div>
@@ -1033,7 +1050,12 @@ const SMALL_LABELS_ZOOM = 40;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(true);
-const showLabels = ref(true);
+// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser (storedChoice):
+// a visit starts with them as the visitor last set them, and closing a tour puts them back that way. On until they
+// choose (null)
+const LABELS_ON_KEY = "roman-first-images:labelsOn";
+let labelsOnChoice = storedChoice(LABELS_ON_KEY);
+const showLabels = ref(labelsOnChoice ?? true);
 const showCoordinates = ref(false);
 // The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
 // someone ticks or unticks the circle themselves: from then on their choice stands.
@@ -1041,10 +1063,9 @@ let circleChosenByUser = false;
 function circleChosen() {
   circleChosenByUser = true;
 }
-// the visitor unticking the labels themselves (not a tour step): closing a tour then leaves them off
-let labelsOffByUser = false;
 function labelsChosen(on: boolean | null) {
-  labelsOffByUser = !on;
+  labelsOnChoice = !!on;
+  storeChoice(LABELS_ON_KEY, labelsOnChoice);
 }
 watch(showLabels, (on) => {
   if (on && !circleChosenByUser) {
@@ -1123,6 +1144,15 @@ onMounted(() => {
     // window.addEventListener('contextmenu', function(event) {
     //   event.stopImmediatePropagation();
     // }, true);
+
+    const rollAmount = 15;
+    window.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.code === "KeyE") {
+        WWTControl.singleton._tilt(-rollAmount, -rollAmount);
+      } else if (event.code === "KeyQ") {
+        WWTControl.singleton._tilt(rollAmount, rollAmount);
+      }
+    });
 
     Promise.all(wtmls.map((wtml) => wtml.ready))
       .then(() => {
@@ -1295,7 +1325,7 @@ function itemInView(item: Item, fraction = 0.0): boolean {
   return dist < curFov / 2;
 }
 
-function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
+function handleSelection(item: Thumbnail, selection: ItemSelectionType, instant = selection === "dblclick") {
   if (item instanceof Imageset) {
     store.setForegroundImageByName(item.get_name());
   } else if (item instanceof Place) {
@@ -1305,7 +1335,6 @@ function handleSelection(item: Thumbnail, selection: ItemSelectionType) {
       updateTourImageTracking(index, mode.value);
     }
 
-    const instant = selection === "dblclick";
     if (selection !== "folder") {
       // the visitor sending the camera to an image (clicking its label on the sky), so an open tour closes if it's
       // another image's (see visitorMovedCamera)
@@ -1549,8 +1578,13 @@ const showVideoSheet = computed({
 function closeSplashScreen(selection: "tour" | "explore") {
   showSplashScreen.value = false;
   showTour.value = (selection === "tour");
-  // exploring starts with the image picker, so the visitor chooses where to go (pickImage flies there)
+  // exploring starts with the image picker, so the visitor chooses where to go; that first choice jumps straight
+  // there rather than flying (pickImage)
   showImagePicker.value = (selection === "explore");
+  firstPickInstant = (selection === "explore");
+  if (selection === "explore") {
+    openControlsForExplore();
+  }
   // has the user responded to the opt out? if not, show the privacy dialog
   conditionalShowPrivacyDialog();
 }
@@ -1927,11 +1961,12 @@ watch(showTour, (open) => {
     }
   } else {
     cleanupTour();
-    // the camera stays where it is, and the labels come back (unless the visitor turned them off)
+    // the camera stays where it is, and the labels go back to as the visitor last set them (on, if they never have),
+    // whatever the tour's steps did with them
     cancelMove();
-    if (!labelsOffByUser) {
-      showLabels.value = true;
-    }
+    showLabels.value = labelsOnChoice ?? true;
+    // closing the tour is the other way into exploring
+    openControlsForExplore();
   }
 });
 
@@ -2199,12 +2234,48 @@ function rememberSeen(key: string) {
     // not stored: remembered for this visit only, by the caller's own state
   }
 }
+// And the visitor's own on/off choices (the labels, the controls box), the same way: null for none made yet (or no
+// storage)
+function storedChoice(key: string): boolean | null {
+  try {
+    const value = window.localStorage.getItem(key);
+    return value === null ? null : value === "true";
+  } catch {
+    return null;
+  }
+}
+function storeChoice(key: string, on: boolean) {
+  try {
+    window.localStorage.setItem(key, String(on));
+  } catch {
+    // not stored: remembered for this visit only, by the caller's own state
+  }
+}
 
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
 // until each is used, SliderEndPicker's 8 seconds run out, or the step ends. Seen means one of them closed while the
 // step is still up (picked from, timed out, or clicked shut); leaving the step while they're open doesn't count.
-const PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
-let pickersSeen = seenBefore(PICKERS_SEEN_KEY);
+const PICKERS_SEEN_KEY = "roman-first-images:sliderPickersSeen";
+// the key it had before (Dec 2026), for anyone who saw them then
+const OLD_PICKERS_SEEN_KEY = "roman-first-look-slider-pickers-seen";
+let pickersSeen = seenBefore(PICKERS_SEEN_KEY) || seenBefore(OLD_PICKERS_SEEN_KEY);
+
+// Going into exploring (choosing "Let me explore" on the splash screen, or closing the tour), the controls box is as
+// the visitor last left it while exploring, remembered in this browser; open the first time (nothing remembered yet),
+// to show what can be turned on and off, the object labels among them. What the tour does with it (its steps, and
+// closing it as the tour starts) isn't the visitor's choice, so isn't remembered
+const CONTROLS_OPEN_KEY = "roman-first-images:controlsOpen";
+let controlsOpenChoice = storedChoice(CONTROLS_OPEN_KEY);
+function openControlsForExplore() {
+  showOptions.value = controlsOpenChoice ?? true;
+}
+watch(showOptions, (open) => {
+  if (showTour.value && !exploring.value) {
+    return;
+  }
+  controlsOpenChoice = open;
+  storeChoice(CONTROLS_OPEN_KEY, open);
+});
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
 );
@@ -2246,8 +2317,10 @@ const stepShowsGesture = computed(() => !!currentTour.value?.stepContent.value.s
 
 // The gesture hint is seen (seenBefore) once it's closed with its X, clicked, or gone after its 8 seconds. Leaving the
 // step while it's still up doesn't count: it's only hidden then, so it shows again
-const GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
-const gestureShown = ref(!seenBefore(GESTURE_SEEN_KEY));
+const GESTURE_SEEN_KEY = "roman-first-images:gestureSeen";
+// the key it had before (Dec 2026), for anyone who saw it then
+const OLD_GESTURE_SEEN_KEY = "roman-first-look-gesture-seen";
+const gestureShown = ref(!(seenBefore(GESTURE_SEEN_KEY) || seenBefore(OLD_GESTURE_SEEN_KEY)));
 watch(gestureShown, (shown) => {
   if (!shown) {
     rememberSeen(GESTURE_SEEN_KEY);
@@ -2428,15 +2501,45 @@ const showImagePicker = ref(false);
 
 // set by switching images: the new image's tour starts from its intro whenever it next opens
 let restartTour = false;
+// set by the splash's "Let me explore", which opens the picker: an image picked from it is jumped to, not flown to.
+// Cleared when the picker closes, however it closes (a pick, its X, the bar's buttons), so later picks fly as usual
+let firstPickInstant = false;
+// EXPERIMENT (see pickImage): most people's double-clicks have 100-250ms between the clicks
+const PICKER_CLOSE_DELAY_MS = 250;
+// the tile just picked, highlighted while the picker closes; cleared when it next opens, not as it closes, so the
+// highlight lasts through the fade-out
+const pickedImage = ref<number | null>(null);
+watch(showImagePicker, (open) => {
+  if (open) {
+    pickedImage.value = null;
+  } else {
+    firstPickInstant = false;
+  }
+});
 function pickImage(index: number) {
-  showImagePicker.value = false;
+  // read before closing the picker below, which clears it
+  const instant = firstPickInstant;
+  pickedImage.value = index;
+  // EXPERIMENT: the picker stays up a moment after a pick, so a double-click's second click lands on the same tile
+  // (ImagePicker's dblclick -> jumpToImage); closed at once, the second click lands on the sky behind it.
+  // Not on touchscreens: a double-tap doesn't give a dblclick there, so the wait would buy nothing
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    showImagePicker.value = false;
+  } else {
+    setTimeout(() => {
+      showImagePicker.value = false;
+    }, PICKER_CLOSE_DELAY_MS);
+  }
   selectedObject.value = null;
   showComparison(null);
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
-  // and what the last tour's steps put up (the controls box, the slider, the fields of view) goes too
+  // and what the last tour's steps put up (the slider, the fields of view) goes too; but not the controls box, which
+  // is the visitor's to open and close while exploring, so it stays as it was
+  const controlsOpen = showOptions.value;
   resetForTour();
+  showOptions.value = controlsOpen;
   updateImagePickerTracking(index);
   mode.value = index;
   // its tour starts from the intro when the tour button next opens it
@@ -2445,9 +2548,16 @@ function pickImage(index: number) {
   nextTick(() => {
     const place = topLevelPlaces[index];
     if (place) {
-      handleSelection(place, "click");
+      handleSelection(place, "click", instant);
     }
   });
+}
+
+// a double-click in the picker: its clicks have already picked the image (pickImage) and started the flight, so
+// stop that and go there at once, as double-clicking a label on the sky does
+function jumpToImage(index: number) {
+  cancelMove();
+  gotoMainImage(index, true);
 }
 
 const pointerDown = ref(false);
@@ -2543,18 +2653,32 @@ body {
   opacity: 0;
 }
 
+// Vuetify animates v-main's padding (where it makes room for the drawer) over 0.2s. That matches the drawer sliding in
+// and out, but turning a tablet moves the drawer from the bottom to the side (or back) at once, and the content then
+// slid after it on its own, the image's name at the top lurching across. Off: the tradeoff is that the content now
+// moves straight to its place as the drawer opens or closes, rather than with it
+main.v-main {
+  transition: none;
+}
+
+// Three columns: the buttons on the left, the image's name (and the slider, when it's up there) in the middle half, and
+// the right-hand buttons. The side columns are always the same width, so the middle stays centred on the screen
+// whichever of them has anything in it (the left one isn't there at all in the bar layout)
 #top-content {
   position: absolute;
   top: 1rem;
   left: 1rem;
   width: calc(100% - 2rem);
   pointer-events: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50% minmax(0, 1fr);
+  align-items: start;
 }
 
 #left-buttons {
+  grid-column: 1;
+  // only as wide as the buttons, not the whole column: #options-content opens beside it
+  justify-self: start;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2567,6 +2691,8 @@ body {
 }
 
 #right-buttons {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3090,6 +3216,7 @@ button:focus-visible,
 }
 
 #center-buttons {
+  grid-column: 2;
   min-width: 2rem;
   display: flex;
   flex-direction: column;
@@ -3179,13 +3306,14 @@ h4 {
   }
 }
 
-#center-buttons {
-  width: 50%;
+// on narrow screens half the bar leaves wide empty gaps beside the slider, so the middle takes all the room between the
+// side columns, which shrink to what's in them
+@media (width <= 600px) {
+  #top-content {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
 
-  // on narrow screens half the bar leaves wide empty gaps beside the slider, so fill the room between the button columns
-  @media (width <=600px) {
-    width: auto;
-    flex: 1;
+  #center-buttons {
     margin-inline: 1.5rem;
   }
 }
@@ -3479,10 +3607,15 @@ h4 {
 
 // The overlays in the bar layout cover the screen down to the bar (barHeight), so the bar stays in view and usable,
 // with the scrim; the overlay itself is a box 90% of that each way, in the middle.
-// (--bar-height is passed on their content-props: Vuetify puts dialogs outside #app, where cssVars don't reach)
-.v-dialog.v-dialog--fullscreen>.v-overlay__content.above-bar {
-  height: calc(100% - var(--bar-height));
-  max-height: calc(100% - var(--bar-height));
+// (--bar-height and --drawer-bottom-height are passed on their content-props: Vuetify puts dialogs outside #app,
+// where cssVars don't reach.) Below the bar there may also be the data collection footer, while it's up. Its height
+// isn't fixed (its text wraps), but Vuetify's own --v-layout-bottom counts it, with the drawer: the drawer's top from
+// the bottom of the screen. Less the drawer's height, that's the footer's. Vuetify sets it on v-main, so the dialogs
+// are attached there rather than at the end of the page
+.v-dialog.v-dialog--fullscreen > .v-overlay__content.above-bar {
+  --footer-height: calc(var(--v-layout-bottom) - var(--drawer-bottom-height));
+  height: calc(100% - var(--footer-height) - var(--bar-height));
+  max-height: calc(100% - var(--footer-height) - var(--bar-height));
   display: flex;
   align-items: center;
   justify-content: center;
