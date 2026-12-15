@@ -137,7 +137,9 @@
               </span>
             </template>
           </v-checkbox>
+          <!-- not offered on phones (isMobile; see the watcher on it) -->
           <v-checkbox
+            v-if="!isMobile"
             v-model="showCoordinates"
             class="options-coordinates"
             color="gray"
@@ -170,6 +172,17 @@
           :color="accentColor2"
           hide-details
           density="compact"
+        ></v-checkbox>
+        <!-- not offered on phones (isMobile; see the watcher on it) -->
+        <v-checkbox
+          v-if="!isMobile"
+          v-model="showComparisonPicker"
+          label="Comparison Images"
+          :disabled="tellMeMoreComparisons.length == 0"
+          :color="accentColor2"
+          hide-details
+          density="compact"
+          @update:model-value="comparisonPickerChosen"
         ></v-checkbox>
         <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
         <v-divider class="options-divider"></v-divider>
@@ -462,6 +475,40 @@
                 </v-list-item>
               </v-list>
             </v-menu>
+            <!-- The menu's rows are drawn only as they scroll into view, so without a set width it widens and narrows
+              to fit the longest name showing. 24rem fits the longest list (the Galactic Center's, 379px); the field's
+              width wins where it's wider, and the screen's where that's narrower. -->
+            <v-select
+              v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
+              :model-value="shownComparison"
+              class="comparison-picker"
+              :menu-props="{ width: '24rem' }"
+              :items="tellMeMoreComparisons"
+              item-title="name"
+              item-value="key"
+              :label="shownComparison ? 'Comparison image' : undefined"
+              placeholder="Choose comparison"
+              density="compact"
+              variant="outlined"
+              hide-details
+              clearable
+              persistent-clear
+              bg-color="surface"
+              :color="accentColor"
+              @update:model-value="pickComparison"
+            >
+              <template #item="{ props: itemProps, item }">
+                <v-list-item v-bind="itemProps">
+                  <template #prepend>
+                    <imageset-preview
+                      v-if="item.raw.place"
+                      class="comparison-preview"
+                      :place="item.raw.place"
+                    />
+                  </template>
+                </v-list-item>
+              </template>
+            </v-select>
           </div>
           <div id="right-buttons">
             <!-- a link to the camera's view, and an image of it; up here, on every screen, so it's found without a
@@ -875,13 +922,10 @@
             value="tell-me-more"
           >
             <tell-me-more
-              v-model:selected="tellMeMoreComparison"
-              v-model:comparison-opacity="comparisonOpacity"
               v-model:alternate="alternateImageA"
               :show-alternate="mode === 1 && mainImageInView"
               :title="currentTourTitle"
               :place="topLevelPlaces[mode]"
-              :comparisons="tellMeMoreComparisons"
               :alternate-text="mode === 1 ? grismDescription : undefined"
             />
           </tab-page>
@@ -2024,6 +2068,13 @@ watch(mode, (newMode: Mode, oldMode: Mode) => {
   if (iset) {
     store.setForegroundImageByName(iset.get_name());
   }
+  // a comparison belongs to its image. The image picker takes it down itself (pickImage), but the title's menu and the
+  // labels on the sky only move the camera, and the old image's comparison stayed up, the comparison picker showing it
+  // in place of "Choose comparison"
+  const shown = shownComparison.value;
+  if (shown && !(currentImageInfo.value?.comparisons ?? []).includes(shown)) {
+    showComparison(null);
+  }
 });
 
 function updateTourImageTracking(newMode: Mode, oldMode: Mode) {
@@ -2261,6 +2312,10 @@ watch(showTour, (open) => {
       visitorMovedCamera.value = false;
       // the tour starts fresh, then its step sets itself up (and the settings watcher applies what the step declares)
       resetForTour();
+      // and the comparison picker and coordinates go off for the tour. (Here rather than in resetForTour, which picking
+      // an image runs too, where they should stay as they were.)
+      showComparisonPicker.value = false;
+      showCoordinates.value = false;
       // after an image switch its tour starts from the intro
       const step = restartTour ? 0 : (currentTour.value?.stepIndex.value ?? 0);
       restartTour = false;
@@ -2407,8 +2462,8 @@ const showTourControls = computed(() => !onPage.value);
 
 // The slider's two pickers: on the left what's underneath, on the right what fades in over it. A tour step can say
 // what each offers (sliderLeft, sliderRight); otherwise the left offers the all-sky background and Roman, and the
-// right Roman and the comparisons on offer. Neither list changes with what's picked at the other end. Roman at both
-// ends compares nothing, so the slider is greyed out until one end changes.
+// right the comparisons on offer (Roman only if a step's sliderRight names it). Neither list changes with what's
+// picked at the other end. Roman at both ends compares nothing, so the slider is greyed out until one end changes.
 // (Only the all-sky background so far: another would also need the background imageset switched when it's picked.)
 const ALL_SKY = "all-sky";
 const ROMAN = "roman";
@@ -2421,12 +2476,12 @@ const objectCardComparisons = computed(() => (selectedObject.value ? selectedObj
 const sliderLeftChoices = computed<SliderLeftChoice[]>(
   () => sliderStep.value?.sliderLeft ?? (offeredComparisons.value.length ? [ALL_SKY, ROMAN] : [ALL_SKY]),
 );
-// an open object's card offers Roman and its comparisons
+// an open object's card offers its comparisons; Roman is offered on the right only when a step's sliderRight names it
 const sliderRightChoices = computed<SliderRightChoice[]>(() => {
   if (objectCardComparisons.value) {
-    return [ROMAN, ...objectCardComparisons.value];
+    return objectCardComparisons.value;
   }
-  return sliderStep.value?.sliderRight ?? [ROMAN, ...(sliderStep.value?.comparisons ?? [])];
+  return sliderStep.value?.sliderRight ?? sliderStep.value?.comparisons ?? [];
 });
 // the comparisons the right offers
 const contextComparisons = computed(() => sliderRightChoices.value.filter((choice): choice is ComparisonKey => choice !== ROMAN));
@@ -2470,8 +2525,8 @@ const sliderBottomOptions = computed<SliderEndOption[]>(() => {
 });
 const sliderTopOptions = computed<SliderEndOption[]>(() => {
   const choices = sliderRightChoices.value;
-  const shown = shownComparison.value;
-  return (shown && !choices.includes(shown) ? [...choices, shown] : choices).map(sliderOption);
+  const top = sliderTop.value as SliderRightChoice;
+  return (choices.includes(top) ? choices : [...choices, top]).map(sliderOption);
 });
 
 // on the right: Roman, or the comparison that's up. A comparison picked here comes up fully shown.
@@ -2561,6 +2616,51 @@ function storeChoice(key: string, on: boolean) {
   } catch {
     // not stored: remembered for this visit only, by the caller's own state
   }
+}
+
+const showComparisonPicker = ref(false);
+// A comparison picked from the picker comes up at full strength straight away (the slider at the top), and the camera
+// flies to it. An object's card that's open is closed, unless the comparison is one of the object's own: another may be
+// elsewhere in the image (as on the Galactic Center), and the card would stay up offering to recenter on an object
+// that's no longer what's being looked at.
+// Closing the card while exploring closes the tour too, whose cleanup (the showTour watcher) takes down the comparison
+// and stops the camera, so the comparison and the flight wait a tick for it (as Tell Me More's picker did).
+// Unticking Comparison Images takes down the comparison that's up, unless it's one of the open object card's own.
+// (On the checkbox's own change, not a watcher: the tour turns the picker off as it starts, and its steps put up their
+// own comparisons.)
+function comparisonPickerChosen(on: boolean | null) {
+  const key = shownComparison.value;
+  if (!on && key && !selectedObjectComparisons.value.includes(key)) {
+    showComparison(null);
+  }
+}
+// Phones (isMobile, Vuetify's xs: under 600px wide) aren't offered Comparison Images or Coordinates; their checkboxes
+// are left out of the controls. Shrinking the window to a phone's width with either on turns it off first, as unticking
+// it would (so a comparison from the picker goes too), rather than leaving it on with no checkbox to turn it off. A
+// watcher runs before the render that drops the checkboxes. Widening again leaves them off.
+watch(isMobile, (phone: boolean) => {
+  if (!phone) {
+    return;
+  }
+  if (showComparisonPicker.value) {
+    showComparisonPicker.value = false;
+    comparisonPickerChosen(false);
+  }
+  showCoordinates.value = false;
+});
+// A card and its comparison come and go together: clearing with the X closes an open card (many cards are written
+// about their comparison image, so one left without it wouldn't make sense), as does picking a comparison that isn't
+// the card's own
+function pickComparison(key: ComparisonKey | null) {
+  if (selectedObject.value && (!key || !selectedObjectComparisons.value.includes(key))) {
+    dismissSelectedObject();
+  }
+  nextTick(() => {
+    showComparison(key, true);
+    if (key) {
+      flyToComparison(key, 2);
+    }
+  });
 }
 
 // A step with openSliderPickers opens both pickers as it starts, to show what they do. They stay open (persistent)
@@ -2789,24 +2889,6 @@ const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
     return [{ key, name: comparison.name, shortName: comparison.shortName, place: comparisonPlace(key), description: comparisonDescription(key) }];
   }),
 );
-
-// the comparison over the main image, if Tell Me More offers it; picking one shows it and flies there. An object's
-// card goes, since the camera's leaving its label. Exploring, that closes the tour, whose cleanup (the showTour
-// watcher) takes down the comparison and stops the camera, so the comparison and the fly wait a tick for it.
-const tellMeMoreComparison = computed({
-  get: () => tellMeMoreComparisons.value.find((c) => c.key === shownComparison.value)?.key ?? null,
-  set: (key: ComparisonKey | null) => {
-    if (selectedObject.value) {
-      dismissSelectedObject();
-    }
-    nextTick(() => {
-      showComparison(key, true);
-      if (key) {
-        flyToComparison(key, 3);
-      }
-    });
-  },
-});
 
 const showImagePicker = ref(false);
 
@@ -3104,6 +3186,23 @@ button:focus-visible,
 .v-selection-control--focus-visible .v-selection-control__input {
   outline: 9px double white !important;
   box-shadow: 0 0 0 6px black !important;
+  border-radius: 0.125rem;
+}
+
+// Vuetify's fields (the comparison picker's v-select) take focus on a text input inside them, and browsers always count
+// a focused text input as :focus-visible, even after a click or tap; the rule above then drew the ring round that
+// inner input, a blank box inside the field. So no ring on the input itself, and the ring round the whole field only
+// when focus came from the keyboard (data-focus-source, set by the Tab and pointer listeners in main.ts).
+// (src/css/focus-visible.less, from Voyager, does the same, but isn't imported here, and the !important above would
+// beat it anyway.)
+.v-field input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
+  outline: 9px double white;
+  box-shadow: 0 0 0 6px black;
   border-radius: 0.125rem;
 }
 
@@ -3537,8 +3636,9 @@ button:focus-visible,
   grid-column: 2;
   min-width: 2rem;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -4518,5 +4618,19 @@ h4 {
   &.object-out-of-view {
     background: #616161;
   }
+}
+
+.comparison-picker {
+  width: 330px;
+  pointer-events: auto;
+  flex-grow: 0;
+}
+
+.comparison-preview {
+  width: 3rem;
+  height: 2rem;
+  margin-right: 0.5rem;
+  border-radius: 3px;
+  flex: none;
 }
 </style>
