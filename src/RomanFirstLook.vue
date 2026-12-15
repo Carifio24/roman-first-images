@@ -473,11 +473,15 @@
                 </v-list-item>
               </v-list>
             </v-menu>
+            <!-- The menu's rows are drawn only as they scroll into view, so without a set width it widens and narrows
+              to fit the longest name showing. 24rem fits the longest list (the Galactic Center's, 379px); the field's
+              width wins where it's wider, and the screen's where that's narrower. -->
             <v-select
               :model-value="shownComparison"
               @update:model-value="pickComparison"
               v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
               class="comparison-picker"
+              :menu-props="{ width: '24rem' }"
               :items="tellMeMoreComparisons"
               item-title="name"
               item-value="key"
