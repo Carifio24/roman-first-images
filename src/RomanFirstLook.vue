@@ -1111,9 +1111,8 @@ const keyboardControls = useWWTKeyboardControls(store);
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
 
-const onDev = (import.meta.env.VITE_DEV_BRANCH as string)?.toLowerCase() === "true" || window.location.pathname.split("/").includes("dev");
-console.log(import.meta.env.VITE_DEV_BRANCH);
-console.log(onDev);
+const devFromEnv = import.meta.env.VITE_DEV_BRANCH;
+const onDev = devFromEnv != undefined ? devFromEnv.toLowerCase() === "true" : window.location.pathname.split("/").includes("dev");
 
 // TODO: Determine this in a better way
 const display = useDisplay();

@@ -2,10 +2,17 @@ import { ref, toValue, watch, type Ref, MaybeRef } from "vue";
 import {
   API_BASE_URL,
   type UserExperienceRating,
-  type UserExperienceSubmissionInfo,
   submitUserExperienceRating
 } from "@cosmicds/vue-toolkit";
 
+export interface UserExperienceSubmissionInfo {
+    story_name: string;
+    uuid: string;
+    question: string;
+    comments?: string;
+    rating?: UserExperienceRating;
+    dev?: boolean;
+}
 
 export interface UseUserExperienceRatingOptions {
   storyPrefix: string;
