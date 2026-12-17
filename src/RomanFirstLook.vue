@@ -2396,6 +2396,17 @@ function objectComparisons(object: ObjectOfInterest | null) {
   const keys = object?.comparisons ?? [];
   return Array.isArray(keys) ? keys : [keys];
 }
+function objectForComparison(key: ComparisonKey): ObjectOfInterest | null {
+  for (const objects of Object.values(objectsOfInterest)) {
+    for (const object of objects) {
+      if (object.comparisons && object.comparisons.includes(key)) {
+        return object;
+      }
+    }
+  }
+  return null;
+}
+
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
 watch(selectedObject, (object: ObjectOfInterest | null) => {
   if (object != null) {
@@ -2686,6 +2697,9 @@ watch(isMobile, (phone: boolean) => {
 function pickComparison(key: ComparisonKey | null) {
   if (selectedObject.value && (!key || !selectedObjectComparisons.value.includes(key))) {
     dismissSelectedObject();
+  }
+  if (key) {
+    selectedObject.value = objectForComparison(key);
   }
   nextTick(() => {
     showComparison(key, true);
