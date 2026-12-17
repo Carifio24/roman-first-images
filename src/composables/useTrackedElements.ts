@@ -371,7 +371,7 @@ export function useTrackedElements(store: WWTEngineStore, options?: UseTrackedEl
       const [screenPos, onscreen] = getScreenPositionAndVisibility(el as TrackedHTMLElement);
 
       if (onscreen || updateOffScreenElements.value) {
-        updateElementScreenPosition(el as TrackedHTMLElement, screenPos);
+        updateElementScreenPosition(el as TrackedHTMLElement, screenPos, options?.pixelTolerance ?? 0);
       }
       el.style.display = onscreen ? "block" : "none";
     });
@@ -414,7 +414,7 @@ export function useTrackedElements(store: WWTEngineStore, options?: UseTrackedEl
     const el = getElementByName(name);
     if (el) {
       const screenPos = store.findScreenPointForRADec(pt);
-      updateElementScreenPosition(el, screenPos);
+      updateElementScreenPosition(el, screenPos, options?.pixelTolerance ?? 0);
     } else {
       console.warn(`Element with name '${name}' not found.`);
     }
