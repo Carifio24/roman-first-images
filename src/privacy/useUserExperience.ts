@@ -2,7 +2,6 @@ import { ref, toValue, watch, type Ref, MaybeRef } from "vue";
 import {
   API_BASE_URL,
   type UserExperienceRating,
-  submitUserExperienceRating
 } from "@cosmicds/vue-toolkit";
 
 export interface UserExperienceSubmissionInfo {
@@ -26,6 +25,42 @@ export interface UseUserExperienceRatingOptions {
   storagePrefix?: string;
   mixin?: boolean;
   dev?: boolean;
+}
+
+export async function submitUserExperienceRating(
+  info: UserExperienceSubmissionInfo,
+  apiKey: string,
+  url?: string
+): Promise<Response | null> {
+  const body: UserExperienceSubmissionInfo = {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    story_name: info.story_name, // doesn't actually get used
+    uuid: info.uuid,
+    question: info.question,
+  };
+  if (info.comments) {
+    body.comments = info.comments;
+  }
+  if (info.rating) {
+    body.rating = info.rating;
+  }
+  if (info.dev != undefined) {
+    body.dev = info.dev;
+  }
+  const destination = url ?? `${API_BASE_URL}/${info.story_name}/user-experience`;
+  return fetch(destination, {
+    method: "PUT",
+    body: JSON.stringify(body),
+    headers: {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      "Authorization": apiKey,
+      "Content-Type": "application/json",
+    },
+  })
+    .catch(error => {
+      console.error(error);
+      return null;
+    });
 }
 
 export function useUserExperienceRating(options: UseUserExperienceRatingOptions) {
