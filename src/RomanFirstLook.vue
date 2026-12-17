@@ -1071,11 +1071,11 @@ import {
   blurActiveElement,
   useWWTKeyboardControls,
   createTrackingTimer,
-  useUserExperienceRating,
   CDSPrivacyPolicy,
   DataCollectionOptOutFooter,
   simpleMarkdownParse,
 } from "@cosmicds/vue-toolkit";
+import { useUserExperienceRating } from "./privacy/useUserExperience";
 import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
@@ -1110,6 +1110,10 @@ const keyboardControls = useWWTKeyboardControls(store);
 
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
+
+const onDev = (import.meta.env.VITE_DEV_BRANCH as string)?.toLowerCase() === "true" || window.location.pathname.split("/").includes("dev");
+console.log(import.meta.env.VITE_DEV_BRANCH);
+console.log(onDev);
 
 // TODO: Determine this in a better way
 const display = useDisplay();
@@ -1167,7 +1171,10 @@ const gtagConsent = useGtagConsent(true);
 // rating's timeout runs independently of the splash/privacy dialogs, so gate its visibility on both being done first
 const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value && !showImagePicker.value);
 
-
+let privacyPrefix: string= STORY_NAME;
+if (onDev) {
+  privacyPrefix = `${privacyPrefix}-dev`;
+}
 const {
   createUserEntry,
   responseOptOut,
@@ -1177,8 +1184,8 @@ const {
   conditionalShowPrivacyDialog,
 } = usePrivacy({
   apiKey: CDS_API_KEY,
-  optOutKey: `${STORY_NAME}:optOut`,
-  userIDKey: `${STORY_NAME}:userID`,
+  optOutKey: `${privacyPrefix}:optOut`,
+  userIDKey: `${privacyPrefix}:userID`,
   storyPath: `/${STORY_NAME}`,
   resetData: resetTrackingData,
   getData: getTrackingData,
@@ -1217,6 +1224,7 @@ const {
   timeout: 45_000,
   questions: ["How do you like this app?"],
   mixin: true,
+  dev: onDev,
 });
 
 
