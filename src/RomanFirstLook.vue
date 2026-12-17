@@ -1460,7 +1460,7 @@ const showPlaceHighlights = computed(
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
 import { useTrackedElements, checkPointContainedByDiv } from "./composables/useTrackedElements";
-const _ute = useTrackedElements(store, { pixelTolerance: 7 });
+const _ute = useTrackedElements(store, { pixelTolerance: 1 });
 
 // Offsets are in RA/Dec
 // If you pass them to :offset-x, or :offset-y instead
