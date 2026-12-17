@@ -709,6 +709,38 @@
                           :key="index"
                           v-html="simpleMarkdownParse(paragraph)"
                         ></p>
+                        <local-scope
+                          v-if="shownComparison"
+                          :place="comparisonPlace(shownComparison)"
+                          #default="{ place }"
+                        >
+                          <template
+                            v-if="place.htmlDescription"
+                          >
+                            <hr class="selected-comparison-text-divider" />
+                            <p v-html="place.htmlDescription"></p>
+                            <local-scope
+                              :imageset="place?.get_studyImageset()"
+                              #default="{ imageset }"
+                            >
+                              <p
+                                v-if="imageset.get_creditsText()"
+                              >
+                                <small><em>
+                                  <a
+                                    v-if="imageset.get_creditsUrl()"
+                                    href="imageset.get_creditsUrl()"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {{ imageset.get_creditsText() }}
+                                  </a>
+                                  <span v-else>{{ imageset.get_creditsText() }}</span>
+                                </em></small>
+                              </p>
+                            </local-scope>
+                          </template>
+                        </local-scope>
                       </div>
                     </template>
                   </tour-content>
@@ -4632,5 +4664,9 @@ h4 {
   margin-right: 0.5rem;
   border-radius: 3px;
   flex: none;
+}
+
+.selected-comparison-text-divider {
+  margin: 5px 0;
 }
 </style>
