@@ -3416,7 +3416,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   transition: scale 0.2s ease-in-out;
 }
 
-.tracked-element:hover {
+.tracked-element:not(:has(.is-active)):hover {
   scale: 1.2;
   z-index: 10;
 }
