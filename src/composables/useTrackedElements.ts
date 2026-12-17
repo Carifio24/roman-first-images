@@ -131,7 +131,8 @@ export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degr
 
   const worldPoint = computed(() => {
     return {
-      ra: toValue(ra) as Degree, dec: toValue(dec) as Degree };
+      ra: toValue(ra) as Degree, dec: toValue(dec) as Degree
+    };
   });
 
   const toRad = ({ ra, dec }: LocationDegrees): { ra: Radian; dec: Radian } => {
@@ -166,11 +167,15 @@ export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degr
   return { screenPoint, worldPoint, worldPointRad, ra, dec };
 }
 
+export interface UseTrackedElementsOptions {
+  pixelTolerance?: number;
+}
+
 /**
  * Sets up and manages tracked HTML elements that move with the WWT frame.
  */
 let instance: UseTrackedElementsReturn | null = null;
-export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsReturn {
+export function useTrackedElements(store: WWTEngineStore, options?: UseTrackedElementsOptions): UseTrackedElementsReturn {
   if (instance) {
     return instance as UseTrackedElementsReturn;
   }
@@ -216,7 +221,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
       el.trackedData.ra = pt.ra;
       el.trackedData.dec = pt.dec;
       const screenPos = getScreenPosition(el);
-      updateElementScreenPosition(el as TrackedHTMLElement, screenPos);
+      updateElementScreenPosition(el as TrackedHTMLElement, screenPos, options?.pixelTolerance ?? 0);
     };
   }
 
@@ -289,11 +294,21 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   /**
    * Updates the screen position of a tracked element.
    */
-  function updateElementScreenPosition(el: TrackedHTMLElement, screenPos: ScreenPosition) {
-    el.style.left = `${screenPos.x}px`;
-    el.style.top = `${screenPos.y}px`;
-    el.dataset.screenX = screenPos.x.toString();
-    el.dataset.screenY = screenPos.y.toString();
+  function updateElementScreenPosition(el: TrackedHTMLElement, screenPos: ScreenPosition, tolerance: number) {
+    const currentX = Number(el.dataset.screenX);
+    const currentY = Number(el.dataset.screenY);
+    let needsUpdate = true;
+    if (isNaN(currentX) || isNaN(currentY)) {
+      needsUpdate = true;
+    } else if (tolerance > 0) {
+      needsUpdate = Math.abs(currentX - screenPos.x) ** 2 + Math.abs(currentY - screenPos.y) ** 2 >= tolerance ** 2;
+    }
+    if (needsUpdate) {
+      el.style.left = `${screenPos.x}px`;
+      el.style.top = `${screenPos.y}px`;
+      el.dataset.screenX = screenPos.x.toString();
+      el.dataset.screenY = screenPos.y.toString();
+    }
   }
 
   function getWorldPosition(el: TrackedHTMLElement): WorldPosition {
