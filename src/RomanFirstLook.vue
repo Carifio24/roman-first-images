@@ -1460,7 +1460,9 @@ const showPlaceHighlights = computed(
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
 import { useTrackedElements, checkPointContainedByDiv } from "./composables/useTrackedElements";
-const _ute = useTrackedElements(store, { pixelTolerance: 1 });
+// no tolerance: the positions are now to a fraction of a pixel, and holding a label until it's a pixel off would bring
+// back the hops that unrounding them took away
+const _ute = useTrackedElements(store, { pixelTolerance: 0 });
 
 // Offsets are in RA/Dec
 // If you pass them to :offset-x, or :offset-y instead
