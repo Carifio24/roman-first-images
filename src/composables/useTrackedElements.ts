@@ -428,17 +428,9 @@ export function useTrackedElements(store: WWTEngineStore, options?: UseTrackedEl
     }
   });
 
-  interface View {
-    raRad: number;
-    decRad: number;
-    zoomDeg: number;
-    rollRad: number;
-  }
-
-  let view: View | null = null;
-
   watch(ready, updateElements);
   watch(() => store.backgroundImageset, updateElements);
+  watch(() => [store.raRad, store.decRad, store.zoomDeg, store.rollRad], updateElements);
   watch(parentElementRect, updateElements);
   watch(updateOffScreenElements, updateElements);
 
@@ -458,22 +450,6 @@ export function useTrackedElements(store: WWTEngineStore, options?: UseTrackedEl
         }
         ready.value = true;
       }
-
-      store.addFrameCallback(() => {
-        if (view === null ||
-            view.raRad != store.raRad ||
-            view.decRad != store.decRad ||
-            view.zoomDeg != store.zoomDeg ||
-            view.rollRad != store.rollRad) {
-          updateElements();
-          view = {
-            raRad: store.raRad,
-            decRad: store.decRad,
-            zoomDeg: store.zoomDeg,
-            rollRad: store.rollRad,
-          };
-        }
-      });
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
