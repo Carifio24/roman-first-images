@@ -1,5 +1,5 @@
 import { ref, watch, onUnmounted, onMounted, type Ref, computed, toValue, toRef } from "vue";
-import { WWTControl } from "@wwtelescope/engine";
+import { Matrix3d, WWTControl } from "@wwtelescope/engine";
 import { engineStore } from "@wwtelescope/engine-pinia";
 import { ImageSetType } from "@wwtelescope/engine-types";
 import { D2R } from "@cosmicds/vue-toolkit";
@@ -87,6 +87,35 @@ export interface UseTrackedElementsReturn {
   moveElementByName: (name: string, pt: LocationDegrees) => void;
 }
 
+/**
+ * Where an RA/Dec point (in degrees) is on the screen, in CSS pixels, to a fraction of a pixel. The same as the store's
+ * findScreenPointForRADec (WWT's getScreenPointForCoordinates and transformWorldPointToPickSpace) without its
+ * Math.round: rounded, the labels moved in whole-pixel hops while the image under them moved smoothly, so they wobbled
+ * against it by up to half a pixel. Uses the matrices of the frame WWT has just drawn, as WWT's own does.
+ */
+function findScreenPointForRADecUnrounded(store: WWTEngineStore, pt: LocationDegrees): ScreenPosition {
+  if (store.backgroundImageset?.get_dataSetType() !== ImageSetType.sky) {
+    throw new Error("can only find screen point for RA/Dec in sky mode");
+  }
+  const renderContext = WWTControl.singleton.renderContext;
+  // WWT's Coordinates.sphericalSkyToCartesian (not in the engine's typings)
+  const ra = pt.ra * D2R;
+  const dec = pt.dec * D2R;
+  const x = Math.cos(ra) * Math.cos(dec);
+  const y = Math.sin(dec);
+  const z = Math.sin(ra) * Math.cos(dec);
+
+  let m = Matrix3d.multiplyMatrix(renderContext.get_world(), renderContext.get_view());
+  m = Matrix3d.multiplyMatrix(m, renderContext.get_projection());
+  const d = x * m.get_m14() + y * m.get_m24() + z * m.get_m34() + m.get_m44();
+  const vx = (x * m.get_m11() + y * m.get_m21() + z * m.get_m31() + m.get_m41()) / d;
+  const vy = (x * m.get_m12() + y * m.get_m22() + z * m.get_m32() + m.get_m42()) / d;
+  return {
+    x: (1 + vx) * renderContext.width / 2,
+    y: (1 - vy) * renderContext.height / 2,
+  };
+}
+
 let wwtReady = false;
 async function waitForWWTReady(store: WWTEngineStore): Promise<void> {
   if (wwtReady) {
@@ -131,7 +160,8 @@ export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degr
 
   const worldPoint = computed(() => {
     return {
-      ra: toValue(ra) as Degree, dec: toValue(dec) as Degree };
+      ra: toValue(ra) as Degree, dec: toValue(dec) as Degree
+    };
   });
 
   const toRad = ({ ra, dec }: LocationDegrees): { ra: Radian; dec: Radian } => {
@@ -166,11 +196,15 @@ export function useTrackedPosition(raDeg: Ref<Degree> | Degree, decDeg: Ref<Degr
   return { screenPoint, worldPoint, worldPointRad, ra, dec };
 }
 
+export interface UseTrackedElementsOptions {
+  pixelTolerance?: number;
+}
+
 /**
  * Sets up and manages tracked HTML elements that move with the WWT frame.
  */
 let instance: UseTrackedElementsReturn | null = null;
-export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsReturn {
+export function useTrackedElements(store: WWTEngineStore, options?: UseTrackedElementsOptions): UseTrackedElementsReturn {
   if (instance) {
     return instance as UseTrackedElementsReturn;
   }
@@ -216,7 +250,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
       el.trackedData.ra = pt.ra;
       el.trackedData.dec = pt.dec;
       const screenPos = getScreenPosition(el);
-      updateElementScreenPosition(el as TrackedHTMLElement, screenPos);
+      updateElementScreenPosition(el as TrackedHTMLElement, screenPos, options?.pixelTolerance ?? 0);
     };
   }
 
@@ -256,8 +290,10 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   function _createElement(pt: { x: number; y: number }, tag = "div"): HTMLElement {
     const marker = document.createElement(tag);
     applyUniformStyles(marker as TrackedHTMLElement);
-    marker.style.left = `${pt.x}px`;
-    marker.style.top = `${pt.y}px`;
+    // at the top left, moved from there by translate (see updateElementScreenPosition)
+    marker.style.left = "0";
+    marker.style.top = "0";
+    marker.style.translate = `${pt.x}px ${pt.y}px`;
     return marker;
   }
 
@@ -289,11 +325,22 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   /**
    * Updates the screen position of a tracked element.
    */
-  function updateElementScreenPosition(el: TrackedHTMLElement, screenPos: ScreenPosition) {
-    el.style.left = `${screenPos.x}px`;
-    el.style.top = `${screenPos.y}px`;
-    el.dataset.screenX = screenPos.x.toString();
-    el.dataset.screenY = screenPos.y.toString();
+  function updateElementScreenPosition(el: TrackedHTMLElement, screenPos: ScreenPosition, tolerance: number) {
+    const currentX = Number(el.dataset.screenX);
+    const currentY = Number(el.dataset.screenY);
+    let needsUpdate = true;
+    if (isNaN(currentX) || isNaN(currentY)) {
+      needsUpdate = true;
+    } else if (tolerance > 0) {
+      needsUpdate = Math.abs(currentX - screenPos.x) ** 2 + Math.abs(currentY - screenPos.y) ** 2 >= tolerance ** 2;
+    }
+    if (needsUpdate) {
+      // CSS's translate property, rather than left/top: drawn at a fraction of a pixel, and composed with the element's
+      // own transform (its translate(-50%, -50%) centring) and its hover scale rather than replacing them
+      el.style.translate = `${screenPos.x}px ${screenPos.y}px`;
+      el.dataset.screenX = screenPos.x.toString();
+      el.dataset.screenY = screenPos.y.toString();
+    }
   }
 
   function getWorldPosition(el: TrackedHTMLElement): WorldPosition {
@@ -307,7 +354,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
 
   function getScreenPosition(el: TrackedHTMLElement): ScreenPosition {
     const world = getWorldPosition(el);
-    let screen = store.findScreenPointForRADec(world);
+    let screen = findScreenPointForRADecUnrounded(store, world);
     const offset = el.trackedData.offset;
     if (offset && "offsetX" in offset) {
       screen.x += offset.offsetX;
@@ -356,7 +403,7 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
       const [screenPos, onscreen] = getScreenPositionAndVisibility(el as TrackedHTMLElement);
 
       if (onscreen || updateOffScreenElements.value) {
-        updateElementScreenPosition(el as TrackedHTMLElement, screenPos);
+        updateElementScreenPosition(el as TrackedHTMLElement, screenPos, options?.pixelTolerance ?? 0);
       }
       el.style.display = onscreen ? "block" : "none";
     });
@@ -398,8 +445,8 @@ export function useTrackedElements(store: WWTEngineStore): UseTrackedElementsRet
   function moveElementByName(name: string, pt: LocationDegrees) {
     const el = getElementByName(name);
     if (el) {
-      const screenPos = store.findScreenPointForRADec(pt);
-      updateElementScreenPosition(el, screenPos);
+      const screenPos = findScreenPointForRADecUnrounded(store, pt);
+      updateElementScreenPosition(el, screenPos, options?.pixelTolerance ?? 0);
     } else {
       console.warn(`Element with name '${name}' not found.`);
     }
