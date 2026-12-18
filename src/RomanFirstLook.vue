@@ -1103,11 +1103,11 @@ import {
   blurActiveElement,
   useWWTKeyboardControls,
   createTrackingTimer,
-  useUserExperienceRating,
   CDSPrivacyPolicy,
   DataCollectionOptOutFooter,
   simpleMarkdownParse,
 } from "@cosmicds/vue-toolkit";
+import { useUserExperienceRating } from "./privacy/useUserExperience";
 import UserExperienceDialog from "./privacy/UserExperienceDialog.vue";
 import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
@@ -1142,6 +1142,9 @@ const keyboardControls = useWWTKeyboardControls(store);
 
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
+
+const devFromEnv = import.meta.env.VITE_DEV_BRANCH;
+const onDev = devFromEnv != undefined ? devFromEnv.toLowerCase() === "true" : window.location.pathname.split("/").includes("dev");
 
 // TODO: Determine this in a better way
 const display = useDisplay();
@@ -1199,7 +1202,10 @@ const gtagConsent = useGtagConsent(true);
 // rating's timeout runs independently of the splash/privacy dialogs, so gate its visibility on both being done first
 const showRatingDialog = computed(() => showRating.value && !showSplashScreen.value && !showDataCollectionOptOut.value && !showImagePicker.value);
 
-
+let privacyPrefix: string= STORY_NAME;
+if (onDev) {
+  privacyPrefix = `${privacyPrefix}-dev`;
+}
 const {
   createUserEntry,
   responseOptOut,
@@ -1209,8 +1215,8 @@ const {
   conditionalShowPrivacyDialog,
 } = usePrivacy({
   apiKey: CDS_API_KEY,
-  optOutKey: `${STORY_NAME}:optOut`,
-  userIDKey: `${STORY_NAME}:userID`,
+  optOutKey: `${privacyPrefix}:optOut`,
+  userIDKey: `${privacyPrefix}:userID`,
   storyPath: `/${STORY_NAME}`,
   resetData: resetTrackingData,
   getData: getTrackingData,
@@ -1249,6 +1255,7 @@ const {
   timeout: 45_000,
   questions: ["How do you like this app?"],
   mixin: true,
+  dev: onDev,
 });
 
 
@@ -1492,7 +1499,9 @@ const showPlaceHighlights = computed(
 const atTopLevel = computed(() => zoomDeg.value > SMALL_LABELS_ZOOM);
 
 import { useTrackedElements, checkPointContainedByDiv } from "./composables/useTrackedElements";
-const _ute = useTrackedElements(store);
+// no tolerance: the positions are now to a fraction of a pixel, and holding a label until it's a pixel off would bring
+// back the hops that unrounding them took away
+const _ute = useTrackedElements(store, { pixelTolerance: 0 });
 
 // Offsets are in RA/Dec
 // If you pass them to :offset-x, or :offset-y instead

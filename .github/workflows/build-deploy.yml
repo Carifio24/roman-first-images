@@ -45,6 +45,7 @@ jobs:
         run: yarn build
         env:
           VITE_CDS_API_KEY: ${{ secrets.CDS_API_KEY }}
+          VITE_DEV_BRANCH: ${{ env.IS_DEV }}
 
       - name: Check for draft flag
         uses: sergeysova/jq-action@v2
