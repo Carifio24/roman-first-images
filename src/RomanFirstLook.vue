@@ -913,18 +913,23 @@
       :temporary="false"
       :touchless="barLayout"
     >
-      <!-- phones and tablets: the drawer's swipe strip, always at its top. Swipe down (or tap) to collapse the drawer
-           to its bar, keeping what's on; swipe up (or tap) to bring it back -->
+      <!-- phones and tablets: the drawer's swipe strip at its top, while there's something in the drawer, showing or
+           collapsed (drawerHasPanels). Swipe down (or tap) to collapse the drawer to its bar, keeping what's on; swipe
+           up (or tap) to bring it back. With nothing in the drawer there's no strip, just its 2px edge over the bar -->
       <button
-        v-if="barLayout"
+        v-if="barLayout && drawerHasPanels"
         id="drawer-grab"
         v-touch="{ up: expandDrawer, down: collapseDrawer }"
         type="button"
         :class="[{ 'object-out-of-view': selectedObject && !selectedObjectInView }]"
-        :aria-label="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
-        :title="drawerCollapsed || !drawerHasPanels ? 'Show panel' : 'Hide panel'"
+        :aria-label="drawerCollapsed ? 'Show panel' : 'Hide panel'"
+        :title="drawerCollapsed ? 'Show panel' : 'Hide panel'"
         @click="toggleDrawerCollapsed"
       ></button>
+      <div
+        v-else-if="barLayout"
+        id="drawer-edge"
+      ></div>
       <div
         v-show="!(barLayout && drawerCollapsed)"
         id="drawer-panels"
@@ -1865,11 +1870,11 @@ const panelsHeight = computed(() => {
   }
   return height;
 });
-// In the bar layout the drawer is always there: its 2px edge and swipe strip, the panels unless it's collapsed, and
-// the bar. Rounded up, so the sub-pixel heights inside always fit. The strip is 24px with nothing showing above the
-// bar (collapsed, or no panel on: drawerShut), a target that's easy to reach from the bottom of the screen; 14px
-// with a panel open, where it's in the way of the panel (#drawer-grab, .drawer-shut)
-const DRAWER_TOP = computed(() => 2 + (drawerShut.value ? 24 : 14));
+// In the bar layout the drawer is always there: its 2px edge, the swipe strip and panels while there's something in
+// it (the panels not while it's collapsed), and the bar. Rounded up, so the sub-pixel heights inside always fit. The
+// strip is 24px collapsed, a target that's easy to reach from the bottom of the screen; 14px with a panel open, where
+// it's in the way of the panel (#drawer-grab, .drawer-shut). With nothing in the drawer there's no strip: just the edge
+const DRAWER_TOP = computed(() => 2 + (!drawerHasPanels.value ? 0 : drawerShut.value ? 24 : 14));
 // The bar fits its buttons with a few px above and below (38px for the 28px buttons on phones, up to 600px wide, the
 // CSS breakpoint where they shrink; 48px for the 40px ones wider), plus the buttons' names under them (.bar-label) and
 // the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height
@@ -1881,30 +1886,26 @@ const drawerHeight = computed(() => {
   return Math.ceil(DRAWER_TOP.value + (drawerCollapsed.value ? 0 : panelsHeight.value) + barHeight.value);
 });
 
-// Phones and tablets, where the drawer runs along the bottom: it's always there, with a swipe strip at its top and a
-// bar of buttons at its bottom that turn its panels on and off (barTour, barControls, barInfo). Swiping down
-// collapses it to the strip and the bar and keeps what's on, so swiping up brings that back; with nothing on, it
-// brings up the tour. The card, the controls and the info sheet keep their X's too, for anyone who doesn't think to
-// press a button again to close what it opened.
+// Phones and tablets, where the drawer runs along the bottom: it's always there, with a bar of buttons at its bottom
+// that turn its panels on and off (barTour, barControls, barInfo), and a swipe strip at its top while one is on.
+// Swiping down collapses it to the strip and the bar and keeps what's on, so swiping up brings that back. With nothing
+// on there's no strip: a button opens what goes in the drawer. The card, the controls and the info sheet keep their
+// X's too, for anyone who doesn't think to press a button again to close what it opened.
 const barLayout = computed(() => !sidePanel.value && !hideUI.value);
 const drawerCollapsed = ref(false);
-const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.value);
+// something in the drawer, showing or collapsed: the tour (or an object's card) or the info sheet. Not the "i"
+// pages, which are an overlay over the sky in the bar layout (infoOverlay), with nothing in the drawer
+const drawerHasPanels = computed(() => (showTextSheet.value && !infoOverlay.value) || tourNotFloating.value);
 // nothing showing above the bar: collapsed, or with no panel on
 const drawerShut = computed(() => drawerCollapsed.value || !drawerHasPanels.value);
 function expandDrawer() {
   drawerCollapsed.value = false;
-  // (not a tour that's greyed out: buttonDisabled, as for a tour still to come)
-  if (!drawerHasPanels.value && !buttonDisabled("tour")) {
-    showTour.value = true;
-  }
 }
 function collapseDrawer() {
-  if (drawerHasPanels.value) {
-    drawerCollapsed.value = true;
-  }
+  drawerCollapsed.value = true;
 }
 function toggleDrawerCollapsed() {
-  if (drawerCollapsed.value || !drawerHasPanels.value) {
+  if (drawerCollapsed.value) {
     expandDrawer();
   } else {
     collapseDrawer();
@@ -2895,6 +2896,14 @@ const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
 const controlsOverlay = computed(
   () => barLayout.value && showOptions.value && !generalInfoOpen.value && !showImagePicker.value,
 );
+// With nothing left in the drawer it isn't collapsed any more, so whatever opens in it next shows rather than
+// opening hidden, however what was there closed (picking another image can close the tour, say). Here, after
+// infoOverlay, as the watcher reads drawerHasPanels as soon as it's set up
+watch(drawerHasPanels, (hasPanels: boolean) => {
+  if (!hasPanels) {
+    drawerCollapsed.value = false;
+  }
+});
 // Where there's room, the controls overlay sits at the bottom left, just above the drawer, with the opacity slider's
 // row moved over to its right (.beside-slider, #app.controls-beside-slider); narrower, it sits above the slider. The
 // room: the box's 400px, the slider's 15rem minimum, and 1rem margins, ~690px
@@ -4003,6 +4012,13 @@ h4 {
   &.object-out-of-view {
     background: #616161;
   }
+}
+
+// with nothing in the drawer, its edge alone over the bar: the strip's 2px line, without the strip (DRAWER_TOP)
+#drawer-edge {
+  flex: none;
+  height: 2px;
+  background: rgb(var(--v-theme-primary));
 }
 
 #drawer.drawer-shut #drawer-grab {
