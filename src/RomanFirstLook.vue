@@ -915,7 +915,7 @@
     >
       <!-- phones and tablets: the drawer's swipe strip at its top, while there's something in the drawer, showing or
            collapsed (drawerHasPanels). Swipe down (or tap) to collapse the drawer to its bar, keeping what's on; swipe
-           up (or tap) to bring it back. With nothing in the drawer there's no strip, just its 2px edge over the bar -->
+           up (or tap) to bring it back. With nothing in the drawer there's no strip (or its 2px edge): just the bar -->
       <button
         v-if="barLayout && drawerHasPanels"
         id="drawer-grab"
@@ -926,10 +926,6 @@
         :title="drawerCollapsed ? 'Show panel' : 'Hide panel'"
         @click="toggleDrawerCollapsed"
       ></button>
-      <div
-        v-else-if="barLayout"
-        id="drawer-edge"
-      ></div>
       <div
         v-show="!(barLayout && drawerCollapsed)"
         id="drawer-panels"
@@ -1870,15 +1866,16 @@ const panelsHeight = computed(() => {
   }
   return height;
 });
-// In the bar layout the drawer is always there: its 2px edge, the swipe strip and panels while there's something in
-// it (the panels not while it's collapsed), and the bar. Rounded up, so the sub-pixel heights inside always fit. The
-// strip is 24px collapsed, a target that's easy to reach from the bottom of the screen; 14px with a panel open, where
-// it's in the way of the panel (#drawer-grab, .drawer-shut). With nothing in the drawer there's no strip: just the edge
-const DRAWER_TOP = computed(() => 2 + (!drawerHasPanels.value ? 0 : drawerShut.value ? 24 : 14));
-// The bar fits its buttons with a few px above and below (38px for the 28px buttons on phones, up to 600px wide, the
+// In the bar layout the drawer is always there: the swipe strip (with its 2px edge) and panels while there's something
+// in it (the panels not while it's collapsed), and the bar. Rounded up, so the sub-pixel heights inside always fit.
+// The strip is 24px collapsed, a target that's easy to reach from the bottom of the screen; 14px with a panel open,
+// where it's in the way of the panel (#drawer-grab, .drawer-shut). With nothing in the drawer, just the bar
+const DRAWER_TOP = computed(() => (!drawerHasPanels.value ? 0 : 2 + (drawerShut.value ? 24 : 14)));
+// The bar fits its buttons with a few px above and below (39px for the 28px buttons on phones, up to 600px wide, the
 // CSS breakpoint where they shrink; 48px for the 40px ones wider), plus the buttons' names under them (.bar-label) and
-// the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height
-const barHeight = computed(() => (viewportWidth.value <= 600 ? 38 + 16 : 48 + 19));
+// the gap above them: 16px on phones, 19px wider. Passed to the CSS as --bar-height. Phones' 39px, not 38, leaves an
+// even 14px around what shows, so it can be centred (#drawer-bar's padding)
+const barHeight = computed(() => (viewportWidth.value <= 600 ? 39 + 16 : 48 + 19));
 const drawerHeight = computed(() => {
   if (!barLayout.value) {
     return Math.ceil(panelsHeight.value);
@@ -4014,13 +4011,6 @@ h4 {
   }
 }
 
-// with nothing in the drawer, its edge alone over the bar: the strip's 2px line, without the strip (DRAWER_TOP)
-#drawer-edge {
-  flex: none;
-  height: 2px;
-  background: rgb(var(--v-theme-primary));
-}
-
 #drawer.drawer-shut #drawer-grab {
   height: calc(2px + 24px);
 
@@ -4037,11 +4027,17 @@ h4 {
 #drawer-bar {
   flex: none;
   margin-block-start: auto;
+  box-sizing: border-box;
   height: var(--bar-height);
   display: flex;
   justify-content: space-around;
   align-items: center;
   background: rgb(var(--v-theme-background-darker-navy));
+
+  // The labels are all capitals, so their line box's room for descenders (about 1.5px at 11px, 2.5px at 14px) is
+  // empty, and centring it with the rest left the buttons and names about 1px high. This padding moves them down half
+  // of it, so the space above the button matches the space below the letters: 6px each wider, 7px on phones
+  padding-top: 2px;
 }
 
 // each button with its name under it (.bar-label). Equal shares of the bar, so the buttons are evenly
