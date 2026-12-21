@@ -321,7 +321,7 @@
             id="left-buttons"
             v-hide="hideUI"
           >
-            <!-- in the dock's order (Tour, Controls, About Image, Information, Pick Image); on phones and tablets
+            <!-- in the dock's order (Tour, Pick Image, About Image, Information, Controls); on phones and tablets
                  they're in the drawer's bar instead (barLayout) -->
             <!-- not lit for an object's card opened with the tour closed (exploring): it shares the tour's sheet but
                  isn't the tour, and pressing the button then opens the tour -->
@@ -338,18 +338,15 @@
               size="1x"
               @update:model-value="toggleTour"
             />
-            <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
-                 turning into an X -->
             <icon-button
-              id="options-toggle"
-              v-model="showOptions"
+              v-model="showImagePicker"
               class="sheet-toggle"
-              :disabled="buttonDisabled('controls')"
-              icon="sliders"
-              :aria-label="showOptions ? 'Hide Controls' : 'Show Controls'"
+              :disabled="buttonDisabled('images')"
+              icon="images"
+              aria-label="Pick Another Image"
               :color="accentColor2"
               :focus-color="accentColor2"
-              :tooltip-text="showOptions ? 'Hide Controls' : 'Show Controls'"
+              tooltip-text="Pick Another Image"
               tooltip-location="end"
               size="1x"
             />
@@ -380,15 +377,18 @@
               size="1x"
               @update:model-value="toggleGeneralInfo"
             />
+            <!-- open, it keeps its icon and shows as pressed (the sheet-toggle active style), as in the dock, rather than
+                 turning into an X -->
             <icon-button
-              v-model="showImagePicker"
+              id="options-toggle"
+              v-model="showOptions"
               class="sheet-toggle"
-              :disabled="buttonDisabled('images')"
-              icon="images"
-              aria-label="Pick Another Image"
+              :disabled="buttonDisabled('controls')"
+              icon="sliders"
+              :aria-label="showOptions ? 'Hide Controls' : 'Show Controls'"
               :color="accentColor2"
               :focus-color="accentColor2"
-              tooltip-text="Pick Another Image"
+              :tooltip-text="showOptions ? 'Hide Controls' : 'Show Controls'"
               tooltip-location="end"
               size="1x"
             />
@@ -1005,23 +1005,23 @@
         </div>
         <div class="bar-item">
           <icon-button
-            :model-value="controlsOverlay"
+            :model-value="showImagePicker"
             class="sheet-toggle"
-            :disabled="buttonDisabled('controls')"
-            icon="sliders"
-            aria-label="Controls"
+            :disabled="buttonDisabled('images')"
+            icon="images"
+            aria-label="Pick Another Image"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="Controls"
+            tooltip-text="Pick Another Image"
             tooltip-location="top"
             :show-tooltip="false"
             size="1x"
-            @update:model-value="barControls"
+            @update:model-value="barImages"
           />
           <span
             class="bar-label"
             aria-hidden="true"
-          >Controls</span>
+          >Pick Image</span>
         </div>
         <div class="bar-item">
           <icon-button
@@ -1065,23 +1065,23 @@
         </div>
         <div class="bar-item">
           <icon-button
-            :model-value="showImagePicker"
+            :model-value="controlsOverlay"
             class="sheet-toggle"
-            :disabled="buttonDisabled('images')"
-            icon="images"
-            aria-label="Pick Another Image"
+            :disabled="buttonDisabled('controls')"
+            icon="sliders"
+            aria-label="Controls"
             :color="accentColor2"
             :focus-color="accentColor2"
-            tooltip-text="Pick Another Image"
+            tooltip-text="Controls"
             tooltip-location="top"
             :show-tooltip="false"
             size="1x"
-            @update:model-value="barImages"
+            @update:model-value="barControls"
           />
           <span
             class="bar-label"
             aria-hidden="true"
-          >Pick Image</span>
+          >Controls</span>
         </div>
       </nav>
     </v-navigation-drawer>
