@@ -714,17 +714,24 @@
                           :place="comparisonPlace(shownComparison)"
                           #default="{ place }"
                         >
-                          <template
-                            v-if="place.htmlDescription"
+                          <local-scope
+                            :imageset="place?.get_studyImageset()"
+                            #default="{ imageset }"
                           >
-                            <hr class="selected-comparison-text-divider" />
-                            <p v-html="place.htmlDescription"></p>
-                            <local-scope
-                              :imageset="place?.get_studyImageset()"
-                              #default="{ imageset }"
+                            <!-- the shown telescope's image, under its own heading: its description and credits, each
+                                 if it has one; left out if it has neither -->
+                            <template
+                              v-if="place?.htmlDescription?.trim() || imageset?.get_creditsText()"
                             >
+                              <h4 class="selected-comparison-heading">
+                                About {{ comparisons[shownComparison]?.shortName }} Image
+                              </h4>
                               <p
-                                v-if="imageset.get_creditsText()"
+                                v-if="place?.htmlDescription?.trim()"
+                                v-html="place.htmlDescription"
+                              ></p>
+                              <p
+                                v-if="imageset?.get_creditsText()"
                               >
                                 <small><em>
                                   <a
@@ -738,8 +745,8 @@
                                   <span v-else>{{ imageset.get_creditsText() }}</span>
                                 </em></small>
                               </p>
-                            </local-scope>
-                          </template>
+                            </template>
+                          </local-scope>
                         </local-scope>
                       </div>
                     </template>
@@ -4700,7 +4707,7 @@ h4 {
   flex: none;
 }
 
-.selected-comparison-text-divider {
-  margin: 5px 0;
+.selected-comparison-heading {
+  margin-top: 1em;
 }
 </style>
