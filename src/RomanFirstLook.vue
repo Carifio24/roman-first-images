@@ -560,9 +560,10 @@
           id="bottom-content"
           v-hide="hideUI"
         >
+          <!-- in the bottom right corner; in the bar layout it's over the opacity slider instead (#slider-stack) -->
           <coordinate-readout
-            v-if="showCoordinates"
-            :orientation="barLayout ? 'row' : 'column'"
+            v-if="showCoordinates && !barLayout"
+            orientation="column"
           ></coordinate-readout>
           <scalebar
             :width="1920"
@@ -579,33 +580,44 @@
               sliderTop). Where there are comparisons on offer (an object's card or a tour step that lists them) the
               slider is up even with "Opacity Slider" unticked, since its pickers are the way to them; except while
               Tell Me More is open: that has its own comparison slider, so this one steps aside.
+              In the bar layout the coordinates sit on top of it, right-aligned with it. The stack takes the slider's
+              place and size, so with the slider off they keep the same right edge and drop to the bottom.
             -->
-            <crossfade-slider
-              v-if="opacitySliderShown"
-              v-model="sliderTowardTopLayer"
-              class="opacity-slider"
-              color="secondary"
-              :disabled="sliderComparesNothing"
+            <div
+              v-if="opacitySliderShown || (barLayout && showCoordinates)"
+              id="slider-stack"
             >
-              <template #left>
-                <slider-end-picker
-                  v-model="sliderBottom"
-                  v-model:open="bottomPickerOpen"
-                  :options="sliderBottomOptions"
-                  :persistent="pickersOpenedByStep"
-                  aria-label="Underneath"
-                />
-              </template>
-              <template #right>
-                <slider-end-picker
-                  v-model="sliderTop"
-                  v-model:open="topPickerOpen"
-                  :options="sliderTopOptions"
-                  :persistent="pickersOpenedByStep || sliderListPreviewing"
-                  aria-label="On top"
-                />
-              </template>
-            </crossfade-slider>
+              <coordinate-readout
+                v-if="barLayout && showCoordinates"
+                orientation="row"
+              ></coordinate-readout>
+              <crossfade-slider
+                v-if="opacitySliderShown"
+                v-model="sliderTowardTopLayer"
+                class="opacity-slider"
+                color="secondary"
+                :disabled="sliderComparesNothing"
+              >
+                <template #left>
+                  <slider-end-picker
+                    v-model="sliderBottom"
+                    v-model:open="bottomPickerOpen"
+                    :options="sliderBottomOptions"
+                    :persistent="pickersOpenedByStep"
+                    aria-label="Underneath"
+                  />
+                </template>
+                <template #right>
+                  <slider-end-picker
+                    v-model="sliderTop"
+                    v-model:open="topPickerOpen"
+                    :options="sliderTopOptions"
+                    :persistent="pickersOpenedByStep || sliderListPreviewing"
+                    aria-label="On top"
+                  />
+                </template>
+              </crossfade-slider>
+            </div>
             <!-- <div class="perma-credit">
               Image Credit: Roman Space Telescope/NASA
             </div> -->
@@ -3684,13 +3696,21 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
 
 .coordinates {
   font-size: 10pt;
+  // in the bottom right corner, as far from the right edge as from the bottom: #bottom-content is 8px up
   position: absolute;
-  right: 5px;
-  bottom: 5px;
+  right: 8px;
+  bottom: 0;
+  // the darkest theme colour (the drawer bar's), see-through, so the readout stays legible over a bright image
+  background: rgba(var(--v-theme-background-darker-navy), 0.6);
+  padding: 4px 8px;
+  // as the floating controls panel's corners (#options-content)
+  border-radius: 5px;
 }
 
-#app.bottom-drawer-open .coordinates {
-  bottom: 47px;
+// in the bar layout, on top of the opacity slider (#slider-stack), right-aligned with it
+#slider-stack .coordinates {
+  position: static;
+  align-self: flex-end;
 }
 
 // clear the floating tour at the bottom left: its 1rem inset plus 0.25rem margin, its width, then a 1rem gap
@@ -3786,16 +3806,24 @@ h4 {
 }
 
 // #credit-row in the selector outranks CrossfadeSlider's scoped "background: none"
+// the opacity slider, with the coordinates on top of it in the bar layout. It fills the room left of the logos up to
+// 600px, centred in it; below 15rem it wraps onto its own row above them. The slider fills its width
+#slider-stack {
+  flex: 1 1 0;
+  min-width: 15rem;
+  max-width: 600px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  // as #bottom-content's gap between rows
+  gap: 10px;
+}
+
 #credit-row .opacity-slider {
   background-color: rgba(33, 33, 33, 0.6);
   padding-inline: 0.5em;
   padding-block: 0.25em;
   border-radius: 5px;
-  // fills the room left of the logos up to 600px, centred in it; below 15rem it wraps onto its own row above them
-  flex: 1 1 0;
-  min-width: 15rem;
-  max-width: 600px;
-  margin-inline: auto;
 
   // CrossfadeSlider caps its row at 450px (right for Tell Me More); here the gray box sets the width
   .opacity-slider-row {
