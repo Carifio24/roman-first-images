@@ -729,7 +729,7 @@
                                 <small><em>
                                   <a
                                     v-if="imageset.get_creditsUrl()"
-                                    href="imageset.get_creditsUrl()"
+                                    :href="imageset.get_creditsUrl()"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
