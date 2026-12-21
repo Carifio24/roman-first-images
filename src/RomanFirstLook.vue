@@ -709,6 +709,45 @@
                           :key="index"
                           v-html="simpleMarkdownParse(paragraph)"
                         ></p>
+                        <local-scope
+                          v-if="shownComparison"
+                          :place="comparisonPlace(shownComparison)"
+                          #default="{ place }"
+                        >
+                          <local-scope
+                            :imageset="place?.get_studyImageset()"
+                            #default="{ imageset }"
+                          >
+                            <!-- the shown telescope's image, under its own heading: its description and credits, each
+                                 if it has one; left out if it has neither -->
+                            <template
+                              v-if="place?.htmlDescription?.trim() || imageset?.get_creditsText()"
+                            >
+                              <h4 class="selected-comparison-heading">
+                                About {{ comparisons[shownComparison]?.shortName }} Image
+                              </h4>
+                              <p
+                                v-if="place?.htmlDescription?.trim()"
+                                v-html="place.htmlDescription"
+                              ></p>
+                              <p
+                                v-if="imageset?.get_creditsText()"
+                              >
+                                <small><em>
+                                  <a
+                                    v-if="imageset.get_creditsUrl()"
+                                    :href="imageset.get_creditsUrl()"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {{ imageset.get_creditsText() }}
+                                  </a>
+                                  <span v-else>{{ imageset.get_creditsText() }}</span>
+                                </em></small>
+                              </p>
+                            </template>
+                          </local-scope>
+                        </local-scope>
                       </div>
                     </template>
                   </tour-content>
@@ -2373,6 +2412,17 @@ function objectComparisons(object: ObjectOfInterest | null) {
   const keys = object?.comparisons ?? [];
   return Array.isArray(keys) ? keys : [keys];
 }
+function objectForComparison(key: ComparisonKey): ObjectOfInterest | null {
+  for (const objects of Object.values(objectsOfInterest)) {
+    for (const object of objects) {
+      if (object.comparisons && object.comparisons.includes(key)) {
+        return object;
+      }
+    }
+  }
+  return null;
+}
+
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
 watch(selectedObject, (object: ObjectOfInterest | null) => {
   if (object != null) {
@@ -2665,6 +2715,20 @@ function pickComparison(key: ComparisonKey | null) {
     dismissSelectedObject();
   }
   nextTick(() => {
+    // the comparison's object, with its card up, as clicking the object does (selectObject) but without its own
+    // camera move or comparison. In the tick, after any dismissal's tour cleanup, which would clear it again. Opening
+    // the tour with an object selected skips the tour's reset (the showTour watcher)
+    const object = key ? objectForComparison(key) : null;
+    if (object) {
+      selectedObject.value = object;
+      drawerCollapsed.value = false;
+      visitorMovedCamera.value = false;
+      sheet.value = null;
+      if (!showTour.value) {
+        exploring.value = true;
+      }
+      showTour.value = true;
+    }
     showComparison(key, true);
     if (key) {
       flyToComparison(key, 2);
@@ -3425,7 +3489,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   transition: scale 0.2s ease-in-out;
 }
 
-.tracked-element:hover {
+.tracked-element:not(:has(.is-active)):hover {
   scale: 1.2;
   z-index: 10;
 }
@@ -4641,5 +4705,9 @@ h4 {
   margin-right: 0.5rem;
   border-radius: 3px;
   flex: none;
+}
+
+.selected-comparison-heading {
+  margin-top: 1em;
 }
 </style>
