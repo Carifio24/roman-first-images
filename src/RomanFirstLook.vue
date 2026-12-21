@@ -2707,10 +2707,21 @@ function pickComparison(key: ComparisonKey | null) {
   if (selectedObject.value && (!key || !selectedObjectComparisons.value.includes(key))) {
     dismissSelectedObject();
   }
-  if (key) {
-    selectedObject.value = objectForComparison(key);
-  }
   nextTick(() => {
+    // the comparison's object, with its card up, as clicking the object does (selectObject) but without its own
+    // camera move or comparison. In the tick, after any dismissal's tour cleanup, which would clear it again. Opening
+    // the tour with an object selected skips the tour's reset (the showTour watcher)
+    const object = key ? objectForComparison(key) : null;
+    if (object) {
+      selectedObject.value = object;
+      drawerCollapsed.value = false;
+      visitorMovedCamera.value = false;
+      sheet.value = null;
+      if (!showTour.value) {
+        exploring.value = true;
+      }
+      showTour.value = true;
+    }
     showComparison(key, true);
     if (key) {
       flyToComparison(key, 2);
