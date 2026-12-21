@@ -2119,6 +2119,10 @@ watch(showConstellations, (show: boolean) => {
   store.applySetting(["showConstellationFigures", show]);
   store.applySetting(["showConstellationLabels", show]);
 });
+// WWT's crosshairs mark the view's centre, the point the coordinates readout gives, so they show with it
+watch(showCoordinates, (show: boolean) => {
+  store.applySetting(["showCrosshairs", show]);
+});
 watch(mode, (newMode: Mode, oldMode: Mode) => {
   opacity.value = 100;
   const place = topLevelPlaces[newMode];
