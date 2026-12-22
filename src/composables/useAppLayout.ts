@@ -19,6 +19,11 @@ function createAppLayout() {
 
   const isiOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+  // The controls' Roman field-of-view checkbox. Large screens show it under its "Camera Outlines" heading, so just
+  // "Roman"; the phone and tablet overlay hides the headings, so there it says what it is. The tour text
+  // ({roman-outline}) and the user guide name it the same way
+  const romanOutlineLabel = computed(() => (sidePanel.value ? "Roman" : "Roman Outline"));
+
   return {
     viewportWidth,
     viewportHeight,
@@ -28,6 +33,7 @@ function createAppLayout() {
     isMobile,
     isiOS,
     touchscreen,
+    romanOutlineLabel,
   };
 }
 

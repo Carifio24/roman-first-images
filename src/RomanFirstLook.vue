@@ -63,28 +63,19 @@
             id="options-views-heading"
             class="options-heading"
           >
-            Camera Views
+            Camera Outlines
           </div>
+          <!-- "Roman" under its heading on large screens, "Roman Outline" on phones and tablets (romanOutlineLabel) -->
           <v-checkbox
             v-model="roman.show"
             class="options-roman"
-            label="Roman View"
+            :label="romanOutlineLabel"
             :color="roman.color"
             hide-details
             density="compact"
           ></v-checkbox>
           <!-- stacked rather than side by side, as that row would be the widest in the box -->
-          <div
-            class="options-compare"
-            role="group"
-            aria-labelledby="options-compare-caption"
-          >
-            <div
-              id="options-compare-caption"
-              class="options-caption"
-            >
-              Compare
-            </div>
+          <div class="options-compare">
             <v-checkbox
               v-model="jwst.show"
               label="Webb"
@@ -1830,7 +1821,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight, romanOutlineLabel } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
 // the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
@@ -3619,16 +3610,9 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
     color: rgb(var(--v-theme-roman-secondary-blue));
   }
 
-  // indented by one checkbox (28px at compact density), so these line up with Roman View's label; Region Circle
-  // likewise under Points of Interest
-  .options-compare,
+  // indented by one checkbox (28px at compact density), so it lines up with Points of Interest's label
   .options-circle {
     padding-left: 28px;
-  }
-
-  .options-caption {
-    font-size: 0.85em;
-    opacity: 0.7;
   }
 
   .options-divider {
@@ -4200,12 +4184,11 @@ h4 {
 // The controls as a plain grid of checkboxes, two columns, without the headings, to keep them short: the phone and
 // tablet overlay (.controls-overlay).
 //
-//   Roman View          Points of Interest
+//   Roman Outline       Points of Interest
 //     Webb  Hubble      Region Circle
 //   Opacity Slider      Adjust Image (Reset)
 // with Adjust Image's sliders across the bottom. The groups are flattened (display: contents) so their checkboxes
-// are grid items; the headings and the Compare caption are only hidden visually, so screen readers still announce
-// each group by them.
+// are grid items; the headings are only hidden visually, so screen readers still announce each group by them.
 // Its X goes across the top-right corner (so whatever holds the panel leaves ~9px around it for that).
 .options-two-column() {
   // for the X across its corner (below)
@@ -4234,8 +4217,7 @@ h4 {
     display: contents;
   }
 
-  .options-heading,
-  .options-caption {
+  .options-heading {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4286,8 +4268,8 @@ h4 {
     min-width: 100%;
   }
 
-  // Webb and Hubble side by side in row 2, indented under Roman View (their caption is hidden, above). The widest
-  // row, so the indent is kept small enough for the two columns to fit a 360px phone
+  // Webb and Hubble side by side in row 2, indented under Roman Outline. The widest row, so the indent is kept small
+  // enough for the two columns to fit a 360px phone
   .options-compare {
     grid-row: 2;
     grid-column: 1;
@@ -4438,16 +4420,18 @@ h4 {
 // The side drawer's controls (controlsInSideDrawer): in its flow at the bottom, under its content and across the
 // drawer, rather than floating by the button column. A fixed height, sized to the compact panel with Adjust Image's
 // sliders open (seven checkbox rows of 2 font sizes, the two 24px slider rows, the panel's 8px padding and 1px border
-// top and bottom, 4px measured to spare, and 12px above and below it here). With the tour it's there with the
-// controls closed too, so the Back/Next row above stays put as they open and close; with the info sheet, only while
-// they're open (see its v-if). Without the headings and dividers, as in the phone overlay, to keep it short (the
-// headings only hidden visually, so screen readers still announce each group).
+// top and bottom, 4px measured to spare, and 12px above and below it here), plus the Camera Outlines heading (its
+// 0.75em text at line-height 1.5, and 2px padding above and below). With the tour it's there with the controls
+// closed too, so the Back/Next row above stays put as they open and close; with the info sheet, only while they're
+// open (see its v-if). Without the other headings and the dividers, as in the phone overlay, to keep it short (those
+// headings only hidden visually, so screen readers still announce each group). Camera Outlines stays, as the
+// checkbox under it is just "Roman" on large screens (romanOutlineLabel)
 #side-controls {
   flex: none;
   // last, under the info sheet as well as the tour (which comes before it in the page)
   order: 1;
   box-sizing: border-box;
-  height: calc(14 * var(--default-font-size) + 2 * 24px + 18px + 4px + 24px);
+  height: calc(14 * var(--default-font-size) + 2 * 24px + 18px + 4px + 24px + 1.125 * var(--default-font-size) + 4px);
   padding: 12px;
 
   #options-content {
@@ -4457,8 +4441,7 @@ h4 {
     max-height: 100%;
     overflow-y: auto;
 
-    .options-heading,
-    .options-caption {
+    .options-heading:not(#options-views-heading) {
       position: absolute;
       width: 1px;
       height: 1px;

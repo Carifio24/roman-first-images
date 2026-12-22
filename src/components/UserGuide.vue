@@ -199,10 +199,10 @@
         <h2 class="user-guide-header mt-5">Controls</h2>
         <ul class="text-list">
           <li>
-            <strong>Roman View</strong>: show or hide the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
+            <strong>{{ romanOutlineLabel }}</strong>: show or hide the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
             <ul>
               <li>
-                <strong>Compare: Webb, Hubble</strong>: show or hide the outlines of the Webb and Hubble telescopes'
+                <strong>Webb, Hubble</strong>: show or hide the outlines of the Webb and Hubble telescopes'
                 fields of view, for comparison with Roman's.
               </li>
             </ul>
@@ -333,6 +333,7 @@
 import { ref } from "vue";
 import { supportsTouchscreen } from "@cosmicds/vue-toolkit";
 import OpenInNew from "./OpenInNew.vue";
+import { useAppLayout } from "../composables/useAppLayout";
 
 defineProps<{
   imagesLoaded: boolean[];
@@ -342,6 +343,9 @@ const emit = defineEmits<{
   /** the "Back to Roman's science" link: the parent switches the sheet back */
   "open-science": [];
 }>();
+
+// the controls' Roman checkbox's label, which differs by layout
+const { romanOutlineLabel } = useAppLayout();
 
 const touchscreen = ref(supportsTouchscreen());
 </script>
