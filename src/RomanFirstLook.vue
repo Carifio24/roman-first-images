@@ -1971,11 +1971,13 @@ function barTellMeMore() {
     openInfoSheet("tell-me-more");
   }
 }
-// Images: the image picker, or with it showing closes it. Opening it closes the info sheet, as the other buttons
-// close the picker: otherwise the "i" pages' overlay would stay open under it, and come back when it closed
+// Images: the image picker, or with it showing closes it. It's an overlay, so what's in the drawer (the tour, an
+// object's card, About Image) stays on under it, and is still there if it closes without a pick (a pick clears the
+// drawer: pickImage). Opening it closes the "i" pages' overlay, as the other buttons close the picker: otherwise that
+// would stay open under it, and come back when it closed
 function barImages() {
-  if (!showImagePicker.value) {
-    sheet.value = null;
+  if (!showImagePicker.value && generalInfoOpen.value) {
+    closeInfoOverlay();
   }
   showImagePicker.value = !showImagePicker.value;
 }
@@ -3016,6 +3018,11 @@ function pickImage(index: number) {
   }
   selectedObject.value = null;
   showComparison(null);
+  // in the bar layout, About Image was left on under the picker (barImages); a pick clears the drawer, as it closes
+  // the tour below
+  if (barLayout.value && tellMeMoreOpen.value) {
+    sheet.value = null;
+  }
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
