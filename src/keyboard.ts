@@ -81,8 +81,8 @@ export class WWTKeyboardController {
     this.#rollAmount = 0;
 
     this.#actions = {
-      zoomIn: () => store.zoom(this.zoomFactor),
-      zoomOut: () => store.zoom(1 / this.zoomFactor),
+      zoomIn: () => store.zoom(1 / this.zoomFactor),
+      zoomOut: () => store.zoom(this.zoomFactor),
       moveUp: () => store.move({ x: 0, y: this.moveAmount }),
       moveDown: () => store.move({ x: 0, y: -this.moveAmount }),
       moveLeft: () => store.move({ x: this.moveAmount, y: 0 }),
@@ -174,10 +174,6 @@ export class WWTKeyboardController {
       }
     }
     return false;
-  }
-
-  satisfied(event: KeyboardEvent) {
-    return this.#infoSatisfied(WWTKeyboardController.eventInfo(event));
   }
 
   static createModifierState(event: KeyboardEvent) {
