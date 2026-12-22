@@ -55,7 +55,10 @@
       </span>
     </define-house>
     <define-controls>
-      <div id="options-content">
+      <div
+        id="options-content"
+        :class="{ 'options-phone': isMobile }"
+      >
         <!-- an X everywhere, also on phones and tablets where the bar's Controls button closes it too, for anyone who
              doesn't think to press that again -->
         <v-tooltip
@@ -78,127 +81,146 @@
             />
           </template>
         </v-tooltip>
-        <!-- grouped in the order the tour introduces them -->
+        <!-- Grouped by purpose: what's shown on the sky, and comparing Roman with other images, side by side; then the
+             telescopes' outlines (mostly for the tour), then Adjust Image. Large screens and tablets show it as
+             written (two columns, then rows across); phones as a compact grid (.options-phone), without Coordinates
+             or Comparison Images (isMobile; see the watchers on them):
+               Points of Interest     Opacity Slider
+                 Region Circle        Adjust Image
+               OUTLINES  Roman  Webb  Hubble -->
+        <div class="options-top">
+          <!-- its heading for screen readers only: the three are clear enough on their own, and the two columns are
+               more even without it -->
+          <div
+            class="options-sky"
+            role="group"
+            aria-labelledby="options-sky-heading"
+          >
+            <div
+              id="options-sky-heading"
+              class="options-heading options-heading-hidden"
+            >
+              Show on Sky
+            </div>
+            <v-checkbox
+              v-model="showLabels"
+              class="options-poi"
+              label="Points of Interest"
+              :color="accentColor2"
+              hide-details
+              density="compact"
+              @update:model-value="labelsChosen"
+            ></v-checkbox>
+            <v-checkbox
+              v-model="showCircle"
+              class="options-circle"
+              color="roman-accent-red"
+              hide-details
+              density="compact"
+              :disabled="!showLabels"
+              @update:model-value="circleChosen"
+            >
+              <template #label>
+                <span class="options-noted-label">
+                  Region Circle
+                  <span class="options-note">for selected objects</span>
+                </span>
+              </template>
+            </v-checkbox>
+            <v-checkbox
+              v-if="!isMobile"
+              v-model="showCoordinates"
+              class="options-coordinates"
+              color="gray"
+              label="Coordinates"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+          </div>
+          <div
+            class="options-compare"
+            role="group"
+            aria-labelledby="options-compare-heading"
+          >
+            <div
+              id="options-compare-heading"
+              class="options-heading"
+            >
+              Compare
+            </div>
+            <v-checkbox
+              v-if="!isMobile"
+              v-model="showComparisonPicker"
+              class="options-comparisons"
+              label="Comparison Images"
+              :disabled="tellMeMoreComparisons.length == 0"
+              :color="accentColor2"
+              hide-details
+              density="compact"
+              @update:model-value="comparisonPickerChosen"
+            ></v-checkbox>
+            <v-checkbox
+              v-model="showSlider"
+              class="options-opacity"
+              label="Opacity Slider"
+              :color="accentColor2"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+            <v-checkbox
+              v-if="false"
+              v-model="showConstellations"
+              label="Constellations"
+              :color="accentColor2"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+            <v-checkbox
+              v-if="false"
+              v-model="showMoon"
+              label="Show Moon"
+              :color="accentColor2"
+              hide-details
+              density="compact"
+            ></v-checkbox>
+          </div>
+        </div>
+        <v-divider class="options-divider"></v-divider>
+        <!-- the three in a row, under their heading (beside it on phones, where it's shortened to fit) -->
         <div
+          class="options-outlines"
           role="group"
-          aria-labelledby="options-views-heading"
+          aria-labelledby="options-outlines-heading"
         >
           <div
-            id="options-views-heading"
+            id="options-outlines-heading"
             class="options-heading"
           >
-            Camera Outlines
+            {{ isMobile ? "Outlines" : "Camera Outlines" }}
           </div>
-          <!-- "Roman" under its heading on large screens, "Roman Outline" on phones and tablets (romanOutlineLabel) -->
           <v-checkbox
             v-model="roman.show"
             class="options-roman"
-            :label="romanOutlineLabel"
+            label="Roman"
             :color="roman.color"
             hide-details
             density="compact"
           ></v-checkbox>
-          <!-- stacked rather than side by side, as that row would be the widest in the box -->
-          <div class="options-compare">
-            <v-checkbox
-              v-model="jwst.show"
-              label="Webb"
-              :color="jwst.color"
-              hide-details
-              density="compact"
-            ></v-checkbox>
-            <v-checkbox
-              v-model="hubble.show"
-              label="Hubble"
-              :color="hubble.color"
-              hide-details
-              density="compact"
-            ></v-checkbox>
-          </div>
-        </div>
-        <v-divider class="options-divider"></v-divider>
-        <div
-          role="group"
-          aria-labelledby="options-labels-heading"
-        >
-          <div
-            id="options-labels-heading"
-            class="options-heading"
-          >
-            Labels
-          </div>
           <v-checkbox
-            v-model="showLabels"
-            class="options-poi"
-            label="Points of Interest"
-            :color="accentColor2"
+            v-model="jwst.show"
+            label="Webb"
+            :color="jwst.color"
             hide-details
             density="compact"
-            @update:model-value="labelsChosen"
           ></v-checkbox>
           <v-checkbox
-            v-model="showCircle"
-            class="options-circle"
-            color="roman-accent-red"
-            hide-details
-            density="compact"
-            :disabled="!showLabels"
-            @update:model-value="circleChosen"
-          >
-            <template #label>
-              <span class="options-noted-label">
-                Region Circle
-                <span class="options-note">for selected objects</span>
-              </span>
-            </template>
-          </v-checkbox>
-          <!-- not offered on phones (isMobile; see the watcher on it) -->
-          <v-checkbox
-            v-if="!isMobile"
-            v-model="showCoordinates"
-            class="options-coordinates"
-            color="gray"
-            label="Coordinates"
+            v-model="hubble.show"
+            label="Hubble"
+            :color="hubble.color"
             hide-details
             density="compact"
           ></v-checkbox>
         </div>
-        <v-divider class="options-divider"></v-divider>
-        <v-checkbox
-          v-model="showSlider"
-          class="options-opacity"
-          label="Opacity Slider"
-          :color="accentColor2"
-          hide-details
-          density="compact"
-        ></v-checkbox>
-        <v-checkbox
-          v-if="false"
-          v-model="showConstellations"
-          label="Constellations"
-          :color="accentColor2"
-          hide-details
-          density="compact"
-        ></v-checkbox>
-        <v-checkbox
-          v-if="false"
-          v-model="showMoon"
-          label="Show Moon"
-          :color="accentColor2"
-          hide-details
-          density="compact"
-        ></v-checkbox>
-        <!-- not offered on phones (isMobile; see the watcher on it) -->
-        <v-checkbox
-          v-if="!isMobile"
-          v-model="showComparisonPicker"
-          label="Comparison Images"
-          :disabled="tellMeMoreComparisons.length == 0"
-          :color="accentColor2"
-          hide-details
-          density="compact"
-          @update:model-value="comparisonPickerChosen"
-        ></v-checkbox>
         <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
         <v-divider class="options-divider"></v-divider>
         <div class="options-adjust">
@@ -1920,7 +1942,7 @@ const isLoading = computed(() => !ready.value);
 const infoFraction = 34;
 
 import { useAppLayout } from "./composables/useAppLayout";
-const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight, romanOutlineLabel } = useAppLayout();
+const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
 // the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
@@ -3730,6 +3752,41 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   .options-divider {
     margin: 6px 4px;
   }
+
+  // What's on the sky and Compare side by side, each as wide as its longest label, spread to the box's edges
+  .options-top {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    column-gap: 12px;
+  }
+
+  // a group's heading for screen readers only (Show on Sky)
+  .options-heading-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // Roman, Webb and Hubble in a row under their heading
+  .options-outlines {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 4px;
+
+    >.options-heading {
+      flex-basis: 100%;
+    }
+
+    >.v-input {
+      flex: none;
+    }
+  }
 }
 
 .fv-header {
@@ -4324,21 +4381,12 @@ h4 {
   color: rgb(var(--v-theme-secondary));
 }
 
-// The controls as a plain grid of checkboxes, two columns, without the headings, to keep them short: the phone and
-// tablet overlay (.controls-overlay).
-//
-//   Roman Outline       Points of Interest
-//     Webb  Hubble      Region Circle
-//   Opacity Slider      Adjust Image (Reset)
-// with Adjust Image's sliders across the bottom. The groups are flattened (display: contents) so their checkboxes
-// are grid items; the headings are only hidden visually, so screen readers still announce each group by them.
-// Its X goes across the top-right corner (so whatever holds the panel leaves ~9px around it for that).
-.options-two-column() {
-  // for the X across its corner (below)
+// The phone overlay's X (and the tablet's): across the top-right corner, half outside, as the tour card's sits across
+// its top edge, so it takes no room from the checkboxes; on a disc of the panel's colour, so it reads over the border
+// and the sky (whatever holds the panel leaves ~9px around it for that)
+.options-corner-close() {
   overflow: visible;
 
-  // Its X across the top-right corner, half outside, as the tour card's sits across its top edge, so it takes no room
-  // from the two columns; on a disc of the panel's colour, so it reads over the border and the sky
   .options-close {
     top: 0;
     right: 0;
@@ -4347,20 +4395,31 @@ h4 {
     border: 1px solid rgb(var(--v-theme-secondary));
     border-radius: 50%;
   }
+}
 
+// Phones (.options-phone): the controls as a compact grid of checkboxes, three rows, to keep the overlay short
+//
+//   Points of Interest     Opacity Slider
+//     Region Circle        Adjust Image (Reset)
+//   OUTLINES  Roman  Webb  Hubble
+// with Adjust Image's sliders across the bottom. The groups but the outlines' are flattened (display: contents) so
+// their checkboxes are grid items. The outlines' heading is beside them, as "Outlines" (in the template), the one
+// heading shown; Compare's is only hidden visually, so screen readers still announce each group by its heading.
+.options-phone-grid() {
   display: grid;
-  // columns sized to their content, so the wider one (Webb and Hubble side by side) gets the room it needs
+  // columns sized to their content
   grid-template-columns: auto auto;
   justify-content: space-between;
   column-gap: 8px;
   align-content: start;
 
-  >[role="group"],
+  .options-top,
+  .options-top>[role="group"],
   >.options-adjust {
     display: contents;
   }
 
-  .options-heading {
+  .options-compare>.options-heading {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4375,30 +4434,37 @@ h4 {
   }
 
   // grid-row and grid-column rather than grid-area: Less reads "1 / 2" as a division
-  .options-roman {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
   .options-poi {
     grid-row: 1;
-    grid-column: 2;
+    grid-column: 1;
   }
 
   .options-circle {
     grid-row: 2;
-    grid-column: 2;
+    grid-column: 1;
     padding-left: 20px;
   }
 
   .options-opacity {
-    grid-row: 3;
-    grid-column: 1;
+    grid-row: 1;
+    grid-column: 2;
   }
 
   .options-adjust-row {
-    grid-row: 3;
+    grid-row: 2;
     grid-column: 2;
+  }
+
+  .options-outlines {
+    grid-row: 3;
+    grid-column-start: 1;
+    grid-column-end: 3;
+    flex-wrap: nowrap;
+
+    >.options-heading {
+      flex-basis: auto;
+      margin-right: 4px;
+    }
   }
 
   // no width of its own (width 0, then stretched to its area), so it doesn't widen the columns it spans, which would
@@ -4409,20 +4475,6 @@ h4 {
     grid-column-end: 3;
     width: 0;
     min-width: 100%;
-  }
-
-  // Webb and Hubble side by side in row 2, indented under Roman Outline. The widest row, so the indent is kept small
-  // enough for the two columns to fit a 360px phone
-  .options-compare {
-    grid-row: 2;
-    grid-column: 1;
-    display: flex;
-    column-gap: 4px;
-    padding-left: 14px;
-
-    .v-input {
-      flex: none;
-    }
   }
 
   // labels on one line, so each column is as wide as its longest label rather than squeezed
@@ -4445,7 +4497,7 @@ h4 {
   backdrop-filter: none;
   pointer-events: none;
 
-  // the two-column grid (.options-two-column, above)
+  // the controls as on large screens, or on phones as a compact grid (.options-phone-grid, above)
   >#options-content {
     // in the overlay's flow, rather than the floating panel's place under the button column
     position: relative;
@@ -4457,7 +4509,11 @@ h4 {
     max-height: 100%;
     padding: 4px 8px;
     pointer-events: auto;
-    .options-two-column();
+    .options-corner-close();
+
+    &.options-phone {
+      .options-phone-grid();
+    }
   }
 }
 
@@ -4561,21 +4617,35 @@ h4 {
 }
 
 // The side drawer's controls (controlsInSideDrawer): in its flow at the bottom, under its content and across the
-// drawer, rather than floating by the button column. A fixed height, sized to the compact panel with Adjust Image's
-// sliders open (seven checkbox rows of 2 font sizes, the two 24px slider rows, the panel's 8px padding and 1px border
-// top and bottom, 4px measured to spare, and 12px above and below it here), plus the Camera Outlines heading (its
-// 0.75em text at line-height 1.5, and 2px padding above and below). With the tour it's there with the controls
-// closed too, so the Back/Next row above stays put as they open and close; with the info sheet, only while they're
-// open (see its v-if). Without the other headings and the dividers, as in the phone overlay, to keep it short (those
-// headings only hidden visually, so screen readers still announce each group). Camera Outlines stays, as the
-// checkbox under it is just "Roman" on large screens (romanOutlineLabel)
+// drawer, rather than floating by the button column. A fixed height, sized to the panel with Adjust Image's sliders
+// open, from its parts as measured (font size F, --default-font-size):
+//   the two columns: three checkbox rows of 2F                                          6F
+//   Camera Outlines: its heading (0.75em at line-height 1.5, 2px padding above and below)
+//     and a row of 2F                                                                   3.125F + 4px
+//   the two dividers: 1px, and 6px margins                                              26px
+//   Adjust Image's row, at least the Reset's 32px                                       max(32px, 2F)
+//   its two slider rows, at least 24px each                                             max(48px, 3F)
+//   the panel's 8px padding and 1px border, top and bottom, and 12px above and below it  42px
+// With the tour it's there with the controls closed too, so the Back/Next row above stays put as they open and close;
+// with the info sheet, only while they're open (see its v-if). Where the drawer's too narrow for the two columns side
+// by side (below, ~1140px windows: they need ~340px of its 30%, at the smallest font), they're one column, Compare's
+// heading and two rows under the three: 5.125F + 4px more
 #side-controls {
   flex: none;
   // last, under the info sheet as well as the tour (which comes before it in the page)
   order: 1;
   box-sizing: border-box;
-  height: calc(14 * var(--default-font-size) + 2 * 24px + 18px + 4px + 24px + 1.125 * var(--default-font-size) + 4px);
+  --F: var(--default-font-size);
+  height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(48px, 3 * var(--F)))";
   padding: 12px;
+
+  @media (width < 1140px) {
+    height: ~"calc(14.25 * var(--F) + 76px + max(32px, 2 * var(--F)) + max(48px, 3 * var(--F)))";
+
+    #options-content .options-top {
+      grid-template-columns: auto;
+    }
+  }
 
   #options-content {
     position: relative;
@@ -4583,20 +4653,6 @@ h4 {
     width: auto;
     max-height: 100%;
     overflow-y: auto;
-
-    .options-heading:not(#options-views-heading) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    >.options-divider {
-      display: none;
-    }
   }
 }
 
