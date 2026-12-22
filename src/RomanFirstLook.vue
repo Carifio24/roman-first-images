@@ -788,7 +788,7 @@
           no-click-animation
           :retain-focus="false"
           content-class="above-bar"
-          :content-props="overlayContentProps(() => { sheet = null; })"
+          :content-props="overlayContentProps(closeInfoOverlay)"
         >
           <div
             v-if="infoOverlay"
@@ -802,7 +802,7 @@
               align-tabs="start"
               hide-tabs
               only-show-one
-              @close="sheet = null"
+              @close="closeInfoOverlay"
             >
               <reuse-info-pages />
             </tabbed-sheet>
@@ -1933,19 +1933,31 @@ function barControls() {
   const showing = controlsOverlay.value;
   showImagePicker.value = false;
   if (generalInfoOpen.value) {
-    sheet.value = null;
+    closeInfoOverlay();
   }
   showOptions.value = !showing;
 }
-// Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
+// Info: the "i" pages' overlay, or with it showing back to what was on before. The overlay and About Image are faces
+// of the one info sheet, so opening the overlay over About Image takes the sheet off it: this notes that it was up,
+// for closing the overlay to go back to it, as it goes back to the tour or an object's card (which stay on under it)
+let tellMeMoreUnderInfo = false;
 function barInfo() {
   const showing = !drawerCollapsed.value && !showImagePicker.value && generalInfoOpen.value;
   showImagePicker.value = false;
   drawerCollapsed.value = false;
   if (showing) {
-    sheet.value = null;
+    closeInfoOverlay();
   } else {
+    tellMeMoreUnderInfo = tellMeMoreOpen.value;
     openInfoSheet("");
+  }
+}
+// closing the "i" overlay (its X, the scrim, the "i" or Controls button): back to About Image if it was up under it
+function closeInfoOverlay() {
+  if (tellMeMoreUnderInfo) {
+    openInfoSheet("tell-me-more");
+  } else {
+    sheet.value = null;
   }
 }
 // About Image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
