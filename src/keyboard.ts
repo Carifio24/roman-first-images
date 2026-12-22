@@ -75,7 +75,7 @@ export class WWTKeyboardController {
       rollCounterClockwise: options?.rollCounterClockwise ?? [{ code: "KeyE" }],
     };
     this.moveAmount = options?.moveAmount ?? 10;
-    this.zoomFactor = options?.zoomFactor ?? 1.1;
+    this.zoomFactor = options?.zoomFactor ?? 1.05;
     this.#rollMax = Math.abs(options?.rollMax ?? 75);
     this.#rollAcceleration = options?.rollAcceleration ?? 0.7;
     this.#rollAmount = 0;
