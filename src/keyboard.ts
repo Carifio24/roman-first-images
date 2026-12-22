@@ -54,6 +54,7 @@ export class WWTKeyboardController {
   #rollMax: number;
   #rollAcceleration: number;
 
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   static ACTIONS = ACTIONS;
 
   constructor(
@@ -115,7 +116,7 @@ export class WWTKeyboardController {
     const accCCW = this.#actionSatisfied("rollCounterClockwise") ? -1 : 0;
     const rollPositive = this.#rollAmount > 0;
     const wasRolling = this.#rollAmount === 0;
-    let acceleration = 0;
+    let acceleration: number;
     if (accCW === 0 && accCCW === 0) {
       if (this.#rollAmount === 0) {
         return;
@@ -124,7 +125,7 @@ export class WWTKeyboardController {
     } else {
       acceleration = accCW + accCCW;
     }
-    let rollAmount = this.#rollAmount + this.#rollAcceleration * acceleration;
+    const rollAmount = this.#rollAmount + this.#rollAcceleration * acceleration;
     const rollAbs = Math.min(this.#rollMax, Math.abs(rollAmount));
     const newRollPositive = rollAmount > 0;
     if (newRollPositive != rollPositive && !wasRolling) {
