@@ -4401,8 +4401,9 @@ h4 {
 //
 //   Points of Interest     Opacity Slider
 //     Region Circle        Adjust Image (Reset)
+//   (Adjust Image's sliders, while it's checked)
 //   OUTLINES  Roman  Webb  Hubble
-// with Adjust Image's sliders across the bottom. The groups but the outlines' are flattened (display: contents) so
+// the sliders straight under their checkbox, the outlines last. The groups but the outlines' are flattened (display: contents) so
 // their checkboxes are grid items. The outlines' heading is beside them, as "Outlines" (in the template), the one
 // heading shown; Compare's is only hidden visually, so screen readers still announce each group by its heading.
 .options-phone-grid() {
@@ -4456,7 +4457,7 @@ h4 {
   }
 
   .options-outlines {
-    grid-row: 3;
+    grid-row: 4;
     grid-column-start: 1;
     grid-column-end: 3;
     flex-wrap: nowrap;
@@ -4470,7 +4471,7 @@ h4 {
   // no width of its own (width 0, then stretched to its area), so it doesn't widen the columns it spans, which would
   // move the right-hand column over as it opens
   .options-adjust-sliders {
-    grid-row: 4;
+    grid-row: 3;
     grid-column-start: 1;
     grid-column-end: 3;
     width: 0;
@@ -4624,19 +4625,19 @@ h4 {
 //     and a row of 2F                                                                   3.125F + 4px
 //   the two dividers: 1px, and 6px margins                                              26px
 //   Adjust Image's row, at least the Reset's 32px                                       max(32px, 2F)
-//   its two slider rows, at least 24px each                                             max(48px, 3F)
+//   its sliders' row, at least 24px (two rows in the narrow drawer, below)               max(24px, 1.5F)
 //   the panel's 8px padding and 1px border, top and bottom, and 12px above and below it  42px
 // With the tour it's there with the controls closed too, so the Back/Next row above stays put as they open and close;
 // with the info sheet, only while they're open (see its v-if). Where the drawer's too narrow for the two columns side
 // by side (below, ~1140px windows: they need ~340px of its 30%, at the smallest font), they're one column, Compare's
-// heading and two rows under the three: 5.125F + 4px more
+// heading and two rows under the three (5.125F + 4px more), and the sliders one under the other (max(24px, 1.5F) more)
 #side-controls {
   flex: none;
   // last, under the info sheet as well as the tour (which comes before it in the page)
   order: 1;
   box-sizing: border-box;
   --F: var(--default-font-size);
-  height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(48px, 3 * var(--F)))";
+  height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(24px, 1.5 * var(--F)))";
   padding: 12px;
 
   @media (width < 1140px) {
@@ -4673,17 +4674,23 @@ h4 {
   }
 }
 
-// Floating (desktop, and the side-panel layout), and in the side drawer: the two sliders one under the other, in the
-// width the checkboxes give the panel, rather than side by side widening it (width 0, then stretched, so they add no
-// width of their own)
+// Floating (desktop, and the side-panel layout), and in the side drawer: the two sliders side by side, in the width
+// the checkboxes give the panel (width 0, then stretched, so they add no width of their own: they need ~258px at the
+// smallest font, and the two columns give at least ~316px). In the narrow side drawer, where the columns are one
+// (#side-controls), one under the other
 #left-buttons #options-content .options-adjust-sliders,
 #side-controls #options-content .options-adjust-sliders {
-  grid-template-columns: auto minmax(0, 1fr) 3ch;
   width: 0;
   min-width: 100%;
+}
 
-  .bc-control+.bc-control>.bc-icon {
-    margin-inline-start: 0;
+@media (width < 1140px) {
+  #side-controls #options-content .options-adjust-sliders {
+    grid-template-columns: auto minmax(0, 1fr) 3ch;
+
+    .bc-control+.bc-control>.bc-icon {
+      margin-inline-start: 0;
+    }
   }
 }
 
