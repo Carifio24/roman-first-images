@@ -28,6 +28,8 @@ type ActionKeys = Record<Action,KeyPressInfo[]>;
 export type WWTKeyboardOptions = Partial<ActionKeys> & {
   moveAmount?: number;
   zoomFactor?: number;
+  rollMax?: number;
+  rollAcceleration?: number;
 }
 
 interface ModifierState {
@@ -41,7 +43,6 @@ export class WWTKeyboardController {
 
   store: WWTEngineStore;
   moveAmount: number;
-  tiltAmount: number;
   zoomFactor: number;
   target: EventTarget;
 
@@ -49,6 +50,9 @@ export class WWTKeyboardController {
   #actions: Record<Action,Handler>;
   #actionKeys: ActionKeys;
   #keysPressed: Set<string>;
+  #rollAmount: number;
+  #rollMax: number;
+  #rollAcceleration: number;
 
   static ACTIONS = ACTIONS;
 
@@ -71,8 +75,9 @@ export class WWTKeyboardController {
     };
     this.moveAmount = options?.moveAmount ?? 10;
     this.zoomFactor = options?.zoomFactor ?? 1.1;
-    this.tiltAmount = 15;
-    this.#keysPressed = new Set();
+    this.#rollMax = Math.abs(options?.rollMax ?? 75);
+    this.#rollAcceleration = options?.rollAcceleration ?? 0.7;
+    this.#rollAmount = 0;
 
     this.#actions = {
       zoomIn: () => store.zoom(this.zoomFactor),
@@ -81,20 +86,21 @@ export class WWTKeyboardController {
       moveDown: () => store.move({ x: 0, y: -this.moveAmount }),
       moveLeft: () => store.move({ x: this.moveAmount, y: 0 }),
       moveRight: () => store.move({ x: -this.moveAmount, y: 0 }),
-      rollClockwise: () => store.tilt({ x: this.tiltAmount, y: this.tiltAmount }),
-      rollCounterClockwise: () => store.tilt({ x: -this.tiltAmount, y: -this.tiltAmount }),
+      rollClockwise: () => store.tilt({ x: -this.#rollAmount, y: -this.#rollAmount }),
+      rollCounterClockwise: () => store.tilt({ x: -this.#rollAmount, y: -this.#rollAmount }),
     };
+    this.#keysPressed = new Set();
 
     this.target = target ?? window;
 
     this.target.addEventListener("keydown", (event: KeyboardEvent) => {
       this.#keysPressed.add(event.code);
-      this.updateModifierState(event);
+      this.#updateModifierState(event);
     });
 
     this.target.addEventListener("keyup", (event: KeyboardEvent) => {
       this.#keysPressed.delete(event.code);
-      this.updateModifierState(event);
+      this.#updateModifierState(event);
     });
 
     this.store.waitForReady().then(() => {
@@ -102,6 +108,30 @@ export class WWTKeyboardController {
         this.doActions();
       });
     });
+  }
+
+  #updateRollAmount() {
+    const accCW = this.#actionSatisfied("rollClockwise") ? 1 : 0;
+    const accCCW = this.#actionSatisfied("rollCounterClockwise") ? -1 : 0;
+    const rollPositive = this.#rollAmount > 0;
+    const wasRolling = this.#rollAmount === 0;
+    let acceleration = 0;
+    if (accCW === 0 && accCCW === 0) {
+      if (this.#rollAmount === 0) {
+        return;
+      }
+      acceleration = (rollPositive ? -2 : 2) * this.#rollAcceleration;
+    } else {
+      acceleration = accCW + accCCW;
+    }
+    let rollAmount = this.#rollAmount + this.#rollAcceleration * acceleration;
+    const rollAbs = Math.min(this.#rollMax, Math.abs(rollAmount));
+    const newRollPositive = rollAmount > 0;
+    if (newRollPositive != rollPositive && !wasRolling) {
+      this.#rollAmount = 0;
+    } else {
+      this.#rollAmount = rollAmount > 0 ? rollAbs : -rollAbs;
+    }
   }
 
   #modifierSatisfied(info: KeyPressInfo, modifier: keyof ModifierState) {
@@ -160,14 +190,26 @@ export class WWTKeyboardController {
     };
   }
 
-  updateModifierState(event: KeyboardEvent) {
+  #updateModifierState(event: KeyboardEvent) {
     this.#modifierState = WWTKeyboardController.createModifierState(event);
   }
 
+  #actionSatisfied(action: Action) {
+    const keys = this.#actionKeys[action];
+    return keys.some(key => this.#infoSatisfied(key));
+  }
+
   doActions() {
+    let rolled = false;
     for (const action of ACTIONS) {
-      const keys = this.#actionKeys[action];
-      if (keys.some(key => this.#infoSatisfied(key))) {
+      if (action == "rollClockwise" || action == "rollCounterClockwise") {
+        if (rolled) continue;
+
+        this.#updateRollAmount();
+        this.#actions["rollClockwise"]();
+        rolled = true;
+      }
+      if (this.#actionSatisfied(action)) {
         this.#actions[action]();
       }
     }
