@@ -208,11 +208,14 @@
             <strong>Opacity Slider</strong>: show or hide a slider that fades between two images.
           </li>
           <li>
-            <strong>Roman</strong>: show or hide the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
+            <strong>Camera Outlines</strong>: show or hide the outlines of telescopes' fields of view.
             <ul>
               <li>
-                <strong>Webb, Hubble</strong>: show or hide the outlines of the Webb and Hubble telescopes'
-                fields of view, for comparison with Roman's.
+                <strong>Roman</strong>: the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
+              </li>
+              <li>
+                <strong>Webb, Hubble</strong>: the outlines of the Webb and Hubble telescopes' fields of view, for
+                comparison with Roman's.
               </li>
             </ul>
           </li>
