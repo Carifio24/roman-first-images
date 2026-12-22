@@ -59,7 +59,7 @@ export interface TourSetup extends BaseTourStepContent<TourStepOptions> {
   showSlider?: boolean;
   /** open (true) or close (false) the controls box (the "View controls" panel) as this step starts */
   showOptions?: boolean;
-  /** show or hide each telescope's field of view, as the controls box's "Roman Outline", "Webb" and
+  /** show or hide each telescope's field of view, as the controls box's "Roman", "Webb" and
    * "Hubble" checkboxes do, as this step starts */
   showRomanView?: boolean;
   showWebbView?: boolean;

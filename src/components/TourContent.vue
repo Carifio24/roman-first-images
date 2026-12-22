@@ -10,7 +10,7 @@
         :key="i"
       >
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <span v-html="withIcons(withLabels(simpleMarkdownParse(paragraph)))" />
+        <span v-html="withIcons(simpleMarkdownParse(paragraph))" />
       </p>
     </div>
   </slot>
@@ -20,7 +20,6 @@
 import { simpleMarkdownParse } from "@cosmicds/vue-toolkit";
 import { icon, type IconName } from "@fortawesome/fontawesome-svg-core";
 import type { TourSetup } from "../types";
-import { useAppLayout } from "../composables/useAppLayout";
 
 defineProps<{
   step: TourSetup;
@@ -29,14 +28,6 @@ defineProps<{
 defineEmits<{
   action: [stepId: string];
 }>();
-
-const { romanOutlineLabel } = useAppLayout();
-
-// "{roman-outline}" in a step's text becomes the controls' Roman checkbox's label, which differs by layout
-// (romanOutlineLabel), so the step names the box the visitor actually sees
-function withLabels(html: string) {
-  return html.replace(/\{roman-outline\}/g, romanOutlineLabel.value);
-}
 
 // "{icon:lightbulb}" in a step's text becomes that Font Awesome icon (solid, and registered in main.ts), inline and
 // sized to the text. After the markdown, so the SVG isn't escaped. A name that isn't registered stays as written,

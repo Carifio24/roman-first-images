@@ -198,24 +198,23 @@
         </ul>
         <h2 class="user-guide-header mt-5">Controls</h2>
         <ul class="text-list">
-          <li>
-            <strong>{{ romanOutlineLabel }}</strong>: show or hide the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
-            <ul>
-              <li>
-                <strong>Webb, Hubble</strong>: show or hide the outlines of the Webb and Hubble telescopes'
-                fields of view, for comparison with Roman's.
-              </li>
-            </ul>
-          </li>
           <li><strong>Points of Interest</strong>: show or hide the labels on the images and objects in them.</li>
           <ul>
             <li>
               <strong>Region Circle</strong>: show or hide a circle showing an approximate boundary of a place. It is only active if you have selected an object.
             </li>
           </ul>
-
           <li>
             <strong>Opacity Slider</strong>: show or hide a slider that fades between two images.
+          </li>
+          <li>
+            <strong>Roman</strong>: show or hide the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
+            <ul>
+              <li>
+                <strong>Webb, Hubble</strong>: show or hide the outlines of the Webb and Hubble telescopes'
+                fields of view, for comparison with Roman's.
+              </li>
+            </ul>
           </li>
           <li>
             <strong>Adjust Image</strong>: show controls for adjusting the brightness and contrast of the image in view. The
@@ -333,7 +332,6 @@
 import { ref } from "vue";
 import { supportsTouchscreen } from "@cosmicds/vue-toolkit";
 import OpenInNew from "./OpenInNew.vue";
-import { useAppLayout } from "../composables/useAppLayout";
 
 defineProps<{
   imagesLoaded: boolean[];
@@ -343,9 +341,6 @@ const emit = defineEmits<{
   /** the "Back to Roman's science" link: the parent switches the sheet back */
   "open-science": [];
 }>();
-
-// the controls' Roman checkbox's label, which differs by layout
-const { romanOutlineLabel } = useAppLayout();
 
 const touchscreen = ref(supportsTouchscreen());
 </script>
