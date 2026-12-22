@@ -34,7 +34,9 @@
          the drawer's bar (barLayout), in the top left corner, opposite the share button. Only while the name shows
          (imageNameShown) -->
     <define-house>
-      <!-- the double-click caught here, as it bubbles: IconButton passes on only its own activate -->
+      <!-- the double-click caught here, as it bubbles: IconButton passes on only its own activate. The span is
+           display: contents, so the button inside is the control; the double-click is only a mouse shortcut for it -->
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <span
         class="house-dblclick"
         @dblclick="jumpToFullImage"
@@ -47,7 +49,7 @@
           :focus-color="accentColor2"
           tooltip-text="Back to Full Image"
           :tooltip-location="barLayout ? 'end' : 'bottom'"
-          size="1x"
+          size="1x"D
           @activate="showFullImage"
         />
       </span>
@@ -452,7 +454,7 @@
             </folder-view>
           </div>
           <div
-            v-if="barLayout && topLevelPlaces[mode] && imageNameShown"
+            v-if="barLayout && topLevelPlaces[mode] && imageNameShown && !atFullImage"
             id="corner-house"
           >
             <reuse-house />
@@ -467,7 +469,7 @@
               v-if="topLevelPlaces[mode] && imageNameShown"
               id="current-image"
             >
-              <reuse-house v-if="!barLayout" />
+              <reuse-house v-if="!barLayout && !atFullImage" />
               <!-- the current image's name; click it for the list of images -->
               <v-menu location="bottom center">
                 <template #activator="{ props: menuProps }">
@@ -1178,7 +1180,7 @@ if (kiosk) {
 
 const store = engineStore();
 
-const { foregroundImageset, raRad, decRad, zoomDeg } = storeToRefs(store);
+const { foregroundImageset, raRad, decRad, zoomDeg, rollRad } = storeToRefs(store);
 
 const keyboardControls = useWWTKeyboardControls(store);
 
@@ -1767,6 +1769,25 @@ function goToImageFromMenu(index: Mode) {
 // isn't shown twice. (Its place, topLevelPlaces[mode], is checked in the template: that array isn't reactive, so a
 // computed here wouldn't see the places arrive)
 const imageNameShown = computed(() => mainImageInView.value && !(showLabels.value && atTopLevel.value));
+
+// Whether the camera is already at the image's starting view (where the house goes), so the house can hide there. It
+// allows for a little rounding: within 1% of the view's height off centre, 1% off in zoom, and 0.5° off in rotation (the
+// house's flight turns the view back to the image's own rotation; Q and E turn it under 1° a press). (The starting zoom
+// depends on the window's shape (zoomLevelForPlace), which isn't reactive, but this is re-checked as the camera moves)
+const atFullImage = computed(() => {
+  const place = topLevelPlaces[mode.value];
+  if (!place) {
+    return false;
+  }
+  const homeZoomDeg = zoomLevelForPlace(place, mainImageFit(wtmls[mode.value]));
+  const offCentreRad = distance(place.get_RA() * H2R, place.get_dec() * D2R, raRad.value, decRad.value);
+  const viewHeightRad = (zoomDeg.value / 6) * D2R;
+  // the rotation's difference, taken the short way round (so 359° and 1° are 2° apart)
+  const rollOffRad = Math.abs(Math.atan2(Math.sin(rollRad.value - place.get_camParams().rotation),
+    Math.cos(rollRad.value - place.get_camParams().rotation)));
+  return offCentreRad < 0.01 * viewHeightRad && Math.abs(zoomDeg.value / homeZoomDeg - 1) < 0.01
+    && rollOffRad < 0.5 * D2R;
+});
 
 // The house: back to the image's starting view, flying there as clicking its label on the sky does. An object's card
 // closes as its X closes it (back to the tour step, if it was opened from one), as the house is for leaving the
