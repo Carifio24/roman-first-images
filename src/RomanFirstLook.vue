@@ -30,6 +30,28 @@
         />
       </tab-page>
     </define-info-pages>
+    <!-- the house: back to the image's starting view. Just left of the image's name, or where the side buttons are in
+         the drawer's bar (barLayout), in the top left corner, opposite the share button. Only while the name shows
+         (imageNameShown) -->
+    <define-house>
+      <!-- the double-click caught here, as it bubbles: IconButton passes on only its own activate -->
+      <span
+        class="house-dblclick"
+        @dblclick="jumpToFullImage"
+      >
+        <icon-button
+          id="show-full-image"
+          icon="house"
+          aria-label="Back to Full Image"
+          :color="accentColor2"
+          :focus-color="accentColor2"
+          tooltip-text="Back to Full Image"
+          :tooltip-location="barLayout ? 'end' : 'bottom'"
+          size="1x"
+          @activate="showFullImage"
+        />
+      </span>
+    </define-house>
     <define-controls>
       <div id="options-content">
         <!-- an X everywhere, also on phones and tablets where the bar's Controls button closes it too, for anyone who
@@ -430,42 +452,51 @@
             </folder-view>
           </div>
           <div
+            v-if="barLayout && topLevelPlaces[mode] && imageNameShown"
+            id="corner-house"
+          >
+            <reuse-house />
+          </div>
+          <div
             id="center-buttons"
             v-hide="hideUI"
           >
-            <!-- the current image's name; click it for the list of images. Hidden while the labels show the images'
-                 own names on the sky (Points of Interest on, zoomed out past the objects' labels), so the name
-                 isn't shown twice -->
-            <v-menu
-              v-if="mainImageInView && topLevelPlaces[mode] && !(showLabels && atTopLevel)"
-              location="bottom center"
+            <!-- The house (outside the bar layout), then the image's name. The house is just outside the name
+                 (#current-image #show-full-image), so the name stays centred -->
+            <div
+              v-if="topLevelPlaces[mode] && imageNameShown"
+              id="current-image"
             >
-              <template #activator="{ props: menuProps }">
-                <button
-                  id="current-image-label"
-                  type="button"
-                  v-bind="menuProps"
-                >
-                  {{ topLevelPlaces[mode].get_name() }}
-                </button>
-              </template>
-              <v-list density="compact">
-                <v-list-item
-                  v-for="(place, index) in topLevelPlaces"
-                  :key="index"
-                  :title="place.get_name()"
-                  :active="index === mode"
-                  @click="goToImageFromMenu(index)"
-                >
-                  <template #prepend>
-                    <imageset-preview
-                      :place="place"
-                      class="goto-preview"
-                    />
-                  </template>
-                </v-list-item>
-              </v-list>
-            </v-menu>
+              <reuse-house v-if="!barLayout" />
+              <!-- the current image's name; click it for the list of images -->
+              <v-menu location="bottom center">
+                <template #activator="{ props: menuProps }">
+                  <button
+                    id="current-image-label"
+                    type="button"
+                    v-bind="menuProps"
+                  >
+                    {{ topLevelPlaces[mode].get_name() }}
+                  </button>
+                </template>
+                <v-list density="compact">
+                  <v-list-item
+                    v-for="(place, index) in topLevelPlaces"
+                    :key="index"
+                    :title="place.get_name()"
+                    :active="index === mode"
+                    @click="goToImageFromMenu(index)"
+                  >
+                    <template #prepend>
+                      <imageset-preview
+                        :place="place"
+                        class="goto-preview"
+                      />
+                    </template>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+            </div>
             <!-- The menu's rows are drawn only as they scroll into view, so without a set width it widens and narrows
               to fit the longest name showing. 24rem fits the longest list (the Galactic Center's, 379px); the field's
               width wins where it's wider, and the screen's where that's narrower. -->
@@ -1731,6 +1762,31 @@ function goToImageFromMenu(index: Mode) {
   gotoMainImage(index, true);
 }
 
+// The current image's name at the top, with the house. Hidden while the image is out of view, and while the labels
+// show the images' own names on the sky (Points of Interest on, zoomed out past the objects' labels), so the name
+// isn't shown twice. (Its place, topLevelPlaces[mode], is checked in the template: that array isn't reactive, so a
+// computed here wouldn't see the places arrive)
+const imageNameShown = computed(() => mainImageInView.value && !(showLabels.value && atTopLevel.value));
+
+// The house: back to the image's starting view, flying there as clicking its label on the sky does. An object's card
+// closes as its X closes it (back to the tour step, if it was opened from one), as the house is for leaving the
+// object for the whole image. The flight waits a tick for that: closing the tour stops the camera (as in pickImage)
+function showFullImage() {
+  if (selectedObject.value) {
+    dismissSelectedObject();
+  }
+  nextTick(() => {
+    gotoMainImage(mode.value);
+  });
+}
+
+// a double-click on the house: its clicks have already closed any card and started the flight (showFullImage), so
+// stop that and go there at once, as double-clicking a label on the sky does (jumpToImage)
+function jumpToFullImage() {
+  cancelMove();
+  gotoMainImage(mode.value, true);
+}
+
 function gotoMainImage(index: Mode, instant = false) {
   const item = copyPlace(topLevelPlaces[index]);
   item.set_zoomLevel(zoomLevelForPlace(item, mainImageFit(wtmls[index])) * 1.0);
@@ -1739,6 +1795,13 @@ function gotoMainImage(index: Mode, instant = false) {
     noZoom: false,
     instant,
     trackObject: false,
+  }).catch((reason: unknown) => {
+    // A flight cut short isn't an error: WWT rejects it as "superseded" when another starts (a double-click's second
+    // click), or "cancelled" when cancelMove stops it (a double-click's jump). Anything else still surfaces
+    if (reason === "superseded" || reason === "cancelled") {
+      return;
+    }
+    throw reason;
   });
 }
 
@@ -1840,6 +1903,7 @@ const controlsInSideDrawer = computed(
 const optionsDocked = computed(() => !sidePanel.value);
 const [defineControls, reuseControls] = createReusableTemplate();
 const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
+const [defineHouse, reuseHouse] = createReusableTemplate();
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value);
 const cardTextLines = computed(() => (objectCardOpen.value ? 5 : 3));
@@ -3727,6 +3791,35 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   align-items: center;
   justify-content: center;
   gap: 10px;
+}
+
+// the image's name, with the house to its left: out of the row's flow (absolute), so only the name counts in
+// centring it. In the bar layout the house is in the top left corner instead (#corner-house)
+#current-image {
+  position: relative;
+  display: flex;
+}
+
+// the house's double-click catcher (define-house), no box of its own, so the house is placed as if it weren't there
+.house-dblclick {
+  display: contents;
+}
+
+#current-image #show-full-image {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  // inside #top-content's pointer-events: none
+  pointer-events: auto;
+}
+
+// the bar layout's top left corner, mirroring the share button's column on the right (#right-buttons)
+#corner-house {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  pointer-events: auto;
 }
 
 #current-image-label {
