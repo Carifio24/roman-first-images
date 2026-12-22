@@ -1112,7 +1112,6 @@ import { Thumbnail } from "@wwtelescope/engine-types";
 import { GotoRADecZoomParams, engineStore } from "@wwtelescope/engine-pinia";
 import {
   blurActiveElement,
-  useWWTKeyboardControls,
   createTrackingTimer,
   CDSPrivacyPolicy,
   DataCollectionOptOutFooter,
@@ -1124,6 +1123,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { useBrightnessContrast } from "./composables/useBrightnessContrast";
+import { WWTKeyboardController } from "./keyboard";
 import { isTileBigEnough, objectInView, patchSlewMover, placeInView } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
 
@@ -1149,7 +1149,7 @@ const store = engineStore();
 
 const { foregroundImageset, raRad, decRad, zoomDeg } = storeToRefs(store);
 
-const keyboardControls = useWWTKeyboardControls(store);
+const keyboardController = new WWTKeyboardController(store);
 
 const fullscreen = useFullscreen();
 const hideUI = computed(() => fullscreen.value && !kiosk);
@@ -2301,9 +2301,8 @@ function getTrackingData() {
 // quick flick, about 40% of the pan came after mouse-up), so the image often leaves the view only once the
 // button is already up.
 const visitorMovedCamera = ref(false);
-// the same keys useWWTKeyboardControls listens for (on window), read from its settings so they can't drift apart
 window.addEventListener("keydown", (event) => {
-  const moves = keyboardControls.actionTypes.some((action) => keyboardControls[action].some((key) => key.matches(event)));
+  const moves = keyboardController.matchesActions(event, WWTKeyboardController.ACTIONS);
   if (moves) {
     visitorMovedCamera.value = true;
   }
