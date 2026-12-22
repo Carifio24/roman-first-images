@@ -3820,10 +3820,12 @@ h4 {
 }
 
 // on narrow screens half the bar leaves wide empty gaps beside the slider, so the middle takes all the room between the
-// side columns, which shrink to what's in them
+// side columns, each a button wide. Fixed rather than auto so the image's name stays centred on the screen: here the
+// left column's buttons are in the drawer's bar (#left-buttons isn't rendered, so its min-width can't hold the column
+// open), while the right one has the share button.
 @media (width <= 600px) {
   #top-content {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
   }
 
   #center-buttons {
