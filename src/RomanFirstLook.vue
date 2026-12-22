@@ -3039,7 +3039,7 @@ watch(drawerHasPanels, (hasPanels: boolean) => {
 });
 // Where there's room, the controls overlay sits at the bottom left, just above the drawer, with the opacity slider's
 // row moved over to its right (.beside-slider, #app.controls-beside-slider); narrower, it sits above the slider. The
-// room: the box's 400px, the slider's 15rem minimum, and 1rem margins, ~690px
+// room: the box's ~334-380px (--controls-box-width), the slider's 15rem minimum, and 1rem margins, up to ~670px
 const CONTROLS_BESIDE_SLIDER_MIN_WIDTH = 720;
 const controlsBesideSlider = computed(() => viewportWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
 // the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider).
@@ -3191,6 +3191,14 @@ function cancelMove() {
 :root {
   --default-font-size: clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem);
   --default-line-height: clamp(1rem, min(2.2vh, 2.2vw), 1.6rem);
+  // The tablet controls overlay's width (.controls-overlay): its two columns (Points of Interest..., Compare...), the
+  // widest part, as measured at two font sizes with the 12px gap they had then (298px at 14.4px, 341px at 17.4px: the
+  // labels grow with the font, the checkboxes don't), the gap's 1rem more since, the box's 8px padding and 1px
+  // border either side, and 2px to spare: ~334px to ~380px.
+  // One value, as the opacity slider's row, out in the page, makes room for the box beside it
+  // (#app.controls-beside-slider #credit-row) and can't see how wide it is. A new or renamed control there may need
+  // it measured again
+  --controls-box-width: calc(14.3 * var(--default-font-size) + 112px + 1rem);
 }
 
 html {
@@ -3758,7 +3766,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
     display: grid;
     grid-template-columns: auto auto;
     justify-content: space-between;
-    column-gap: 12px;
+    column-gap: calc(12px + 1rem);
   }
 
   // a group's heading for screen readers only (Show on Sky)
@@ -3772,19 +3780,19 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
     white-space: nowrap;
   }
 
-  // Roman, Webb and Hubble in a row under their heading
+  // Roman, Webb and Hubble in a row under their heading. A grid rather than a wrapping flex row, so the box's
+  // max-content width (the floating panel's) counts the heading on its own line, not beside them
   .options-outlines {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
     align-items: center;
-    column-gap: 4px;
+    column-gap: 1rem;
 
+    // (grid-column-start and -end: Less reads "1 / -1" as a division)
     >.options-heading {
-      flex-basis: 100%;
-    }
-
-    >.v-input {
-      flex: none;
+      grid-column-start: 1;
+      grid-column-end: -1;
     }
   }
 }
@@ -4460,11 +4468,13 @@ h4 {
     grid-row: 4;
     grid-column-start: 1;
     grid-column-end: 3;
-    flex-wrap: nowrap;
+    // the heading beside the three; less room between them than elsewhere, to fit a 360px phone
+    grid-template-columns: repeat(4, auto);
+    column-gap: 10px;
 
     >.options-heading {
-      flex-basis: auto;
-      margin-right: 4px;
+      grid-column-start: auto;
+      grid-column-end: auto;
     }
   }
 
@@ -4504,7 +4514,7 @@ h4 {
     position: relative;
     inset: auto;
     width: 100%;
-    max-width: 400px;
+    max-width: var(--controls-box-width);
     // (it doesn't scroll, for the X's sake: it's short enough for any phone held upright, and a phone on its side
     // has the side-panel layout instead, with the floating panel)
     max-height: 100%;
@@ -4512,7 +4522,9 @@ h4 {
     pointer-events: auto;
     .options-corner-close();
 
+    // phones: as wide as the phone, to 400px
     &.options-phone {
+      max-width: 400px;
       .options-phone-grid();
     }
   }
@@ -4523,19 +4535,20 @@ h4 {
   padding-bottom: calc(var(--drawer-bottom-height) - var(--bar-height) + 8px);
 }
 
-// Where there's room (controlsBesideSlider), at the bottom left instead, 8px above the drawer, 400px wide; the opacity
-// slider's row makes room for it on its left (the box, and 1rem either side), so the slider sits to its right
+// Where there's room (controlsBesideSlider), at the bottom left instead, 8px above the drawer, its width fitted to the
+// controls (--controls-box-width); the opacity slider's row makes room for it on its left (the box, and 1rem either
+// side), so the slider sits to its right and has the rest
 .v-dialog.v-dialog--fullscreen>.v-overlay__content.above-bar.controls-overlay.beside-slider {
   align-items: flex-start;
   padding-bottom: calc(var(--drawer-bottom-height) - var(--bar-height) + 8px);
 
   >#options-content {
-    width: 400px;
+    width: var(--controls-box-width);
   }
 }
 
 #app.controls-beside-slider #credit-row {
-  padding-left: calc(400px + 2rem);
+  padding-left: calc(var(--controls-box-width) + 2rem);
 }
 
 // On phones (the bar's breakpoint), the sliders' names and values a size smaller and their rows 20px rather than 24px
@@ -4629,8 +4642,9 @@ h4 {
 //   the panel's 8px padding and 1px border, top and bottom, and 12px above and below it  42px
 // With the tour it's there with the controls closed too, so the Back/Next row above stays put as they open and close;
 // with the info sheet, only while they're open (see its v-if). Where the drawer's too narrow for the two columns side
-// by side (below, ~1140px windows: they need ~340px of its 30%, at the smallest font), they're one column, Compare's
-// heading and two rows under the three (5.125F + 4px more), and the sliders one under the other (max(24px, 1.5F) more)
+// by side (below, ~1140px windows: they need ~340px of its 30%, at the smallest font, with the 12px least gap they
+// have here), they're one column, Compare's heading and two rows under the three (5.125F + 4px more), and the sliders
+// one under the other (max(24px, 1.5F) more)
 #side-controls {
   flex: none;
   // last, under the info sheet as well as the tour (which comes before it in the page)
@@ -4639,6 +4653,12 @@ h4 {
   --F: var(--default-font-size);
   height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(24px, 1.5 * var(--F)))";
   padding: 12px;
+
+  // the columns spread to the drawer's edges, so the gap's usually wider; at least 12px rather than the box's usual
+  // 12px + 1rem, so they're side by side down to ~1140px windows (a 1180px iPad Air on its side)
+  #options-content .options-top {
+    column-gap: 12px;
+  }
 
   @media (width < 1140px) {
     height: ~"calc(14.25 * var(--F) + 76px + max(32px, 2 * var(--F)) + max(48px, 3 * var(--F)))";
@@ -4676,7 +4696,7 @@ h4 {
 
 // Floating (desktop, and the side-panel layout), and in the side drawer: the two sliders side by side, in the width
 // the checkboxes give the panel (width 0, then stretched, so they add no width of their own: they need ~258px at the
-// smallest font, and the two columns give at least ~316px). In the narrow side drawer, where the columns are one
+// smallest font, and the two columns give at least ~332px). In the narrow side drawer, where the columns are one
 // (#side-controls), one under the other
 #left-buttons #options-content .options-adjust-sliders,
 #side-controls #options-content .options-adjust-sliders {
