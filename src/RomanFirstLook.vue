@@ -17,7 +17,7 @@
       >
         <science-info
           :images-loaded="imagesLoaded"
-          @open-user-guide="infoSheetTab = 'user-guide'"
+          @open-user-guide="showInfoPage('user-guide')"
         />
       </tab-page>
       <tab-page
@@ -26,7 +26,7 @@
       >
         <user-guide
           :images-loaded="imagesLoaded"
-          @open-science="infoSheetTab = 'science'"
+          @open-science="showInfoPage('science')"
         />
       </tab-page>
     </define-info-pages>
@@ -811,9 +811,9 @@
           :fullscreen="smAndDown"
           :max-width="smAndDown ? undefined : '600px'"
         > -->
-        <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the bar, as the image picker is (and
-             for the same reasons: the bar's buttons close or switch it, as does its X). Tell Me More stays in the
-             drawer. In v-main, as the bar layout's overlays all are, for --v-layout-bottom (see .above-bar) -->
+        <!-- Phones and tablets: the "i" pages as a full-screen overlay down to the drawer, as the image picker is (and
+             for the same reasons: the bar's buttons close or switch it, as does its X). What's in the drawer (the
+             tour, an object's card, Tell Me More) stays there under it (infoOverlayOpen). In v-main, as the bar layout's overlays all are, for --v-layout-bottom (see .above-bar) -->
         <v-dialog
           v-if="barLayout"
           attach="main.v-main"
@@ -824,21 +824,21 @@
           no-click-animation
           :retain-focus="false"
           content-class="above-bar"
-          :content-props="overlayContentProps(() => { sheet = null; })"
+          :content-props="overlayContentProps(closeInfoOverlay)"
         >
           <div
             v-if="infoOverlay"
             class="overlay-box"
           >
             <tabbed-sheet
-              v-model:tab="infoSheetTab"
+              v-model:tab="infoOverlayTab"
               class="info-sheet info-overlay"
               tab-color="rgb(var(--v-theme-secondary))"
               slider-color="rgb(var(--v-theme-color-tone-2))"
               align-tabs="start"
               hide-tabs
               only-show-one
-              @close="sheet = null"
+              @close="closeInfoOverlay"
             >
               <reuse-info-pages />
             </tabbed-sheet>
@@ -976,9 +976,9 @@
           <reuse-controls v-if="controlsInSideDrawer" />
         </div>
         <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
-             "i" pages opening as a full-screen overlay instead (infoOverlay, below the drawer) -->
+             "i" pages opening as a full-screen overlay instead (infoOverlay, above the drawer) -->
         <tabbed-sheet
-          v-show="showTextSheet && !infoOverlay"
+          v-show="showTextSheet"
           :tab="barLayout ? 'tell-me-more' : infoSheetTab"
           class="info-sheet"
           tab-color="rgb(var(--v-theme-secondary))"
@@ -1019,10 +1019,13 @@
              no hover tooltips to name them. Hidden from screen readers, which have the buttons' aria-labels. With the
              names there the tooltips go, as on a touchscreen a tap would only flash the same name up over the panel it
              opened -->
+        <!-- A button is lit while what it opened can be seen, so pressing it closes that: not while an overlay (the
+             "i" pages, the image picker) covers it in the drawer, where pressing it brings it back instead (barTour,
+             barTellMeMore), as Controls isn't under them (controlsOverlay) -->
         <!-- not lit while exploring, as the button up top -->
         <div class="bar-item">
           <icon-button
-            :model-value="showTour && !showTextSheet && !exploring"
+            :model-value="showTour && !showTextSheet && !exploring && !infoOverlay && !showImagePicker"
             class="sheet-toggle"
             :disabled="buttonDisabled('tour')"
             icon="signs-post"
@@ -1062,7 +1065,7 @@
         </div>
         <div class="bar-item">
           <icon-button
-            :model-value="tellMeMoreOpen"
+            :model-value="tellMeMoreOpen && !infoOverlay && !showImagePicker"
             class="sheet-toggle"
             :disabled="buttonDisabled('about-image')"
             icon="lightbulb"
@@ -1082,7 +1085,7 @@
         </div>
         <div class="bar-item">
           <icon-button
-            :model-value="generalInfoOpen"
+            :model-value="infoOverlay"
             class="sheet-toggle"
             :disabled="buttonDisabled('info')"
             icon="info"
@@ -1352,6 +1355,18 @@ const thumbnailColor = computed(() => theme.global.current.value.colors["surface
 const highlightColor = computed(() => theme.global.current.value.colors.highlight);
 const textColor = computed(() => theme.global.current.value.colors["on-background"]);
 const infoSheetTab = ref("");
+// Phones and tablets (barLayout): the "i" pages' overlay, open or not, and its page. Its own, not the info sheet's
+// (sheet, infoSheetTab), so that what's in the drawer stays there under it, the info sheet's Tell Me More included
+const infoOverlayOpen = ref(false);
+const infoOverlayTab = ref("");
+// the info pages' links to each other (Roman's science <-> the user guide), in whichever is showing them
+function showInfoPage(tab: "science" | "user-guide") {
+  if (infoOverlay.value) {
+    infoOverlayTab.value = tab;
+  } else {
+    infoSheetTab.value = tab;
+  }
+}
 
 import { useWtml } from "./composables/useWtmlLoader";
 import { orderedTourNames, tourOrder, tourParts, tourThumbnails, type TourName } from "./disembargo";
@@ -1938,8 +1953,7 @@ const panelsHeight = computed(() => {
   const cardHeight = (barLayout.value ? 0 : 26) + textHeight.value + (showTourControls.value ? 8 + 28 : 0) + 12;
   let height = 0;
   if (showTextSheet.value) {
-    // nothing in the drawer while the "i" pages are up as an overlay over it (infoOverlay)
-    height = infoOverlay.value ? 0 : (viewportHeight.value * infoFraction) / 100;
+    height = (viewportHeight.value * infoFraction) / 100;
   } else if (tourNotFloating.value) {
     height = cardHeight;
   }
@@ -1979,8 +1993,8 @@ const drawerHeight = computed(() => {
 const barLayout = computed(() => !sidePanel.value && !hideUI.value);
 const drawerCollapsed = ref(false);
 // something in the drawer, showing or collapsed: the tour (or an object's card) or the info sheet. Not the "i"
-// pages, which are an overlay over the sky in the bar layout (infoOverlay), with nothing in the drawer
-const drawerHasPanels = computed(() => (showTextSheet.value && !infoOverlay.value) || tourNotFloating.value);
+// pages, which are an overlay above it in the bar layout (infoOverlay), leaving what's in it as it was
+const drawerHasPanels = computed(() => showTextSheet.value || tourNotFloating.value);
 // nothing showing above the bar: collapsed, or with no panel on
 const drawerShut = computed(() => drawerCollapsed.value || !drawerHasPanels.value);
 function expandDrawer() {
@@ -2002,8 +2016,10 @@ function barTour() {
   if (buttonDisabled("tour")) {
     return;
   }
-  const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && showTour.value;
+  const showing = !drawerCollapsed.value && !showTextSheet.value && !showImagePicker.value && !infoOverlay.value &&
+    showTour.value;
   showImagePicker.value = false;
+  closeInfoOverlay();
   drawerCollapsed.value = false;
   sheet.value = null;
   if (selectedObject.value) {
@@ -2020,26 +2036,30 @@ function barTour() {
 function barControls() {
   const showing = controlsOverlay.value;
   showImagePicker.value = false;
-  if (generalInfoOpen.value) {
-    sheet.value = null;
-  }
+  closeInfoOverlay();
   showOptions.value = !showing;
 }
-// Info: the info sheet, which has the drawer to itself, or with it showing back to what was on before
+// Info: the "i" pages' overlay, opening on Roman's science, or with it showing closes it. It's above the drawer, as
+// the image picker is, so what's in the drawer stays as it was under it, collapsed or not
 function barInfo() {
-  const showing = !drawerCollapsed.value && !showImagePicker.value && generalInfoOpen.value;
+  const showing = !showImagePicker.value && infoOverlay.value;
   showImagePicker.value = false;
-  drawerCollapsed.value = false;
   if (showing) {
-    sheet.value = null;
+    closeInfoOverlay();
   } else {
-    openInfoSheet("");
+    infoOverlayTab.value = "";
+    infoOverlayOpen.value = true;
   }
+}
+// closing the "i" overlay (its X, the scrim, or the bar's other buttons)
+function closeInfoOverlay() {
+  infoOverlayOpen.value = false;
 }
 // About Image (the lightbulb): the info sheet's Tell Me More face, which also has the drawer to itself
 function barTellMeMore() {
-  const showing = !drawerCollapsed.value && !showImagePicker.value && tellMeMoreOpen.value;
+  const showing = !drawerCollapsed.value && !showImagePicker.value && !infoOverlay.value && tellMeMoreOpen.value;
   showImagePicker.value = false;
+  closeInfoOverlay();
   drawerCollapsed.value = false;
   if (showing) {
     sheet.value = null;
@@ -2047,11 +2067,13 @@ function barTellMeMore() {
     openInfoSheet("tell-me-more");
   }
 }
-// Images: the image picker, or with it showing closes it. Opening it closes the info sheet, as the other buttons
-// close the picker: otherwise the "i" pages' overlay would stay open under it, and come back when it closed
+// Images: the image picker, or with it showing closes it. It's an overlay, so what's in the drawer (the tour, an
+// object's card, About Image) stays on under it, and is still there if it closes without a pick (a pick clears the
+// drawer: pickImage). Opening it closes the "i" pages' overlay, as the other buttons close the picker: otherwise that
+// would stay open under it, and come back when it closed
 function barImages() {
   if (!showImagePicker.value) {
-    sheet.value = null;
+    closeInfoOverlay();
   }
   showImagePicker.value = !showImagePicker.value;
 }
@@ -2979,11 +3001,11 @@ function buttonDisabled(button: DockButton) {
 }
 
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
-const infoOverlay = computed(() => barLayout.value && generalInfoOpen.value);
+const infoOverlay = computed(() => barLayout.value && infoOverlayOpen.value);
 // and the controls as an overlay above the bar too, out of the way of the "i" pages' overlay and the image picker.
 // About Image (Tell Me More) is in the drawer, so they stay up over it, as they do over the tour
 const controlsOverlay = computed(
-  () => barLayout.value && showOptions.value && !generalInfoOpen.value && !showImagePicker.value,
+  () => barLayout.value && showOptions.value && !infoOverlay.value && !showImagePicker.value,
 );
 // With nothing left in the drawer it isn't collapsed any more, so whatever opens in it next shows rather than
 // opening hidden, however what was there closed (picking another image can close the tour, say). Here, after
@@ -3096,6 +3118,11 @@ function pickImage(index: number) {
   }
   selectedObject.value = null;
   showComparison(null);
+  // in the bar layout, About Image was left on under the picker (barImages); a pick clears the drawer, as it closes
+  // the tour below
+  if (barLayout.value && tellMeMoreOpen.value) {
+    sheet.value = null;
+  }
   // picking an image doesn't start its tour; the tour button does, so that's the visitor's choice (and not every
   // image may have a tour). Any open tour closes, and the camera flies to the image as clicking its label does
   showTour.value = false;
