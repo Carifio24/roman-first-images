@@ -88,22 +88,14 @@ export class WWTKeyboardController {
       moveLeft: () => store.move({ x: this.moveAmount, y: 0 }),
       moveRight: () => store.move({ x: -this.moveAmount, y: 0 }),
       rollClockwise: () => store.tilt({ x: -this.#rollAmount, y: -this.#rollAmount }),
-      rollCounterClockwise: () => store.tilt({ x: -this.#rollAmount, y: -this.#rollAmount }),
+      rollCounterClockwise: () => store.tilt({ x: this.#rollAmount, y: this.#rollAmount }),
     };
     this.#keysPressed = new Set();
 
     this.target = target ?? window;
 
-    this.target.addEventListener("keydown", (event: KeyboardEvent) => {
-      this.#keysPressed.add(event.code);
-      this.#updateModifierState(event);
-    });
-
-    this.target.addEventListener("keyup", (event: KeyboardEvent) => {
-      this.#keysPressed.delete(event.code);
-      this.#updateModifierState(event);
-    });
-
+    this.target.addEventListener("keydown", this.keydownHandler.bind(this) as EventListener);
+    this.target.addEventListener("keyup", this.keyupHandler.bind(this) as EventListener);
     this.store.waitForReady().then(() => {
       this.store.addFrameCallback(() => {
         this.doActions();
@@ -111,24 +103,37 @@ export class WWTKeyboardController {
     });
   }
 
+  #roll() {
+    this.store.tilt({ x: this.#rollAmount, y: this.#rollAmount });
+  }
+
+  keydownHandler(event: KeyboardEvent) {
+    this.#keysPressed.add(event.code);
+    this.#updateModifierState(event);
+  }
+
+  keyupHandler(event: KeyboardEvent) {
+    this.#keysPressed.delete(event.code);
+    this.#updateModifierState(event);
+  }
+
   #updateRollAmount() {
     const accCW = this.#actionSatisfied("rollClockwise") ? 1 : 0;
     const accCCW = this.#actionSatisfied("rollCounterClockwise") ? -1 : 0;
-    const rollPositive = this.#rollAmount > 0;
-    const wasRolling = this.#rollAmount === 0;
+    const rollSign = Math.sign(this.#rollAmount);
     let acceleration: number;
     if (accCW === 0 && accCCW === 0) {
       if (this.#rollAmount === 0) {
         return;
       }
-      acceleration = (rollPositive ? -2 : 2) * this.#rollAcceleration;
+      acceleration = (rollSign >= 0 ? -1 : 1) * 10;
     } else {
       acceleration = accCW + accCCW;
     }
     const rollAmount = this.#rollAmount + this.#rollAcceleration * acceleration;
     const rollAbs = Math.min(this.#rollMax, Math.abs(rollAmount));
-    const newRollPositive = rollAmount > 0;
-    if (newRollPositive != rollPositive && !wasRolling) {
+    const accelerationSign = Math.sign(acceleration);
+    if (rollSign !== accelerationSign && rollSign !== 0) {
       this.#rollAmount = 0;
     } else {
       this.#rollAmount = rollAmount > 0 ? rollAbs : -rollAbs;
@@ -204,11 +209,12 @@ export class WWTKeyboardController {
     let rolled = false;
     for (const action of ACTIONS) {
       if (action == "rollClockwise" || action == "rollCounterClockwise") {
-        if (rolled) continue;
-
-        this.#updateRollAmount();
-        this.#actions["rollClockwise"]();
-        rolled = true;
+        if (!rolled) {
+          this.#updateRollAmount();
+          this.#roll();
+          rolled = true;
+        }
+        continue;
       }
       if (this.#actionSatisfied(action)) {
         this.#actions[action]();
