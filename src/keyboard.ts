@@ -165,7 +165,7 @@ export class WWTKeyboardController {
     return match;
   }
 
-  matchesActions(event: KeyboardEvent, actions?: Action[]) {
+  matchesActions(event: KeyboardEvent, actions?: readonly Action[]) {
     const actionsToCheck = actions ?? ACTIONS;
     for (const action of actionsToCheck) {
       const keys = this.#actionKeys[action];
