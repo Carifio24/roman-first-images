@@ -224,7 +224,9 @@
               :color="accentColor2"
               hide-details
               density="compact"
-              @update:model-value="labelsChosen"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateLabelsStore();
+              }"
             ></v-checkbox>
             <v-checkbox
               v-model="showCircle"
@@ -233,7 +235,9 @@
               hide-details
               density="compact"
               :disabled="!showLabels"
-              @update:model-value="circleChosen"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateCircleStore();
+              }"
             >
               <template #label>
                 <span class="options-noted-label">
@@ -250,6 +254,9 @@
               label="Coordinates"
               hide-details
               density="compact"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateCoordinatesStore();
+              }"
             ></v-checkbox>
           </div>
           <div
@@ -272,7 +279,10 @@
               :color="accentColor2"
               hide-details
               density="compact"
-              @update:model-value="comparisonPickerChosen"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateComparisonImagesStore();
+                comparisonPickerChosen(value);
+              }"
             ></v-checkbox>
             <!-- ticked by itself while a comparison the visitor brought up is showing (sliderChoiceBeforeComparison) -->
             <v-checkbox
@@ -282,6 +292,9 @@
               :color="accentColor2"
               hide-details
               density="compact"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateSliderStore();
+              }"
             ></v-checkbox>
             <v-checkbox
               v-if="false"
@@ -321,6 +334,9 @@
             :color="roman.color"
             hide-details
             density="compact"
+            @update:model-value="value => {
+              if ((!showTour || exploring) && value != null) updateRomanStore();
+            }"
           ></v-checkbox>
           <v-checkbox
             v-model="jwst.show"
@@ -328,6 +344,9 @@
             :color="jwst.color"
             hide-details
             density="compact"
+            @update:model-value="value => {
+              if ((!showTour || exploring) && value != null) updateJWSTStore();
+            }"
           ></v-checkbox>
           <v-checkbox
             v-model="hubble.show"
@@ -335,6 +354,9 @@
             :color="hubble.color"
             hide-details
             density="compact"
+            @update:model-value="value => {
+              if ((!showTour || exploring) && value != null) updateHubbleStore();
+            }"
           ></v-checkbox>
         </div>
         <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
@@ -347,6 +369,9 @@
               :color="accentColor2"
               hide-details
               density="compact"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateBrightnessContrastStore();
+              }"
             ></v-checkbox>
             <!-- there while the sliders are, greyed out with nothing to reset. Hidden rather than removed otherwise, so
                  its room is kept and the column doesn't widen (and the grid shift) as it appears -->
@@ -1106,7 +1131,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
+import { ref, computed, watch, onMounted, nextTick, useTemplateRef, type Ref } from "vue";
 import { createReusableTemplate } from "@vueuse/core";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
@@ -1126,6 +1151,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { useBrightnessContrast } from "./composables/useBrightnessContrast";
+import { useLocalStorage } from "./composables/useLocalStorage";
 import { WWTKeyboardController } from "./keyboard";
 import { isTileBigEnough, objectInView, patchSlewMover, placeInView } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
@@ -1493,30 +1519,22 @@ const SMALL_LABELS_ZOOM = 40;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(true);
-// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser (storedChoice):
-// a visit starts with them as the visitor last set them, and closing a tour puts them back that way. On until they
-// choose (null)
-const LABELS_ON_KEY = "roman-first-images:labelsOn";
-let labelsOnChoice = storedChoice(LABELS_ON_KEY);
-const showLabels = ref(labelsOnChoice ?? true);
-const showCoordinates = ref(false);
-// The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
-// someone ticks or unticks the circle themselves: from then on their choice stands.
-let circleChosenByUser = false;
-function circleChosen() {
-  circleChosenByUser = true;
-}
-function labelsChosen(on: boolean | null) {
-  labelsOnChoice = !!on;
-  storeChoice(LABELS_ON_KEY, labelsOnChoice);
-}
-watch(showLabels, (on) => {
-  if (on && !circleChosenByUser) {
-    showCircle.value = true;
-  }
+// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser like the other
+// controls (their useLocalStorage further down; closing the tour restores them all, updateFromLocalStorage)
+const showLabels = ref(true);
+const {
+  updateStore: updateLabelsStore,
+  updateFromStore: updateLabelsFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:labelsOn",
+  autosave: false,
+  ref: showLabels,
+  deserializer: deserializeBooleanString,
 });
+const showCoordinates = ref(false);
 const showScalebar = ref(false);
-const showSlider = ref(false);
+// on to start with for exploring; the tour turns it off as it starts (resetForTour), and its steps set it
+const showSlider = ref(true);
 const showConstellations = ref(false);
 const highlightPlaceFromZoom = computed(() => zoomDeg.value < INFOBOX_ZOOM_CUTOFF);
 const showPlaceHighlights = computed(
@@ -2492,16 +2510,9 @@ const tourNotFloating = computed(() => showTour.value && !showTextSheet.value &&
 
 // reset tour related settings that need to be cleared at the start of a tour
 function resetForTour() {
-  showSlider.value = false;
-  showOptions.value = false;
-  roman.show = false;
-  jwst.show = false;
-  hubble.show = false;
   if (!shownComparison.value) {
     opacity.value = 100;
   }
-  // off, which also puts brightness and contrast back to 100% (its watcher)
-  showBrightnessContrast.value = false;
 }
 
 // closing the tour takes down whatever it put up
@@ -2509,6 +2520,22 @@ function cleanupTour() {
   showComparison(null);
   selectedObject.value = null;
   hideTourFootprints();
+}
+
+// Closing the tour puts the controls back as the visitor last set them, whatever the tour's steps did with them. Any
+// they've never set are as the tour leaves them at its end (its last step's settings, whichever step it was closed
+// on), or for any that step doesn't set, as a visit starts (the fallbacks here repeat those starting values)
+function updateFromLocalStorage() {
+  const lastStep = currentTour.value?.steps[currentTour.value.steps.length - 1];
+  updateLabelsFromStore(lastStep?.showLabels ?? true);
+  updateCircleFromStore(true);
+  updateCoordinatesFromStore(false);
+  updateSliderFromStore(lastStep?.showSlider ?? true);
+  updateRomanFromStore(lastStep?.showRomanView ?? false);
+  updateJWSTFromStore(lastStep?.showWebbView ?? false);
+  updateHubbleFromStore(lastStep?.showHubbleView ?? false);
+  updateComparisonImagesFromStore(false);
+  updateBrightnessContrastFromStore(false);
 }
 
 watch(showTour, (open) => {
@@ -2534,12 +2561,11 @@ watch(showTour, (open) => {
     }
   } else {
     cleanupTour();
-    // the camera stays where it is, and the labels go back to as the visitor last set them (on, if they never have),
-    // whatever the tour's steps did with them
+    // the camera stays where it is
     cancelMove();
-    showLabels.value = labelsOnChoice ?? true;
     // closing the tour is the other way into exploring
     openControlsForExplore();
+    updateFromLocalStorage();
   }
 });
 
@@ -2800,25 +2826,94 @@ function rememberSeen(key: string) {
     // not stored: remembered for this visit only, by the caller's own state
   }
 }
-// And the visitor's own on/off choices (the labels, the controls box), the same way: null for none made yet (or no
-// storage)
-function storedChoice(key: string): boolean | null {
-  try {
-    const value = window.localStorage.getItem(key);
-    return value === null ? null : value === "true";
-  } catch {
-    return null;
-  }
-}
-function storeChoice(key: string, on: boolean) {
-  try {
-    window.localStorage.setItem(key, String(on));
-  } catch {
-    // not stored: remembered for this visit only, by the caller's own state
-  }
-}
 
 const showComparisonPicker = ref(false);
+
+function deserializeBooleanString(s: string | null) {
+  return s == undefined ? null : s === "true";
+}
+
+const {
+  updateStore: updateCircleStore,
+  updateFromStore: updateCircleFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:circleShown",
+  autosave: false,
+  ref: showCircle,
+  deserializer: deserializeBooleanString,
+});
+// Comparison Images and Coordinates have no checkbox on phones (isMobile), so a choice saved on a bigger screen isn't
+// put back there, at load or as the tour closes: they stay off, as the isMobile watcher below keeps them
+const {
+  updateStore: updateComparisonImagesStore,
+  updateFromStore: updateComparisonImagesFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:comparisonImagesShown",
+  autosave: false,
+  get: () => showComparisonPicker.value,
+  set: b => { showComparisonPicker.value = b && !isMobile.value; },
+  deserializer: deserializeBooleanString,
+});
+const {
+  updateStore: updateCoordinatesStore,
+  updateFromStore: updateCoordinatesFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:coordinatesShown",
+  autosave: false,
+  get: () => showCoordinates.value,
+  set: b => { showCoordinates.value = b && !isMobile.value; },
+  deserializer: deserializeBooleanString,
+  waitFor: store.waitForReady(),
+});
+const {
+  updateStore: updateSliderStore,
+  updateFromStore: updateSliderFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:opacitySliderShown",
+  autosave: false,
+  ref: showSlider,
+  deserializer: deserializeBooleanString,
+});
+const {
+  updateStore: updateRomanStore,
+  updateFromStore: updateRomanFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:romanOutlineShown",
+  autosave: false,
+  get: () => roman.show,
+  set: b => { roman.show = b; },
+  deserializer: deserializeBooleanString,
+});
+const {
+  updateStore: updateJWSTStore,
+  updateFromStore: updateJWSTFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:jwstOutlineShown",
+  autosave: false,
+  get: () => jwst.show,
+  set: b => { jwst.show = b; },
+  deserializer: deserializeBooleanString,
+});
+const {
+  updateStore: updateHubbleStore,
+  updateFromStore: updateHubbleFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:hubbleOutlineShown",
+  autosave: false,
+  get: () => hubble.show,
+  set: b => { hubble.show = b; },
+  deserializer: deserializeBooleanString,
+});
+const {
+  updateStore: updateBrightnessContrastStore,
+  updateFromStore: updateBrightnessContrastFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:brightnessContrastShown",
+  autosave: false,
+  ref: showBrightnessContrast,
+  deserializer: deserializeBooleanString,
+});
+
 // A comparison picked from the picker comes up at full strength straight away (the slider at the top), and the camera
 // flies to it. An object's card that's open is closed, unless the comparison is one of the object's own: another may be
 // elsewhere in the image (as on the Galactic Center), and the card would stay up offering to recenter on an object
@@ -2890,17 +2985,25 @@ let pickersSeen = seenBefore(PICKERS_SEEN_KEY) || seenBefore(OLD_PICKERS_SEEN_KE
 // the visitor last left it while exploring, remembered in this browser; open the first time (nothing remembered yet),
 // to show what can be turned on and off, the object labels among them. What the tour does with it (its steps, and
 // closing it as the tour starts) isn't the visitor's choice, so isn't remembered
-const CONTROLS_OPEN_KEY = "roman-first-images:controlsOpen";
-let controlsOpenChoice = storedChoice(CONTROLS_OPEN_KEY);
+const {
+  updateStore: updateControlsOpenStore,
+  getStoredValue: getControlsOpenStoredValue,
+} = useLocalStorage({
+  key: "roman-first-images:controlsOpen",
+  autosave: false,
+  // not opened at load, behind the splash screen: openControlsForExplore applies it on the way into exploring
+  loadOnMount: false,
+  ref: showOptions,
+  deserializer: deserializeBooleanString,
+});
 function openControlsForExplore() {
-  showOptions.value = controlsOpenChoice ?? true;
+  showOptions.value = getControlsOpenStoredValue() ?? true;
 }
-watch(showOptions, (open) => {
+watch(showOptions, () => {
   if (showTour.value && !exploring.value) {
     return;
   }
-  controlsOpenChoice = open;
-  storeChoice(CONTROLS_OPEN_KEY, open);
+  updateControlsOpenStore();
 });
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
@@ -3188,7 +3291,7 @@ function pickImage(index: number) {
   // and what the last tour's steps put up (the slider, the fields of view) goes too; but not the controls box, which
   // is the visitor's to open and close while exploring, so it stays as it was
   const controlsOpen = showOptions.value;
-  resetForTour();
+  // resetForTour();
   showOptions.value = controlsOpen;
   updateImagePickerTracking(index);
   mode.value = index;
