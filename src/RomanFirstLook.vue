@@ -592,9 +592,10 @@
           </div>
           <div id="right-buttons">
             <!-- a link to the camera's view, and an image of it; up here, on every screen, so it's found without a
-                 tour step pointing it out -->
+                 tour step pointing it out. Not while the tour's running (tourRunning), but on a step that introduces
+                 it (stepShowsHouseAndShare) -->
             <share-view
-              v-if="!hideUI"
+              v-if="!hideUI && (!tourRunning || stepShowsHouseAndShare)"
               v-slot="{ props: shareProps }"
               :image="mode"
               :comparison="shownComparison ?? undefined"
@@ -1792,7 +1793,14 @@ const atFullImage = computed(() => {
 // (tourStepView: the visitor's first drag, zoom or key in the step, or an object's card flying off to its object), and
 // the house hides there, as at the full image. Until it leaves, the camera's still at it: no house
 const tourRunning = computed(() => showTour.value && !exploring.value);
-const houseInTour = computed(() => tourRunning.value && !!currentTour.value?.stepContent.value.showHouse);
+// a step that introduces the house and the share button (step.showHouseAndShare): both as once the tour's closed, the
+// house there throughout, even at the full image, so the step's text has it to point to
+const stepShowsHouseAndShare = computed(
+  () => tourRunning.value && !!currentTour.value?.stepContent.value.showHouseAndShare,
+);
+const houseInTour = computed(
+  () => tourRunning.value && !stepShowsHouseAndShare.value && !!currentTour.value?.stepContent.value.showHouse,
+);
 const tourStepView = ref<CameraView | null>(null);
 function noteTourStepView() {
   if (tourRunning.value && !tourStepView.value) {
@@ -1802,6 +1810,9 @@ function noteTourStepView() {
 const houseShown = computed(() => {
   if (!tourRunning.value) {
     return !atFullImage.value;
+  }
+  if (stepShowsHouseAndShare.value) {
+    return true;
   }
   return houseInTour.value && !!tourStepView.value && !cameraAt(tourStepView.value);
 });

@@ -58,7 +58,12 @@ export const tourBText = {
   ]},
   
   "where-next": { "text": [
-    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide", "{icon:images} Pick another image.  Happy Exploring!"
+    "{icon:signs-post} Reopen this tour", "{icon:images} Pick another image.",
+    "{icon:lightbulb} Learn more about this image", "{icon:info} Roman Science / User Guide" 
+  ] },
+
+  "last-slide": { "text": [
+    "{icon:house} Reset view for image", "{icon:share-nodes} Find an awesome view? Share it!", "Happy Exploring!"
   ] },
   
   "initialPosition":

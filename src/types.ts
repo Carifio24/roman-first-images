@@ -57,6 +57,10 @@ export interface TourSetup extends BaseTourStepContent<TourStepOptions> {
    *  view. For a step that invites the visitor to wander off, such as clicking the objects' labels. Otherwise the
    *  house is hidden while the tour's running, as its full image view isn't framed as the tour's are */
   showHouse?: boolean;
+  /** show the house and the share button while this step is up, as they are once the tour's closed (the house as
+   *  "Back to Full Image", throughout the step, even at the full image), for a step that introduces them. Both are
+   *  hidden while the tour's running otherwise. Over showHouse, if a step has both */
+  showHouseAndShare?: boolean;
   /** show labels for Objects of interest on this step */
   showLabels?: boolean;
   /** show opacity slider on this step. */

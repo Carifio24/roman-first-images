@@ -224,5 +224,22 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
       showWebbView: false,
       showLabels: true,
     },
+    {
+      // where to next
+      id: "last-slide",
+      title: "",
+      text: tourBText["last-slide"].text,
+
+      setup: async () => {
+        showComparison(null);
+      },
+      showOptions: false,
+      showSlider: true,
+      showRomanView: false,
+      showHubbleView: false,
+      showWebbView: false,
+      showLabels: true,
+      showHouseAndShare: true,
+    },
   ];
 }
