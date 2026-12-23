@@ -4733,7 +4733,7 @@ h4 {
   --tour-dot-max-spacing: 1.1rem;
 
   button.tour-dot {
-    --tour-dot-size: 0.4rem;
+    --tour-dot-size: 0.34rem;
   }
 }
 

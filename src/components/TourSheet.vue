@@ -426,7 +426,7 @@ p {
     button.tour-dot {
       flex: 0 1 var(--tour-dot-max-spacing);
       padding: 0;
-      --tour-dot-size: 0.5rem;
+      --tour-dot-size: 0.42rem;
       font-size: var(--tour-dot-size);
       line-height: 1;
       color: white;
