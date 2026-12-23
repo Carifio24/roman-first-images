@@ -144,16 +144,16 @@
               />
             </div>
             <v-card-text class="pa-0">
-              <ul class="splash-changes-list">
-                <li
+              <div class="splash-changes-list">
+                <div
                   v-for="change in changes"
                   :key="change.date"
                 >
-                  <strong>{{ change.date }}</strong><br>
+                  <h4>{{ change.date }}</h4>
                   <!-- eslint-disable-next-line vue/no-v-html -- our own text from changes.ts -->
-                  <span v-html="change.html"></span>
-                </li>
-              </ul>
+                  <div v-html="change.html"></div>
+                </div>
+              </div>
             </v-card-text>
           </v-card>
         </v-dialog>
@@ -437,20 +437,29 @@ function closeSplashScreen(selection: ModeSelection) {
     margin: -0.25rem;
   }
 
-  // the guide's lists. Its letter-spacing again, as the v-card-text it's in sets Vuetify's wider one
+  // the entries, each under its date. Its letter-spacing again, as the v-card-text it's in sets Vuetify's wider one
   .splash-changes-list {
-    padding-inline-start: 1.375em;
     font-size: inherit;
     line-height: inherit;
     letter-spacing: 0.0178571429em;
 
-    li {
-      margin-block: 0.5em;
+    // the date: the guide's h3, a step above the entry's bold category names
+    h4 {
+      margin: 1em 0 0.25em;
+      color: rgb(var(--v-theme-primary));
+      font-size: 1.125em;
+      font-weight: bold;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
     }
 
-    // an entry's own lists (changes.ts html), indented under their headings as the guide's nested lists are
+    // the guide's lists, indented under their headings
     ul {
       padding-inline-start: 1.375em;
+    }
+
+    li {
+      margin-block: 0.5em;
     }
   }
 
