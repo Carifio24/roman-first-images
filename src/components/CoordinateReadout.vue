@@ -9,12 +9,12 @@
       :style="cssVars"
     >
       <div class="coordinates-content">
-        <span class="coordinate-item">RA: {{ raDisplay }}</span>
-        <span class="coordinate-item">Dec: {{ decDisplay }}</span>
+        <span class="coordinate-item"><span>RA:</span> <span>{{ raDisplay }}</span></span>
+        <span class="coordinate-item"><span>Dec:</span> <span>{{ decDisplay }}</span></span>
         <span
           v-if="showFov"
           class="coordinate-item"
-        >FOV: {{ fovDisplay }}</span>
+        ><span>FOV:</span> <span>{{ fovDisplay }}</span></span>
       </div>
     </div>
   </slot>
@@ -81,8 +81,15 @@ const fovDisplay = computed(() => {
     flex-direction: var(--orientation);
   }
 
+  // Each item's name at its left and its value at its right. Stacked (a column, or a row that wraps), each fills the
+  // line, so the names line up on the left and the values on the right; side by side in one row there's no room
+  // to spare, so they read as before
   .coordinate-item {
     white-space: nowrap;
+    flex-grow: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1ch;
   }
 }
 </style>
