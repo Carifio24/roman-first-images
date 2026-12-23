@@ -1106,7 +1106,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { ref, computed, watch, onMounted, nextTick, useTemplateRef } from "vue";
+import { ref, computed, watch, onMounted, nextTick, useTemplateRef, type Ref } from "vue";
 import { createReusableTemplate } from "@vueuse/core";
 import { useFullscreen } from "./composables/useFullscreen";
 import { D2R, H2R, distance } from "@wwtelescope/astro";
@@ -2414,16 +2414,9 @@ const tourNotFloating = computed(() => showTour.value && !showTextSheet.value &&
 
 // reset tour related settings that need to be cleared at the start of a tour
 function resetForTour() {
-  showSlider.value = false;
-  showOptions.value = false;
-  roman.show = false;
-  jwst.show = false;
-  hubble.show = false;
   if (!shownComparison.value) {
     opacity.value = 100;
   }
-  // off, which also puts brightness and contrast back to 100% (its watcher)
-  showBrightnessContrast.value = false;
 }
 
 // closing the tour takes down whatever it put up
@@ -2433,8 +2426,52 @@ function cleanupTour() {
   hideTourFootprints();
 }
 
+const outOfTourSettings = ref<Record<string, boolean>>({});
+useLocalStorage({
+  key: "roman-first-images:outOfTourSettings",
+  ref: outOfTourSettings,
+  serializer: JSON.stringify,
+  deserializer: s => s != null ? JSON.parse : {},
+});
+function updateOutOfTourSettings() {
+  outOfTourSettings.value = {
+    showLabels: showLabels.value,
+    showCoordinates: showCoordinates.value,
+    showCircle: showCircle.value,
+    showComparisonPicker: showComparisonPicker.value,
+    showSlider: showSlider.value,
+    showRoman: roman.show,
+    showJWST: jwst.show,
+    showHubble: hubble.show,
+    showBrightnessContrast: showBrightnessContrast.value,
+  };
+}
+
+function updateFromOutOfTourSettings() {
+  const settings = outOfTourSettings.value;
+  const refAssociations = [
+    [showLabels, "showLabels"],
+    [showCoordinates, "showCoordinates"],
+    [showCircle, "showCircle"],
+    [showComparisonPicker, "showComparisonPicker"],
+    [showSlider, "showSlider"],
+    [showBrightnessContrast, "showBrightnessContrast"]
+  ] as [Ref<boolean>, string][];
+  for (const [reference, label] of refAssociations) {
+    const value = settings[label];
+    if (value != undefined) {
+      reference.value = value;
+    }
+  }
+
+  if ("showRoman" in settings) roman.show = settings["showRoman"];
+  if ("showJWST" in settings) jwst.show = settings["showJWST"];
+  if ("showHubble" in settings) hubble.show = settings["showHubble"];
+}
+
 watch(showTour, (open) => {
   if (open) {
+    updateOutOfTourSettings();
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
@@ -2462,6 +2499,7 @@ watch(showTour, (open) => {
     showLabels.value = labelsOnChoice ?? true;
     // closing the tour is the other way into exploring
     openControlsForExplore();
+    updateFromOutOfTourSettings();
   }
 });
 
