@@ -31,8 +31,9 @@
         />
       </tab-page>
     </define-info-pages>
-    <!-- the house: back to the image's starting view. In the top left corner, opposite the share button. Only while
-         the name shows (imageNameShown), and not at that view already (atFullImage) -->
+    <!-- the house: back to the image's starting view, or in a tour step that offers it, the step's (houseInTour). In
+         the top left corner, opposite the share button. Only while the name shows (imageNameShown), and while it has
+         somewhere to go (houseShown) -->
     <define-house>
       <!-- the double-click caught here, as it bubbles: IconButton passes on only its own activate. The span is
            display: contents, so the button inside is the control; the double-click is only a mouse shortcut for it -->
@@ -44,10 +45,10 @@
         <icon-button
           id="show-full-image"
           icon="house"
-          aria-label="Back to Full Image"
+          :aria-label="houseInTour ? 'Back to Tour View' : 'Back to Full Image'"
           :color="accentColor2"
           :focus-color="accentColor2"
-          tooltip-text="Back to Full Image"
+          :tooltip-text="houseInTour ? 'Back to Tour View' : 'Back to Full Image'"
           tooltip-location="end"
           size="1x"
           @activate="showFullImage"
@@ -512,7 +513,7 @@
           </folder-view>
           <!-- the house in the top left corner, mirroring the share button on the right -->
           <div
-            v-if="!hideUI && topLevelPlaces[mode] && imageNameShown && !atFullImage"
+            v-if="!hideUI && topLevelPlaces[mode] && imageNameShown && houseShown"
             id="corner-house"
           >
             <reuse-house />
@@ -591,9 +592,10 @@
           </div>
           <div id="right-buttons">
             <!-- a link to the camera's view, and an image of it; up here, on every screen, so it's found without a
-                 tour step pointing it out -->
+                 tour step pointing it out. Not while the tour's running (tourRunning), but on a step that introduces
+                 it (stepShowsHouseAndShare) -->
             <share-view
-              v-if="!hideUI"
+              v-if="!hideUI && (!tourRunning || stepShowsHouseAndShare)"
               v-slot="{ props: shareProps }"
               :image="mode"
               :comparison="shownComparison ?? undefined"
@@ -1752,29 +1754,89 @@ function goToImageFromMenu(index: Mode) {
 // computed here wouldn't see the places arrive)
 const imageNameShown = computed(() => mainImageInView.value && !(showLabels.value && atTopLevel.value));
 
-// Whether the camera is already at the image's starting view (where the house goes), so the house can hide there. It
-// allows for a little rounding: within 1% of the view's height off centre, 1% off in zoom, and 0.5° off in rotation (the
-// house's flight turns the view back to the image's own rotation; Q and E turn it under 1° a press). (The starting zoom
-// depends on the window's shape (zoomLevelForPlace), which isn't reactive, but this is re-checked as the camera moves)
+// Whether the camera is at a view (where the house goes), so the house can hide there. It allows for a little rounding:
+// within 1% of the view's height off centre, 1% off in zoom, and 0.5° off in rotation (the house's flight turns the
+// view back to the view's rotation; Q and E turn it under 1° a press)
+interface CameraView {
+  raRad: number;
+  decRad: number;
+  zoomDeg: number;
+  rollRad: number;
+}
+function cameraAt(view: CameraView): boolean {
+  const offCentreRad = distance(view.raRad, view.decRad, raRad.value, decRad.value);
+  const viewHeightRad = (zoomDeg.value / 6) * D2R;
+  // the rotation's difference, taken the short way round (so 359° and 1° are 2° apart)
+  const rollOffRad = Math.abs(Math.atan2(Math.sin(rollRad.value - view.rollRad), Math.cos(rollRad.value - view.rollRad)));
+  return offCentreRad < 0.01 * viewHeightRad && Math.abs(zoomDeg.value / view.zoomDeg - 1) < 0.01 && rollOffRad < 0.5 * D2R;
+}
+// at the image's starting view. (The starting zoom depends on the window's shape (zoomLevelForPlace), which isn't
+// reactive, but this is re-checked as the camera moves)
 const atFullImage = computed(() => {
   const place = topLevelPlaces[mode.value];
   if (!place) {
     return false;
   }
-  const homeZoomDeg = zoomLevelForPlace(place, mainImageFit(wtmls[mode.value]));
-  const offCentreRad = distance(place.get_RA() * H2R, place.get_dec() * D2R, raRad.value, decRad.value);
-  const viewHeightRad = (zoomDeg.value / 6) * D2R;
-  // the rotation's difference, taken the short way round (so 359° and 1° are 2° apart)
-  const rollOffRad = Math.abs(Math.atan2(Math.sin(rollRad.value - place.get_camParams().rotation),
-    Math.cos(rollRad.value - place.get_camParams().rotation)));
-  return offCentreRad < 0.01 * viewHeightRad && Math.abs(zoomDeg.value / homeZoomDeg - 1) < 0.01
-    && rollOffRad < 0.5 * D2R;
+  return cameraAt({
+    raRad: place.get_RA() * H2R,
+    decRad: place.get_dec() * D2R,
+    zoomDeg: zoomLevelForPlace(place, mainImageFit(wtmls[mode.value])),
+    rollRad: place.get_camParams().rotation,
+  });
 });
+
+// While the tour's running, the full image's view (oriented as in NASA's press images) isn't the tour's framing (lined
+// up with Roman's camera outline), so the house is hidden, but for a step that offers it (step.showHouse: one that
+// invites the visitor to wander, such as clicking the objects' labels). There it goes back to the step's own
+// starting view, by running the step's setup again (backToTourView), an object's card closing as it goes. Steps set
+// the camera in their own setup rather than declaring a view, so that view is noted as the camera first leaves it
+// (tourStepView: the visitor's first drag, zoom or key in the step, or an object's card flying off to its object), and
+// the house hides there, as at the full image. Until it leaves, the camera's still at it: no house
+const tourRunning = computed(() => showTour.value && !exploring.value);
+// a step that introduces the house and the share button (step.showHouseAndShare): both as once the tour's closed, the
+// house there throughout, even at the full image, so the step's text has it to point to
+const stepShowsHouseAndShare = computed(
+  () => tourRunning.value && !!currentTour.value?.stepContent.value.showHouseAndShare,
+);
+const houseInTour = computed(
+  () => tourRunning.value && !stepShowsHouseAndShare.value && !!currentTour.value?.stepContent.value.showHouse,
+);
+const tourStepView = ref<CameraView | null>(null);
+function noteTourStepView() {
+  if (tourRunning.value && !tourStepView.value) {
+    tourStepView.value = { raRad: raRad.value, decRad: decRad.value, zoomDeg: zoomDeg.value, rollRad: rollRad.value };
+  }
+}
+const houseShown = computed(() => {
+  if (!tourRunning.value) {
+    return !atFullImage.value;
+  }
+  if (stepShowsHouseAndShare.value) {
+    return true;
+  }
+  return houseInTour.value && !!tourStepView.value && !cameraAt(tourStepView.value);
+});
+// Running the step again: goToStep only does that for the step that's up when forced, and then snaps the camera
+// unless told not to; here it flies, as a step's own move does (a double-click on the house, instantly). An object's
+// card closes first, as back() closes it, and the step waits a tick for that, as gotoMainImage does
+function backToTourView(instant: boolean) {
+  selectedObject.value = null;
+  showComparison(null);
+  nextTick(() => {
+    const tour = currentTour.value;
+    tour?.goToStep(tour.stepIndex.value, { force: true, instant });
+  });
+}
 
 // The house: back to the image's starting view, flying there as clicking its label on the sky does. An object's card
 // closes as its X closes it (back to the tour step, if it was opened from one), as the house is for leaving the
-// object for the whole image. The flight waits a tick for that: closing the tour stops the camera (as in pickImage)
+// object for the whole image. The flight waits a tick for that: closing the tour stops the camera (as in pickImage).
+// In a tour step that offers it, back to the step's starting view instead (houseInTour)
 function showFullImage() {
+  if (houseInTour.value) {
+    backToTourView(false);
+    return;
+  }
   if (selectedObject.value) {
     dismissSelectedObject();
   }
@@ -1787,6 +1849,11 @@ function showFullImage() {
 // stop that and go there at once, as double-clicking a label on the sky does (jumpToImage)
 function jumpToFullImage() {
   cancelMove();
+  // in a tour step, the step again, at once
+  if (houseInTour.value) {
+    backToTourView(true);
+    return;
+  }
   gotoMainImage(mode.value, true);
 }
 
@@ -1904,8 +1971,8 @@ const controlsWithCard = computed(() => tourFloating.value && showOptions.value)
 // Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
 // sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
 // never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
-// that runs over scrolls, which is the cue to cut it): 3 for a tour step, and 5 for an object's card, its title and
-// four lines of description. An object's card has no Back/Next row, so no room for one.
+// that runs over scrolls, which is the cue to cut it): 4 for a tour step, and 6 for an object's card, its title and
+// five lines of description. An object's card has no Back/Next row, so no room for one.
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const [defineControls, reuseControls] = createReusableTemplate();
 const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
@@ -1913,7 +1980,7 @@ const [defineHouse, reuseHouse] = createReusableTemplate();
 const [defineBarButtons, reuseBarButtons] = createReusableTemplate<{ rail: boolean }>();
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value);
-const cardTextLines = computed(() => (objectCardOpen.value ? 5 : 3));
+const cardTextLines = computed(() => (objectCardOpen.value ? 6 : 4));
 // the text is 1.5 lines per font size, plus its 2px bottom padding
 const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
 // The panels' height: the info sheet, or the tour card
@@ -2390,6 +2457,15 @@ watch(() => [currentTour.value, currentTour.value?.stepIndex.value] as const, ([
   if (tour === oldTour) {
     visitorMovedCamera.value = false;
   }
+  // a new step (or tour) has a new view of its own (tourStepView)
+  tourStepView.value = null;
+});
+// the visitor's first move away from a tour step's view: note the view, for the house (tourStepView). Before the move
+// itself, as this is set as the press or key goes down
+watch(visitorMovedCamera, (moved) => {
+  if (moved) {
+    noteTourStepView();
+  }
 });
 // "Out of view" means the tour's image is no longer the main one: either no image is in view, or another image
 // is now nearer the center (mode changed). Checking only for no image in view missed panning across to a
@@ -2504,6 +2580,8 @@ const exploring = ref(false);
 // the comparison list flashes up the first time an object with several is clicked, and not again
 let objectSelectBeenPreviewed = false;
 function selectObject(object: ObjectOfInterest) {
+  // where a tour step had the camera, before the card flies off to the object (for the house)
+  noteTourStepView();
   showComparison(null);
   drawerCollapsed.value = false;
   selectedObject.value = object;
@@ -2780,6 +2858,7 @@ function pickComparison(key: ComparisonKey | null) {
     // the tour with an object selected skips the tour's reset (the showTour watcher)
     const object = key ? objectForComparison(key) : null;
     if (object) {
+      noteTourStepView();
       selectedObject.value = object;
       drawerCollapsed.value = false;
       visitorMovedCamera.value = false;
@@ -4076,10 +4155,9 @@ h4 {
     margin-top: 1rem;
   }
 
-  // The text capped at 5 lines, as the portrait drawer's object card is (cardTextLines: its title and four lines);
-  // more scrolls. For a step too: the card's narrower than the portrait drawer's, so steps that fit in 3 lines there
-  // take more here. Shorter text, a shorter card. A title takes one line of it, at the body's line height, as in the
-  // portrait card
+  // The text capped at 5 lines, for a step or an object's card (a title takes one of them); more scrolls. (The
+  // portrait drawer's card holds 4 for a step and 6 for an object's card: cardTextLines.) Shorter text, a shorter
+  // card. A title takes its line at the body's line height, as in the portrait card
   .tour-sheet .selected-info-scroll {
     max-height: calc(5 * 1.5 * var(--default-font-size) + 2px);
 
@@ -4655,7 +4733,7 @@ h4 {
   --tour-dot-max-spacing: 1.1rem;
 
   button.tour-dot {
-    --tour-dot-size: 0.4rem;
+    --tour-dot-size: 0.34rem;
   }
 }
 
