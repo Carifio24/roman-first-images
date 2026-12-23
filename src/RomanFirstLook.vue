@@ -49,7 +49,7 @@
           :focus-color="accentColor2"
           tooltip-text="Back to Full Image"
           tooltip-location="end"
-          size="1x"D
+          size="1x"
           @activate="showFullImage"
         />
       </span>
@@ -804,12 +804,12 @@
                         ></p>
                         <local-scope
                           v-if="shownComparison"
+                          v-slot="{ place }"
                           :place="comparisonPlace(shownComparison)"
-                          #default="{ place }"
                         >
                           <local-scope
+                            v-slot="{ imageset }"
                             :imageset="place?.get_studyImageset()"
-                            #default="{ imageset }"
                           >
                             <!-- the shown telescope's image, under its own heading: its description and credits, each
                                  if it has one; left out if it has neither -->

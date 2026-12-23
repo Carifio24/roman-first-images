@@ -33,7 +33,6 @@ export async function submitUserExperienceRating(
   url?: string
 ): Promise<Response | null> {
   const body: UserExperienceSubmissionInfo = {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     story_name: info.story_name, // doesn't actually get used
     uuid: info.uuid,
     question: info.question,
@@ -52,7 +51,6 @@ export async function submitUserExperienceRating(
     method: "PUT",
     body: JSON.stringify(body),
     headers: {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       "Authorization": apiKey,
       "Content-Type": "application/json",
     },
@@ -112,7 +110,6 @@ export function useUserExperienceRating(options: UseUserExperienceRatingOptions)
     const response = await fetch(`${storyRatingUrl}/${toValue(options.uuid)}?dev=${dev.toString()}`, {
       method: "GET",
       headers: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         Authorization: options.apiKey,
       },
     });
@@ -155,7 +152,6 @@ export function useUserExperienceRating(options: UseUserExperienceRatingOptions)
   /** sends the rating/comments without closing the prompt, so a rating given before any comments are typed doesn't get lost */
   async function updateUserExperienceInfo(rating: UserExperienceRating | null, comments: string | null) {
     const info: UserExperienceSubmissionInfo = {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       story_name: options.storyPrefix,
       uuid: toValue(options.uuid),
       question: question.value,
