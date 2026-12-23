@@ -3,6 +3,8 @@ import { onMounted, ref, watch, type WatchSource, type Ref } from "vue";
 interface BaseUseLocalStorageOptions<T> {
   key: string;
   autosave?: boolean;
+  // false: the stored value isn't put into the ref as the component mounts, only when updateFromStore is called
+  loadOnMount?: boolean;
   waitFor?: Promise<void>;
   deserializer: (s: string | null) => T | null;
   serializer?: (t: T) => string;
@@ -28,6 +30,7 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
   const stringifier = options?.serializer ?? String;
   const storage = options?.storage ?? window.localStorage;
   const autosave = options.autosave ?? true;
+  const loadOnMount = options.loadOnMount ?? true;
 
   function getStoredValue() {
     try {
@@ -79,6 +82,9 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
   }
 
   onMounted(() => {
+    if (!loadOnMount) {
+      return;
+    }
     const waitFor = options.waitFor ?? new Promise(resolve => resolve());
     waitFor.then(() => {
       const value = getStoredValue();

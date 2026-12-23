@@ -223,7 +223,9 @@
               :color="accentColor2"
               hide-details
               density="compact"
-              @update:model-value="labelsChosen"
+              @update:model-value="value => {
+                if ((!showTour || exploring) && value != null) updateLabelsStore();
+              }"
             ></v-checkbox>
             <v-checkbox
               v-model="showCircle"
@@ -1517,22 +1519,25 @@ const SMALL_LABELS_ZOOM = 40;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(true);
-// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser (storedChoice):
-// a visit starts with them as the visitor last set them, and closing a tour puts them back that way. On until they
-// choose (null)
-const LABELS_ON_KEY = "roman-first-images:labelsOn";
-let labelsOnChoice = storedChoice(LABELS_ON_KEY);
-const showLabels = ref(labelsOnChoice ?? true);
+// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser: a visit starts
+// with them as the visitor last set them, and closing a tour puts them back that way. On until they choose. Saved from
+// the checkbox, as the other controls are, and not during the tour, where ticking them is trying things out
+const showLabels = ref(true);
+const {
+  updateStore: updateLabelsStore,
+  getStoredValue: getLabelsStoredValue,
+} = useLocalStorage({
+  key: "roman-first-images:labelsOn",
+  autosave: false,
+  ref: showLabels,
+  deserializer: deserializeBooleanString,
+});
 const showCoordinates = ref(false);
 // The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
 // someone ticks or unticks the circle themselves: from then on their choice stands.
 let circleChosenByUser = false;
 function circleChosen() {
   circleChosenByUser = true;
-}
-function labelsChosen(on: boolean | null) {
-  labelsOnChoice = !!on;
-  storeChoice(LABELS_ON_KEY, labelsOnChoice);
 }
 watch(showLabels, (on) => {
   if (on && !circleChosenByUser) {
@@ -2486,7 +2491,7 @@ watch(showTour, (open) => {
     // the camera stays where it is, and the labels go back to as the visitor last set them (on, if they never have),
     // whatever the tour's steps did with them
     cancelMove();
-    showLabels.value = labelsOnChoice ?? true;
+    showLabels.value = getLabelsStoredValue() ?? true;
     // closing the tour is the other way into exploring
     openControlsForExplore();
     updateFromLocalStorage();
@@ -2748,23 +2753,6 @@ function rememberSeen(key: string) {
     // not stored: remembered for this visit only, by the caller's own state
   }
 }
-// And the visitor's own on/off choices (the labels, the controls box), the same way: null for none made yet (or no
-// storage)
-function storedChoice(key: string): boolean | null {
-  try {
-    const value = window.localStorage.getItem(key);
-    return value === null ? null : value === "true";
-  } catch {
-    return null;
-  }
-}
-function storeChoice(key: string, on: boolean) {
-  try {
-    window.localStorage.setItem(key, String(on));
-  } catch {
-    // not stored: remembered for this visit only, by the caller's own state
-  }
-}
 
 const showComparisonPicker = ref(false);
 
@@ -2919,17 +2907,25 @@ let pickersSeen = seenBefore(PICKERS_SEEN_KEY) || seenBefore(OLD_PICKERS_SEEN_KE
 // the visitor last left it while exploring, remembered in this browser; open the first time (nothing remembered yet),
 // to show what can be turned on and off, the object labels among them. What the tour does with it (its steps, and
 // closing it as the tour starts) isn't the visitor's choice, so isn't remembered
-const CONTROLS_OPEN_KEY = "roman-first-images:controlsOpen";
-let controlsOpenChoice = storedChoice(CONTROLS_OPEN_KEY);
+const {
+  updateStore: updateControlsOpenStore,
+  getStoredValue: getControlsOpenStoredValue,
+} = useLocalStorage({
+  key: "roman-first-images:controlsOpen",
+  autosave: false,
+  // not opened at load, behind the splash screen: openControlsForExplore applies it on the way into exploring
+  loadOnMount: false,
+  ref: showOptions,
+  deserializer: deserializeBooleanString,
+});
 function openControlsForExplore() {
-  showOptions.value = controlsOpenChoice ?? true;
+  showOptions.value = getControlsOpenStoredValue() ?? true;
 }
-watch(showOptions, (open) => {
+watch(showOptions, () => {
   if (showTour.value && !exploring.value) {
     return;
   }
-  controlsOpenChoice = open;
-  storeChoice(CONTROLS_OPEN_KEY, open);
+  updateControlsOpenStore();
 });
 const stepOpensPickers = computed(
   () => showTour.value && !onPage.value && !!currentTour.value?.stepContent.value.openSliderPickers,
