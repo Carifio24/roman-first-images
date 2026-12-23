@@ -794,14 +794,18 @@
                       <div class="selected-object-card">
                         <div class="selected-object-header">
                           <h3>{{ selectedObject.name }}</h3>
-                          <v-btn
-                            v-if="selectedObject && !selectedObjectInView"
-                            density="compact"
-                            @click="selectObject(selectedObject)"
-                          >
-                            Recenter Object
-                          </v-btn>
                         </div>
+                        <!-- with the object out of view, centred over the card's gray layer (.object-out-of-view): placed
+                             on the card itself, not in the scrolling text, so it stays put and can't wrap beside the
+                             title -->
+                        <v-btn
+                          v-if="selectedObject && !selectedObjectInView"
+                          class="recenter-object"
+                          density="compact"
+                          @click="selectObject(selectedObject)"
+                        >
+                          Recenter Object
+                        </v-btn>
                         <p
                           v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/)"
                           :key="index"
@@ -4286,8 +4290,13 @@ h4 {
     background: rgb(var(--v-theme-secondary));
   }
 
+  // its card's object out of view: the same gray layer over the card's own blue as the card has (.tour-sheet
+  // .object-out-of-view, below), so strip and card read as one covered card; the grab bar stays above it, as the
+  // card's X does
   &.object-out-of-view {
-    background: #616161;
+    background:
+      linear-gradient(rgba(97, 97, 97, 0.8), rgba(97, 97, 97, 0.8)),
+      rgba(var(--v-theme-surface), 0.55);
   }
 }
 
@@ -4934,19 +4943,42 @@ h4 {
   & .selected-object-header {
     display: inline;
     align-content: center;
-
-    .v-btn {
-      margin: 0;
-      margin-left: 10px;
-    }
   }
 
   & h3 {
     display: inline;
   }
 
+  // Its object out of view (the visitor's wandered off): a gray layer over the whole card, its text showing through
+  // dimmed, so it reads as set aside; the Recenter Object button and the X above it, the ways back. The layer takes no
+  // clicks, so the text still scrolls under it
   &.object-out-of-view {
-    background: #616161;
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      background: rgba(97, 97, 97, 0.8);
+      pointer-events: none;
+    }
+
+    .tour-sheet-close {
+      z-index: 2;
+    }
+
+    // in the middle of the card, over the layer: positioned on the card (the scrolling text in between isn't
+    // positioned), so it neither scrolls nor takes room in the text
+    .recenter-object {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      margin: 0;
+    }
   }
 }
 
