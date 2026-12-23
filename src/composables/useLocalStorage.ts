@@ -2,6 +2,8 @@ import { onMounted, ref, watch, type WatchSource, type Ref } from "vue";
 
 interface BaseUseLocalStorageOptions<T> {
   key: string;
+  autosave?: boolean;
+  waitFor?: Promise<void>;
   deserializer: (s: string | null) => T | null;
   serializer?: (t: T) => string;
   storage?: Storage;
@@ -25,6 +27,7 @@ type UseLocalStorageOptions<T> = CreatedUseLocalStorageOptions<T> | ManagedUseLo
 export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
   const stringifier = options?.serializer ?? String;
   const storage = options?.storage ?? window.localStorage;
+  const autosave = options.autosave ?? true;
 
   function getStoredValue() {
     try {
@@ -47,32 +50,53 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
   }
 
   let source: WatchSource<T>;
+  let get: () => T;
   let set: (t: T) => void;
   if ("ref" in options) {
     source = options.ref;
+    get = () => options.ref.value;
     set = (t: T) => { options.ref.value = t; };
   } else if ("defaultValue" in options) {
     const reference = ref<T>(options.defaultValue) as Ref<T>;
     source = reference;
+    get = () => reference.value;
     set = (t: T) => { reference.value = t; };
   } else {
     source = options.get;
+    get = options.get;
     set = options.set;
   }
 
-  onMounted(() => {
-    const value = getStoredValue();
-    if (value != null) {
-      set(value);
+  function updateStore() {
+    storeValue(get());
+  }
+
+  function updateFromStore() {
+    const storedValue = getStoredValue();
+    if (storedValue != null) {
+      set(storedValue);
     }
+  }
+
+  onMounted(() => {
+    const waitFor = options.waitFor ?? new Promise(resolve => resolve());
+    waitFor.then(() => {
+      const value = getStoredValue();
+      if (value != null) {
+        set(value);
+      }
+    });
   });
 
-  watch(source, storeValue);
+  if (autosave) {
+    watch(source, storeValue);
+  }
 
   return {
     source,
     getStoredValue,
-    storeValue,
+    updateStore,
+    updateFromStore,
   };
 
 }

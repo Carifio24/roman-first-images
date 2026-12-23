@@ -232,7 +232,9 @@
               hide-details
               density="compact"
               :disabled="!showLabels"
-              @update:model-value="circleChosen"
+              @update:model-value="value => {
+                if (value != null) updateCircleStore();
+              }"
             >
               <template #label>
                 <span class="options-noted-label">
@@ -249,6 +251,9 @@
               label="Coordinates"
               hide-details
               density="compact"
+              @update:model-value="value => {
+                if (value != null) updateCoordinatesStore();
+              }"
             ></v-checkbox>
           </div>
           <div
@@ -271,7 +276,10 @@
               :color="accentColor2"
               hide-details
               density="compact"
-              @update:model-value="comparisonPickerChosen"
+              @update:model-value="value => {
+                if (value != null) updateComparisonImagesStore();
+                comparisonPickerChosen(value);
+              }"
             ></v-checkbox>
             <v-checkbox
               v-model="showSlider"
@@ -280,6 +288,9 @@
               :color="accentColor2"
               hide-details
               density="compact"
+              @update:model-value="value => {
+                if (value != null) updateSliderStore();
+              }"
             ></v-checkbox>
             <v-checkbox
               v-if="false"
@@ -319,6 +330,9 @@
             :color="roman.color"
             hide-details
             density="compact"
+            @update:model-value="value => {
+              if (value != null) updateRomanStore();
+            }"
           ></v-checkbox>
           <v-checkbox
             v-model="jwst.show"
@@ -326,6 +340,9 @@
             :color="jwst.color"
             hide-details
             density="compact"
+            @update:model-value="value => {
+              if (value != null) updateJWSTStore();
+            }"
           ></v-checkbox>
           <v-checkbox
             v-model="hubble.show"
@@ -333,6 +350,9 @@
             :color="hubble.color"
             hide-details
             density="compact"
+            @update:model-value="value => {
+              if (value != null) updateHubbleStore();
+            }"
           ></v-checkbox>
         </div>
         <!-- last, as its sliders make it the tallest group: they open under its checkbox -->
@@ -345,6 +365,9 @@
               :color="accentColor2"
               hide-details
               density="compact"
+              @update:model-value="value => {
+                if (value != null) updateBrightnessContrastStore();
+              }"
             ></v-checkbox>
             <!-- there while the sliders are, greyed out with nothing to reset. Hidden rather than removed otherwise, so
                  its room is kept and the column doesn't widen (and the grid shift) as it appears -->
@@ -2426,52 +2449,19 @@ function cleanupTour() {
   hideTourFootprints();
 }
 
-const outOfTourSettings = ref<Record<string, boolean>>({});
-useLocalStorage({
-  key: "roman-first-images:outOfTourSettings",
-  ref: outOfTourSettings,
-  serializer: JSON.stringify,
-  deserializer: s => s != null ? JSON.parse : {},
-});
-function updateOutOfTourSettings() {
-  outOfTourSettings.value = {
-    showLabels: showLabels.value,
-    showCoordinates: showCoordinates.value,
-    showCircle: showCircle.value,
-    showComparisonPicker: showComparisonPicker.value,
-    showSlider: showSlider.value,
-    showRoman: roman.show,
-    showJWST: jwst.show,
-    showHubble: hubble.show,
-    showBrightnessContrast: showBrightnessContrast.value,
-  };
-}
-
-function updateFromOutOfTourSettings() {
-  const settings = outOfTourSettings.value;
-  const refAssociations = [
-    [showLabels, "showLabels"],
-    [showCoordinates, "showCoordinates"],
-    [showCircle, "showCircle"],
-    [showComparisonPicker, "showComparisonPicker"],
-    [showSlider, "showSlider"],
-    [showBrightnessContrast, "showBrightnessContrast"]
-  ] as [Ref<boolean>, string][];
-  for (const [reference, label] of refAssociations) {
-    const value = settings[label];
-    if (value != undefined) {
-      reference.value = value;
-    }
-  }
-
-  if ("showRoman" in settings) roman.show = settings["showRoman"];
-  if ("showJWST" in settings) jwst.show = settings["showJWST"];
-  if ("showHubble" in settings) hubble.show = settings["showHubble"];
+function updateFromLocalStorage() {
+  updateCircleFromStore();
+  updateCoordinatesFromStore();
+  updateSliderFromStore();
+  updateRomanFromStore();
+  updateJWSTFromStore();
+  updateHubbleFromStore();
+  updateComparisonImagesFromStore();
+  updateBrightnessContrastFromStore();
 }
 
 watch(showTour, (open) => {
   if (open) {
-    updateOutOfTourSettings();
     // opened by clicking an object: show the object, don't run the step's camera move
     if (selectedObject.value === null) {
       exploring.value = false;
@@ -2499,7 +2489,7 @@ watch(showTour, (open) => {
     showLabels.value = labelsOnChoice ?? true;
     // closing the tour is the other way into exploring
     openControlsForExplore();
-    updateFromOutOfTourSettings();
+    updateFromLocalStorage();
   }
 });
 
@@ -2776,50 +2766,89 @@ function storeChoice(key: string, on: boolean) {
   }
 }
 
+const showComparisonPicker = ref(false);
+
 function deserializeBooleanString(s: string | null) {
-  return s === "true";
+  return s == undefined ? null : s === "true";
 }
 
-useLocalStorage({
+const {
+  updateStore: updateCircleStore,
+  updateFromStore: updateCircleFromStore,
+} = useLocalStorage({
   key: "roman-first-images:circleShown",
+  autosave: false,
   ref: showCircle,
   deserializer: deserializeBooleanString,
 });
-useLocalStorage({
-  key: "roman-first-images:coordinatesShown",
-  ref: showCoordinates,
+const {
+  updateStore: updateComparisonImagesStore,
+  updateFromStore: updateComparisonImagesFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:comparisonImagesShown",
+  autosave: false,
+  ref: showComparisonPicker,
   deserializer: deserializeBooleanString,
 });
-useLocalStorage({
+const {
+  updateStore: updateCoordinatesStore,
+  updateFromStore: updateCoordinatesFromStore,
+} = useLocalStorage({
+  key: "roman-first-images:coordinatesShown",
+  autosave: false,
+  ref: showCoordinates,
+  deserializer: deserializeBooleanString,
+  waitFor: store.waitForReady(),
+});
+const {
+  updateStore: updateSliderStore,
+  updateFromStore: updateSliderFromStore,
+} = useLocalStorage({
   key: "roman-first-images:opacitySliderShown",
+  autosave: false,
   ref: showSlider,
   deserializer: deserializeBooleanString,
 });
-useLocalStorage({
+const {
+  updateStore: updateRomanStore,
+  updateFromStore: updateRomanFromStore,
+} = useLocalStorage({
   key: "roman-first-images:romanOutlineShown",
+  autosave: false,
   get: () => roman.show,
   set: b => { roman.show = b; },
   deserializer: deserializeBooleanString,
 });
-useLocalStorage({
+const {
+  updateStore: updateJWSTStore,
+  updateFromStore: updateJWSTFromStore,
+} = useLocalStorage({
   key: "roman-first-images:jwstOutlineShown",
+  autosave: false,
   get: () => jwst.show,
   set: b => { jwst.show = b; },
   deserializer: deserializeBooleanString,
 });
-useLocalStorage({
+const {
+  updateStore: updateHubbleStore,
+  updateFromStore: updateHubbleFromStore,
+} = useLocalStorage({
   key: "roman-first-images:hubbleOutlineShown",
+  autosave: false,
   get: () => hubble.show,
   set: b => { hubble.show = b; },
   deserializer: deserializeBooleanString,
 });
-useLocalStorage({
+const {
+  updateStore: updateBrightnessContrastStore,
+  updateFromStore: updateBrightnessContrastFromStore,
+} = useLocalStorage({
   key: "roman-first-images:brightnessContrastShown",
+  autosave: false,
   ref: showBrightnessContrast,
   deserializer: deserializeBooleanString,
 });
 
-const showComparisonPicker = ref(false);
 // A comparison picked from the picker comes up at full strength straight away (the slider at the top), and the camera
 // flies to it. An object's card that's open is closed, unless the comparison is one of the object's own: another may be
 // elsewhere in the image (as on the Galactic Center), and the card would stay up offering to recenter on an object
