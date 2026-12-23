@@ -26,10 +26,14 @@
         rel="noopener noreferrer"
       >WorldWide Telescope</a> (WWT) visualization engine managed by the Center for Astrophysics | Harvard & Smithsonian.
     </p>
+    <p>
+      When the app opens, choose <strong>Guide Me</strong> to start with a guided tour of the Carina Nebula image, or
+      <strong>Let Me Explore</strong> to pick any image and look around on your own.
+    </p>
     <h2 class="user-guide-header">Sky Navigation</h2>
-    <ul class="text-list">
-      <li>To navigate the WWT view, use the following controls:</li>
-    </ul>
+    <p>
+      To navigate the WWT view, use the following controls:
+    </p>
     <v-row
       align="center"
       class="mt-2 mx-3"
@@ -111,7 +115,12 @@
     <v-row>
       <v-col cols="12">
         <h2 class="user-guide-header">Main View Buttons</h2>
-
+        <p>
+          On a tall, narrow screen (such as a phone held upright), these buttons are along the bottom. On a wide screen, they're down the left side. 
+        </p>
+        <p>
+          Press a button again to close an open item.
+        </p>
         <ul class="text-list icon-list">
           <li>
             <font-awesome-icon
@@ -124,10 +133,10 @@
           <li>
             <font-awesome-icon
               class="bullet-icon button-icon"
-              icon="sliders"
+              icon="images"
               size="lg"
             ></font-awesome-icon>
-            <strong>Controls</strong>: show or hide display options
+            <strong>Pick Image</strong>: choose another of Roman's First Images to view!
           </li>
           <li>
             <font-awesome-icon
@@ -143,16 +152,52 @@
               icon="info"
               size="lg"
             ></font-awesome-icon>
-            <strong>Learn More / About this App</strong>: open this information panel
+            <strong>More Info</strong>: read about the Roman mission, or open this User Guide
           </li>
           <li>
             <font-awesome-icon
               class="bullet-icon button-icon"
-              icon="images"
+              icon="sliders"
               size="lg"
             ></font-awesome-icon>
-            <strong>Pick Image</strong>: choose another of Roman's First Images to view!
+            <strong>Controls</strong>: show or hide display options
           </li>
+        </ul>
+        <p v-if="touchscreen">
+          On a tall, narrow screen, <strong>swipe down</strong> on the strip at the top of the panel to tuck
+          it away while you look at the image, and <strong>swipe up</strong> to bring it back.
+        </p>
+
+        <h2 class="user-guide-header">Buttons on the Sky</h2>
+        <ul class="text-list icon-list">
+          <li>
+            <font-awesome-icon
+              class="bullet-icon button-icon"
+              icon="house"
+              size="lg"
+            ></font-awesome-icon>
+            <strong>Back to Full Image</strong> (top left): return to the whole image, the way it first appeared. It
+            appears once you have moved away from that view. <strong>Double-{{ touchscreen ? "tap" : "click" }}</strong>
+            it to jump there instantly.
+          </li>
+          <li>
+            <font-awesome-icon
+              class="bullet-icon button-icon"
+              icon="share-nodes"
+              size="lg"
+            ></font-awesome-icon>
+            <strong>Share this view</strong> (top right): get a link and a QR code that open the app to exactly what
+            you're looking at, or download the view as an image.
+          </li>
+          <li>
+            <strong>Image Name Label</strong> (top center): {{ touchscreen ? "tap" : "click" }} it to pick another image and jump there instantly.
+          </li>
+        </ul>
+
+        <h2 class="user-guide-header">About Image</h2>
+        <ul class="text-list">
+          <li>Read the story behind the image in view, with its credits.</li>
+          <li>Galaxy Cluster Abell 3128 has more than one version. Use the switch at the top to change between the color image and the grism image.</li>
         </ul>
 
         <h2 class="user-guide-header">Image Actions</h2>
@@ -165,7 +210,8 @@
               icon="images"
               title="Pick Image"
             ></font-awesome-icon>
-            to select and fly to another image.
+            in the main button bar to choose another image. <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> your chosen image to fly there, or
+            <strong>double-{{ touchscreen ? "tap" : "click" }}</strong> it to jump there instantly.
           </li>
           <li v-if="imagesLoaded.every((loaded) => loaded)">
             <strong>{{ touchscreen ? "Tap" : "Click" }}</strong> the top image label to select and jump instantly to another image.
@@ -194,7 +240,13 @@
               title="pictures"
             ></font-awesome-icon> have multiple comparison images. Use the dropdown menus on the slider labels to toggle between them.
           </li>
-          <li>Place labels will be hidden when an object is selected. Close the object card to bring back the labels.</li>
+          <li>An object's card describes the object and, when there is one, the comparison image (under
+            <strong>About Hubble Image</strong>, <strong>About Webb Image</strong> and so on).</li>
+          <li>When an object is selected, place labels for all other objects will be hidden. Close the object card (the
+            <strong>&times;</strong> in its corner, or the small <strong>&times;</strong> on the object's label) to bring
+            back the other labels.</li>
+          <li>If you move the object out of view, its card turns gray. <strong>Recenter Object</strong> on the card
+            brings it back.</li>
         </ul>
         <h2 class="user-guide-header mt-5">Controls</h2>
         <ul class="text-list">
@@ -205,22 +257,38 @@
             </li>
           </ul>
           <li>
-            <strong>Opacity Slider</strong>: show or hide a slider that fades between two images.
+            <strong>Coordinates</strong>: show the sky coordinates (RA and Dec) at the center of the view, marked with
+            a crosshair. Not available on phones.
+          </li>
+          <li>
+            <strong>Compare</strong>:
+            <ul>
+              <li>
+                <strong>Comparison Images</strong>: show a menu at the top of the screen listing all available images from other
+                telescopes that you can compare with the current Roman image. Choosing one flies to it and opens its
+                object's card. Not available on phones.
+              </li>
+              <li>
+                <strong>Opacity Slider</strong>: show or hide the slider that fades between two different images (Roman vs. background sky; or comparison image vs. Roman / background sky). When a choice is available, a carat will appear on the slider labels. Use the menus to choose which images the slider fades between. (The Opacity slider will always be shown when a comparison image is chosen.)
+              </li>
+            </ul>
           </li>
           <li>
             <strong>Camera Outlines</strong>: show or hide the outlines of telescopes' fields of view.
             <ul>
               <li>
-                <strong>Roman</strong>: the outline of Roman's field of view, the area of sky the Wide Field Instrument sees at once.
+                <strong>Roman</strong>: the outline showing the area of sky Roman's Wide Field Instrument (WFI) can see at once.
               </li>
               <li>
-                <strong>Webb, Hubble</strong>: the outlines of the Webb and Hubble telescopes' fields of view, for
-                comparison with Roman's.
+                <strong>Webb</strong>: the outline for Webb's Near Infrared Camera (NIRCam).
+              </li>
+              <li>
+                <strong>Hubble</strong>: the outline for Hubble's Advanced Camera for Surveys (ACS).
               </li>
             </ul>
           </li>
           <li>
-            <strong>Adjust Image</strong>: show controls for adjusting the brightness and contrast of the image in view. The
+            <strong>Adjust Image</strong>: show sliders for adjusting the brightness and contrast of the image in view. The
             <v-icon
               class="button-icon"
               icon="mdi-restore"

@@ -36,7 +36,7 @@ export const tourBText = {
   ] },
   
   "roman-fov": { "text": [
-    `Press {icon:sliders} to open this Control Box. Check "Roman" to see how much sky Roman can cover in one pointing. Compare it with Hubble and Webb's Views.`
+    `Press {icon:sliders} to open this Control Box. Check "Roman" to turn on its camera outline and see how much sky it can cover in one pointing. Compare it with Hubble and Webb's views.`
   ]},
   
   "slider": { "text": [

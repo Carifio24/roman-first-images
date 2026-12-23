@@ -8,29 +8,11 @@
   >
     New here? How to use this app ›
   </button>
-  <h1>The Roman Mission</h1>
-  <h2>Live Events Dec 7, 2026</h2>
-  <ul>
-    <li> Watch NASA's unveiling online at:
-      <a
-        href="https://www.nasa.gov/live"
-        target="_blank"
-        rel="noopener noreferrer"
-      >https://www.nasa.gov/live</a>, 3:30pm ET.
-    </li>
-    <li>
-      Catch the live domecast from the INTUITIVE Planetarium at the U.S. Space and Rocket Center, 8:00pm ET. <a
-        href="https://youtube.com/live/pOMsWtjWYOU?feature=share"
-        target="_blank"
-        rel="noopener noreferrer"
-      >Live YouTube Link</a>
-    </li>
-  </ul>
+  <h1>About the Roman Mission</h1>
   <v-container
     v-if="imagesLoaded.some((loaded) => loaded)"
     class="pa-0"
   >
-    <h2 class="user-guide-header">About Roman Space Telescope</h2>
     <div class="background-header-image"></div>
     <p class="image-credit">
       <cite>

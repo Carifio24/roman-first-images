@@ -2,13 +2,13 @@
   <v-app
     id="app"
     :style="cssVars"
-    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '', { 'controls-beside-slider': controlsOverlay && controlsBesideSlider }]"
+    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '', { 'controls-beside-slider': controlsOverlay && controlsBesideSlider, 'rail-layout': railLayout }]"
     @pointerup="pointerDown = false"
     @pointerdown="pointerDown = true"
   >
-    <!-- the controls, defined once and shown in one of two places: an overlay over the sky (controlsOverlay), above
-         the bar in portrait, beside the rail in landscape while the drawer's empty; or in landscape at the foot of the
-         drawer, while something else is in it (controlsInSideDrawer) -->
+    <!-- the controls, defined once and shown over the sky, never in the drawer: an overlay (controlsOverlay), above the
+         bar in portrait, at the sky's bottom left in landscape; or in landscape beside the tour's floating card
+         (controlsWithCard) -->
     <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
          sheet, or the phone and tablet overlay (infoOverlay) -->
     <define-info-pages>
@@ -268,12 +268,13 @@
               v-model="showComparisonPicker"
               class="options-comparisons"
               label="Comparison Images"
-              :disabled="tellMeMoreComparisons.length == 0"
+              :disabled="imageComparisons.length == 0"
               :color="accentColor2"
               hide-details
               density="compact"
               @update:model-value="comparisonPickerChosen"
             ></v-checkbox>
+            <!-- ticked by itself while a comparison the visitor brought up is showing (sliderChoiceBeforeComparison) -->
             <v-checkbox
               v-model="showSlider"
               class="options-opacity"
@@ -559,11 +560,11 @@
               to fit the longest name showing. 24rem fits the longest list (the Galactic Center's, 379px); the field's
               width wins where it's wider, and the screen's where that's narrower. -->
             <v-select
-              v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
+              v-if="showComparisonPicker && imageComparisons.length > 0"
               :model-value="shownComparison"
               class="comparison-picker"
               :menu-props="{ width: '24rem' }"
-              :items="tellMeMoreComparisons"
+              :items="imageComparisons"
               item-title="name"
               item-value="key"
               :label="shownComparison ? 'Comparison image' : undefined"
@@ -641,9 +642,10 @@
           id="bottom-content"
           v-hide="hideUI"
         >
-          <!-- in the bottom right corner; in the bar layout it's over the opacity slider instead (#slider-stack) -->
+          <!-- in the bottom right corner in fullscreen; with the bar or the rail up, over the opacity slider instead
+               (#slider-stack) -->
           <coordinate-readout
-            v-if="showCoordinates && !barLayout"
+            v-if="showCoordinates && !buttonsShown"
             orientation="column"
           ></coordinate-readout>
           <scalebar
@@ -658,18 +660,17 @@
           <div id="credit-row">
             <!--
               One slider, fading the image picked on the right in over the one picked on the left (see sliderBottom and
-              sliderTop). Where there are comparisons on offer (an object's card or a tour step that lists them) the
-              slider is up even with "Opacity Slider" unticked, since its pickers are the way to them; except while
-              Tell Me More is open: that has its own comparison slider, so this one steps aside.
-              In the bar layout the coordinates sit on top of it, right-aligned with it. The stack takes the slider's
-              place and size, so with the slider off they keep the same right edge and drop to the bottom.
+              sliderTop). It's up as the "Opacity Slider" box says (opacitySliderShown), which ticks itself on while a
+              comparison the visitor brought up is showing, since its pickers are the way between them.
+              With the bar or the rail up the coordinates sit on top of it, right-aligned with it. The stack takes the
+              slider's place and size, so with the slider off they keep the same right edge and drop to the bottom.
             -->
             <div
-              v-if="opacitySliderShown || (barLayout && showCoordinates)"
+              v-if="opacitySliderShown || (buttonsShown && showCoordinates)"
               id="slider-stack"
             >
               <coordinate-readout
-                v-if="barLayout && showCoordinates"
+                v-if="buttonsShown && showCoordinates"
                 orientation="row"
               ></coordinate-readout>
               <crossfade-slider
@@ -750,9 +751,11 @@
             <div
               v-if="showTour && !showTextSheet && currentTour"
               id="tour-location"
-              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
+              :class="[tourNotFloating ? 'tour-docked' : 'tour-floating', { 'tour-stacked': tourFloating && stackWithCard }]"
             >
-              <!-- landscape: the controls above the floating card, as in portrait they're above the drawer's card -->
+              <!-- landscape: the controls beside the floating card, to its left (the taller of the two, at the side,
+                   where the image matters less than its middle), so the two keep low along the bottom of the sky
+                   rather than stacking up its left side -->
               <reuse-controls v-if="controlsWithCard" />
               <tour-sheet
                 :key="mode"
@@ -791,14 +794,18 @@
                       <div class="selected-object-card">
                         <div class="selected-object-header">
                           <h3>{{ selectedObject.name }}</h3>
-                          <v-btn
-                            v-if="selectedObject && !selectedObjectInView"
-                            density="compact"
-                            @click="selectObject(selectedObject)"
-                          >
-                            Recenter Object
-                          </v-btn>
                         </div>
+                        <!-- with the object out of view, centred over the card's gray layer (.object-out-of-view): placed
+                             on the card itself, not in the scrolling text, so it stays put and can't wrap beside the
+                             title -->
+                        <v-btn
+                          v-if="selectedObject && !selectedObjectInView"
+                          class="recenter-object"
+                          density="compact"
+                          @click="selectObject(selectedObject)"
+                        >
+                          Recenter Object
+                        </v-btn>
                         <p
                           v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/)"
                           :key="index"
@@ -1042,15 +1049,6 @@
         id="drawer-panels"
       >
         <div id="tour-dock"></div>
-        <!-- the side drawer's controls, under its content, while there's something else in the drawer
-             (controlsInSideDrawer); on their own they're an overlay over the sky (controlsOverlay). With the tour their
-             room is kept with them closed, so its Back/Next row stays put; the info sheet takes the whole height then -->
-        <div
-          v-if="sidePanel && (tourNotFloating || controlsInSideDrawer)"
-          id="side-controls"
-        >
-          <reuse-controls v-if="controlsInSideDrawer" />
-        </div>
         <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
              "i" pages opening as a full-screen overlay instead (infoOverlay, above the drawer) -->
         <tabbed-sheet
@@ -1957,17 +1955,23 @@ import { useAppLayout } from "./composables/useAppLayout";
 const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) In landscape it holds About Image or the "i"
-// pages, and the controls go in it too then, at its bottom, under the content (#side-controls), to keep them off the
-// sky. Otherwise they're over the sky: above the tour's floating card (controlsWithCard), or on their own an overlay
-// (controlsOverlay), as in portrait. (In fullscreen the tour docks in it, with their room kept whether they're open
-// or not, so its Back/Next row stays put)
+// pages (and in fullscreen the tour). The controls are never in it: they stay over the sky, beside the tour's floating
+// card (controlsWithCard) or an overlay (controlsOverlay), as in portrait, so they don't move as the drawer's content
+// comes and goes
 const SIDE_DRAWER_FRACTION = 30;
 const sideDrawerWidth = computed(() => Math.round((viewportWidth.value * SIDE_DRAWER_FRACTION) / 100));
-const controlsInSideDrawer = computed(
-  () => railLayout.value && showOptions.value && (showTextSheet.value || tourNotFloating.value),
-);
-// landscape: the controls with the floating card, above it (in #tour-location)
+// landscape: the controls with the floating card (in #tour-location)
 const controlsWithCard = computed(() => tourFloating.value && showOptions.value);
+// Beside the card, to its left, while that leaves the opacity slider's row room beside them (SLIDER_ROW_MIN: its two
+// pickers and ~100px of track); stacked above the card otherwise (.tour-stacked). The widths mirror the CSS ones: the
+// controls' --controls-box-width (in fontPx, as --default-font-size) and the card's --tour-width, up to
+// --tour-max-width; and the four 8px gaps, from the sky's edges and between them
+const SLIDER_ROW_MIN = 320;
+const stackWithCard = computed(() => {
+  const controlsWidth = 14.3 * fontPx.value + 112 + 16;
+  const cardWidth = Math.min((viewportWidth.value * infoFraction) / 100, 500);
+  return skyWidth.value < controlsWidth + cardWidth + SLIDER_ROW_MIN + 4 * 8;
+});
 // Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
 // sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
 // never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
@@ -2074,10 +2078,9 @@ function barTour() {
   }
   showTour.value = !showing;
 }
-// Controls: shows the controls, or with them showing turns them off: an overlay over the sky (with the tour or About
-// Image still in the drawer if it's on, in portrait), which leaves the drawer collapsed or not as it was; in landscape
-// at the foot of the drawer while something else is in it (controlsInSideDrawer). Only the "i" pages' overlay closes
-// for them, as it would cover them
+// Controls: shows the controls, or with them showing turns them off: over the sky (an overlay, or in landscape beside
+// the tour's floating card), whatever's in the drawer, which stays collapsed or not as it was. Only the "i" pages'
+// overlay closes for them, as it would cover them
 function barControls() {
   const showing = controlsShown.value;
   showImagePicker.value = false;
@@ -3030,21 +3033,19 @@ function buttonDisabled(button: DockButton) {
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && infoOverlayOpen.value);
 // and the controls as an overlay over the sky: in portrait above the bar, out of the way of the "i" pages' overlay and
-// the image picker, with what's in the drawer up under them; in landscape beside the rail, on their own (with the
-// tour's card they're above it, controlsWithCard; with About Image or the "i" pages, in the drawer, controlsInSideDrawer)
+// the image picker, with what's in the drawer up under them; in landscape at the sky's bottom left, beside the rail and
+// any drawer (but beside the tour's floating card while it's up: controlsWithCard)
 const controlsOverlay = computed(
   () =>
-    (barLayout.value || (railLayout.value && !controlsInSideDrawer.value && !controlsWithCard.value)) &&
+    (barLayout.value || (railLayout.value && !controlsWithCard.value)) &&
     showOptions.value &&
     !infoOverlay.value &&
     !showImagePicker.value,
 );
 // The Info and Controls buttons lit (the bar's and the rail's): while what they open can be seen. In landscape, the
-// "i" pages, and the controls with them, are in the drawer, which the image picker covers
+// "i" pages are in the drawer, which the image picker covers, as it covers the controls beside the floating card
 const infoShown = computed(() => (barLayout.value ? infoOverlay.value : generalInfoOpen.value && !showImagePicker.value));
-const controlsShown = computed(
-  () => controlsOverlay.value || ((controlsInSideDrawer.value || controlsWithCard.value) && !showImagePicker.value),
-);
+const controlsShown = computed(() => controlsOverlay.value || (controlsWithCard.value && !showImagePicker.value));
 // With nothing left in the drawer it isn't collapsed any more, so whatever opens in it next shows rather than
 // opening hidden, however what was there closed (picking another image can close the tour, say). Here, after
 // infoOverlay, as the watcher reads drawerHasPanels as soon as it's set up
@@ -3063,12 +3064,29 @@ const skyWidth = computed(
 );
 const controlsBesideSlider = computed(() => skyWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
 // the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider).
-// Always with a comparison up, wherever the camera is, as the way to take it down (Roman on the right)
+// It's up as the Opacity Slider box says, while the image or a comparison is in view
 const opacitySliderShown = computed(
-  () =>
-    (mainImageInView.value || !!shownComparison.value) &&
-    (shownComparison.value || offeredComparisons.value.length ? !tellMeMoreOpen.value : showSlider.value),
+  () => (mainImageInView.value || !!shownComparison.value) && showSlider.value,
 );
+// A comparison the visitor brought up (an object's card, or the comparison picker) ticks the box on, as
+// the slider's pickers are the way between comparisons, and it goes back to as they had it when the comparison goes,
+// even if they changed it meanwhile. Not a tour step's own comparison, outside an object's card: the step says whether
+// the slider's up (step.showSlider), and this would undo that as the step changes
+const visitorComparisonUp = computed(
+  () => !!shownComparison.value && (!!selectedObject.value || !tourRunning.value),
+);
+let sliderChoiceBeforeComparison: boolean | null = null;
+watch(visitorComparisonUp, (up) => {
+  if (up) {
+    if (sliderChoiceBeforeComparison === null) {
+      sliderChoiceBeforeComparison = showSlider.value;
+    }
+    showSlider.value = true;
+  } else if (sliderChoiceBeforeComparison !== null) {
+    showSlider.value = sliderChoiceBeforeComparison;
+    sliderChoiceBeforeComparison = null;
+  }
+});
 
 // The bar layout's overlays (the image picker, the "i" pages and the controls): the bar's and the drawer's heights for
 // their CSS (--bar-height, --drawer-bottom-height), and a tap on the scrim around the box (the dialog's content element
@@ -3090,7 +3108,7 @@ function overlayContentProps(close: () => void) {
     },
   };
 }
-// Tell Me More has its own comparison slider, so the one over the sky steps aside
+// About Image (Tell Me More) is up
 const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
 // (sets the sheet directly: showTextSheet's setter toggles it, which would close a sheet already open on the other face)
 function openInfoSheet(tab: "" | "tell-me-more") {
@@ -3112,9 +3130,9 @@ watch(showTextSheet, (open) => {
   }
 });
 
-// the comparisons the current tour's image offers in Tell Me More
+// the comparisons the current image offers, for the Comparison Images menu (showComparisonPicker)
 // we need to make sure and react to if the comparison wtml has in fact loaded, otherwise get blanks
-const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
+const imageComparisons = computed<ComparisonOption[]>(() =>
   (comparisonsWtml.loaded.value ? currentImageInfo.value?.comparisons ?? [] : []).flatMap((key) => {
     const comparison = comparisons[key];
     if (!comparison) {
@@ -3860,6 +3878,16 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   }
 }
 
+// Landscape: 8px from the sky's right edge, as from its bottom (#bottom-content's 8px), and as the boxes at the
+// bottom left are from its left
+#app.rail-layout #credit-row {
+  padding-right: 8px;
+
+  #body-logos {
+    margin-right: -8px;
+  }
+}
+
 .coordinates {
   font-size: 10pt;
   // in the bottom right corner, as far from the right edge as from the bottom: #bottom-content is 8px up
@@ -3873,7 +3901,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   border-radius: 5px;
 }
 
-// in the bar layout, on top of the opacity slider (#slider-stack), right-aligned with it
+// with the bar or the rail up, on top of the opacity slider (#slider-stack), right-aligned with it
 #slider-stack .coordinates {
   position: static;
   align-self: flex-end;
@@ -3881,7 +3909,18 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
 
 // clear the floating tour at the bottom left: its 1rem inset plus 0.25rem margin, its width, then a 1rem gap
 #main-content:has(#tour-location.tour-floating) #credit-row {
-  padding-left: calc(2.25rem + min(var(--tour-width), var(--tour-max-width)));
+  padding-left: calc(8px + 1.25rem + min(var(--tour-width), var(--tour-max-width)));
+}
+
+// With the controls beside the card, the slider follows on from the two, 8px after them, as they're 8px apart, rather
+// than centred in the room left: the controls' 8px from the sky's edge, their width, the 8px between them, the card's
+// width, and 8px
+#main-content:has(#tour-location.tour-floating:not(.tour-stacked) > #options-content) #credit-row {
+  padding-left: calc(8px + var(--controls-box-width) + 8px + min(var(--tour-width), var(--tour-max-width)) + 8px);
+
+  #slider-stack {
+    margin-left: 0;
+  }
 }
 
 .perma-credit {
@@ -4005,8 +4044,7 @@ h4 {
 
 #credit-row .opacity-slider {
   background-color: rgba(33, 33, 33, 0.6);
-  padding-inline: 0.5em;
-  padding-block: 0.25em;
+  padding: 2px;
   border-radius: 5px;
 
   // CrossfadeSlider caps its row at 450px (right for Tell Me More); here the gray box sets the width
@@ -4125,16 +4163,18 @@ h4 {
 
 /* floats the tour at the bottom left, its bottom edge level with the image credit's box in the lower right */
 // Landscape: the tour's card (a step, or an object's card) over the sky, at its bottom left, 1rem from the rail (0.75rem
-// here and the sheet's 0.25rem margin), with the controls stacked above it while they're open (controlsWithCard)
+// here and the sheet's 0.25rem margin), with the controls beside it, to its left, while they're open
+// (controlsWithCard), their bottoms level
 #tour-location.tour-floating {
   position: absolute;
-  left: 0.75rem;
+  // 8px from the sky's left edge, with the boxes' 0.25rem (4px) margin, as they're 8px from its bottom
+  left: 4px;
   // Level with the opacity slider's bottom, which is 8px up: #bottom-content's 8px (the slider is the tallest thing
   // in #credit-row, so centring doesn't raise it). Less the sheet's own 0.25rem (4px) margin. Static, so it needs
   // updating if those change.
   bottom: 4px;
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   z-index: 1000;
 
   .tour-text {
@@ -4166,10 +4206,23 @@ h4 {
     }
   }
 
-  // The controls above the card, in its flow: as wide as the card (or as their columns need, if more), with its
-  // 0.25rem margin, and 8px between them, as the portrait overlay sits 8px above the drawer's card
+  // The controls beside the card, in its flow: as wide as their columns need (--controls-box-width, as the overlay's,
+  // so the slider's row can make room for them), with the card's 0.25rem margin, 8px from it (their 4px and its 0.25rem)
   >#options-content {
-    margin: 0.25rem 0.25rem 8px;
+    flex: none;
+    width: var(--controls-box-width);
+    margin: 0.25rem 4px 0.25rem 0.25rem;
+  }
+
+  // too narrow for the slider beside them both (stackWithCard): the controls above the card, as wide as it, 8px apart
+  &.tour-stacked {
+    flex-direction: column;
+    align-items: stretch;
+
+    >#options-content {
+      width: auto;
+      margin: 0.25rem 0.25rem 4px;
+    }
   }
 }
 
@@ -4237,8 +4290,13 @@ h4 {
     background: rgb(var(--v-theme-secondary));
   }
 
+  // its card's object out of view: the same gray layer over the card's own blue as the card has (.tour-sheet
+  // .object-out-of-view, below), so strip and card read as one covered card; the grab bar stays above it, as the
+  // card's X does
   &.object-out-of-view {
-    background: #616161;
+    background:
+      linear-gradient(rgba(97, 97, 97, 0.8), rgba(97, 97, 97, 0.8)),
+      rgba(var(--v-theme-surface), 0.55);
   }
 }
 
@@ -4584,6 +4642,8 @@ h4 {
 .v-dialog.v-dialog--fullscreen>.v-overlay__content.above-bar.controls-overlay.rail-layout {
   margin-left: var(--v-layout-left, 0px);
   width: calc(100% - var(--v-layout-left, 0px));
+  // 8px from the sky's left edge, as from its bottom
+  padding-left: 8px;
 }
 
 // Landscape: the image picker over everything but the rail (the drawer and the sky), as in portrait it's over
@@ -4676,51 +4736,7 @@ h4 {
   }
 }
 
-// The side drawer's controls (controlsInSideDrawer): in its flow at the bottom, under its content and across the
-// drawer. A fixed height, sized to the panel with Adjust Image's sliders
-// open, from its parts as measured (font size F, --default-font-size):
-//   the two columns: three checkbox rows of 2F                                          6F
-//   Camera Outlines: its heading (0.75em at line-height 1.5, 2px padding above and below)
-//     and a row of 2F                                                                   3.125F + 4px
-//   the two dividers: 1px, and 6px margins                                              26px
-//   Adjust Image's row, at least the Reset's 32px                                       max(32px, 2F)
-//   its sliders' row, at least 24px (two rows in the narrow drawer, below)               max(24px, 1.5F)
-//   the panel's 8px padding and 1px border, top and bottom, and 12px above and below it  42px
-// With the tour it's there with the controls closed too, so the Back/Next row above stays put as they open and close;
-// with the info sheet, only while they're open (see its v-if). Where the drawer's too narrow for the two columns side
-// by side (below, ~1140px windows: they need ~340px of its 30%, at the smallest font, with the 12px least gap they
-// have here), they're one column, Compare's heading and two rows under the three (5.125F + 4px more), and the sliders
-// one under the other (max(24px, 1.5F) more)
-#side-controls {
-  flex: none;
-  // last, under the info sheet as well as the tour (which comes before it in the page)
-  order: 1;
-  box-sizing: border-box;
-  --F: var(--default-font-size);
-  height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(24px, 1.5 * var(--F)))";
-  padding: 12px;
-
-  // the columns spread to the drawer's edges, so the gap's usually wider; at least 12px rather than the box's usual
-  // 12px + 1rem, so they're side by side down to ~1140px windows (a 1180px iPad Air on its side)
-  #options-content .options-top {
-    column-gap: 12px;
-  }
-
-  @media (width < 1140px) {
-    height: ~"calc(14.25 * var(--F) + 76px + max(32px, 2 * var(--F)) + max(48px, 3 * var(--F)))";
-
-    #options-content .options-top {
-      grid-template-columns: auto;
-    }
-  }
-
-  #options-content {
-    max-height: 100%;
-    overflow-y: auto;
-  }
-}
-
-// the info sheet in the side drawer takes the room above the controls', as the tour does
+// the info sheet in the side drawer takes its whole height
 #drawer.drawer-side #drawer-panels>.info-sheet {
   flex: 1 1 0;
   min-height: 0;
@@ -4734,24 +4750,6 @@ h4 {
 
   button.tour-dot {
     --tour-dot-size: 0.34rem;
-  }
-}
-
-// In the side drawer: the two sliders side by side, in the width the checkboxes give the panel (width 0, then
-// stretched, so they add no width of their own: they need ~258px at the smallest font, and the two columns give at
-// least ~332px). In the narrow side drawer, where the columns are one, one under the other
-#side-controls #options-content .options-adjust-sliders {
-  width: 0;
-  min-width: 100%;
-}
-
-@media (width < 1140px) {
-  #side-controls #options-content .options-adjust-sliders {
-    grid-template-columns: auto minmax(0, 1fr) 3ch;
-
-    .bc-control+.bc-control>.bc-icon {
-      margin-inline-start: 0;
-    }
   }
 }
 
@@ -4945,19 +4943,42 @@ h4 {
   & .selected-object-header {
     display: inline;
     align-content: center;
-
-    .v-btn {
-      margin: 0;
-      margin-left: 10px;
-    }
   }
 
   & h3 {
     display: inline;
   }
 
+  // Its object out of view (the visitor's wandered off): a gray layer over the whole card, its text showing through
+  // dimmed, so it reads as set aside; the Recenter Object button and the X above it, the ways back. The layer takes no
+  // clicks, so the text still scrolls under it
   &.object-out-of-view {
-    background: #616161;
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      background: rgba(97, 97, 97, 0.8);
+      pointer-events: none;
+    }
+
+    .tour-sheet-close {
+      z-index: 2;
+    }
+
+    // in the middle of the card, over the layer: positioned on the card (the scrolling text in between isn't
+    // positioned), so it neither scrolls nor takes room in the text
+    .recenter-object {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      margin: 0;
+    }
   }
 }
 
