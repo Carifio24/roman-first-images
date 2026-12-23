@@ -186,6 +186,8 @@ export function createTourB(wtml: WtmlLoaderReturn): TourSetup[] {
     },
     {
       id: "objects",
+      // the house, as "Back to Tour View": back here after wandering off to the objects
+      showHouse: true,
       title: "",
       text: tourBText["objects"].text,
       setup: async () => {

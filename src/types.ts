@@ -53,6 +53,10 @@ export interface TourSetup extends BaseTourStepContent<TourStepOptions> {
   disabledButtons?: DockButton[];
   /** show the splash gesture (the "drag/zoom" hint) while this step is up */
   showGesture?: boolean;
+  /** offer the house while this step is up, as "Back to Tour View": it runs the step again, back to its starting
+   *  view. For a step that invites the visitor to wander off, such as clicking the objects' labels. Otherwise the
+   *  house is hidden while the tour's running, as its full image view isn't framed as the tour's are */
+  showHouse?: boolean;
   /** show labels for Objects of interest on this step */
   showLabels?: boolean;
   /** show opacity slider on this step. */

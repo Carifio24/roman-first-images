@@ -46,6 +46,8 @@ export function createTourF(wtml: WtmlLoaderReturn): TourSetup[] {
     {
       // explore
       id: "explore",
+      // the house, as "Back to Tour View": back here after wandering off to the objects
+      showHouse: true,
       title: "",
       text: tourFText["explore"].text,
       
