@@ -4,7 +4,7 @@
     class="gesture-preview-overlay"
     :content-class="['gesture-preview', smallScreen ? 'small' : '']"
     rounded="large"
-    :timeout="8000"
+    :timeout="15000"
     location="bottom left"
     attach="#main-content"
     contained
@@ -12,49 +12,38 @@
     :min-width="0"
   >
     <template #text>
-      <div :class="['gesture-preview-container', smallScreen ? 'my-1 small' : 'my-2']">
+      <!-- A touchscreen's gestures as icons. With a mouse or trackpad (the main pointer fine, not coarse), a plain table
+           instead: each action over what does it, with the mouse and then the keys -->
+      <div
+        v-if="touchscreen"
+        :class="['gesture-preview-container', smallScreen ? 'my-1 small' : 'my-2']"
+      >
         <div class="gesture-icon">
-          <div class="gesture-icon__icon">
-            <v-icon :size="iconSize">
-              {{ touchscreen ? 'mdi-gesture-swipe' : 'mdi-cursor-move' }}
-            </v-icon>
-          </div>
           <div class="gesture-icon__label">
             PAN
           </div>
+          <div class="gesture-icon__icon">
+            <v-icon :size="iconSize">
+              mdi-gesture-swipe
+            </v-icon>
+          </div>
         </div>
         <div class="gesture-icon">
-          <div class="gesture-icon__icon">
-            <v-icon
-              v-if="touchscreen"
-              :size="iconSize"
-            >
-              mdi-gesture-pinch
-            </v-icon>
-            <div
-              v-else
-              class="two-icons"
-            >
-              <v-icon
-                :size="iconSize"
-              >
-                mdi-minus-box-outline
-              </v-icon>
-              <v-icon
-                :size="iconSize"
-              >
-                mdi-plus-box-outline
-              </v-icon>
-            </div>
-          </div>
           <div class="gesture-icon__label">
             ZOOM
           </div>
+          <div class="gesture-icon__icon">
+            <v-icon :size="iconSize">
+              mdi-gesture-pinch
+            </v-icon>
+          </div>
         </div>
-        <span class="gesture-and">&</span>
         <!-- a two-finger twist (the user guide's Rotate): MDI has no rotate gesture icon, so the zoom's two-finger hand
              (mdi-gesture-pinch) with its up and down arrows clipped off and a circling arrow in their place -->
         <div class="gesture-icon">
+          <div class="gesture-icon__label">
+            ROTATE
+          </div>
           <div class="gesture-icon__icon gesture-rotate">
             <v-icon
               class="gesture-rotate__hand"
@@ -69,11 +58,42 @@
               mdi-rotate-left
             </v-icon>
           </div>
-          <div class="gesture-icon__label">
+        </div>
+      </div>
+      <div
+        v-else
+        class="gesture-preview-container my-2"
+      >
+        <div class="gesture-table">
+          <div></div>
+          <div class="gesture-table__action">
+            PAN
+          </div>
+          <div class="gesture-table__action">
+            ZOOM
+          </div>
+          <div class="gesture-table__action">
             ROTATE
           </div>
+          <div class="gesture-table__row-label">
+            mouse:
+          </div>
+          <div>click + drag</div>
+          <div>scroll</div>
+          <div>Ctrl + click + drag</div>
+          <div class="gesture-table__row-label">
+            keys:
+          </div>
+          <div class="gesture-table__keys">
+            W-A-S-D
+          </div>
+          <div class="gesture-table__keys">
+            I-O
+          </div>
+          <div class="gesture-table__keys">
+            Q-E
+          </div>
         </div>
-        <span class="gesture-explore">to explore</span>
       </div>
     </template>
     <template
@@ -96,8 +116,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-// import { supportsTouchscreen } from '@cosmicds/vue-toolkit';
-const touchscreen = ref(true);
+// A touchscreen's gestures, or a mouse's or trackpad's: by the main pointer (coarse for a finger), so a laptop with a
+// touchscreen gets the mouse version, as that's what it's mostly used with
+const touchscreen = ref(window.matchMedia("(pointer: coarse)").matches);
 // const iconSize = ref('large');
 import { useDisplay } from 'vuetify';
 const show = defineModel<boolean>({default: true});
@@ -189,19 +210,11 @@ onUnmounted(() => {
   /* font-size: 1.5rem; */
 }
 
+/* above its icon, as the mouse table's actions are above theirs, and styled as they are */
 .gesture-icon__label {
   font-size: 0.8em;
-}
-
-.gesture-and {
-  font-size: 1em;
-  margin-inline: -0.5em;
-}
-
-.gesture-explore {
-  /* width: fit-content; */
-  font-size: 0.9em;
-  margin-left: -0.5em;
+  font-weight: bold;
+  letter-spacing: 0.04em;
 }
 
 /* the rotate icon: the pinch hand without its arrows (the glyph's left third, clipped), and the circling arrow, smaller,
@@ -226,9 +239,29 @@ onUnmounted(() => {
   transform-origin: top left;
 }
 
-.two-icons {
-  display: flex;
-  flex-direction: row;
-  gap: 4px;
+/* with a mouse or trackpad: three columns, each action over the mouse's way and then the keys', with the two rows
+   labelled in a column of their own before them */
+.gesture-table {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  column-gap: 1.5em;
+  row-gap: 0.2em;
+  justify-items: center;
+  font-size: 0.85em;
+}
+
+.gesture-table__action {
+  font-size: 0.95em;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+.gesture-table__row-label {
+  justify-self: end;
+  opacity: 0.8;
+}
+
+.gesture-table__keys {
+  opacity: 0.8;
 }
 </style>
