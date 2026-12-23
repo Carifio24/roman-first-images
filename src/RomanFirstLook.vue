@@ -959,8 +959,10 @@
           </div>
         </v-dialog>
 
+        <!-- on the tour's step that shows it, or while exploring (the tour, splash screen and image picker all closed:
+             after "Let me explore", or leaving the tour early); only until it's been seen once (gestureShown) -->
         <splash-gesture
-          v-if="showTour && stepShowsGesture"
+          v-if="(showTour && stepShowsGesture) || (!showTour && !showSplashScreen && !showImagePicker)"
           v-model="gestureShown"
           :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
