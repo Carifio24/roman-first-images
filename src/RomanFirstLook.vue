@@ -3236,24 +3236,12 @@ main.v-main {
   align-items: start;
 }
 
-#left-buttons {
-  grid-column: 1;
-  // only as wide as the buttons, not the whole column: #options-content opens beside it
-  justify-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  // so #options-content can open by the column
-  position: relative;
-}
-
 .svg-inline--fa {
   aspect-ratio: 1.3 / 1;
 }
 
-// the two button columns at least a button wide, so the image's name between them stays centred: on phones and tablets
-// the left one is empty (its buttons are in the bar) while the right one has the share button
-#left-buttons,
+// the share button's column at least a button wide (the house's corner opposite is a button wide too), so the image's
+// name between them stays centred
 #right-buttons {
   min-width: 40px;
 }
@@ -3652,19 +3640,10 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
 //   transform: translateY(-50%) translateX(-50%);
 // }
 
-// the panel the control button opens, styled like voyager-light-day's #frame-controls
+// the panel the Controls button opens, styled like voyager-light-day's #frame-controls; where it goes (the overlay,
+// above the floating card, the side drawer) sets its size. Relative, for its X in the corner
 #options-content {
-  position: absolute;
-  // under the whole button column, its left edge in line with the buttons
-  top: calc(100% + 10px);
-  left: 0;
-  // the column is only a button wide, so size to the checkboxes instead
-  width: max-content;
-  // It opens 266px down: #top-content's 16px, the five 40px buttons and their four 10px gaps (240px), and this 10px.
-  // Leaving 16px at the bottom, a short screen scrolls it rather than running it off the bottom (a landscape phone,
-  // 390px tall, gets a ~108px window onto it)
-  max-height: calc(100dvh - 282px);
-  overflow-y: auto;
+  position: relative;
   padding: 8px;
   pointer-events: auto;
   // the floating tour card's background (TourSheet's background-color in the template), so the two match
@@ -3723,7 +3702,8 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   }
 
   // Roman, Webb and Hubble in a row under their heading. A grid rather than a wrapping flex row, so the box's
-  // max-content width (the floating panel's) counts the heading on its own line, not beside them
+  // max-content width (above the floating card, where it can be wider than the card) counts the heading on its own
+  // line, not beside them
   .options-outlines {
     display: grid;
     grid-template-columns: repeat(3, auto);
@@ -3848,10 +3828,8 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   gap: 10px;
 }
 
-// the image's name, with the house to its left: out of the row's flow (absolute), so only the name counts in
-// centring it. In the bar layout the house is in the top left corner instead (#corner-house)
+// the image's name (the house is in the top left corner, #corner-house)
 #current-image {
-  position: relative;
   display: flex;
 }
 
@@ -3860,16 +3838,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   display: contents;
 }
 
-#current-image #show-full-image {
-  position: absolute;
-  right: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  // inside #top-content's pointer-events: none
-  pointer-events: auto;
-}
-
-// the bar layout's top left corner, mirroring the share button's column on the right (#right-buttons)
+// the top left corner, mirroring the share button's column on the right (#right-buttons)
 #corner-house {
   grid-column: 1;
   grid-row: 1;
@@ -3968,9 +3937,8 @@ h4 {
 }
 
 // on narrow screens half the bar leaves wide empty gaps beside the slider, so the middle takes all the room between the
-// side columns, each a button wide. Fixed rather than auto so the image's name stays centred on the screen: here the
-// left column's buttons are in the drawer's bar (#left-buttons isn't rendered, so its min-width can't hold the column
-// open), while the right one has the share button.
+// side columns, each a button wide. Fixed rather than auto so the image's name stays centred on the screen: the left
+// one has the house only while it shows, while the right one has the share button.
 @media (width <= 600px) {
   #top-content {
     grid-template-columns: 40px minmax(0, 1fr) 40px;
@@ -4123,11 +4091,6 @@ h4 {
   // The controls above the card, in its flow: as wide as the card (or as their columns need, if more), with its
   // 0.25rem margin, and 8px between them, as the portrait overlay sits 8px above the drawer's card
   >#options-content {
-    position: relative;
-    inset: auto;
-    width: auto;
-    max-height: none;
-    overflow: visible;
     margin: 0.25rem 0.25rem 8px;
   }
 }
@@ -4504,13 +4467,9 @@ h4 {
 
   // the controls as on large screens, or on phones as a compact grid (.options-phone-grid, above)
   >#options-content {
-    // in the overlay's flow, rather than the floating panel's place under the button column
-    position: relative;
-    inset: auto;
     width: 100%;
     max-width: var(--controls-box-width);
-    // (it doesn't scroll, for the X's sake: it's short enough for any phone held upright, and a phone on its side
-    // has the side-panel layout instead, with the floating panel)
+    // (it doesn't scroll, for the X's sake: it's short enough for any phone held upright, or any landscape screen)
     max-height: 100%;
     padding: 4px 8px;
     pointer-events: auto;
@@ -4640,7 +4599,7 @@ h4 {
 }
 
 // The side drawer's controls (controlsInSideDrawer): in its flow at the bottom, under its content and across the
-// drawer, rather than floating by the button column. A fixed height, sized to the panel with Adjust Image's sliders
+// drawer. A fixed height, sized to the panel with Adjust Image's sliders
 // open, from its parts as measured (font size F, --default-font-size):
 //   the two columns: three checkbox rows of 2F                                          6F
 //   Camera Outlines: its heading (0.75em at line-height 1.5, 2px padding above and below)
@@ -4678,9 +4637,6 @@ h4 {
   }
 
   #options-content {
-    position: relative;
-    inset: auto;
-    width: auto;
     max-height: 100%;
     overflow-y: auto;
   }
@@ -4703,11 +4659,9 @@ h4 {
   }
 }
 
-// Floating (desktop, and the side-panel layout), and in the side drawer: the two sliders side by side, in the width
-// the checkboxes give the panel (width 0, then stretched, so they add no width of their own: they need ~258px at the
-// smallest font, and the two columns give at least ~332px). In the narrow side drawer, where the columns are one
-// (#side-controls), one under the other
-#left-buttons #options-content .options-adjust-sliders,
+// In the side drawer: the two sliders side by side, in the width the checkboxes give the panel (width 0, then
+// stretched, so they add no width of their own: they need ~258px at the smallest font, and the two columns give at
+// least ~332px). In the narrow side drawer, where the columns are one, one under the other
 #side-controls #options-content .options-adjust-sliders {
   width: 0;
   min-width: 100%;
@@ -4723,38 +4677,10 @@ h4 {
   }
 }
 
-// "for selected objects" under Region Circle: only in the floating panel for now, not the phone and tablet overlay or
-// the side drawer. It's part of the label, so it's read with it, but out of flow and centered under the label text, so
-// the checkbox stays level with "Region Circle". Vuetify's .v-label clips its overflow, so that's opened up here, and
-// the margin makes the note's room above the divider.
+// "for selected objects" under Region Circle: not shown anywhere now (it was in the floating panel under the old
+// button column)
 #options-content .options-note {
   display: none;
-}
-
-#left-buttons #options-content {
-  .options-noted-label {
-    position: relative;
-  }
-
-  .options-circle .v-label {
-    overflow: visible;
-  }
-
-  .options-note {
-    display: block;
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    font-size: 0.75em;
-    line-height: 1.2;
-    opacity: 0.6;
-  }
-
-  .options-circle {
-    margin-bottom: 1em;
-  }
 }
 
 // the Adjust Image checkbox with its Reset to its right (the checkbox's row is taller than the Reset, so nothing moves
