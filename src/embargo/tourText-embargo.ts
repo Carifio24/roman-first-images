@@ -40,7 +40,7 @@ export const tourBText = {
   ]},
   
   "slider": { "text": [
-    `Use the opacity slider to compare Roman's visible and infrared view with a visible "night sky" background.`
+    `Use the opacity slider to compare Roman's visible and infrared view with the background sky shown in visible light.`
   ]},
   
   "hubble-slide": { "text": [
@@ -54,7 +54,8 @@ export const tourBText = {
 
   "objects": { "text": [
     `Click labels of Points of Interest to learn more.`, 
-    `Regions with comparison images from other telescopes show an image icon.`
+    `Regions with comparison images from other telescopes show an image icon.`,
+    `Press {icon:house} to reset view.`
   ]},
   
   "where-next": { "text": [
