@@ -233,7 +233,7 @@
               density="compact"
               :disabled="!showLabels"
               @update:model-value="value => {
-                if (value != null) updateCircleStore();
+                if (!showTour && value != null) updateCircleStore();
               }"
             >
               <template #label>
@@ -252,7 +252,7 @@
               hide-details
               density="compact"
               @update:model-value="value => {
-                if (value != null) updateCoordinatesStore();
+                if (!showTour && value != null) updateCoordinatesStore();
               }"
             ></v-checkbox>
           </div>
@@ -277,7 +277,7 @@
               hide-details
               density="compact"
               @update:model-value="value => {
-                if (value != null) updateComparisonImagesStore();
+                if (!showTour && value != null) updateComparisonImagesStore();
                 comparisonPickerChosen(value);
               }"
             ></v-checkbox>
@@ -289,7 +289,7 @@
               hide-details
               density="compact"
               @update:model-value="value => {
-                if (value != null) updateSliderStore();
+                if (!showTour && value != null) updateSliderStore();
               }"
             ></v-checkbox>
             <v-checkbox
@@ -331,7 +331,7 @@
             hide-details
             density="compact"
             @update:model-value="value => {
-              if (value != null) updateRomanStore();
+              if (!showTour && value != null) updateRomanStore();
             }"
           ></v-checkbox>
           <v-checkbox
@@ -341,7 +341,7 @@
             hide-details
             density="compact"
             @update:model-value="value => {
-              if (value != null) updateJWSTStore();
+              if (!showTour && value != null) updateJWSTStore();
             }"
           ></v-checkbox>
           <v-checkbox
@@ -351,7 +351,7 @@
             hide-details
             density="compact"
             @update:model-value="value => {
-              if (value != null) updateHubbleStore();
+              if (!showTour && value != null) updateHubbleStore();
             }"
           ></v-checkbox>
         </div>
@@ -366,7 +366,7 @@
               hide-details
               density="compact"
               @update:model-value="value => {
-                if (value != null) updateBrightnessContrastStore();
+                if (!showTour && value != null) updateBrightnessContrastStore();
               }"
             ></v-checkbox>
             <!-- there while the sliders are, greyed out with nothing to reset. Hidden rather than removed otherwise, so
