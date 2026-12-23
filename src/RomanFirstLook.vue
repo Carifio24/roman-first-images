@@ -6,9 +6,9 @@
     @pointerup="pointerDown = false"
     @pointerdown="pointerDown = true"
   >
-    <!-- the controls, defined once and shown in one of two places: an overlay over the sky (controlsOverlay), above
-         the bar in portrait, beside the rail in landscape while the drawer's empty; or in landscape at the foot of the
-         drawer, while something else is in it (controlsInSideDrawer) -->
+    <!-- the controls, defined once and shown over the sky, never in the drawer: an overlay (controlsOverlay), above the
+         bar in portrait, at the sky's bottom left in landscape; or in landscape beside the tour's floating card
+         (controlsWithCard) -->
     <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
          sheet, or the phone and tablet overlay (infoOverlay) -->
     <define-info-pages>
@@ -1045,15 +1045,6 @@
         id="drawer-panels"
       >
         <div id="tour-dock"></div>
-        <!-- the side drawer's controls, under its content, while there's something else in the drawer
-             (controlsInSideDrawer); on their own they're an overlay over the sky (controlsOverlay). With the tour their
-             room is kept with them closed, so its Back/Next row stays put; the info sheet takes the whole height then -->
-        <div
-          v-if="sidePanel && (tourNotFloating || controlsInSideDrawer)"
-          id="side-controls"
-        >
-          <reuse-controls v-if="controlsInSideDrawer" />
-        </div>
         <!-- the info sheet in the drawer: on desktop all its pages; on phones and tablets only Tell Me More, the
              "i" pages opening as a full-screen overlay instead (infoOverlay, above the drawer) -->
         <tabbed-sheet
@@ -1960,15 +1951,11 @@ import { useAppLayout } from "./composables/useAppLayout";
 const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
 // (infoFraction, 34, is still the bottom drawer's info sheet height.) In landscape it holds About Image or the "i"
-// pages, and the controls go in it too then, at its bottom, under the content (#side-controls), to keep them off the
-// sky. Otherwise they're over the sky: above the tour's floating card (controlsWithCard), or on their own an overlay
-// (controlsOverlay), as in portrait. (In fullscreen the tour docks in it, with their room kept whether they're open
-// or not, so its Back/Next row stays put)
+// pages (and in fullscreen the tour). The controls are never in it: they stay over the sky, beside the tour's floating
+// card (controlsWithCard) or an overlay (controlsOverlay), as in portrait, so they don't move as the drawer's content
+// comes and goes
 const SIDE_DRAWER_FRACTION = 30;
 const sideDrawerWidth = computed(() => Math.round((viewportWidth.value * SIDE_DRAWER_FRACTION) / 100));
-const controlsInSideDrawer = computed(
-  () => railLayout.value && showOptions.value && (showTextSheet.value || tourNotFloating.value),
-);
 // landscape: the controls with the floating card (in #tour-location)
 const controlsWithCard = computed(() => tourFloating.value && showOptions.value);
 // Beside the card, to its left, while that leaves the opacity slider's row room beside them (SLIDER_ROW_MIN: its two
@@ -2087,10 +2074,9 @@ function barTour() {
   }
   showTour.value = !showing;
 }
-// Controls: shows the controls, or with them showing turns them off: an overlay over the sky (with the tour or About
-// Image still in the drawer if it's on, in portrait), which leaves the drawer collapsed or not as it was; in landscape
-// at the foot of the drawer while something else is in it (controlsInSideDrawer). Only the "i" pages' overlay closes
-// for them, as it would cover them
+// Controls: shows the controls, or with them showing turns them off: over the sky (an overlay, or in landscape beside
+// the tour's floating card), whatever's in the drawer, which stays collapsed or not as it was. Only the "i" pages'
+// overlay closes for them, as it would cover them
 function barControls() {
   const showing = controlsShown.value;
   showImagePicker.value = false;
@@ -3043,21 +3029,19 @@ function buttonDisabled(button: DockButton) {
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && infoOverlayOpen.value);
 // and the controls as an overlay over the sky: in portrait above the bar, out of the way of the "i" pages' overlay and
-// the image picker, with what's in the drawer up under them; in landscape beside the rail, on their own (with the
-// tour's card they're above it, controlsWithCard; with About Image or the "i" pages, in the drawer, controlsInSideDrawer)
+// the image picker, with what's in the drawer up under them; in landscape at the sky's bottom left, beside the rail and
+// any drawer (but beside the tour's floating card while it's up: controlsWithCard)
 const controlsOverlay = computed(
   () =>
-    (barLayout.value || (railLayout.value && !controlsInSideDrawer.value && !controlsWithCard.value)) &&
+    (barLayout.value || (railLayout.value && !controlsWithCard.value)) &&
     showOptions.value &&
     !infoOverlay.value &&
     !showImagePicker.value,
 );
 // The Info and Controls buttons lit (the bar's and the rail's): while what they open can be seen. In landscape, the
-// "i" pages, and the controls with them, are in the drawer, which the image picker covers
+// "i" pages are in the drawer, which the image picker covers, as it covers the controls beside the floating card
 const infoShown = computed(() => (barLayout.value ? infoOverlay.value : generalInfoOpen.value && !showImagePicker.value));
-const controlsShown = computed(
-  () => controlsOverlay.value || ((controlsInSideDrawer.value || controlsWithCard.value) && !showImagePicker.value),
-);
+const controlsShown = computed(() => controlsOverlay.value || (controlsWithCard.value && !showImagePicker.value));
 // With nothing left in the drawer it isn't collapsed any more, so whatever opens in it next shows rather than
 // opening hidden, however what was there closed (picking another image can close the tour, say). Here, after
 // infoOverlay, as the watcher reads drawerHasPanels as soon as it's set up
@@ -4743,51 +4727,7 @@ h4 {
   }
 }
 
-// The side drawer's controls (controlsInSideDrawer): in its flow at the bottom, under its content and across the
-// drawer. A fixed height, sized to the panel with Adjust Image's sliders
-// open, from its parts as measured (font size F, --default-font-size):
-//   the two columns: three checkbox rows of 2F                                          6F
-//   Camera Outlines: its heading (0.75em at line-height 1.5, 2px padding above and below)
-//     and a row of 2F                                                                   3.125F + 4px
-//   the two dividers: 1px, and 6px margins                                              26px
-//   Adjust Image's row, at least the Reset's 32px                                       max(32px, 2F)
-//   its sliders' row, at least 24px (two rows in the narrow drawer, below)               max(24px, 1.5F)
-//   the panel's 8px padding and 1px border, top and bottom, and 12px above and below it  42px
-// With the tour it's there with the controls closed too, so the Back/Next row above stays put as they open and close;
-// with the info sheet, only while they're open (see its v-if). Where the drawer's too narrow for the two columns side
-// by side (below, ~1140px windows: they need ~340px of its 30%, at the smallest font, with the 12px least gap they
-// have here), they're one column, Compare's heading and two rows under the three (5.125F + 4px more), and the sliders
-// one under the other (max(24px, 1.5F) more)
-#side-controls {
-  flex: none;
-  // last, under the info sheet as well as the tour (which comes before it in the page)
-  order: 1;
-  box-sizing: border-box;
-  --F: var(--default-font-size);
-  height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(24px, 1.5 * var(--F)))";
-  padding: 12px;
-
-  // the columns spread to the drawer's edges, so the gap's usually wider; at least 12px rather than the box's usual
-  // 12px + 1rem, so they're side by side down to ~1140px windows (a 1180px iPad Air on its side)
-  #options-content .options-top {
-    column-gap: 12px;
-  }
-
-  @media (width < 1140px) {
-    height: ~"calc(14.25 * var(--F) + 76px + max(32px, 2 * var(--F)) + max(48px, 3 * var(--F)))";
-
-    #options-content .options-top {
-      grid-template-columns: auto;
-    }
-  }
-
-  #options-content {
-    max-height: 100%;
-    overflow-y: auto;
-  }
-}
-
-// the info sheet in the side drawer takes the room above the controls', as the tour does
+// the info sheet in the side drawer takes its whole height
 #drawer.drawer-side #drawer-panels>.info-sheet {
   flex: 1 1 0;
   min-height: 0;
@@ -4801,24 +4741,6 @@ h4 {
 
   button.tour-dot {
     --tour-dot-size: 0.34rem;
-  }
-}
-
-// In the side drawer: the two sliders side by side, in the width the checkboxes give the panel (width 0, then
-// stretched, so they add no width of their own: they need ~258px at the smallest font, and the two columns give at
-// least ~332px). In the narrow side drawer, where the columns are one, one under the other
-#side-controls #options-content .options-adjust-sliders {
-  width: 0;
-  min-width: 100%;
-}
-
-@media (width < 1140px) {
-  #side-controls #options-content .options-adjust-sliders {
-    grid-template-columns: auto minmax(0, 1fr) 3ch;
-
-    .bc-control+.bc-control>.bc-icon {
-      margin-inline-start: 0;
-    }
   }
 }
 
