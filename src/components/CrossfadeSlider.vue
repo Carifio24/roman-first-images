@@ -80,7 +80,7 @@ withDefaults(defineProps<{
 
 .opacity-slider-label {
   font-weight: bold;
-  font-size: 0.9em;
+  font-size: 0.8em;
   text-align: center;
   // otherwise "All-Sky" breaks at the hyphen when the row is tight
   white-space: nowrap;
@@ -88,7 +88,7 @@ withDefaults(defineProps<{
   background: rgb(51, 51, 51);
   border: 1px solid #bbb;
   border-radius: 10px;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.35rem;
   pointer-events: auto;
 
   &:hover {

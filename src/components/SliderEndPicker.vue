@@ -92,9 +92,9 @@ onUnmounted(() => clearTimeout(closeTimer));
 </script>
 
 <style scoped lang="less">
-// A fixed width, so the slider doesn't shift as the picked name changes. 7em leaves about 4.4em for the name beside
-// the caret: "All-Sky" and "Roman" take about 3.1em; a longer name is cut off with an ellipsis (the menu shows it in
-// full). Wider would squeeze the slider's track on a phone: at 7em it's 100px wide on a 360px screen.
+// A fixed width, so the slider doesn't shift as the picked name changes, in its own (0.8em) font size, so it shrinks
+// with the text. A longer name than fits beside the caret is cut off with an ellipsis (the menu shows it in full).
+// Wider would squeeze the slider's track on a phone.
 .slider-end-picker {
   flex: none;
   width: 7em;
@@ -103,13 +103,13 @@ onUnmounted(() => clearTimeout(closeTimer));
   justify-content: center;
   gap: 0.3em;
   font-weight: bold;
-  font-size: 0.9em;
+  font-size: 0.8em;
   white-space: nowrap;
   color: white;
   background: rgb(51, 51, 51);
   border: 1px solid #bbb;
   border-radius: 10px;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.35rem;
   pointer-events: auto;
 }
 

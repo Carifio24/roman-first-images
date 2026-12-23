@@ -2,7 +2,7 @@
   <v-app
     id="app"
     :style="cssVars"
-    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '', { 'controls-beside-slider': controlsOverlay && controlsBesideSlider }]"
+    :class="[kiosk ? 'kiosk' : '', drawerOpen && !sidePanel ? 'bottom-drawer-open' : '', { 'controls-beside-slider': controlsOverlay && controlsBesideSlider, 'rail-layout': railLayout }]"
     @pointerup="pointerDown = false"
     @pointerdown="pointerDown = true"
   >
@@ -752,7 +752,9 @@
               id="tour-location"
               :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
             >
-              <!-- landscape: the controls above the floating card, as in portrait they're above the drawer's card -->
+              <!-- landscape: the controls beside the floating card, to its left (the taller of the two, at the side,
+                   where the image matters less than its middle), so the two keep low along the bottom of the sky
+                   rather than stacking up its left side -->
               <reuse-controls v-if="controlsWithCard" />
               <tour-sheet
                 :key="mode"
@@ -3860,6 +3862,16 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   }
 }
 
+// Landscape: 8px from the sky's right edge, as from its bottom (#bottom-content's 8px), and as the boxes at the
+// bottom left are from its left
+#app.rail-layout #credit-row {
+  padding-right: 8px;
+
+  #body-logos {
+    margin-right: -8px;
+  }
+}
+
 .coordinates {
   font-size: 10pt;
   // in the bottom right corner, as far from the right edge as from the bottom: #bottom-content is 8px up
@@ -3881,7 +3893,18 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
 
 // clear the floating tour at the bottom left: its 1rem inset plus 0.25rem margin, its width, then a 1rem gap
 #main-content:has(#tour-location.tour-floating) #credit-row {
-  padding-left: calc(2.25rem + min(var(--tour-width), var(--tour-max-width)));
+  padding-left: calc(8px + 1.25rem + min(var(--tour-width), var(--tour-max-width)));
+}
+
+// With the controls beside the card, the slider follows on from the two, 8px after them, as they're 8px apart, rather
+// than centred in the room left: the controls' 8px from the sky's edge, their width, the 8px between them, the card's
+// width, and 8px
+#main-content:has(#tour-location.tour-floating > #options-content) #credit-row {
+  padding-left: calc(8px + var(--controls-box-width) + 8px + min(var(--tour-width), var(--tour-max-width)) + 8px);
+
+  #slider-stack {
+    margin-left: 0;
+  }
 }
 
 .perma-credit {
@@ -4005,8 +4028,7 @@ h4 {
 
 #credit-row .opacity-slider {
   background-color: rgba(33, 33, 33, 0.6);
-  padding-inline: 0.5em;
-  padding-block: 0.25em;
+  padding: 2px;
   border-radius: 5px;
 
   // CrossfadeSlider caps its row at 450px (right for Tell Me More); here the gray box sets the width
@@ -4125,16 +4147,18 @@ h4 {
 
 /* floats the tour at the bottom left, its bottom edge level with the image credit's box in the lower right */
 // Landscape: the tour's card (a step, or an object's card) over the sky, at its bottom left, 1rem from the rail (0.75rem
-// here and the sheet's 0.25rem margin), with the controls stacked above it while they're open (controlsWithCard)
+// here and the sheet's 0.25rem margin), with the controls beside it, to its left, while they're open
+// (controlsWithCard), their bottoms level
 #tour-location.tour-floating {
   position: absolute;
-  left: 0.75rem;
+  // 8px from the sky's left edge, with the boxes' 0.25rem (4px) margin, as they're 8px from its bottom
+  left: 4px;
   // Level with the opacity slider's bottom, which is 8px up: #bottom-content's 8px (the slider is the tallest thing
   // in #credit-row, so centring doesn't raise it). Less the sheet's own 0.25rem (4px) margin. Static, so it needs
   // updating if those change.
   bottom: 4px;
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   z-index: 1000;
 
   .tour-text {
@@ -4166,10 +4190,12 @@ h4 {
     }
   }
 
-  // The controls above the card, in its flow: as wide as the card (or as their columns need, if more), with its
-  // 0.25rem margin, and 8px between them, as the portrait overlay sits 8px above the drawer's card
+  // The controls beside the card, in its flow: as wide as their columns need (--controls-box-width, as the overlay's,
+  // so the slider's row can make room for them), with the card's 0.25rem margin, 8px from it (their 4px and its 0.25rem)
   >#options-content {
-    margin: 0.25rem 0.25rem 8px;
+    flex: none;
+    width: var(--controls-box-width);
+    margin: 0.25rem 4px 0.25rem 0.25rem;
   }
 }
 
@@ -4584,6 +4610,8 @@ h4 {
 .v-dialog.v-dialog--fullscreen>.v-overlay__content.above-bar.controls-overlay.rail-layout {
   margin-left: var(--v-layout-left, 0px);
   width: calc(100% - var(--v-layout-left, 0px));
+  // 8px from the sky's left edge, as from its bottom
+  padding-left: 8px;
 }
 
 // Landscape: the image picker over everything but the rail (the drawer and the sky), as in portrait it's over
