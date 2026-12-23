@@ -23,7 +23,6 @@
             PAN
           </div>
         </div>
-        <span class="gesture-and">&</span>
         <div class="gesture-icon">
           <div class="gesture-icon__icon">
             <v-icon
@@ -50,6 +49,28 @@
           </div>
           <div class="gesture-icon__label">
             ZOOM
+          </div>
+        </div>
+        <span class="gesture-and">&</span>
+        <!-- a two-finger twist (the user guide's Rotate): MDI has no rotate gesture icon, so the zoom's two-finger hand
+             (mdi-gesture-pinch) with its up and down arrows clipped off and a circling arrow in their place -->
+        <div class="gesture-icon">
+          <div class="gesture-icon__icon gesture-rotate">
+            <v-icon
+              class="gesture-rotate__hand"
+              :size="iconSize"
+            >
+              mdi-gesture-pinch
+            </v-icon>
+            <v-icon
+              class="gesture-rotate__arrow"
+              :size="iconSize"
+            >
+              mdi-rotate-left
+            </v-icon>
+          </div>
+          <div class="gesture-icon__label">
+            ROTATE
           </div>
         </div>
         <span class="gesture-explore">to explore</span>
@@ -181,6 +202,28 @@ onUnmounted(() => {
   /* width: fit-content; */
   font-size: 0.9em;
   margin-left: -0.5em;
+}
+
+/* the rotate icon: the pinch hand without its arrows (the glyph's left third, clipped), and the circling arrow, smaller,
+   where they were */
+.gesture-rotate {
+  position: relative;
+  display: inline-flex;
+}
+
+/* the arrows fill the glyph's top left, left of 28% and above 61% (the thumb's circle starts just below): that
+   corner clipped out */
+.gesture-rotate .v-icon.gesture-rotate__hand {
+  clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%, 0 61%, 28% 61%);
+}
+
+/* (.v-icon in the selectors outranks Vuetify's own position: relative on icons) */
+.gesture-rotate .v-icon.gesture-rotate__arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(0.5);
+  transform-origin: top left;
 }
 
 .two-icons {
