@@ -750,6 +750,8 @@
               id="tour-location"
               :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
             >
+              <!-- landscape: the controls above the floating card, as in portrait they're above the drawer's card -->
+              <reuse-controls v-if="controlsWithCard" />
               <tour-sheet
                 :key="mode"
                 :tour="currentTour"
@@ -951,6 +953,7 @@
         <splash-gesture
           v-if="showTour && stepShowsGesture"
           v-model="gestureShown"
+          :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
 
@@ -1886,16 +1889,18 @@ const infoFraction = 34;
 import { useAppLayout } from "./composables/useAppLayout";
 const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
-// (infoFraction, 34, is still the bottom drawer's info sheet height.) The controls go in it too, at its bottom, under
-// the content (#side-controls), while there's something else in it, to keep them off the sky; on their own they'd
-// leave it mostly empty, so then they're an overlay over the sky instead (controlsOverlay), as in portrait. With the
-// tour, their room is kept whether they're open or not, so its Back/Next row stays put; the info sheet has nothing
-// like that, so it takes the whole height with them closed
+// (infoFraction, 34, is still the bottom drawer's info sheet height.) In landscape it holds About Image or the "i"
+// pages, and the controls go in it too then, at its bottom, under the content (#side-controls), to keep them off the
+// sky. Otherwise they're over the sky: above the tour's floating card (controlsWithCard), or on their own an overlay
+// (controlsOverlay), as in portrait. (In fullscreen the tour docks in it, with their room kept whether they're open
+// or not, so its Back/Next row stays put)
 const SIDE_DRAWER_FRACTION = 30;
 const sideDrawerWidth = computed(() => Math.round((viewportWidth.value * SIDE_DRAWER_FRACTION) / 100));
 const controlsInSideDrawer = computed(
   () => railLayout.value && showOptions.value && (showTextSheet.value || tourNotFloating.value),
 );
+// landscape: the controls with the floating card, above it (in #tour-location)
+const controlsWithCard = computed(() => tourFloating.value && showOptions.value);
 // Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
 // sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
 // never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
@@ -2399,9 +2404,12 @@ watch([mainImageInView, mode], ([inView, newMode], [, oldMode]) => {
   }
 });
 
-// The tour, in the drawer on every layout (the info sheet hides it). (It used to float over the sky on tall landscape
-// screens, hence the name)
-const tourNotFloating = computed(() => showTour.value && !showTextSheet.value);
+// The tour's card (a step, or an object's card), which the info sheet hides. In landscape it floats over the sky at its
+// bottom left (.tour-floating), rather than opening the drawer for a few lines of text, with the controls stacked
+// above it while they're open (controlsWithCard), as in portrait they're above the drawer's card. In portrait it's
+// always in the drawer
+const tourFloating = computed(() => railLayout.value && showTour.value && !showTextSheet.value);
+const tourNotFloating = computed(() => showTour.value && !showTextSheet.value && !tourFloating.value);
 
 // reset tour related settings that need to be cleared at the start of a tour
 function resetForTour() {
@@ -2943,11 +2951,11 @@ function buttonDisabled(button: DockButton) {
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && infoOverlayOpen.value);
 // and the controls as an overlay over the sky: in portrait above the bar, out of the way of the "i" pages' overlay and
-// the image picker, with what's in the drawer up under them; in landscape beside the rail, only while the drawer's
-// empty (with something in it, they're in it: controlsInSideDrawer)
+// the image picker, with what's in the drawer up under them; in landscape beside the rail, on their own (with the
+// tour's card they're above it, controlsWithCard; with About Image or the "i" pages, in the drawer, controlsInSideDrawer)
 const controlsOverlay = computed(
   () =>
-    (barLayout.value || (railLayout.value && !controlsInSideDrawer.value)) &&
+    (barLayout.value || (railLayout.value && !controlsInSideDrawer.value && !controlsWithCard.value)) &&
     showOptions.value &&
     !infoOverlay.value &&
     !showImagePicker.value,
@@ -2956,7 +2964,7 @@ const controlsOverlay = computed(
 // "i" pages, and the controls with them, are in the drawer, which the image picker covers
 const infoShown = computed(() => (barLayout.value ? infoOverlay.value : generalInfoOpen.value && !showImagePicker.value));
 const controlsShown = computed(
-  () => controlsOverlay.value || (controlsInSideDrawer.value && !showImagePicker.value),
+  () => controlsOverlay.value || ((controlsInSideDrawer.value || controlsWithCard.value) && !showImagePicker.value),
 );
 // With nothing left in the drawer it isn't collapsed any more, so whatever opens in it next shows rather than
 // opening hidden, however what was there closed (picking another image can close the tour, say). Here, after
@@ -4069,10 +4077,11 @@ h4 {
 }
 
 /* floats the tour at the bottom left, its bottom edge level with the image credit's box in the lower right */
+// Landscape: the tour's card (a step, or an object's card) over the sky, at its bottom left, 1rem from the rail (0.75rem
+// here and the sheet's 0.25rem margin), with the controls stacked above it while they're open (controlsWithCard)
 #tour-location.tour-floating {
   position: absolute;
-  ;
-  left: 1rem;
+  left: 0.75rem;
   // Level with the opacity slider's bottom, which is 8px up: #bottom-content's 8px (the slider is the tallest thing
   // in #credit-row, so centring doesn't raise it). Less the sheet's own 0.25rem (4px) margin. Static, so it needs
   // updating if those change.
@@ -4097,6 +4106,29 @@ h4 {
   // more room above Back/Next than the docked sheet gets: TourSheet's 0.5rem plus another 0.5rem
   .tour-sheet .tour-text-controls {
     margin-top: 1rem;
+  }
+
+  // The text capped at 5 lines, as the portrait drawer's object card is (cardTextLines: its title and four lines);
+  // more scrolls. For a step too: the card's narrower than the portrait drawer's, so steps that fit in 3 lines there
+  // take more here. Shorter text, a shorter card. A title takes one line of it, at the body's line height, as in the
+  // portrait card
+  .tour-sheet .selected-info-scroll {
+    max-height: calc(5 * 1.5 * var(--default-font-size) + 2px);
+
+    h3 {
+      line-height: calc(1.5 * var(--default-font-size));
+    }
+  }
+
+  // The controls above the card, in its flow: as wide as the card (or as their columns need, if more), with its
+  // 0.25rem margin, and 8px between them, as the portrait overlay sits 8px above the drawer's card
+  >#options-content {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    margin: 0.25rem 0.25rem 8px;
   }
 }
 
@@ -4624,10 +4656,8 @@ h4 {
 // one under the other (max(24px, 1.5F) more)
 #side-controls {
   flex: none;
-  // last, under the info sheet as well as the tour (which comes before it in the page); at the foot of the drawer on
-  // their own too
+  // last, under the info sheet as well as the tour (which comes before it in the page)
   order: 1;
-  margin-top: auto;
   box-sizing: border-box;
   --F: var(--default-font-size);
   height: ~"calc(9.125 * var(--F) + 72px + max(32px, 2 * var(--F)) + max(24px, 1.5 * var(--F)))";
@@ -4890,8 +4920,10 @@ h4 {
 }
 
 /* clear the floating tour, which is --tour-width wide at left: 1rem */
+// beside the floating card, which is beside the rail (RAIL_WIDTH, 68px; the overlay's outside #app, where cssVars
+// don't reach)
 .v-overlay.gesture-preview-overlay.beside-floating-tour {
-  padding-left: calc(min(var(--tour-width), var(--tour-max-width)) + 2rem);
+  padding-left: calc(68px + min(var(--tour-width), var(--tour-max-width)) + 2rem);
 }
 
 .selected-info-tour h3 {
