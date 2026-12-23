@@ -81,6 +81,8 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
       set(storedValue);
     } else if (fallback !== undefined) {
       set(fallback);
+    } else if ("defaultValue" in options) {
+      set(options.defaultValue);
     }
   }
 
