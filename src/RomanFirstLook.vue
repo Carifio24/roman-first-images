@@ -1971,8 +1971,8 @@ const controlsWithCard = computed(() => tourFloating.value && showOptions.value)
 // Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
 // sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
 // never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
-// that runs over scrolls, which is the cue to cut it): 3 for a tour step, and 5 for an object's card, its title and
-// four lines of description. An object's card has no Back/Next row, so no room for one.
+// that runs over scrolls, which is the cue to cut it): 4 for a tour step, and 6 for an object's card, its title and
+// five lines of description. An object's card has no Back/Next row, so no room for one.
 // Everything scales with --default-font-size, so this mirrors its clamp(0.9rem, min(1.7vh, 1.7vw), 1.1rem).
 const [defineControls, reuseControls] = createReusableTemplate();
 const [defineInfoPages, reuseInfoPages] = createReusableTemplate();
@@ -1980,7 +1980,7 @@ const [defineHouse, reuseHouse] = createReusableTemplate();
 const [defineBarButtons, reuseBarButtons] = createReusableTemplate<{ rail: boolean }>();
 const fontPx = computed(() => Math.min(17.6, Math.max(14.4, 0.017 * Math.min(viewportWidth.value, viewportHeight.value))));
 const objectCardOpen = computed(() => !!selectedObject.value);
-const cardTextLines = computed(() => (objectCardOpen.value ? 5 : 3));
+const cardTextLines = computed(() => (objectCardOpen.value ? 6 : 4));
 // the text is 1.5 lines per font size, plus its 2px bottom padding
 const textHeight = computed(() => cardTextLines.value * 1.5 * fontPx.value + 2);
 // The panels' height: the info sheet, or the tour card
@@ -4155,10 +4155,9 @@ h4 {
     margin-top: 1rem;
   }
 
-  // The text capped at 5 lines, as the portrait drawer's object card is (cardTextLines: its title and four lines);
-  // more scrolls. For a step too: the card's narrower than the portrait drawer's, so steps that fit in 3 lines there
-  // take more here. Shorter text, a shorter card. A title takes one line of it, at the body's line height, as in the
-  // portrait card
+  // The text capped at 5 lines, for a step or an object's card (a title takes one of them); more scrolls. (The
+  // portrait drawer's card holds 4 for a step and 6 for an object's card: cardTextLines.) Shorter text, a shorter
+  // card. A title takes its line at the body's line height, as in the portrait card
   .tour-sheet .selected-info-scroll {
     max-height: calc(5 * 1.5 * var(--default-font-size) + 2px);
 
