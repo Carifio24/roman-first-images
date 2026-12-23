@@ -144,16 +144,16 @@
               />
             </div>
             <v-card-text class="pa-0">
-              <ul class="splash-changes-list">
-                <li
+              <div class="splash-changes-list">
+                <div
                   v-for="change in changes"
                   :key="change.date"
                 >
-                  <strong>{{ change.date }}</strong><br>
+                  <h4>{{ change.date }}</h4>
                   <!-- eslint-disable-next-line vue/no-v-html -- our own text from changes.ts -->
-                  <span v-html="change.html"></span>
-                </li>
-              </ul>
+                  <div v-html="change.html"></div>
+                </div>
+              </div>
             </v-card-text>
           </v-card>
         </v-dialog>
@@ -389,21 +389,45 @@ function closeSplashScreen(selection: ModeSelection) {
     }
   }
 
+  // Styled like the user guide's pages (RomanFirstLook's `.info-sheet .tab-page`; keep the two in step): the info
+  // sheet's navy, off-white text, a cyan title, links in the secondary blue. The type size is the guide's own formula
+  // on the guide's base size (--default-font-size), not on the splash's much larger type, which the dialog would
+  // otherwise inherit
   .splash-changes-card {
-    padding: 1rem;
+    padding: 12px 1em 1em;
     border: 2px solid rgb(var(--v-theme-roman-secondary-blue));
-    background-color: rgb(var(--v-theme-background-darker-navy));
-    color: white;
+    background-color: rgb(var(--v-theme-surface));
+    color: rgb(var(--v-theme-color-off-white));
+    font-size: ~"max(14px, calc(0.7 * var(--default-font-size) + 0.3vw))";
+    letter-spacing: 0.0178571429em;
+    line-height: 1.425;
+    text-align: start;
+
+    // undo the splash's centring of every div (#splash-screen div, above): the guide's text is left-aligned
+    div {
+      text-align: start;
+    }
+
+    a {
+      color: rgb(var(--v-theme-secondary));
+    }
   }
 
   .splash-changes-title {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
+    // across the card, so the X is in its corner as on the guide's sheet, not beside the title. (The splash's
+    // margin-inline: auto on every div would shrink the row to its contents and center it)
+    margin-inline: 0;
 
+    // the guide's page title (its h1)
     h3 {
-      color: rgb(var(--v-theme-roman-light-cyan));
+      margin: 0.25rem 0 0.5rem;
+      color: rgb(var(--v-theme-primary));
+      font-size: 1.5em;
+      font-weight: bold;
+      line-height: 1.2;
     }
   }
 
@@ -413,12 +437,29 @@ function closeSplashScreen(selection: ModeSelection) {
     margin: -0.25rem;
   }
 
+  // the entries, each under its date. Its letter-spacing again, as the v-card-text it's in sets Vuetify's wider one
   .splash-changes-list {
-    padding-inline-start: 1.25em;
-    text-align: start;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: 0.0178571429em;
 
-    li + li {
-      margin-top: 0.75rem;
+    // the date: the guide's h3, a step above the entry's bold category names
+    h4 {
+      margin: 1em 0 0.25em;
+      color: rgb(var(--v-theme-primary));
+      font-size: 1.125em;
+      font-weight: bold;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+    }
+
+    // the guide's lists, indented under their headings
+    ul {
+      padding-inline-start: 1.375em;
+    }
+
+    li {
+      margin-block: 0.5em;
     }
   }
 

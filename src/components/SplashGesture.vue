@@ -4,55 +4,96 @@
     class="gesture-preview-overlay"
     :content-class="['gesture-preview', smallScreen ? 'small' : '']"
     rounded="large"
-    :timeout="8000"
-    location="bottom left"
+    :timeout="15000"
+    location="top center"
     attach="#main-content"
     contained
     close-on-content-click
     :min-width="0"
   >
     <template #text>
-      <div :class="['gesture-preview-container', smallScreen ? 'my-1 small' : 'my-2']">
+      <!-- A touchscreen's gestures as icons. With a mouse or trackpad (the main pointer fine, not coarse), a plain table
+           instead: each action over what does it, with the mouse and then the keys -->
+      <div
+        v-if="touchscreen"
+        :class="['gesture-preview-container', smallScreen ? 'my-1 small' : 'my-2']"
+      >
         <div class="gesture-icon">
-          <div class="gesture-icon__icon">
-            <v-icon :size="iconSize">
-              {{ touchscreen ? 'mdi-gesture-swipe' : 'mdi-cursor-move' }}
-            </v-icon>
-          </div>
           <div class="gesture-icon__label">
             PAN
           </div>
-        </div>
-        <span class="gesture-and">&</span>
-        <div class="gesture-icon">
           <div class="gesture-icon__icon">
+            <v-icon :size="iconSize">
+              mdi-gesture-swipe
+            </v-icon>
+          </div>
+        </div>
+        <div class="gesture-icon">
+          <div class="gesture-icon__label">
+            ZOOM
+          </div>
+          <div class="gesture-icon__icon">
+            <v-icon :size="iconSize">
+              mdi-gesture-pinch
+            </v-icon>
+          </div>
+        </div>
+        <!-- a two-finger twist (the user guide's Rotate): MDI has no rotate gesture icon, so the zoom's two-finger hand
+             (mdi-gesture-pinch) with its up and down arrows clipped off and a circling arrow in their place -->
+        <div class="gesture-icon">
+          <div class="gesture-icon__label">
+            ROTATE
+          </div>
+          <div class="gesture-icon__icon gesture-rotate">
             <v-icon
-              v-if="touchscreen"
+              class="gesture-rotate__hand"
               :size="iconSize"
             >
               mdi-gesture-pinch
             </v-icon>
-            <div
-              v-else
-              class="two-icons"
+            <v-icon
+              class="gesture-rotate__arrow"
+              :size="iconSize"
             >
-              <v-icon
-                :size="iconSize"
-              >
-                mdi-minus-box-outline
-              </v-icon>
-              <v-icon
-                :size="iconSize"
-              >
-                mdi-plus-box-outline
-              </v-icon>
-            </div>
-          </div>
-          <div class="gesture-icon__label">
-            ZOOM
+              mdi-rotate-left
+            </v-icon>
           </div>
         </div>
-        <span class="gesture-explore">to explore</span>
+      </div>
+      <div
+        v-else
+        class="gesture-preview-container my-2"
+      >
+        <div class="gesture-table">
+          <div></div>
+          <div class="gesture-table__action">
+            PAN
+          </div>
+          <div class="gesture-table__action">
+            ZOOM
+          </div>
+          <div class="gesture-table__action">
+            ROTATE
+          </div>
+          <div class="gesture-table__row-label">
+            mouse:
+          </div>
+          <div>click + drag</div>
+          <div>scroll</div>
+          <div>Ctrl + click + drag</div>
+          <div class="gesture-table__row-label">
+            keys:
+          </div>
+          <div class="gesture-table__keys">
+            W-A-S-D
+          </div>
+          <div class="gesture-table__keys">
+            I-O
+          </div>
+          <div class="gesture-table__keys">
+            Q-E
+          </div>
+        </div>
       </div>
     </template>
     <template
@@ -75,8 +116,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-// import { supportsTouchscreen } from '@cosmicds/vue-toolkit';
-const touchscreen = ref(true);
+// A touchscreen's gestures, or a mouse's or trackpad's: by the main pointer (coarse for a finger), so a laptop with a
+// touchscreen gets the mouse version, as that's what it's mostly used with
+const touchscreen = ref(window.matchMedia("(pointer: coarse)").matches);
 // const iconSize = ref('large');
 import { useDisplay } from 'vuetify';
 const show = defineModel<boolean>({default: true});
@@ -87,7 +129,7 @@ const props = defineProps({
   closeOnClick: {
     type: Boolean,
     default: true,
-  }, 
+  },
 });
 const hide = () => show.value = false;
 
@@ -113,17 +155,12 @@ onUnmounted(() => {
 
 
 <style>
+/* Top centre of the sky, under the image's name: clear of RomanFirstLook's top row of buttons (#top-content: 1rem
+   down, 40px tall) by 1rem. Up here it's clear of what comes and goes at the bottom (the controls, the tour's card, the
+   opacity slider) in every layout */
 .v-overlay.gesture-preview-overlay {
   margin: 0;
-  padding: 0 0 1rem 1rem;
-}
-
-/* When the tour sheet floats (RomanFov.vue's #app.app-tour-sheet-overlay) it
-   occupies the same lower-left corner of #main-content this would sit in, so
-   push right to clear it. --drawer-width is defined on #app there, so the two
-   can't drift apart. */
-#app.app-tour-sheet-overlay .v-overlay.gesture-preview-overlay {
-  padding-left: calc(var(--drawer-width) + 1rem);
+  padding: calc(2rem + 40px) 1rem 0;
 }
 
 .v-overlay__content.v-snackbar__wrapper.v-snackbar--variant-elevated.gesture-preview {
@@ -168,24 +205,58 @@ onUnmounted(() => {
   /* font-size: 1.5rem; */
 }
 
+/* above its icon, as the mouse table's actions are above theirs, and styled as they are */
 .gesture-icon__label {
   font-size: 0.8em;
+  font-weight: bold;
+  letter-spacing: 0.04em;
 }
 
-.gesture-and {
-  font-size: 1em;
-  margin-inline: -0.5em;
+/* the rotate icon: the pinch hand without its arrows (the glyph's left third, clipped), and the circling arrow, smaller,
+   where they were */
+.gesture-rotate {
+  position: relative;
+  display: inline-flex;
 }
 
-.gesture-explore {
-  /* width: fit-content; */
-  font-size: 0.9em;
-  margin-left: -0.5em;
+/* the arrows fill the glyph's top left, left of 28% and above 61% (the thumb's circle starts just below): that
+   corner clipped out */
+.gesture-rotate .v-icon.gesture-rotate__hand {
+  clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%, 0 61%, 28% 61%);
 }
 
-.two-icons {
-  display: flex;
-  flex-direction: row;
-  gap: 4px;
+/* (.v-icon in the selectors outranks Vuetify's own position: relative on icons) */
+.gesture-rotate .v-icon.gesture-rotate__arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(0.5);
+  transform-origin: top left;
+}
+
+/* with a mouse or trackpad: three columns, each action over the mouse's way and then the keys', with the two rows
+   labelled in a column of their own before them */
+.gesture-table {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  column-gap: 1.5em;
+  row-gap: 0.2em;
+  justify-items: center;
+  font-size: 0.85em;
+}
+
+.gesture-table__action {
+  font-size: 0.95em;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+.gesture-table__row-label {
+  justify-self: end;
+  opacity: 0.8;
+}
+
+.gesture-table__keys {
+  opacity: 0.8;
 }
 </style>
