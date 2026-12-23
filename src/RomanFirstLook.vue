@@ -2761,13 +2761,16 @@ const {
   ref: showCircle,
   deserializer: deserializeBooleanString,
 });
+// Comparison Images and Coordinates have no checkbox on phones (isMobile), so a choice saved on a bigger screen isn't
+// put back there, at load or as the tour closes: they stay off, as the isMobile watcher below keeps them
 const {
   updateStore: updateComparisonImagesStore,
   updateFromStore: updateComparisonImagesFromStore,
 } = useLocalStorage({
   key: "roman-first-images:comparisonImagesShown",
   autosave: false,
-  ref: showComparisonPicker,
+  get: () => showComparisonPicker.value,
+  set: b => { showComparisonPicker.value = b && !isMobile.value; },
   deserializer: deserializeBooleanString,
 });
 const {
@@ -2776,7 +2779,8 @@ const {
 } = useLocalStorage({
   key: "roman-first-images:coordinatesShown",
   autosave: false,
-  ref: showCoordinates,
+  get: () => showCoordinates.value,
+  set: b => { showCoordinates.value = b && !isMobile.value; },
   deserializer: deserializeBooleanString,
   waitFor: store.waitForReady(),
 });
