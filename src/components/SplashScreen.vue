@@ -447,6 +447,11 @@ function closeSplashScreen(selection: ModeSelection) {
     li {
       margin-block: 0.5em;
     }
+
+    // an entry's own lists (changes.ts html), indented under their headings as the guide's nested lists are
+    ul {
+      padding-inline-start: 1.375em;
+    }
   }
 
   #splash-screen-guide {
