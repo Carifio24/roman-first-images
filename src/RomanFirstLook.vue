@@ -641,9 +641,10 @@
           id="bottom-content"
           v-hide="hideUI"
         >
-          <!-- in the bottom right corner; in the bar layout it's over the opacity slider instead (#slider-stack) -->
+          <!-- in the bottom right corner in fullscreen; with the bar or the rail up, over the opacity slider instead
+               (#slider-stack) -->
           <coordinate-readout
-            v-if="showCoordinates && !barLayout"
+            v-if="showCoordinates && !buttonsShown"
             orientation="column"
           ></coordinate-readout>
           <scalebar
@@ -661,15 +662,15 @@
               sliderTop). Where there are comparisons on offer (an object's card or a tour step that lists them) the
               slider is up even with "Opacity Slider" unticked, since its pickers are the way to them; except while
               Tell Me More is open: that has its own comparison slider, so this one steps aside.
-              In the bar layout the coordinates sit on top of it, right-aligned with it. The stack takes the slider's
-              place and size, so with the slider off they keep the same right edge and drop to the bottom.
+              With the bar or the rail up the coordinates sit on top of it, right-aligned with it. The stack takes the
+              slider's place and size, so with the slider off they keep the same right edge and drop to the bottom.
             -->
             <div
-              v-if="opacitySliderShown || (barLayout && showCoordinates)"
+              v-if="opacitySliderShown || (buttonsShown && showCoordinates)"
               id="slider-stack"
             >
               <coordinate-readout
-                v-if="barLayout && showCoordinates"
+                v-if="buttonsShown && showCoordinates"
                 orientation="row"
               ></coordinate-readout>
               <crossfade-slider
@@ -750,7 +751,7 @@
             <div
               v-if="showTour && !showTextSheet && currentTour"
               id="tour-location"
-              :class="tourNotFloating ? 'tour-docked' : 'tour-floating'"
+              :class="[tourNotFloating ? 'tour-docked' : 'tour-floating', { 'tour-stacked': tourFloating && stackWithCard }]"
             >
               <!-- landscape: the controls beside the floating card, to its left (the taller of the two, at the side,
                    where the image matters less than its middle), so the two keep low along the bottom of the sky
@@ -1968,8 +1969,18 @@ const sideDrawerWidth = computed(() => Math.round((viewportWidth.value * SIDE_DR
 const controlsInSideDrawer = computed(
   () => railLayout.value && showOptions.value && (showTextSheet.value || tourNotFloating.value),
 );
-// landscape: the controls with the floating card, above it (in #tour-location)
+// landscape: the controls with the floating card (in #tour-location)
 const controlsWithCard = computed(() => tourFloating.value && showOptions.value);
+// Beside the card, to its left, while that leaves the opacity slider's row room beside them (SLIDER_ROW_MIN: its two
+// pickers and ~100px of track); stacked above the card otherwise (.tour-stacked). The widths mirror the CSS ones: the
+// controls' --controls-box-width (in fontPx, as --default-font-size) and the card's --tour-width, up to
+// --tour-max-width; and the four 8px gaps, from the sky's edges and between them
+const SLIDER_ROW_MIN = 320;
+const stackWithCard = computed(() => {
+  const controlsWidth = 14.3 * fontPx.value + 112 + 16;
+  const cardWidth = Math.min((viewportWidth.value * infoFraction) / 100, 500);
+  return skyWidth.value < controlsWidth + cardWidth + SLIDER_ROW_MIN + 4 * 8;
+});
 // Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
 // sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
 // never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
@@ -3885,7 +3896,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
   border-radius: 5px;
 }
 
-// in the bar layout, on top of the opacity slider (#slider-stack), right-aligned with it
+// with the bar or the rail up, on top of the opacity slider (#slider-stack), right-aligned with it
 #slider-stack .coordinates {
   position: static;
   align-self: flex-end;
@@ -3899,7 +3910,7 @@ html[data-focus-source="keyboard"] .v-field:has(input:focus-visible) {
 // With the controls beside the card, the slider follows on from the two, 8px after them, as they're 8px apart, rather
 // than centred in the room left: the controls' 8px from the sky's edge, their width, the 8px between them, the card's
 // width, and 8px
-#main-content:has(#tour-location.tour-floating > #options-content) #credit-row {
+#main-content:has(#tour-location.tour-floating:not(.tour-stacked) > #options-content) #credit-row {
   padding-left: calc(8px + var(--controls-box-width) + 8px + min(var(--tour-width), var(--tour-max-width)) + 8px);
 
   #slider-stack {
@@ -4196,6 +4207,17 @@ h4 {
     flex: none;
     width: var(--controls-box-width);
     margin: 0.25rem 4px 0.25rem 0.25rem;
+  }
+
+  // too narrow for the slider beside them both (stackWithCard): the controls above the card, as wide as it, 8px apart
+  &.tour-stacked {
+    flex-direction: column;
+    align-items: stretch;
+
+    >#options-content {
+      width: auto;
+      margin: 0.25rem 0.25rem 4px;
+    }
   }
 }
 
