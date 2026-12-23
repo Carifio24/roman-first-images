@@ -1533,17 +1533,6 @@ const {
   deserializer: deserializeBooleanString,
 });
 const showCoordinates = ref(false);
-// The labels turning on, ticked or by a tour step (step.showLabels), turn the region circle on with them, until
-// someone ticks or unticks the circle themselves: from then on their choice stands.
-let circleChosenByUser = false;
-function circleChosen() {
-  circleChosenByUser = true;
-}
-watch(showLabels, (on) => {
-  if (on && !circleChosenByUser) {
-    showCircle.value = true;
-  }
-});
 const showScalebar = ref(false);
 const showSlider = ref(false);
 const showConstellations = ref(false);
