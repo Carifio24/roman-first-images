@@ -960,11 +960,11 @@
         </v-dialog>
 
         <!-- on the tour's step that shows it, or while exploring (the tour, splash screen and image picker all closed:
-             after "Let me explore", or leaving the tour early); only until it's been seen once (gestureShown) -->
+             after "Let me explore", or leaving the tour early); only until it's been seen once (gestureShown). At the
+             sky's top centre, under the image's name, clear of the controls and the tour's card below -->
         <splash-gesture
           v-if="(showTour && stepShowsGesture) || (!showTour && !showSplashScreen && !showImagePicker)"
           v-model="gestureShown"
-          :class="{ 'beside-floating-tour': tourFloating }"
           :close-on-click="false"
         />
 
@@ -4921,13 +4921,6 @@ h4 {
   #cds-user-experience.rating-root {
     bottom: calc(var(--drawer-bottom-height) + 5px);
   }
-}
-
-/* clear the floating tour, which is --tour-width wide at left: 1rem */
-// beside the floating card, which is beside the rail (RAIL_WIDTH, 68px; the overlay's outside #app, where cssVars
-// don't reach)
-.v-overlay.gesture-preview-overlay.beside-floating-tour {
-  padding-left: calc(68px + min(var(--tour-width), var(--tour-max-width)) + 2rem);
 }
 
 .selected-info-tour h3 {

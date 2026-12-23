@@ -5,7 +5,7 @@
     :content-class="['gesture-preview', smallScreen ? 'small' : '']"
     rounded="large"
     :timeout="15000"
-    location="bottom left"
+    location="top center"
     attach="#main-content"
     contained
     close-on-content-click
@@ -129,7 +129,7 @@ const props = defineProps({
   closeOnClick: {
     type: Boolean,
     default: true,
-  }, 
+  },
 });
 const hide = () => show.value = false;
 
@@ -155,17 +155,12 @@ onUnmounted(() => {
 
 
 <style>
+/* Top centre of the sky, under the image's name: clear of RomanFirstLook's top row of buttons (#top-content: 1rem
+   down, 40px tall) by 1rem. Up here it's clear of what comes and goes at the bottom (the controls, the tour's card, the
+   opacity slider) in every layout */
 .v-overlay.gesture-preview-overlay {
   margin: 0;
-  padding: 0 0 1rem 1rem;
-}
-
-/* When the tour sheet floats (RomanFov.vue's #app.app-tour-sheet-overlay) it
-   occupies the same lower-left corner of #main-content this would sit in, so
-   push right to clear it. --drawer-width is defined on #app there, so the two
-   can't drift apart. */
-#app.app-tour-sheet-overlay .v-overlay.gesture-preview-overlay {
-  padding-left: calc(var(--drawer-width) + 1rem);
+  padding: calc(2rem + 40px) 1rem 0;
 }
 
 .v-overlay__content.v-snackbar__wrapper.v-snackbar--variant-elevated.gesture-preview {
