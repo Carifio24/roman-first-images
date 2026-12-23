@@ -268,12 +268,13 @@
               v-model="showComparisonPicker"
               class="options-comparisons"
               label="Comparison Images"
-              :disabled="tellMeMoreComparisons.length == 0"
+              :disabled="imageComparisons.length == 0"
               :color="accentColor2"
               hide-details
               density="compact"
               @update:model-value="comparisonPickerChosen"
             ></v-checkbox>
+            <!-- ticked by itself while a comparison the visitor brought up is showing (sliderChoiceBeforeComparison) -->
             <v-checkbox
               v-model="showSlider"
               class="options-opacity"
@@ -559,11 +560,11 @@
               to fit the longest name showing. 24rem fits the longest list (the Galactic Center's, 379px); the field's
               width wins where it's wider, and the screen's where that's narrower. -->
             <v-select
-              v-if="showComparisonPicker && tellMeMoreComparisons.length > 0"
+              v-if="showComparisonPicker && imageComparisons.length > 0"
               :model-value="shownComparison"
               class="comparison-picker"
               :menu-props="{ width: '24rem' }"
-              :items="tellMeMoreComparisons"
+              :items="imageComparisons"
               item-title="name"
               item-value="key"
               :label="shownComparison ? 'Comparison image' : undefined"
@@ -659,9 +660,8 @@
           <div id="credit-row">
             <!--
               One slider, fading the image picked on the right in over the one picked on the left (see sliderBottom and
-              sliderTop). Where there are comparisons on offer (an object's card or a tour step that lists them) the
-              slider is up even with "Opacity Slider" unticked, since its pickers are the way to them; except while
-              Tell Me More is open: that has its own comparison slider, so this one steps aside.
+              sliderTop). It's up as the "Opacity Slider" box says (opacitySliderShown), which ticks itself on while a
+              comparison the visitor brought up is showing, since its pickers are the way between them.
               With the bar or the rail up the coordinates sit on top of it, right-aligned with it. The stack takes the
               slider's place and size, so with the slider off they keep the same right edge and drop to the bottom.
             -->
@@ -3076,12 +3076,29 @@ const skyWidth = computed(
 );
 const controlsBesideSlider = computed(() => skyWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
 // the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider).
-// Always with a comparison up, wherever the camera is, as the way to take it down (Roman on the right)
+// It's up as the Opacity Slider box says, while the image or a comparison is in view
 const opacitySliderShown = computed(
-  () =>
-    (mainImageInView.value || !!shownComparison.value) &&
-    (shownComparison.value || offeredComparisons.value.length ? !tellMeMoreOpen.value : showSlider.value),
+  () => (mainImageInView.value || !!shownComparison.value) && showSlider.value,
 );
+// A comparison the visitor brought up (an object's card, or the comparison picker) ticks the box on, as
+// the slider's pickers are the way between comparisons, and it goes back to as they had it when the comparison goes,
+// even if they changed it meanwhile. Not a tour step's own comparison, outside an object's card: the step says whether
+// the slider's up (step.showSlider), and this would undo that as the step changes
+const visitorComparisonUp = computed(
+  () => !!shownComparison.value && (!!selectedObject.value || !tourRunning.value),
+);
+let sliderChoiceBeforeComparison: boolean | null = null;
+watch(visitorComparisonUp, (up) => {
+  if (up) {
+    if (sliderChoiceBeforeComparison === null) {
+      sliderChoiceBeforeComparison = showSlider.value;
+    }
+    showSlider.value = true;
+  } else if (sliderChoiceBeforeComparison !== null) {
+    showSlider.value = sliderChoiceBeforeComparison;
+    sliderChoiceBeforeComparison = null;
+  }
+});
 
 // The bar layout's overlays (the image picker, the "i" pages and the controls): the bar's and the drawer's heights for
 // their CSS (--bar-height, --drawer-bottom-height), and a tap on the scrim around the box (the dialog's content element
@@ -3103,7 +3120,7 @@ function overlayContentProps(close: () => void) {
     },
   };
 }
-// Tell Me More has its own comparison slider, so the one over the sky steps aside
+// About Image (Tell Me More) is up
 const tellMeMoreOpen = computed(() => showTextSheet.value && infoSheetTab.value === "tell-me-more");
 // (sets the sheet directly: showTextSheet's setter toggles it, which would close a sheet already open on the other face)
 function openInfoSheet(tab: "" | "tell-me-more") {
@@ -3125,9 +3142,9 @@ watch(showTextSheet, (open) => {
   }
 });
 
-// the comparisons the current tour's image offers in Tell Me More
+// the comparisons the current image offers, for the Comparison Images menu (showComparisonPicker)
 // we need to make sure and react to if the comparison wtml has in fact loaded, otherwise get blanks
-const tellMeMoreComparisons = computed<ComparisonOption[]>(() =>
+const imageComparisons = computed<ComparisonOption[]>(() =>
   (comparisonsWtml.loaded.value ? currentImageInfo.value?.comparisons ?? [] : []).flatMap((key) => {
     const comparison = comparisons[key];
     if (!comparison) {

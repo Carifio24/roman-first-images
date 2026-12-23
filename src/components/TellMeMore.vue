@@ -63,19 +63,4 @@ const alternate = defineModel<boolean>("alternate", { default: false });
   opacity: 1;
   cursor: pointer;
 }
-
-.tell-me-more-comparisons {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-block: 1rem;
-}
-
-.comparison-preview {
-  width: 3rem;
-  height: 2rem;
-  margin-right: 0.5rem;
-  border-radius: 3px;
-  flex: none;
-}
 </style>
