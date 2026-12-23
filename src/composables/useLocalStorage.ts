@@ -30,7 +30,7 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
     try {
       return options.deserializer(storage.getItem(options.key));
     } catch {
-      console.warn(`Error retrieving value for ${options.key}`)
+      console.warn(`Error retrieving value for ${options.key}`);
       if ("defaultValue" in options) {
         return options.defaultValue;
       }
@@ -42,7 +42,7 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
     try {
       storage.setItem(options.key, stringifier(value));
     } catch {
-      console.warn(`Error storing value for ${options.key}`)
+      console.warn(`Error storing value for ${options.key}`);
     }
   }
 
@@ -50,11 +50,11 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
   let set: (t: T) => void;
   if ("ref" in options) {
     source = options.ref;
-    set = (t: T) => { options.ref.value = t; }
+    set = (t: T) => { options.ref.value = t; };
   } else if ("defaultValue" in options) {
     const reference = ref<T>(options.defaultValue) as Ref<T>;
     source = reference;
-    set = (t: T) => { reference.value = t; }
+    set = (t: T) => { reference.value = t; };
   } else {
     source = options.get;
     set = options.set;
