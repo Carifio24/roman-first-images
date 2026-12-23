@@ -1126,6 +1126,7 @@ import { useGtagConsent } from "./privacy/useGtagConsent";
 import { usePrivacy } from "./privacy/usePrivacy";
 import { useDisplay, useTheme } from "vuetify";
 import { useBrightnessContrast } from "./composables/useBrightnessContrast";
+import { useLocalStorage } from "./composables/useLocalStorage";
 import { WWTKeyboardController } from "./keyboard";
 import { isTileBigEnough, objectInView, patchSlewMover, placeInView } from "./wwt-hacks";
 import { type ComparisonOption, type ItemSelectionType, type TourStepOptions, type TourSetup, type SliderLeftChoice, type SliderRightChoice, type DockButton } from "./types";
@@ -2737,6 +2738,49 @@ function storeChoice(key: string, on: boolean) {
   }
 }
 
+function deserializeBooleanString(s: string | null) {
+  return s === "true";
+}
+
+useLocalStorage({
+  key: "roman-first-images:circleShown",
+  ref: showCircle,
+  deserializer: deserializeBooleanString,
+});
+useLocalStorage({
+  key: "roman-first-images:coordinatesShown",
+  ref: showCoordinates,
+  deserializer: deserializeBooleanString,
+});
+useLocalStorage({
+  key: "roman-first-images:opacitySliderShown",
+  ref: showSlider,
+  deserializer: deserializeBooleanString,
+});
+useLocalStorage({
+  key: "roman-first-images:romanOutlineShown",
+  get: () => roman.show,
+  set: b => { roman.show = b; },
+  deserializer: deserializeBooleanString,
+});
+useLocalStorage({
+  key: "roman-first-images:jwstOutlineShown",
+  get: () => jwst.show,
+  set: b => { jwst.show = b; },
+  deserializer: deserializeBooleanString,
+});
+useLocalStorage({
+  key: "roman-first-images:hubbleOutlineShown",
+  get: () => hubble.show,
+  set: b => { hubble.show = b; },
+  deserializer: deserializeBooleanString,
+});
+useLocalStorage({
+  key: "roman-first-images:brightnessContrastShown",
+  ref: showBrightnessContrast,
+  deserializer: deserializeBooleanString,
+});
+
 const showComparisonPicker = ref(false);
 // A comparison picked from the picker comes up at full strength straight away (the slider at the top), and the camera
 // flies to it. An object's card that's open is closed, unless the comparison is one of the object's own: another may be
@@ -3091,7 +3135,7 @@ function pickImage(index: number) {
   // and what the last tour's steps put up (the slider, the fields of view) goes too; but not the controls box, which
   // is the visitor's to open and close while exploring, so it stays as it was
   const controlsOpen = showOptions.value;
-  resetForTour();
+  // resetForTour();
   showOptions.value = controlsOpen;
   updateImagePickerTracking(index);
   mode.value = index;
