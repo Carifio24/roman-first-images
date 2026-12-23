@@ -74,10 +74,13 @@ export function useLocalStorage<T>(options: UseLocalStorageOptions<T>) {
     storeValue(get());
   }
 
-  function updateFromStore() {
+  // with a fallback, nothing stored sets that instead (otherwise it's left as it is)
+  function updateFromStore(fallback?: T) {
     const storedValue = getStoredValue();
     if (storedValue != null) {
       set(storedValue);
+    } else if (fallback !== undefined) {
+      set(fallback);
     }
   }
 

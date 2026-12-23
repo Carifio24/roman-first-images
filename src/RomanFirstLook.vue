@@ -1519,13 +1519,12 @@ const SMALL_LABELS_ZOOM = 40;
 let circle: Circle | null = null;
 const showOptions = ref(false);
 const showCircle = ref(true);
-// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser: a visit starts
-// with them as the visitor last set them, and closing a tour puts them back that way. On until they choose. Saved from
-// the checkbox, as the other controls are, and not during the tour, where ticking them is trying things out
+// The visitor's own ticking and unticking of the labels (not a tour step's), remembered in this browser like the other
+// controls (their useLocalStorage further down; closing the tour restores them all, updateFromLocalStorage)
 const showLabels = ref(true);
 const {
   updateStore: updateLabelsStore,
-  getStoredValue: getLabelsStoredValue,
+  updateFromStore: updateLabelsFromStore,
 } = useLocalStorage({
   key: "roman-first-images:labelsOn",
   autosave: false,
@@ -1534,7 +1533,8 @@ const {
 });
 const showCoordinates = ref(false);
 const showScalebar = ref(false);
-const showSlider = ref(false);
+// on to start with for exploring; the tour turns it off as it starts (resetForTour), and its steps set it
+const showSlider = ref(true);
 const showConstellations = ref(false);
 const highlightPlaceFromZoom = computed(() => zoomDeg.value < INFOBOX_ZOOM_CUTOFF);
 const showPlaceHighlights = computed(
@@ -2443,15 +2443,20 @@ function cleanupTour() {
   hideTourFootprints();
 }
 
+// Closing the tour puts the controls back as the visitor last set them, whatever the tour's steps did with them. Any
+// they've never set are as the tour leaves them at its end (its last step's settings, whichever step it was closed
+// on), or for any that step doesn't set, as a visit starts (the fallbacks here repeat those starting values)
 function updateFromLocalStorage() {
-  updateCircleFromStore();
-  updateCoordinatesFromStore();
-  updateSliderFromStore();
-  updateRomanFromStore();
-  updateJWSTFromStore();
-  updateHubbleFromStore();
-  updateComparisonImagesFromStore();
-  updateBrightnessContrastFromStore();
+  const lastStep = currentTour.value?.steps[currentTour.value.steps.length - 1];
+  updateLabelsFromStore(lastStep?.showLabels ?? true);
+  updateCircleFromStore(true);
+  updateCoordinatesFromStore(false);
+  updateSliderFromStore(lastStep?.showSlider ?? true);
+  updateRomanFromStore(lastStep?.showRomanView ?? false);
+  updateJWSTFromStore(lastStep?.showWebbView ?? false);
+  updateHubbleFromStore(lastStep?.showHubbleView ?? false);
+  updateComparisonImagesFromStore(false);
+  updateBrightnessContrastFromStore(false);
 }
 
 watch(showTour, (open) => {
@@ -2477,10 +2482,8 @@ watch(showTour, (open) => {
     }
   } else {
     cleanupTour();
-    // the camera stays where it is, and the labels go back to as the visitor last set them (on, if they never have),
-    // whatever the tour's steps did with them
+    // the camera stays where it is
     cancelMove();
-    showLabels.value = getLabelsStoredValue() ?? true;
     // closing the tour is the other way into exploring
     openControlsForExplore();
     updateFromLocalStorage();
