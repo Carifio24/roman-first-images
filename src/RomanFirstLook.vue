@@ -6,8 +6,9 @@
     @pointerup="pointerDown = false"
     @pointerdown="pointerDown = true"
   >
-    <!-- the controls, defined once and shown in one of two places: at the foot of the drawer in landscape
-         (controlsInSideDrawer), or on phones and tablets in portrait as an overlay above the bar (controlsOverlay) -->
+    <!-- the controls, defined once and shown in one of two places: an overlay over the sky (controlsOverlay), above
+         the bar in portrait, beside the rail in landscape while the drawer's empty; or in landscape at the foot of the
+         drawer, while something else is in it (controlsInSideDrawer) -->
     <!-- the "i" pages (Roman's science, and the user guide it links to), defined once: in the desktop drawer's info
          sheet, or the phone and tablet overlay (infoOverlay) -->
     <define-info-pages>
@@ -899,11 +900,12 @@
           </div>
         </v-dialog>
 
-        <!-- Phones and tablets: the controls as an overlay above the bar, in the middle of the screen, sized to the
-             panel and smaller than the image picker. No scrim: the sky around it stays usable, so the image can be seen
-             changing as its options change. The bar's Controls button closes it. In v-main (see .above-bar) -->
+        <!-- The controls as an overlay over the sky: above the bar in portrait, at the bottom of the sky beside the
+             rail in landscape, while the drawer's empty (.rail-layout), sized to the panel and smaller than the image
+             picker. No scrim: the sky around it stays usable, so the image can be seen changing as its options change.
+             The Controls button closes it. In v-main (see .above-bar) -->
         <v-dialog
-          v-if="barLayout"
+          v-if="barLayout || railLayout"
           attach="main.v-main"
           :model-value="controlsOverlay"
           fullscreen
@@ -911,26 +913,26 @@
           persistent
           no-click-animation
           :retain-focus="false"
-          :content-class="['above-bar', 'controls-overlay', { 'beside-slider': controlsBesideSlider, 'no-slider': !opacitySliderShown }]"
+          :content-class="['above-bar', 'controls-overlay', { 'beside-slider': controlsBesideSlider, 'no-slider': !opacitySliderShown, 'rail-layout': railLayout }]"
           :content-props="overlayContentProps(() => { showOptions = false; })"
         >
           <reuse-controls v-if="controlsOverlay" />
         </v-dialog>
 
-        <!-- In the bar layout it stops above the bar, which stays usable: the Images button there closes it again (as
-             does its X; no closing on a click elsewhere, which would race that button's own toggle), and the other
-             buttons switch to their panels. Focus isn't held in it, so the bar can be reached by keyboard. There, it's
-             in v-main (see .above-bar) -->
+        <!-- It stops above the bar in portrait, and beside the rail in landscape (.rail-picker, covering the drawer),
+             which stay usable: the Images button there closes it again (as does its X; no closing on a click
+             elsewhere, which would race that button's own toggle), and the other buttons switch to their panels. Focus
+             isn't held in it, so the bar or rail can be reached by keyboard. It's in v-main (see .above-bar) -->
         <v-dialog
           v-model="showImagePicker"
-          :attach="barLayout ? 'main.v-main' : false"
+          :attach="buttonsShown ? 'main.v-main' : false"
           fullscreen
-          :scrim="!barLayout"
-          :persistent="barLayout"
-          :no-click-animation="barLayout"
-          :retain-focus="!barLayout"
-          :content-class="barLayout ? 'above-bar' : undefined"
-          :content-props="barLayout ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
+          :scrim="!buttonsShown"
+          :persistent="buttonsShown"
+          :no-click-animation="buttonsShown"
+          :retain-focus="!buttonsShown"
+          :content-class="buttonsShown ? ['above-bar', { 'rail-picker': railLayout }] : undefined"
+          :content-props="buttonsShown ? overlayContentProps(() => { showImagePicker = false; }) : undefined"
         >
           <!-- a box to size: ImagePicker's root is two elements (its heading and its grid) -->
           <div class="overlay-box">
@@ -1035,8 +1037,9 @@
         id="drawer-panels"
       >
         <div id="tour-dock"></div>
-        <!-- the side drawer's controls, under its content (controlsInSideDrawer). With the tour their room is kept
-             with them closed, so its Back/Next row stays put; the info sheet takes the whole height then -->
+        <!-- the side drawer's controls, under its content, while there's something else in the drawer
+             (controlsInSideDrawer); on their own they're an overlay over the sky (controlsOverlay). With the tour their
+             room is kept with them closed, so its Back/Next row stays put; the info sheet takes the whole height then -->
         <div
           v-if="sidePanel && (tourNotFloating || controlsInSideDrawer)"
           id="side-controls"
@@ -1883,12 +1886,16 @@ const infoFraction = 34;
 import { useAppLayout } from "./composables/useAppLayout";
 const { isMobile, isiOS, sidePanel, viewportWidth, viewportHeight } = useAppLayout();
 // The side drawer (sidePanel): 30% of the window, whatever it holds (the tour, an object's card or the info sheet).
-// (infoFraction, 34, is still the bottom drawer's info sheet height.) It holds the controls too, at its bottom, under
-// the content (#side-controls). With the tour, their room is kept whether they're open or not, so its Back/Next row
-// stays put; the info sheet has nothing like that, so it takes the whole height with them closed
+// (infoFraction, 34, is still the bottom drawer's info sheet height.) The controls go in it too, at its bottom, under
+// the content (#side-controls), while there's something else in it, to keep them off the sky; on their own they'd
+// leave it mostly empty, so then they're an overlay over the sky instead (controlsOverlay), as in portrait. With the
+// tour, their room is kept whether they're open or not, so its Back/Next row stays put; the info sheet has nothing
+// like that, so it takes the whole height with them closed
 const SIDE_DRAWER_FRACTION = 30;
 const sideDrawerWidth = computed(() => Math.round((viewportWidth.value * SIDE_DRAWER_FRACTION) / 100));
-const controlsInSideDrawer = computed(() => sidePanel.value && showOptions.value && !hideUI.value);
+const controlsInSideDrawer = computed(
+  () => railLayout.value && showOptions.value && (showTextSheet.value || tourNotFloating.value),
+);
 // Where the drawer runs along the bottom, it holds the tour card (a step's text or an object's card), or the info
 // sheet; the controls are an overlay above it there (controlsOverlay). The card is a fixed height, so the drawer
 // never changes with what a step says, only with what's open. The card holds a set number of lines of text (a step
@@ -1954,6 +1961,8 @@ const barLayout = computed(() => !sidePanel.value && !hideUI.value);
 // 11px, with ~6px either side), the drawer opening beside it. Each two-word name takes two lines to keep it narrow
 const railLayout = computed(() => sidePanel.value && !hideUI.value);
 const RAIL_WIDTH = 68;
+// the bar or the rail is up (not in fullscreen, hideUI), for the overlays that leave it uncovered
+const buttonsShown = computed(() => barLayout.value || railLayout.value);
 const drawerCollapsed = ref(false);
 // something in the drawer, showing or collapsed: the tour (or an object's card) or the info sheet. Not the "i"
 // pages, which are an overlay above it in the bar layout (infoOverlay), leaving what's in it as it was
@@ -1993,9 +2002,9 @@ function barTour() {
   }
   showTour.value = !showing;
 }
-// Controls: shows the controls, or with them showing turns them off: in portrait an overlay (over the sky, with the
-// tour or About Image still in the drawer if it's on), which leaves the drawer collapsed or not as it was; in landscape
-// at the foot of the drawer, under whatever else is in it (controlsInSideDrawer). Only the "i" pages' overlay closes
+// Controls: shows the controls, or with them showing turns them off: an overlay over the sky (with the tour or About
+// Image still in the drawer if it's on, in portrait), which leaves the drawer collapsed or not as it was; in landscape
+// at the foot of the drawer while something else is in it (controlsInSideDrawer). Only the "i" pages' overlay closes
 // for them, as it would cover them
 function barControls() {
   const showing = controlsShown.value;
@@ -2048,11 +2057,11 @@ function barImages() {
   showImagePicker.value = !showImagePicker.value;
 }
 
-// the info sheet, the tour and (in landscape) the controls share the drawer
+// the info sheet and the tour share the drawer
 const drawerOpen = computed({
   get: () =>
     !showSplashScreen.value &&
-    (barLayout.value || showTextSheet.value || tourNotFloating.value || controlsInSideDrawer.value),
+    (barLayout.value || showTextSheet.value || tourNotFloating.value),
   // Vuetify's swipe-to-close on the drawer closes the tour (or the info sheet). In the bar layout the drawer has no
   // swipe of its own (touchless): its strip collapses it instead.
   set: (open: boolean) => {
@@ -2933,16 +2942,21 @@ function buttonDisabled(button: DockButton) {
 
 // on phones and tablets the "i" pages open as a full-screen overlay down to the bar, not in the drawer
 const infoOverlay = computed(() => barLayout.value && infoOverlayOpen.value);
-// and the controls as an overlay above the bar too, out of the way of the "i" pages' overlay and the image picker.
-// About Image (Tell Me More) is in the drawer, so they stay up over it, as they do over the tour
+// and the controls as an overlay over the sky: in portrait above the bar, out of the way of the "i" pages' overlay and
+// the image picker, with what's in the drawer up under them; in landscape beside the rail, only while the drawer's
+// empty (with something in it, they're in it: controlsInSideDrawer)
 const controlsOverlay = computed(
-  () => barLayout.value && showOptions.value && !infoOverlay.value && !showImagePicker.value,
+  () =>
+    (barLayout.value || (railLayout.value && !controlsInSideDrawer.value)) &&
+    showOptions.value &&
+    !infoOverlay.value &&
+    !showImagePicker.value,
 );
 // The Info and Controls buttons lit (the bar's and the rail's): while what they open can be seen. In landscape, the
-// "i" pages and the controls are in the drawer, which the image picker covers (with its scrim)
+// "i" pages, and the controls with them, are in the drawer, which the image picker covers
 const infoShown = computed(() => (barLayout.value ? infoOverlay.value : generalInfoOpen.value && !showImagePicker.value));
-const controlsShown = computed(() =>
-  barLayout.value ? controlsOverlay.value : controlsInSideDrawer.value && !showImagePicker.value,
+const controlsShown = computed(
+  () => controlsOverlay.value || (controlsInSideDrawer.value && !showImagePicker.value),
 );
 // With nothing left in the drawer it isn't collapsed any more, so whatever opens in it next shows rather than
 // opening hidden, however what was there closed (picking another image can close the tour, say). Here, after
@@ -2952,11 +2966,15 @@ watch(drawerHasPanels, (hasPanels: boolean) => {
     drawerCollapsed.value = false;
   }
 });
-// Where there's room, the controls overlay sits at the bottom left, just above the drawer, with the opacity slider's
-// row moved over to its right (.beside-slider, #app.controls-beside-slider); narrower, it sits above the slider. The
-// room: the box's ~334-380px (--controls-box-width), the slider's 15rem minimum, and 1rem margins, up to ~670px
+// Where there's room, the controls overlay sits at the bottom left of the sky, just above the drawer (or beside the
+// rail and drawer), with the opacity slider's row moved over to its right (.beside-slider, #app.controls-beside-slider);
+// narrower, it sits above the slider. The room: the box's ~334-380px (--controls-box-width), the slider's 15rem
+// minimum, and 1rem margins, up to ~670px, in the sky's width: in landscape, the window less the rail and any drawer
 const CONTROLS_BESIDE_SLIDER_MIN_WIDTH = 720;
-const controlsBesideSlider = computed(() => viewportWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
+const skyWidth = computed(
+  () => viewportWidth.value - (railLayout.value ? RAIL_WIDTH + (drawerOpen.value ? sideDrawerWidth.value : 0) : 0),
+);
+const controlsBesideSlider = computed(() => skyWidth.value >= CONTROLS_BESIDE_SLIDER_MIN_WIDTH);
 // the opacity slider over the sky is up: with it down, the narrow layout's overlay drops into its place (.no-slider).
 // Always with a comparison up, wherever the camera is, as the way to take it down (Roman on the right)
 const opacitySliderShown = computed(
@@ -2968,10 +2986,16 @@ const opacitySliderShown = computed(
 // The bar layout's overlays (the image picker, the "i" pages and the controls): the bar's and the drawer's heights for
 // their CSS (--bar-height, --drawer-bottom-height), and a tap on the scrim around the box (the dialog's content element
 // itself, not anything in the box) closes them. The bar is outside the dialog, so its buttons' own toggles aren't
-// affected.
+// affected. In landscape (the image picker and the controls) there's no bar or drawer along the bottom, 0 for both,
+// and the rail's width for those that stop beside it (--rail-width, .rail-picker)
 function overlayContentProps(close: () => void) {
+  const bottom = barLayout.value;
   return {
-    style: { "--bar-height": `${barHeight.value}px`, "--drawer-bottom-height": `${drawerHeight.value}px` },
+    style: {
+      "--bar-height": `${bottom ? barHeight.value : 0}px`,
+      "--drawer-bottom-height": `${bottom ? drawerHeight.value : 0}px`,
+      "--rail-width": `${railLayout.value ? RAIL_WIDTH : 0}px`,
+    },
     onClick: (event: MouseEvent) => {
       if (event.target === event.currentTarget) {
         close();
@@ -4483,6 +4507,21 @@ h4 {
   >#options-content {
     width: var(--controls-box-width);
   }
+}
+
+// Landscape (.rail-layout): over the sky only, right of the rail and any drawer (Vuetify's --v-layout-left, on v-main,
+// where the dialog is attached), down to the bottom of the sky (no bar or bottom drawer: overlayContentProps gives 0
+// for both)
+.v-dialog.v-dialog--fullscreen>.v-overlay__content.above-bar.controls-overlay.rail-layout {
+  margin-left: var(--v-layout-left, 0px);
+  width: calc(100% - var(--v-layout-left, 0px));
+}
+
+// Landscape: the image picker over everything but the rail (the drawer and the sky), as in portrait it's over
+// everything but the bar
+.v-dialog.v-dialog--fullscreen>.v-overlay__content.above-bar.rail-picker {
+  margin-left: var(--rail-width);
+  width: calc(100% - var(--rail-width));
 }
 
 #app.controls-beside-slider #credit-row {
