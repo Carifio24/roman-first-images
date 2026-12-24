@@ -28,7 +28,7 @@ export const changes: Change[] = [
       "<strong>Comparing telescopes</strong>",
       "<ul>",
       "<li><strong>Comparison image menu:</strong> browse every image from other telescopes for the current Roman image, and jump straight to one.</li>",
-      "<li><strong>Object cards</strong> now describe the comparison image as well as the object.</li>",
+      "<li><strong>Object cards</strong> now provide credits and links to more information about the comparison images.</li>",
       "</ul>",
       "<strong>And more</strong>",
       "<ul>",
