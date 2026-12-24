@@ -626,7 +626,7 @@
               :image="mode"
               :comparison="shownComparison ?? undefined"
               :opacity="sliderTowardTopLayer"
-              :object-of-interest="selectedObject?.name ?? undefined"
+              :object-of-interest="(!selectedObject?.comparisonOnly && selectedObject?.name) || undefined"
             >
               <icon-button
                 id="share-view-button"
@@ -832,7 +832,7 @@
                           Recenter Object
                         </v-btn>
                         <p
-                          v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/)"
+                          v-for="(paragraph, index) in selectedObject.description.split(/\n\s*\n/).filter((p) => p.trim())"
                           :key="index"
                           v-html="simpleMarkdownParse(paragraph)"
                         ></p>
@@ -2336,7 +2336,7 @@ watch(opacity, store.setForegroundOpacity);
 // tour //
 import { useTour } from "./composables/useTour";
 import { tourTitles, comparisons, comparisonsWtmlFile, type ComparisonKey } from "./disembargo";
-import { comparisonDescription, comparisonOpacity, comparisonPlace, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
+import { comparisonDescription, comparisonOpacity, comparisonPlace, comparisonView, flyToComparison, flyToView, mainImageFit, setComparisonsWtml, setMainImageFit, shownComparison, showComparison, type ObjectOfInterest } from "./tour/tourActions";
 import type { SliderEndOption } from "./components/SliderEndPicker.vue";
 import { alternateImageAWtml } from "./tourIndex";
 
@@ -2583,10 +2583,19 @@ function objectForComparison(key: ComparisonKey): ObjectOfInterest | null {
   }
   return null;
 }
+// A comparison no object lists gets a card of its own, so its credit has somewhere to show: titled with its name, no
+// description (the card's credit line comes from the comparison, as on any card). It works as an object's card does
+// (Recenter Object flies back to the comparison and shows it again), but isn't counted or shared as an object
+function comparisonOnlyObject(key: ComparisonKey): ObjectOfInterest | null {
+  const view = comparisonView(key);
+  const name = comparisons[key]?.name;
+  return view && name ? { name, view, description: "", comparisons: [key], comparisonOnly: true } : null;
+}
 
 const selectedObjectComparisons = computed(() => objectComparisons(selectedObject.value));
 watch(selectedObject, (object: ObjectOfInterest | null) => {
-  if (object != null) {
+  // a comparison's own card (comparisonOnly) isn't an object of interest, so isn't counted as one
+  if (object != null && !object.comparisonOnly) {
     const image = modeImages[mode.value];
     const objects = tourObjectsOfInterest[image];
     if (objects) {
@@ -2950,7 +2959,7 @@ function pickComparison(key: ComparisonKey | null) {
     // the comparison's object, with its card up, as clicking the object does (selectObject) but without its own
     // camera move or comparison. In the tick, after any dismissal's tour cleanup, which would clear it again. Opening
     // the tour with an object selected skips the tour's reset (the showTour watcher)
-    const object = key ? objectForComparison(key) : null;
+    const object = key ? (objectForComparison(key) ?? comparisonOnlyObject(key)) : null;
     if (object) {
       noteTourStepView();
       selectedObject.value = object;
