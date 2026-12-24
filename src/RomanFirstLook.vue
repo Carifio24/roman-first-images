@@ -845,34 +845,28 @@
                             v-slot="{ imageset }"
                             :imageset="place?.get_studyImageset()"
                           >
-                            <!-- the shown telescope's image, under its own heading: its description and credits, each
-                                 if it has one; left out if it has neither -->
-                            <template
-                              v-if="place?.htmlDescription?.trim() || imageset?.get_creditsText()"
+                            <!-- the shown telescope's image's credit, after the telescope's name, as plain text (some are
+                                 long), then an open-in-new icon linking to its source if the WTML gives one; left out if it has no
+                                 credit. (The WTML's Description isn't shown on the card) -->
+                            <p
+                              v-if="imageset?.get_creditsText()"
+                              class="selected-comparison-credit"
                             >
-                              <h4 class="selected-comparison-heading">
-                                About {{ comparisons[shownComparison]?.shortName }} Image
-                              </h4>
-                              <p
-                                v-if="place?.htmlDescription?.trim()"
-                                v-html="place.htmlDescription"
-                              ></p>
-                              <p
-                                v-if="imageset?.get_creditsText()"
-                              >
-                                <small><em>
-                                  <a
-                                    v-if="imageset.get_creditsUrl()"
-                                    :href="imageset.get_creditsUrl()"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    {{ imageset.get_creditsText() }}
-                                  </a>
-                                  <span v-else>{{ imageset.get_creditsText() }}</span>
-                                </em></small>
-                              </p>
-                            </template>
+                              <!-- the space inside the label: Vue drops the whitespace between the two tags -->
+                              <strong>{{ comparisons[shownComparison]?.shortName }} image credit: </strong>
+                              {{ imageset.get_creditsText() }}
+                              <a
+                                v-if="imageset.get_creditsUrl()"
+                                class="selected-comparison-source"
+                                :href="imageset.get_creditsUrl()"
+                                :aria-label="`${comparisons[shownComparison]?.shortName} image source (opens in a new tab)`"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              ><v-icon
+                                icon="mdi-open-in-new"
+                                size="1em"
+                              /></a>
+                            </p>
                           </local-scope>
                         </local-scope>
                       </div>
@@ -5094,7 +5088,13 @@ h4 {
   flex: none;
 }
 
-.selected-comparison-heading {
+.selected-comparison-credit {
   margin-top: 1em;
+}
+
+.selected-comparison-source {
+  text-decoration: none;
+  // the icon sits on the text's baseline, as a character would
+  vertical-align: baseline;
 }
 </style>
