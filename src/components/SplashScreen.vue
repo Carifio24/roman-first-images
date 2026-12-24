@@ -49,17 +49,30 @@
                 src="@/assets/Roman-insignia-white.png"
               />
             </a>
-            <v-btn
-              class="splash-get-started"
-              :density="$vuetify.display.xs ? 'compact' : 'default'"
-              :size="$vuetify.display.xs ? 'large' : 'x-large'"
-              variant="elevated"
-              rounded="lg"
-              @click="closeSplashScreen"
-              @keyup.enter="closeSplashScreen"
-            >
-              Let's go!
-            </v-btn>
+            <div class="splash-buttons">
+              <v-btn
+                class="splash-get-started"
+                :density="$vuetify.display.xs ? 'compact' : 'default'"
+                :size="$vuetify.display.xs ? 'large' : 'x-large'"
+                variant="elevated"
+                rounded="lg"
+                @click="closeSplashScreen"
+                @keyup.enter="closeSplashScreen"
+              >
+                Let's go!
+              </v-btn>
+              <!-- where dev's splash has its What's new link -->
+              <a
+                class="splash-new-interface"
+                href="https://projects.cosmicds.cfa.harvard.edu/roman-first-images/dev"
+              >
+                <v-icon
+                  icon="mdi-creation"
+                  size="small"
+                />
+                <span>Try new interface</span>
+              </a>
+            </div>
             <!-- <credit-logos
               id="splash-screen-credit-logos"
               logo-size="2rem"
@@ -282,6 +295,39 @@ function closeSplashScreen() {
   }
 
   // logo and "Let's go!" button side by side; wraps to stacked on narrow screens
+  // the button with the link under it, as dev's splash has its buttons and What's new link
+  .splash-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    // touchscreens: room to tap the link without hitting the button
+    @media (pointer: coarse) {
+      gap: 16px;
+    }
+  }
+
+  // as dev's What's new link (.splash-whats-new)
+  .splash-new-interface {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    color: rgb(var(--v-theme-roman-light-cyan));
+    font-size: var(--default-font-size);
+    text-decoration: none;
+
+    // the words only, not the icon
+    span {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    &:hover span {
+      text-decoration-thickness: 2px;
+    }
+  }
+
   #splash-screen-logos {
     display: flex;
     flex-wrap: wrap;
@@ -309,13 +355,16 @@ function closeSplashScreen() {
         grid-column: 1;
       }
 
-      .splash-get-started {
+      .splash-buttons {
         grid-column: 3;
-        padding-inline: 10px;
-        font-size: var(--default-font-size);
         // the logo PNG has transparent padding along its bottom (15 of its 178px rows), so centering on
         // the image box leaves the button low; raise it by half that strip at the 90px logo height
         translate: 0 -4px;
+      }
+
+      .splash-get-started {
+        padding-inline: 10px;
+        font-size: var(--default-font-size);
       }
     }
 
@@ -332,12 +381,14 @@ function closeSplashScreen() {
         grid-column: 2;
       }
 
-      .splash-get-started {
+      .splash-buttons {
         grid-column: 3;
         justify-self: center;
         // the logo PNG has ~7px of transparent padding on its right at 150px tall; shift the button
         // half of that left so it's centered on the visible artwork, not the image box
         margin-left: -7px;
+        // the splash's divs get margin-inline: auto, and an auto margin here would beat justify-self
+        margin-right: 0;
         // same for the transparent strip along the logo's bottom (see small screens), at 150px tall
         translate: 0 -6px;
       }
