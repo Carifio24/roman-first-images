@@ -11,7 +11,7 @@
     "@mdi/font": "^7.4.47",
     "@vueuse/core": "^13.1.0",
     "@wwtelescope/engine": "^7.44.0",
-    "@wwtelescope/engine-pinia": "^0.17.0",
+    "@wwtelescope/engine-pinia": "^0.18.1",
     "earcut": "^3.2.4",
     "focus-trap": "^7.8.0",
     "focus-trap-vue": "^4.1.0",

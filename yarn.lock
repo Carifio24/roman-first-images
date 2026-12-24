@@ -115,7 +115,7 @@ __metadata:
     "@vitejs/plugin-vue": "npm:^6.0.9"
     "@vueuse/core": "npm:^13.1.0"
     "@wwtelescope/engine": "npm:^7.44.0"
-    "@wwtelescope/engine-pinia": "npm:^0.17.0"
+    "@wwtelescope/engine-pinia": "npm:^0.18.1"
     earcut: "npm:^3.2.4"
     eslint: "npm:^10.11.0"
     eslint-plugin-vue: "npm:^10.11.1"
@@ -1032,6 +1032,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@wwtelescope/engine-pinia@npm:^0.18.1":
+  version: 0.18.1
+  resolution: "@wwtelescope/engine-pinia@npm:0.18.1"
+  dependencies:
+    "@wwtelescope/astro": "npm:>=0.2.2"
+    "@wwtelescope/engine": "npm:^7.42.1"
+    "@wwtelescope/engine-helpers": "npm:>=0.18.0"
+    "@wwtelescope/engine-types": "npm:>=0.10.0"
+    pinia: "npm:^2.0.22"
+    vue: "npm:^3"
+  checksum: 10/2c8aace7cabe83e238844c3b6c21f8a34e93446efe9f399f3a5624249e3e8a3ecbfacf99eb429fcd2effa8fc5518687d64a37bae6f1f8db1af549f19488c191f
+  languageName: node
+  linkType: hard
+
 "@wwtelescope/engine-types@npm:>=0.10.0":
   version: 0.10.0
   resolution: "@wwtelescope/engine-types@npm:0.10.0"
@@ -1057,7 +1071,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@wwtelescope/engine@npm:^7.44.0":
+"@wwtelescope/engine@npm:^7.42.1, @wwtelescope/engine@npm:^7.44.0":
   version: 7.44.0
   resolution: "@wwtelescope/engine@npm:7.44.0"
   dependencies:
